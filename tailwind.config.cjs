@@ -30,6 +30,9 @@ module.exports = {
         "text-dark": "#F1F5F9",
         "border-light": "#E2E8F0",
         "border-dark": "#334155",
+        "status-idle": "#94A3B8",
+        "status-travel": "#F59E0B",
+        "status-job": "#10B981",
       },
       fontFamily: {
         sans: ["Inter", "sans-serif"],

@@ -17,7 +17,7 @@ body {
 }
 
 /* Material Symbols icon font support */
-.material-icons-round {
+.material-icons-round, .material-symbols-outlined {
   font-family: 'Material Symbols Outlined';
   font-weight: normal;
   font-style: normal;
@@ -31,4 +31,16 @@ body {
   direction: ltr;
   -webkit-font-feature-settings: 'liga';
   -webkit-font-smoothing: antialiased;
+}
+
+.funnel-stage {
+  clip-path: polygon(0% 0%, 100% 0%, 92% 100%, 8% 100%);
+}
+
+.funnel-stage-last {
+  clip-path: polygon(0% 0%, 100% 0%, 50% 100%);
+}
+
+.status-dot {
+  @apply w-2.5 h-2.5 rounded-full;
 }

@@ -7,6 +7,14 @@ import ChatScreen from './screens/ChatScreen';
 import ScheduleScreen from './screens/ScheduleScreen';
 import ClientProfileScreen from './screens/ClientProfileScreen';
 import ProximitySearchScreen from './screens/ProximitySearchScreen';
+import PipelineScreen from './screens/PipelineScreen';
+import ServiceCatalogScreen from './screens/ServiceCatalogScreen';
+import TeamDispatch from './screens/TeamDispatch';
+import RoutePreviewScreen from './screens/RoutePreviewScreen';
+import TrackingScreen from './screens/TrackingScreen';
+import InvoiceScreen from './screens/InvoiceScreen';
+import MessageTriggersScreen from './screens/MessageTriggersScreen';
+import QuotesScreen from './screens/QuotesScreen';
 
 const App = () => {
     return (
@@ -18,9 +26,16 @@ const App = () => {
                         <Route path="/" element={<DashboardScreen />} />
                         <Route path="/chat" element={<ChatScreen />} />
                         <Route path="/schedule" element={<ScheduleScreen />} />
+                        <Route path="/pipeline" element={<PipelineScreen />} />
                         <Route path="/clients" element={<ClientProfileScreen />} />
                         <Route path="/search" element={<ProximitySearchScreen />} />
-                        <Route path="/invoices" element={<div className="flex items-center justify-center h-full text-gray-400">Invoices Prototype Placeholder</div>} />
+                        <Route path="/route-preview" element={<RoutePreviewScreen />} />
+                        <Route path="/dispatch" element={<TeamDispatch />} />
+                        <Route path="/catalog" element={<ServiceCatalogScreen />} />
+                        <Route path="/invoices" element={<InvoiceScreen />} />
+                        <Route path="/quotes" element={<QuotesScreen />} />
+                        <Route path="/tracking" element={<TrackingScreen />} />
+                        <Route path="/settings/triggers" element={<MessageTriggersScreen />} />
                     </Routes>
                 </div>
                 <BottomNavigation />

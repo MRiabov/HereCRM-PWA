@@ -19,8 +19,13 @@ const BottomNavigation = () => {
                         <span className="material-icons-round text-2xl">chat_bubble</span>
                     </Link>
                 </div>
+                <NavLink to="/pipeline" icon="filter_alt" label="Pipeline" active={currentPath === '/pipeline'} />
                 <NavLink to="/clients" icon="people" label="Clients" active={currentPath === '/clients'} />
+                <NavLink to="/catalog" icon="settings" label="Catalog" active={currentPath === '/catalog'} />
+                <NavLink to="/dispatch" icon="dashboard" label="Dispatch" active={currentPath === '/dispatch'} />
                 <NavLink to="/invoices" icon="receipt_long" label="Invoices" active={currentPath === '/invoices'} />
+                <NavLink to="/quotes" icon="request_quote" label="Quotes" active={currentPath === '/quotes'} />
+                <NavLink to="/settings/triggers" icon="settings" label="Triggers" active={currentPath === '/settings/triggers'} />
             </div>
         </nav>
     );
