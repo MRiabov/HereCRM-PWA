@@ -1,0 +1,125 @@
+import { useNavigate } from 'react-router-dom';
+import { useClerk } from '@clerk/clerk-react';
+import Header from '../components/Header';
+
+const SettingsScreen = () => {
+    const navigate = useNavigate();
+    const { openUserProfile } = useClerk();
+
+    const sections = [
+        {
+            title: "Profile",
+            items: [
+                {
+                    id: "account-preferences",
+                    title: "Account Preferences",
+                    subtitle: "Manage your profile and security",
+                    icon: "manage_accounts",
+                    color: "text-blue-600",
+                    bgColor: "bg-blue-50 dark:bg-blue-900/20",
+                    onClick: () => openUserProfile()
+                }
+            ]
+        },
+        {
+            title: "Integrations",
+            items: [
+                {
+                    id: "google-calendar",
+                    title: "Google Calendar",
+                    subtitle: "Sync your jobs with Google Calendar",
+                    icon: "calendar_month",
+                    color: "text-blue-500",
+                    bgColor: "bg-blue-50 dark:bg-blue-900/20",
+                    onClick: () => alert("Google Calendar integration coming soon!")
+                },
+                {
+                    id: "quickbooks",
+                    title: "QuickBooks",
+                    subtitle: "Connect your accounting software",
+                    icon: "account_balance",
+                    color: "text-green-600",
+                    bgColor: "bg-green-50 dark:bg-green-900/20",
+                    onClick: () => alert("QuickBooks integration coming soon!")
+                }
+            ]
+        },
+        {
+            title: "Operations",
+            items: [
+                {
+                    id: "workflow",
+                    title: "Workflow Settings",
+                    subtitle: "Tailor the app to your business",
+                    icon: "settings_suggest",
+                    color: "text-indigo-600",
+                    bgColor: "bg-indigo-50 dark:bg-indigo-900/20",
+                    onClick: () => navigate("/settings/workflow")
+                },
+                {
+                    id: "catalog",
+                    title: "Service Catalog",
+                    subtitle: "Manage your services and pricing",
+                    icon: "inventory_2",
+                    color: "text-orange-600",
+                    bgColor: "bg-orange-50 dark:bg-orange-900/20",
+                    onClick: () => navigate("/catalog")
+                }
+            ]
+        },
+        {
+            title: "Communication",
+            items: [
+                {
+                    id: "invoices",
+                    title: "Configure Invoices",
+                    subtitle: "Manage automated message triggers",
+                    icon: "bolt",
+                    color: "text-purple-600",
+                    bgColor: "bg-purple-50 dark:bg-purple-900/20",
+                    onClick: () => navigate("/settings/triggers")
+                }
+            ]
+        }
+    ];
+
+    return (
+        <div className="flex flex-col h-screen bg-background-light dark:bg-background-dark">
+            <Header 
+                title="Settings" 
+                subtitle="Manage your business preferences" 
+                backButton={true}
+            />
+
+            <main className="flex-1 overflow-y-auto px-6 py-6 no-scrollbar pb-12">
+                <div className="max-w-md mx-auto space-y-8">
+                    {sections.map((section, idx) => (
+                        <div key={idx} className="space-y-3">
+                            <h2 className="text-xs font-bold text-gray-400 uppercase tracking-widest px-1">{section.title}</h2>
+                            <div className="space-y-2">
+                                {section.items.map(item => (
+                                    <button 
+                                        key={item.id}
+                                        onClick={item.onClick}
+                                        className="w-full bg-white dark:bg-surface-dark p-4 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm hover:border-primary/30 transition-all flex items-center gap-4 group text-left active:scale-[0.98]"
+                                    >
+                                        <div className={`w-12 h-12 ${item.bgColor} ${item.color} rounded-xl flex items-center justify-center transition-transform group-hover:scale-110`}>
+                                            <span className="material-icons-round text-2xl">{item.icon}</span>
+                                        </div>
+                                        <div className="flex-1">
+                                            <h3 className="font-bold text-gray-900 dark:text-white text-base leading-tight">{item.title}</h3>
+                                            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 font-medium">{item.subtitle}</p>
+                                        </div>
+                                        <span className="material-icons-round text-gray-300 dark:text-gray-600 group-hover:text-primary transition-colors">chevron_right</span>
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            </main>
+        </div>
+    );
+};
+
+export default SettingsScreen;

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { api } from '../services/api';
 
 const ProximitySearchScreen = () => {
     const navigate = useNavigate();
@@ -9,14 +10,12 @@ const ProximitySearchScreen = () => {
 
     useEffect(() => {
         const fetchData = async () => {
+             // Mock filters for proximity search
             try {
-                const [jobsRes, customersRes] = await Promise.all([
-                    fetch('/api/v1/pwa/jobs/'),
-                    fetch('/api/v1/pwa/customers/')
+                const [jobsData, customersData] = await Promise.all([
+                    api.listJobs({ limit: 5 }),
+                    api.listCustomers({ limit: 5 })
                 ]);
-                
-                const jobsData = await jobsRes.json();
-                const customersData = await customersRes.json();
                 
                 setJobs(jobsData.jobs || []);
                 setCustomers(customersData || []);
@@ -94,7 +93,7 @@ const ProximitySearchScreen = () => {
                                 ))
                             ) : jobs.length > 0 ? (
                                 jobs.map(job => (
-                                    <div key={job.id} className="bg-white dark:bg-surface-dark p-4 rounded-2xl shadow-soft border border-gray-100 dark:border-gray-800 hover:shadow-glow transition-all cursor-pointer group">
+                                    <div key={job.id} onClick={() => navigate('/schedule')} className="bg-white dark:bg-surface-dark p-4 rounded-2xl shadow-soft border border-gray-100 dark:border-gray-800 hover:shadow-glow transition-all cursor-pointer group">
                                         <div className="flex justify-between items-start mb-2">
                                             <h3 className="font-bold text-gray-900 dark:text-white truncate pr-4 group-hover:text-primary transition-colors">{job.description}</h3>
                                             <span className="text-xs font-medium text-gray-400 whitespace-nowrap">{(Math.random() * 2).toFixed(1)} mi</span>
@@ -136,15 +135,15 @@ const ProximitySearchScreen = () => {
                                 ))
                             ) : customers.length > 0 ? (
                                 customers.map(customer => (
-                                    <div key={customer.id} className="flex items-center gap-4 p-4 bg-white dark:bg-surface-dark rounded-2xl border border-gray-100 dark:border-gray-800 shadow-soft hover:shadow-glow transition-all group cursor-pointer" onClick={() => navigate('/clients')}>
+                                    <div key={customer.id} className="flex items-center gap-4 p-4 bg-white dark:bg-surface-dark rounded-2xl border border-gray-100 dark:border-gray-800 shadow-soft hover:shadow-glow transition-all group cursor-pointer" onClick={() => navigate(`/clients/${customer.id}`)}>
                                         <div className="w-12 h-12 rounded-full bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center text-orange-600 dark:text-orange-400 font-bold text-lg">
-                                            {customer.name.split(' ').map(n => n[0]).join('').toUpperCase()}
+                                            {customer.name ? customer.name.substring(0, 2).toUpperCase() : 'NA'}
                                         </div>
                                         <div className="flex-1 min-w-0">
                                             <h4 className="font-bold text-gray-900 dark:text-white truncate group-hover:text-primary transition-colors">{customer.name}</h4>
                                             <p className="text-xs text-gray-500 dark:text-gray-400 truncate">{customer.street || '42 Wallaby Way'}, {customer.city || "Sydney"}</p>
                                         </div>
-                                        <button className="w-10 h-10 rounded-full flex items-center justify-center text-primary bg-blue-50 dark:bg-blue-900/20 hover:bg-primary hover:text-white transition-all active:scale-95" onClick={(e) => { e.stopPropagation(); navigate('/chat'); }}>
+                                        <button className="w-10 h-10 rounded-full flex items-center justify-center text-primary bg-blue-50 dark:bg-blue-900/20 hover:bg-primary hover:text-white transition-all active:scale-95" onClick={(e) => { e.stopPropagation(); navigate(`/chat/${customer.id}`); }}>
                                             <span className="material-symbols-outlined">chat</span>
                                         </button>
                                     </div>
@@ -156,9 +155,6 @@ const ProximitySearchScreen = () => {
                     </div>
                 </div>
             </main>
-            <button className="absolute bottom-28 right-6 w-14 h-14 bg-primary rounded-full shadow-lg shadow-blue-500/40 flex items-center justify-center text-white z-20 hover:bg-primary-dark transition-colors transform active:scale-95 ring-4 ring-background-light dark:ring-background-dark" onClick={() => navigate('/chat')}>
-                <span className="material-symbols-outlined text-3xl">add</span>
-            </button>
         </div>
     );
 };

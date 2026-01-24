@@ -1,23 +1,20 @@
 import React from 'react';
 
+import Header from '../components/Header';
+
 const TeamDispatch = () => {
   return (
     <div className="flex flex-col h-full">
-      <header className="pt-12 pb-4 px-6 flex items-center justify-between bg-surface-light/80 dark:bg-surface-dark/80 backdrop-blur-md sticky top-0 z-30 border-b border-gray-200 dark:border-gray-800">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-primary rounded-xl flex items-center justify-center text-white shadow-glow">
-            <span className="material-symbols-outlined">group</span>
-          </div>
-          <div>
-            <h1 className="text-lg font-bold text-gray-900 dark:text-white leading-tight">Team Dispatch</h1>
-            <p className="text-xs text-gray-500 dark:text-gray-400 font-medium">8 Technicians Active</p>
-          </div>
-        </div>
-        {/* Theme toggle is handled globally, so we can use this button for filters or other actions as per design */}
-        <button className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors text-gray-600 dark:text-gray-300">
-          <span className="material-symbols-outlined">tune</span>
-        </button>
-      </header>
+      <Header 
+        title="Team Dispatch" 
+        subtitle="8 Technicians Active" 
+        icon="group"
+        rightAction={
+            <button className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors text-gray-600 dark:text-gray-300">
+              <span className="material-symbols-outlined">tune</span>
+            </button>
+        }
+      />
 
       <main className="flex-1 overflow-y-auto no-scrollbar pb-40">
         <div className="px-6 py-4 flex items-center justify-between">

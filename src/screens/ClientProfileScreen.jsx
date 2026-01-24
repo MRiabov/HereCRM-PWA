@@ -1,29 +1,96 @@
-import React from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { api } from '../services/api';
+import Header from '../components/Header';
 
 const ClientProfileScreen = () => {
     const navigate = useNavigate();
+    const { id } = useParams();
+    const [customer, setCustomer] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
+
+    useEffect(() => {
+        const fetchCustomer = async () => {
+            if (!id) {
+                // Handle case where no ID is provided (maybe demo mode or redirect)
+                setLoading(false);
+                return;
+            }
+
+            try {
+                const data = await api.getCustomer(id);
+                setCustomer(data);
+            } catch (err) {
+                console.error("Failed to fetch customer:", err);
+                setError(err.message);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchCustomer();
+    }, [id]);
+
+    if (loading) {
+        return (
+            <div className="flex flex-col h-full bg-background-light dark:bg-background-dark items-center justify-center">
+                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+            </div>
+        );
+    }
+
+    if (error) {
+        return (
+            <div className="flex flex-col h-full bg-background-light dark:bg-background-dark items-center justify-center">
+                <div className="text-red-500 text-center px-4">
+                    <p className="font-bold mb-2">Error loading profile</p>
+                    <p>{error}</p>
+                    <button onClick={() => navigate(-1)} className="mt-4 px-4 py-2 bg-gray-200 dark:bg-gray-700 rounded-lg">Go Back</button>
+                </div>
+            </div>
+        );
+    }
+
+    // Fallback if no ID and no customer loaded (e.g. accessed /clients directly without ID)
+    // For now we just show the hardcoded view or a placeholder if really needed, but better to show a "Select Client" message or similar.
+    // However, to keep the UI looking good as per previous state if accessed directly, we might want to keep the hardcoded one as "Demo" 
+    // BUT the task is to connect to real API. So let's show a "Client not found" or similar if no ID.
+    
+    if (!id && !customer) {
+         return (
+             // Reuse structure but show generic
+            <div className="flex flex-col h-full bg-background-light dark:bg-background-dark">
+                <Header 
+                    title="Client Details" 
+                    backButton={true} 
+                />
+                <main className="flex-1 px-4 py-6 max-w-md mx-auto w-full flex items-center justify-center text-gray-500">
+                    Please select a client from the pipeline.
+                </main>
+            </div>
+        );
+    }
+
     return (
         <div className="flex flex-col h-full bg-background-light dark:bg-background-dark">
-            <header className="sticky top-0 z-50 bg-surface-light/80 dark:bg-surface-dark/80 backdrop-blur-md border-b border-gray-200 dark:border-gray-700 shrink-0">
-                <div className="px-4 h-14 flex items-center justify-between">
-                    <button onClick={() => navigate(-1)} className="p-2 -ml-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-500 dark:text-gray-400 transition-colors">
-                        <span className="material-icons-round text-2xl">arrow_back</span>
-                    </button>
-                    <h1 className="text-base font-semibold">Client Details</h1>
+            <Header 
+                title="Client Details" 
+                backButton={true}
+                rightAction={
                     <button className="p-2 -mr-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 text-primary transition-colors font-medium text-sm">
                         Edit
                     </button>
-                </div>
-            </header>
+                }
+            />
             <main className="flex-1 px-4 py-6 max-w-md mx-auto w-full overflow-y-auto no-scrollbar">
                 <div className="bg-surface-light dark:bg-surface-dark rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-gray-800 flex flex-col items-center mb-6">
                     <div className="w-20 h-20 rounded-full bg-gradient-to-tr from-blue-100 to-blue-50 dark:from-blue-900/40 dark:to-blue-800/20 flex items-center justify-center mb-3 text-2xl font-bold text-primary border-2 border-white dark:border-gray-700 shadow-md">
-                        BO
+                        {customer.name ? customer.name.substring(0, 2).toUpperCase() : 'NA'}
                     </div>
-                    <h2 className="text-xl font-bold mb-1">Bob O'Connor</h2>
+                    <h2 className="text-xl font-bold mb-1">{customer.name}</h2>
                     <p className="text-sm text-gray-500 dark:text-gray-400 mb-5 text-center px-4">
-                        963 Prospect Ave #A, Bronx, NY 10459
+                        {[customer.street, customer.city].filter(Boolean).join(', ')}
                     </p>
                     <div className="flex items-center justify-center space-x-6 w-full">
                         {['call', 'message', 'email', 'map'].map(icon => (
@@ -38,59 +105,25 @@ const ClientProfileScreen = () => {
                 </div>
                 <div className="grid grid-cols-2 gap-4 mb-6">
                     <div className="bg-surface-light dark:bg-surface-dark rounded-xl p-4 shadow-sm border border-gray-100 dark:border-gray-800">
-                        <div className="text-xs text-gray-500 dark:text-gray-400 mb-1 font-medium">Lifetime Value</div>
-                        <div className="text-lg font-bold text-gray-900 dark:text-white">$3,450.00</div>
+                        <div className="text-xs text-gray-500 dark:text-gray-400 mb-1 font-medium">Pipeline Stage</div>
+                        <div className="text-lg font-bold text-gray-900 dark:text-white uppercase text-sm">{customer.pipeline_stage}</div>
                     </div>
                     <div className="bg-surface-light dark:bg-surface-dark rounded-xl p-4 shadow-sm border border-gray-100 dark:border-gray-800">
-                        <div className="text-xs text-gray-500 dark:text-gray-400 mb-1 font-medium">Last Visit</div>
-                        <div className="text-lg font-bold text-gray-900 dark:text-white">Jan 19</div>
+                        <div className="text-xs text-gray-500 dark:text-gray-400 mb-1 font-medium">Details</div>
+                         <div className="text-sm font-bold text-gray-900 dark:text-white truncate" title={customer.email}>{customer.email || 'No Email'}</div>
                     </div>
                 </div>
+                
                 <div className="mb-4 flex items-center justify-between">
                     <h3 className="text-base font-semibold">Job History</h3>
                     <button onClick={() => navigate('/chat')} className="text-xs font-medium text-primary bg-blue-50 dark:bg-blue-900/20 px-3 py-1.5 rounded-full hover:bg-blue-100 transition-colors">
                         + New Job
                     </button>
                 </div>
-                <div className="space-y-3 pb-24">
-                    <div className="bg-surface-light dark:bg-surface-dark rounded-xl p-4 shadow-sm border border-gray-100 dark:border-gray-800 relative overflow-hidden group">
-                        <div className="absolute top-0 left-0 w-1 h-full bg-green-500"></div>
-                        <div className="flex justify-between items-start mb-2">
-                            <div>
-                                <div className="text-sm font-bold text-gray-900 dark:text-white">AC Maintenance Check</div>
-                                <div className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Jan 19, 2024 • 9:00 AM</div>
-                            </div>
-                            <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300">Paid</span>
-                        </div>
-                        <div className="text-xs text-gray-500 dark:text-gray-400 mb-3 line-clamp-2">
-                            Performed routine maintenance on HVAC unit. Replaced filter (Size 20x20x1). Checked coolant levels. All good.
-                        </div>
-                        <div className="flex items-center justify-between border-t border-gray-100 dark:border-gray-700 pt-3">
-                            <span className="text-sm font-semibold">$129.00</span>
-                            <button className="text-primary text-xs font-medium flex items-center hover:underline">
-                                View Invoice <span className="material-icons-round text-sm ml-1">chevron_right</span>
-                            </button>
-                        </div>
-                    </div>
-                     <div className="bg-surface-light dark:bg-surface-dark rounded-xl p-4 shadow-sm border border-gray-100 dark:border-gray-800 relative overflow-hidden group">
-                        <div className="absolute top-0 left-0 w-1 h-full bg-yellow-500"></div>
-                        <div className="flex justify-between items-start mb-2">
-                            <div>
-                                <div className="text-sm font-bold text-gray-900 dark:text-white">Furnace Repair</div>
-                                <div className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Nov 05, 2023 • 10:30 AM</div>
-                            </div>
-                            <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300">Invoiced</span>
-                        </div>
-                        <div className="text-xs text-gray-500 dark:text-gray-400 mb-3 line-clamp-2">
-                            Emergency call. Pilot light issue. Cleaned sensor and restarted system.
-                        </div>
-                        <div className="flex items-center justify-between border-t border-gray-100 dark:border-gray-700 pt-3">
-                            <span className="text-sm font-semibold">$500.00</span>
-                            <button className="text-primary text-xs font-medium flex items-center hover:underline">
-                                Resend Invoice <span className="material-icons-round text-sm ml-1">send</span>
-                            </button>
-                        </div>
-                    </div>
+                
+                {/* Job history is currently mocked as API doesn't support fetching jobs per customer yet easily */}
+                <div className="text-center py-8 text-gray-400 text-sm">
+                    No job history available.
                 </div>
             </main>
         </div>

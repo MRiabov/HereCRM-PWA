@@ -1,9 +1,98 @@
-import React from 'react';
-import { useNavigate } from 'react-router-dom';
+
+import React, { useEffect, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { api } from '../services/api';
+
+
 
 const InvoiceScreen = () => {
     const navigate = useNavigate();
+    const { id } = useParams();
+    const [invoice, setInvoice] = useState(null);
+    const [invoicesList, setInvoicesList] = useState([]); // For list view
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
 
+    useEffect(() => {
+        const fetchData = async () => {
+            setLoading(true);
+            try {
+                if (id) {
+                    const data = await api.getInvoice(id);
+                    setInvoice(data);
+                } else {
+                     const data = await api.listInvoices();
+                     setInvoicesList(data);
+                }
+            } catch (err) {
+                console.error("Failed to fetch invoice data:", err);
+                setError(err.message);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchData();
+    }, [id]);
+
+    if (loading) {
+         return (
+             <div className="bg-background-light dark:bg-background-dark h-full flex items-center justify-center">
+                 <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+             </div>
+         );
+    }
+    
+    if (error) {
+        return (
+             <div className="bg-background-light dark:bg-background-dark h-full flex flex-col items-center justify-center p-6 text-center">
+                <p className="text-red-500 font-bold mb-2">Error loading invoice</p>
+                <p className="text-sm text-gray-500 mb-4">{error}</p>
+                <button onClick={() => navigate(-1)} className="px-4 py-2 bg-gray-200 dark:bg-gray-700 rounded-lg">Go Back</button>
+            </div>
+        );
+    }
+
+    // LIST VIEW (if no ID)
+    if (!id && invoicesList.length >= 0) {
+         return (
+            <div className="bg-background-light dark:bg-background-dark h-full flex flex-col">
+                <header className="pt-12 pb-4 px-6 flex items-center justify-between bg-surface-light/80 dark:bg-surface-dark/80 backdrop-blur-md sticky top-0 z-20 border-b border-gray-200 dark:border-gray-800">
+                    <div className="flex items-center gap-3">
+                         <button onClick={() => navigate(-1)} className="p-1 -ml-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                            <span className="material-symbols-outlined text-gray-600 dark:text-gray-300">arrow_back_ios_new</span>
+                        </button>
+                        <h1 className="text-lg font-bold text-gray-900 dark:text-white leading-tight">Invoices</h1>
+                    </div>
+                </header>
+                <main className="flex-1 px-4 py-6 overflow-y-auto no-scrollbar space-y-4">
+                     {invoicesList.length === 0 ? (
+                         <div className="text-center text-gray-500 mt-10">No invoices found.</div>
+                     ) : (
+                         invoicesList.map(inv => (
+                             <div key={inv.id} onClick={() => navigate(`/invoices/${inv.id}`)} className="bg-white dark:bg-surface-dark p-4 rounded-xl shadow-sm border border-gray-100 dark:border-gray-800 flex justify-between items-center cursor-pointer hover:shadow-md transition-shadow">
+                                 <div>
+                                     <p className="font-bold text-gray-900 dark:text-white">#{inv.invoice_number}</p>
+                                     <p className="text-xs text-gray-500 dark:text-gray-400">{new Date(inv.issued_at).toLocaleDateString()}</p>
+                                 </div>
+                                 <div className="text-right">
+                                     <p className="font-bold text-gray-900 dark:text-white">${inv.total_amount}</p>
+                                     <span className={`text-[10px] uppercase font-bold px-2 py-0.5 rounded ${inv.status === 'paid' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'}`}>
+                                         {inv.status}
+                                     </span>
+                                 </div>
+                             </div>
+                         ))
+                     )}
+                </main>
+            </div>
+         )
+    }
+
+    // DETAIL VIEW (if ID present and invoice loaded)
+    const { customer = {} } = invoice;
+    const items = invoice.items || [];
+    
     return (
         <div className="bg-background-light dark:bg-background-dark h-full flex flex-col">
             <header className="pt-12 pb-4 px-6 flex items-center justify-between bg-surface-light/80 dark:bg-surface-dark/80 backdrop-blur-md sticky top-0 z-20 border-b border-gray-200 dark:border-gray-800">
@@ -15,8 +104,8 @@ const InvoiceScreen = () => {
                         <span className="material-symbols-outlined text-gray-600 dark:text-gray-300">arrow_back_ios_new</span>
                     </button>
                     <div>
-                        <h1 className="text-lg font-bold text-gray-900 dark:text-white leading-tight">Invoice #INV-2024-001</h1>
-                        <p className="text-xs text-gray-500 dark:text-gray-400 font-medium">Draft • January 19, 2024</p>
+                        <h1 className="text-lg font-bold text-gray-900 dark:text-white leading-tight">Invoice #{invoice.invoice_number}</h1>
+                        <p className="text-xs text-gray-500 dark:text-gray-400 font-medium capitalize">{invoice.status} • {new Date(invoice.issued_at).toLocaleDateString()}</p>
                     </div>
                 </div>
                 <button className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors text-gray-600 dark:text-gray-300">
@@ -37,24 +126,24 @@ const InvoiceScreen = () => {
                         </div>
                         <div className="text-right">
                             <h3 className="text-2xl font-black text-[#0066FF]">INVOICE</h3>
-                            <p className="text-xs text-gray-400">#INV-2024-001</p>
+                            <p className="text-xs text-gray-400">#{invoice.invoice_number}</p>
                         </div>
                     </div>
 
                     <div className="grid grid-cols-2 gap-4 mb-8">
                         <div>
                             <p className="text-[10px] text-gray-400 uppercase font-bold mb-1">Bill To</p>
-                            <p className="text-sm font-bold text-gray-900">Bob Jones</p>
+                            <p className="text-sm font-bold text-gray-900">{customer.name || 'Unknown'}</p>
                             <p className="text-[11px] text-gray-500 leading-tight">
-                                500 W 23rd St<br />
-                                New York, NY 10011
+                                {[customer.street, customer.city, customer.zip].filter(Boolean).join(', ')} <br/>
+                                {customer.phone}
                             </p>
                         </div>
                         <div className="text-right">
                             <p className="text-[10px] text-gray-400 uppercase font-bold mb-1">Date Issued</p>
-                            <p className="text-sm font-medium text-gray-900">Jan 19, 2024</p>
+                            <p className="text-sm font-medium text-gray-900">{new Date(invoice.issued_at).toLocaleDateString()}</p>
                             <p className="text-[10px] text-gray-400 uppercase font-bold mt-2 mb-1">Due Date</p>
-                            <p className="text-sm font-medium text-gray-900">Jan 26, 2024</p>
+                            <p className="text-sm font-medium text-gray-900">{new Date(invoice.due_date).toLocaleDateString()}</p>
                         </div>
                     </div>
 
@@ -65,22 +154,15 @@ const InvoiceScreen = () => {
                             <div className="w-20 text-right">Total</div>
                         </div>
                         <div className="space-y-4">
-                            <div className="flex text-sm px-1">
-                                <div className="flex-1">
-                                    <p className="font-bold text-gray-900">Furnace Repair</p>
-                                    <p className="text-[11px] text-gray-500">Includes part replacement and diagnostic</p>
+                            {items.map((item, idx) => (
+                                <div key={idx} className="flex text-sm px-1">
+                                    <div className="flex-1">
+                                        <p className="font-bold text-gray-900">{item.description}</p>
+                                    </div>
+                                    <div className="w-12 text-center font-medium text-gray-900">{item.quantity}</div>
+                                    <div className="w-20 text-right font-bold text-gray-900">${item.amount}</div>
                                 </div>
-                                <div className="w-12 text-center font-medium text-gray-900">1</div>
-                                <div className="w-20 text-right font-bold text-gray-900">$280.00</div>
-                            </div>
-                            <div className="flex text-sm px-1">
-                                <div className="flex-1">
-                                    <p className="font-bold text-gray-900">Labor Charge</p>
-                                    <p className="text-[11px] text-gray-500">Fixed rate (1.5 hours)</p>
-                                </div>
-                                <div className="w-12 text-center font-medium text-gray-900">1</div>
-                                <div className="w-20 text-right font-bold text-gray-900">$120.00</div>
-                            </div>
+                            ))}
                         </div>
                     </div>
 
@@ -88,15 +170,12 @@ const InvoiceScreen = () => {
                         <div className="w-32 space-y-1">
                             <div className="flex justify-between text-xs text-gray-500">
                                 <span>Subtotal</span>
-                                <span>$400.00</span>
+                                <span>${invoice.total_amount}</span>{" "} {/* Simplified: assuming total includes tax logic handled elsewhere or baked in */}
                             </div>
-                            <div className="flex justify-between text-xs text-gray-500">
-                                <span>Tax (8.8%)</span>
-                                <span>$35.20</span>
-                            </div>
+                            {/* Tax logic depends on API data structure, simplified here */}
                             <div className="flex justify-between text-base font-black text-gray-900 pt-1">
                                 <span>Total</span>
-                                <span>$435.20</span>
+                                <span>${invoice.total_amount}</span>
                             </div>
                         </div>
                     </div>

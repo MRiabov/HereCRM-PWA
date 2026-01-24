@@ -1,31 +1,25 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 
+import Header from '../components/Header';
+
 const RoutePreviewScreen = () => {
   const navigate = useNavigate();
 
   return (
     <div className="flex-1 flex flex-col min-h-screen bg-background-light dark:bg-background-dark overflow-hidden">
       {/* Header */}
-      <header className="pt-12 pb-4 px-6 flex items-center justify-between bg-surface-light/90 dark:bg-surface-dark/90 backdrop-blur-md sticky top-0 z-30 border-b border-gray-100 dark:border-gray-800">
-        <div className="flex items-center gap-3">
-          <button 
-            onClick={() => navigate(-1)}
-            className="p-1 -ml-1 text-primary focus:outline-none"
-          >
-            <span className="material-symbols-outlined text-2xl">arrow_back_ios_new</span>
-          </button>
-          <div>
-            <h1 className="text-lg font-bold text-gray-900 dark:text-white leading-tight">Route Preview</h1>
-            <p className="text-xs text-gray-500 dark:text-gray-400 font-medium">Auto-optimized for Tuesday</p>
-          </div>
-        </div>
-        <div className="flex gap-2">
+      <Header 
+        title="Route Preview" 
+        subtitle="Auto-optimized for Tuesday" 
+        backButton={true}
+        className="bg-surface-light/90 dark:bg-surface-dark/90"
+        rightAction={
           <button className="p-2 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300">
             <span className="material-symbols-outlined text-xl">refresh</span>
           </button>
-        </div>
-      </header>
+        }
+      />
 
       {/* Map Section */}
       <div className="relative flex-1 min-h-[350px] bg-gray-200 dark:bg-slate-900 overflow-hidden">
