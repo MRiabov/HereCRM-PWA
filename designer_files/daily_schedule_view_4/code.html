@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>HereCRM - Unified Proximity Search</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,typography,container-queries"></script>
+<script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#0066FF",
+                        "primary-dark": "#0052CC",
+                        "background-light": "#F3F4F6",
+                        "background-dark": "#0B1120",
+                        "surface-light": "#FFFFFF",
+                        "surface-dark": "#1F2937",
+                    },
+                    fontFamily: {
+                        display: ["Inter", "sans-serif"],
+                        body: ["Inter", "sans-serif"],
+                    },
+                    borderRadius: {
+                        DEFAULT: "1rem",
+                        'xl': '1rem',
+                        '2xl': '1.5rem',
+                    },
+                    boxShadow: {
+                        'soft': '0 4px 20px -2px rgba(0, 0, 0, 0.05)',
+                        'glow': '0 0 15px rgba(0, 102, 255, 0.3)',
+                    }
+                },
+            },
+        };
+    </script>
+<style type="text/tailwindcss">
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .filled {
+            font-variation-settings: 'FILL' 1;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        body {
+            min-height: max(884px, 100dvh);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark font-body text-gray-800 dark:text-gray-100 min-h-screen flex justify-center selection:bg-primary selection:text-white antialiased">
+<div class="w-full max-w-md bg-background-light dark:bg-background-dark min-h-screen relative shadow-2xl overflow-hidden flex flex-col">
+<header class="pt-12 pb-4 px-4 bg-surface-light/95 dark:bg-surface-dark/95 backdrop-blur-md sticky top-0 z-30 border-b border-gray-200 dark:border-gray-800">
+<div class="flex items-center gap-3">
+<div class="flex-1 relative">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">search</span>
+<input class="w-full pl-10 pr-10 py-2.5 bg-gray-100 dark:bg-gray-800 border-none rounded-2xl text-sm focus:ring-2 focus:ring-primary text-gray-900 dark:text-white font-medium" type="text" value="Jobs near 42 Wallaby Way"/>
+<button class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400">
+<span class="material-symbols-outlined text-xl">cancel</span>
+</button>
+</div>
+<button class="w-10 h-10 flex items-center justify-center rounded-xl bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300">
+<span class="material-symbols-outlined">tune</span>
+</button>
+</div>
+</header>
+<main class="flex-1 overflow-y-auto no-scrollbar">
+<section class="w-full h-56 bg-blue-50 dark:bg-slate-800 relative overflow-hidden">
+<div class="absolute inset-0 opacity-20 dark:opacity-10">
+<svg height="100%" width="100%" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<pattern height="40" id="grid" patternUnits="userSpaceOnUse" width="40">
+<path d="M 40 0 L 0 0 0 40" fill="none" stroke="currentColor" stroke-width="1"></path>
+</pattern>
+</defs>
+<rect fill="url(#grid)" height="100%" width="100%"></rect>
+</svg>
+</div>
+<div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
+<div class="w-8 h-8 bg-primary/20 rounded-full flex items-center justify-center animate-pulse">
+<div class="w-3 h-3 bg-primary rounded-full border-2 border-white dark:border-surface-dark"></div>
+</div>
+</div>
+<div class="absolute top-12 right-24 text-primary">
+<span class="material-symbols-outlined filled text-3xl drop-shadow-md">location_on</span>
+</div>
+<div class="absolute bottom-12 left-16 text-primary">
+<span class="material-symbols-outlined filled text-3xl drop-shadow-md">location_on</span>
+</div>
+<div class="absolute top-20 left-1/3 text-orange-500">
+<span class="material-symbols-outlined filled text-3xl drop-shadow-md">person_pin_circle</span>
+</div>
+<div class="absolute bottom-4 right-4 flex flex-col gap-2">
+<button class="w-10 h-10 bg-white dark:bg-surface-dark rounded-xl shadow-lg flex items-center justify-center text-gray-600 dark:text-gray-300">
+<span class="material-symbols-outlined">my_location</span>
+</button>
+</div>
+</section>
+<div class="px-4 py-6 space-y-6">
+<div>
+<div class="flex items-center justify-between mb-3 px-1">
+<h2 class="text-sm font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Jobs Near You (3)</h2>
+<button class="text-xs font-semibold text-primary">View all</button>
+</div>
+<div class="space-y-3">
+<div class="bg-white dark:bg-surface-dark p-4 rounded-2xl shadow-soft border border-gray-100 dark:border-gray-800">
+<div class="flex justify-between items-start mb-2">
+<h3 class="font-bold text-gray-900 dark:text-white truncate pr-4">HVAC Repair: Master Bedroom</h3>
+<span class="text-xs font-medium text-gray-400 whitespace-nowrap">0.4 mi</span>
+</div>
+<div class="flex items-center gap-2 mb-3">
+<div class="w-5 h-5 rounded-full bg-blue-100 dark:bg-blue-900/40 flex items-center justify-center">
+<span class="material-symbols-outlined text-[14px] text-primary filled">person</span>
+</div>
+<span class="text-sm text-gray-600 dark:text-gray-300">Sherman Klump</span>
+</div>
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-sm text-gray-400">schedule</span>
+<span class="text-xs text-gray-500">Today, 2:00 PM</span>
+</div>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-sm text-gray-400">payments</span>
+<span class="text-xs text-gray-500">$240.00</span>
+</div>
+</div>
+</div>
+<div class="bg-white dark:bg-surface-dark p-4 rounded-2xl shadow-soft border border-gray-100 dark:border-gray-800">
+<div class="flex justify-between items-start mb-2">
+<h3 class="font-bold text-gray-900 dark:text-white truncate pr-4">Thermostat Installation</h3>
+<span class="text-xs font-medium text-gray-400 whitespace-nowrap">1.2 mi</span>
+</div>
+<div class="flex items-center gap-2 mb-3">
+<div class="w-5 h-5 rounded-full bg-blue-100 dark:bg-blue-900/40 flex items-center justify-center">
+<span class="material-symbols-outlined text-[14px] text-primary filled">person</span>
+</div>
+<span class="text-sm text-gray-600 dark:text-gray-300">Nemo Fisher</span>
+</div>
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-sm text-gray-400">schedule</span>
+<span class="text-xs text-gray-500">Tomorrow</span>
+</div>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-sm text-gray-400">payments</span>
+<span class="text-xs text-gray-500">$150.00</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div>
+<div class="flex items-center justify-between mb-3 px-1">
+<h2 class="text-sm font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Matching Customers (2)</h2>
+</div>
+<div class="grid grid-cols-1 gap-3">
+<div class="flex items-center gap-4 p-4 bg-white dark:bg-surface-dark rounded-2xl border border-gray-100 dark:border-gray-800 shadow-soft">
+<div class="w-12 h-12 rounded-full bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center text-orange-600 dark:text-orange-400 font-bold text-lg">
+                                PS
+                            </div>
+<div class="flex-1 min-w-0">
+<h4 class="font-bold text-gray-900 dark:text-white truncate">P. Sherman</h4>
+<p class="text-xs text-gray-500 dark:text-gray-400 truncate">42 Wallaby Way, Sydney</p>
+</div>
+<button class="w-10 h-10 rounded-full flex items-center justify-center text-primary bg-blue-50 dark:bg-blue-900/20">
+<span class="material-symbols-outlined">chat</span>
+</button>
+</div>
+<div class="flex items-center gap-4 p-4 bg-white dark:bg-surface-dark rounded-2xl border border-gray-100 dark:border-gray-800 shadow-soft">
+<div class="w-12 h-12 rounded-full bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center text-purple-600 dark:text-purple-400 font-bold text-lg">
+                                DG
+                            </div>
+<div class="flex-1 min-w-0">
+<h4 class="font-bold text-gray-900 dark:text-white truncate">Dory Gill</h4>
+<p class="text-xs text-gray-500 dark:text-gray-400 truncate">44 Wallaby Way, Sydney</p>
+</div>
+<button class="w-10 h-10 rounded-full flex items-center justify-center text-primary bg-blue-50 dark:bg-blue-900/20">
+<span class="material-symbols-outlined">chat</span>
+</button>
+</div>
+</div>
+</div>
+<div class="pb-24"></div>
+</div>
+</main>
+<nav class="absolute bottom-0 w-full bg-white dark:bg-surface-dark border-t border-gray-200 dark:border-gray-800 pb-8 pt-3 px-6 z-40">
+<div class="flex justify-between items-center">
+<button class="flex flex-col items-center gap-1 text-primary">
+<div class="bg-blue-50 dark:bg-blue-900/20 px-4 py-1 rounded-full flex flex-col items-center">
+<span class="material-symbols-outlined text-2xl filled">search</span>
+</div>
+<span class="text-[10px] font-bold">Search</span>
+</button>
+<button class="flex flex-col items-center gap-1 text-gray-400 hover:text-primary transition-colors group">
+<span class="material-symbols-outlined text-2xl group-hover:scale-110 transition-transform">calendar_today</span>
+<span class="text-[10px] font-medium">Schedule</span>
+</button>
+<button class="flex flex-col items-center gap-1 text-gray-400 hover:text-primary transition-colors group">
+<span class="material-symbols-outlined text-2xl group-hover:scale-110 transition-transform">receipt_long</span>
+<span class="text-[10px] font-medium">Invoices</span>
+</button>
+<button class="flex flex-col items-center gap-1 text-gray-400 hover:text-primary transition-colors group">
+<span class="material-symbols-outlined text-2xl group-hover:scale-110 transition-transform">settings</span>
+<span class="text-[10px] font-medium">Settings</span>
+</button>
+</div>
+</nav>
+<button class="absolute bottom-28 right-6 w-14 h-14 bg-primary rounded-full shadow-lg shadow-blue-500/40 flex items-center justify-center text-white z-20 hover:bg-primary-dark transition-colors transform active:scale-95">
+<span class="material-symbols-outlined text-3xl">add</span>
+</button>
+</div>
+<script>
+        // Simple dark mode toggle for demo via search bar cancel icon or double click
+        const cancelBtn = document.querySelector('header input + button');
+        const html = document.documentElement;
+        cancelBtn.addEventListener('click', () => {
+            html.classList.toggle('dark');
+        });
+    </script>
+
+</body></html>
