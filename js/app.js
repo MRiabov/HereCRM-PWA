@@ -462,7 +462,7 @@ const ClientProfileScreen = () => {
 const DashboardScreen = () => {
     const navigate = useNavigate();
     return (
-        <div className="bg-background-light dark:bg-background-dark min-h-screen pb-24 flex flex-col">
+        <div className="bg-background-light dark:bg-background-dark h-full flex flex-col">
             <header className="sticky top-0 z-50 bg-surface-light/90 dark:bg-surface-dark/90 backdrop-blur-md border-b border-gray-100 dark:border-gray-800 px-4 py-3 flex items-center justify-between shrink-0">
                 <div className="flex items-center gap-2">
                     <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center text-white font-bold">
