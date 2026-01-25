@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../services/api';
 import Header from '../components/Header';
-import UserMenu from '../components/UserMenu';
 
 const ScheduleScreen = () => {
     const navigate = useNavigate();
@@ -72,7 +71,6 @@ const ScheduleScreen = () => {
                 title="Schedule" 
                 subtitle="HereCRM" 
                 icon="calendar_today"
-                rightAction={<UserMenu />}
             />
 
             <section className="py-4 px-4 bg-background-light dark:bg-background-dark shrink-0">

@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../services/api';
 import Header from '../components/Header';
-import UserMenu from '../components/UserMenu';
 
 const PipelineScreen = () => {
     const navigate = useNavigate();
@@ -66,7 +65,6 @@ const PipelineScreen = () => {
                 title="Sales Pipeline" 
                 subtitle="Conversion Metrics" 
                 icon="filter_alt"
-                rightAction={<UserMenu />}
             />
 
             <main className="flex-1 overflow-y-auto pb-24">

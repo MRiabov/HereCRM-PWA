@@ -1,5 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
+import ProfileButton from './ProfileButton';
 
 const Header = ({ 
     title, 
@@ -8,6 +9,7 @@ const Header = ({
     avatar,
     backButton = false, 
     rightAction, 
+    showProfile = true,
     className = "",
     transparent = false
 }) => {
@@ -51,11 +53,10 @@ const Header = ({
                 </div>
             </div>
 
-            {rightAction && (
-                <div className="flex items-center gap-2">
-                    {rightAction}
-                </div>
-            )}
+            <div className="flex items-center gap-2">
+                {rightAction}
+                {showProfile && !backButton && <ProfileButton />}
+            </div>
         </header>
     );
 };

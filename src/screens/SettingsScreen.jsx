@@ -6,6 +6,11 @@ const SettingsScreen = () => {
     const navigate = useNavigate();
     const { openUserProfile } = useClerk();
 
+    const handleSignOut = async () => {
+        await signOut();
+        navigate('/sign-in');
+    };
+
     const sections = [
         {
             title: "Profile",
@@ -41,6 +46,15 @@ const SettingsScreen = () => {
                     color: "text-green-600",
                     bgColor: "bg-green-50 dark:bg-green-900/20",
                     onClick: () => alert("QuickBooks integration coming soon!")
+                },
+                {
+                    id: "billing",
+                    title: "Billing",
+                    subtitle: "Manage subscriptions and payments",
+                    icon: "payments",
+                    color: "text-emerald-600",
+                    bgColor: "bg-emerald-50 dark:bg-emerald-900/20",
+                    onClick: () => alert("Billing management coming soon!")
                 }
             ]
         },
@@ -116,6 +130,19 @@ const SettingsScreen = () => {
                             </div>
                         </div>
                     ))}
+
+                    <div className="pt-4 border-t border-gray-100 dark:border-gray-800">
+                        <button 
+                            onClick={handleSignOut}
+                            className="w-full flex items-center gap-4 p-4 rounded-2xl bg-red-50 dark:bg-red-900/10 text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/20 transition-all active:scale-[0.98]"
+                        >
+                            <div className="w-12 h-12 bg-white dark:bg-surface-dark rounded-xl flex items-center justify-center shadow-sm">
+                                <span className="material-icons-round">logout</span>
+                            </div>
+                            <div className="flex-1 text-left font-bold text-base">Sign Out</div>
+                            <span className="material-icons-round text-red-300 dark:text-red-800">chevron_right</span>
+                        </button>
+                    </div>
                 </div>
             </main>
         </div>
