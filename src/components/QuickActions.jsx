@@ -1,13 +1,25 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useUser } from '@clerk/clerk-react';
 import { useSettings } from '../context/SettingsContext';
 
 const QuickActions = () => {
     const [isOpen, setIsOpen] = useState(false);
     const navigate = useNavigate();
+    const location = useLocation();
     const { settings } = useSettings();
     const { user } = useUser();
+
+    const isChatScreen = location.pathname.startsWith('/chat');
+
+    useEffect(() => {
+        const handleToggle = () => {
+            console.log('[QuickActions] Toggle event received');
+            setIsOpen(prev => !prev);
+        };
+        window.addEventListener('toggle-quick-actions', handleToggle);
+        return () => window.removeEventListener('toggle-quick-actions', handleToggle);
+    }, []);
 
     const userRole = user?.publicMetadata?.role?.toUpperCase() || 'EMPLOYEE';
     const isAtLeastManager = userRole === 'OWNER' || userRole === 'MANAGER';
@@ -38,7 +50,7 @@ const QuickActions = () => {
     };
 
     return (
-        <div className="absolute bottom-4 right-2 z-[60] flex flex-col items-end">
+        <div className={`absolute z-[60] flex flex-col items-end ${isChatScreen ? 'bottom-20 right-4' : 'bottom-4 right-2'}`}>
             {/* Backdrop with blur */}
             {isOpen && (
                 <div 
@@ -68,17 +80,19 @@ const QuickActions = () => {
                 ))}
             </div>
 
-            {/* Main Toggle Button */}
-            <button
-                onClick={toggleMenu}
-                className={`w-14 h-14 rounded-full flex items-center justify-center shadow-2xl transition-all duration-500 cubic-bezier(0.34,1.56,0.64,1) active:scale-90 ${
-                    isOpen 
-                        ? 'bg-slate-800 dark:bg-slate-700 text-white rotate-[135deg] shadow-slate-900/30' 
-                        : 'bg-primary text-white shadow-primary/40 hover:shadow-primary/60 hover:scale-105'
-                }`}
-            >
-                <span className="material-icons-round text-3xl font-bold">add</span>
-            </button>
+            {/* Main Toggle Button - Hidden on Chat Screen as it's in the footer */}
+            {!isChatScreen && (
+                <button
+                    onClick={toggleMenu}
+                    className={`w-14 h-14 rounded-full flex items-center justify-center shadow-2xl transition-all duration-500 cubic-bezier(0.34,1.56,0.64,1) active:scale-90 ${
+                        isOpen 
+                            ? 'bg-slate-800 dark:bg-slate-700 text-white rotate-[135deg] shadow-slate-900/30' 
+                            : 'bg-primary text-white shadow-primary/40 hover:shadow-primary/60 hover:scale-105'
+                    }`}
+                >
+                    <span className="material-icons-round text-3xl font-bold">add</span>
+                </button>
+            )}
         </div>
     );
 };

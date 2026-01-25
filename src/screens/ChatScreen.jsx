@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { api } from '../services/api';
 import Header from '../components/Header';
-import ChatJobCard from '../components/ChatJobCard';
+import ChatToolCard from '../components/ChatToolCard';
 
 const ChatScreen = () => {
     const navigate = useNavigate();
@@ -44,15 +44,22 @@ const ChatScreen = () => {
                     setLoading(false);
                 }
              } else {
-                 // Mock AI Chat Initial Message (client-side only for now)
-                 setChatHistory([
-                    {
-                        type: 'received',
-                        text: "Good morning! Ready to manage your day. Just text me the details when you finish a job or need to schedule one.",
-                        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-                        status: 'sent'
-                    }
-                ]);
+                  // Mock AI Chat Initial Message for verification of all cards
+                  const mockMessages = [
+                    { type: 'received', text: "Welcome to HereCRM! Here are examples of all our tool cards:", time: '10:00 AM', status: 'sent' },
+                    { type: 'received', isCard: true, tool: 'AddJobTool', cardData: { customerName: "Bob", service: "Fix faucet", location: "42 Wallaby Way", total: 80 }, time: '10:01 AM', status: 'sent' },
+                    { type: 'received', isCard: true, tool: 'AccessRestricted', cardData: { role: "Owner", message: "Only the owner can view tax settings." }, time: '10:02 AM', status: 'sent' },
+                    { type: 'received', isCard: true, tool: 'AutorouteTool', cardData: { miles: 35, timeSaved: "1.2", jobsCount: 5 }, time: '10:03 AM', status: 'sent' },
+                    { type: 'received', isCard: true, tool: 'FinishJobTool', cardData: { completedJobId: "105", nextJobTitle: "Garden Cleaning", nextJobTime: "3:00 PM", nextJobAddress: "78 Oak Lane" }, time: '10:04 AM', status: 'sent' },
+                    { type: 'received', isCard: true, tool: 'ProfitabilityTool', cardData: { jobId: "600", jobTitle: "Deck Repair", revenue: 1200, expenses: 400, laborCost: 300, netProfit: 500 }, time: '10:05 AM', status: 'sent' },
+                    { type: 'received', isCard: true, tool: 'CreateQuoteTool', cardData: { quoteId: "Q-9900", customerName: "Alice Smith", total: 250, itemsSummary: "Window Cleaning + Power Wash" }, time: '10:06 AM', status: 'sent' },
+                    { type: 'received', isCard: true, tool: 'CheckETATool', cardData: { technicianName: "Sam", etaMinutes: 8, arrivalAt: "2:15 PM" }, time: '10:07 AM', status: 'sent' },
+                    { type: 'received', isCard: true, tool: 'UndoTool', cardData: { jobId: "222", jobInfo: "Mowing - Mrs. Green", action: "restored" }, time: '10:08 AM', status: 'sent' },
+                    { type: 'received', isCard: true, tool: 'HelpTool', cardData: { originalPrompt: "Add client", failureReason: "requires a phone number.", fixSuggestion: "\"Add client [Name] [Phone]\"" }, time: '10:09 AM', status: 'sent' },
+                    { type: 'received', isCard: true, tool: 'RequestUpgradeTool', cardData: { featureName: "Employee Analytics", price: 15 }, time: '10:10 AM', status: 'sent' },
+                    { type: 'received', isCard: true, tool: 'ExportQueryTool', cardData: { fileName: "wrong_data.csv", errorCount: 3, errorMessage: "Missing Header", errorRow: 1 }, time: '10:11 AM', status: 'sent' }
+                  ];
+                  setChatHistory(mockMessages);
              }
         };
         loadChat();
@@ -67,11 +74,12 @@ const ChatScreen = () => {
             // Check if content looks like JSON
             if (typeof content === 'string' && (content.trim().startsWith('{') || content.trim().startsWith('['))) {
                 const parsed = JSON.parse(content);
-                // Detect specific card types or generic 'card' type
-                if (parsed.type === 'job_draft' || parsed.type === 'card' || parsed.isCard) {
+                // Detect tool calls or generic 'card' type
+                if (parsed.tool || parsed.type === 'job_draft' || parsed.type === 'card' || parsed.isCard) {
                     return {
-                        text: parsed.text || parsed.message || "Here are the details.",
+                        text: parsed.text || parsed.message || (parsed.tool ? "" : "Here are the details."),
                         isCard: true,
+                        tool: parsed.tool || 'AddJobTool', // Default for legacy/v1 drafts
                         cardData: parsed.data || parsed
                     };
                 }
@@ -118,6 +126,7 @@ const ChatScreen = () => {
                             time: new Date(response.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
                             status: 'sent',
                             isCard: parsed.isCard,
+                            tool: parsed.tool,
                             cardData: parsed.cardData
                          };
                     }
@@ -153,7 +162,7 @@ const ChatScreen = () => {
                         newHistory[index] = { ...newHistory[index], status: 'sent' };
                     }
                     
-                    const parsed = parseResponse(response.content);
+                    const parsed = parseResponse(response.reply || response.content);
                     
                     return [
                         ...newHistory,
@@ -163,6 +172,7 @@ const ChatScreen = () => {
                             time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
                             status: 'sent',
                             isCard: parsed.isCard,
+                            tool: parsed.tool,
                             cardData: parsed.cardData
                         }
                     ];
@@ -193,6 +203,26 @@ const ChatScreen = () => {
         }
     };
 
+    const fileInputRef = useRef(null);
+    const handleAttach = () => {
+        fileInputRef.current?.click();
+    };
+
+    const handleFileChange = (e) => {
+        const file = e.target.files?.[0];
+        if (file) {
+            console.log("Selected file:", file.name);
+            // In a real app, you'd upload this file or add it to the chat
+            // For now, we'll just show a local notification
+            const optimisticMsg = {
+                type: 'sent',
+                text: `📎 Attached: ${file.name}`,
+                time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                status: 'sent'
+            };
+            setChatHistory(prev => [...prev, optimisticMsg]);
+        }
+    };
 
     const headerTitle = customer ? customer.name : "HereCRM AI";
     const statusText = customer ? "Customer" : "Online";
@@ -257,7 +287,7 @@ const ChatScreen = () => {
                                             <p className="text-[15px] text-slate-700 dark:text-slate-200">{msg.text}</p>
                                         </div>
                                     )}
-                                    <ChatJobCard data={msg.cardData} />
+                                    <ChatToolCard tool={msg.tool} data={msg.cardData} />
                                 </>
                             ) : (
                                 <div className={`${msg.type === 'sent' ? 'bg-primary text-white rounded-br-sm' : 'bg-white dark:bg-surface-dark text-slate-700 dark:text-slate-200 border border-slate-100 dark:border-slate-700/50 rounded-bl-sm'} p-3.5 rounded-2xl shadow-sm ${msg.status === 'sending' ? 'opacity-70' : ''}`}>
@@ -298,9 +328,18 @@ const ChatScreen = () => {
                         </button>
                     ))}
                 </div>
-                <div className="flex items-end gap-3">
-                    <button className="p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors">
-                        <span className="material-icons-round text-2xl">add_circle_outline</span>
+                <div className="flex items-center gap-3">
+                    <input 
+                        type="file" 
+                        ref={fileInputRef} 
+                        onChange={handleFileChange} 
+                        className="hidden" 
+                    />
+                    <button 
+                        onClick={handleAttach}
+                        className="p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors shrink-0"
+                    >
+                        <span className="material-icons-round text-2xl">attach_file</span>
                     </button>
                     <div className="flex-1 bg-slate-100 dark:bg-slate-800 rounded-[20px] px-4 py-2.5 flex items-center gap-2 focus-within:ring-2 focus-within:ring-primary/20 transition-all">
                         <input 
@@ -313,9 +352,22 @@ const ChatScreen = () => {
                             disabled={loading}
                         />
                     </div>
-                    <button onClick={handleSend} disabled={loading} className="p-2.5 rounded-full bg-primary hover:bg-green-600 text-white shadow-md hover:shadow-lg transition-all active:scale-95 disabled:opacity-50 disabled:scale-100">
-                        <span className="material-icons-round text-xl flex items-center justify-center">{message.length > 0 ? 'send' : 'mic'}</span>
-                    </button>
+                    {message.trim().length > 0 ? (
+                        <button onClick={handleSend} disabled={loading} className="p-2.5 rounded-full bg-primary hover:bg-green-600 text-white shadow-md hover:shadow-lg transition-all active:scale-95 disabled:opacity-50 disabled:scale-100 animate-in fade-in zoom-in duration-200 shrink-0">
+                            <span className="material-icons-round text-xl flex items-center justify-center">send</span>
+                        </button>
+                    ) : (
+                        <button 
+                            type="button"
+                            onClick={() => {
+                                console.log('[ChatScreen] Dispatching toggle-quick-actions');
+                                window.dispatchEvent(new CustomEvent('toggle-quick-actions'));
+                            }}
+                            className="w-11 h-11 shrink-0 rounded-full bg-primary text-white shadow-md hover:shadow-lg transition-all active:scale-95 flex items-center justify-center p-0 overflow-hidden"
+                        >
+                            <span className="material-icons-round text-2xl leading-none flex items-center justify-center">add</span>
+                        </button>
+                    )}
                 </div>
             </footer>
         </div>

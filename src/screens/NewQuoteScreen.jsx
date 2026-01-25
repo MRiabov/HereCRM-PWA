@@ -145,6 +145,7 @@ const NewQuoteScreen = () => {
                                     name="firstName"
                                     value={formData.firstName}
                                     onChange={handleInputChange}
+                                    autoComplete="off"
                                     className={`w-full px-4 py-3.5 rounded-xl border ${errors.firstName ? 'border-red-500 ring-1 ring-red-500' : 'border-input-border dark:border-gray-700'} bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-gray-900 dark:text-white`} 
                                     placeholder={errors.firstName || "First name"} 
                                     type="text"
@@ -153,6 +154,7 @@ const NewQuoteScreen = () => {
                                     name="lastName"
                                     value={formData.lastName}
                                     onChange={handleInputChange}
+                                    autoComplete="off"
                                     className={`w-full px-4 py-3.5 rounded-xl border ${errors.lastName ? 'border-red-500 ring-1 ring-red-500' : 'border-input-border dark:border-gray-700'} bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-gray-900 dark:text-white`} 
                                     placeholder={errors.lastName || "Last name"} 
                                     type="text"
@@ -169,6 +171,7 @@ const NewQuoteScreen = () => {
                                     name="propertyAddress"
                                     value={formData.propertyAddress}
                                     onChange={handleInputChange}
+                                    autoComplete="off"
                                     className={`w-full px-4 py-3.5 rounded-xl border ${errors.propertyAddress ? 'border-red-500 ring-1 ring-red-500' : 'border-input-border dark:border-gray-700'} bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-gray-900 dark:text-white`} 
                                     placeholder={errors.propertyAddress || "Property address"} 
                                     type="text"

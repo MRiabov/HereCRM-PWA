@@ -48,6 +48,7 @@ const NewCustomerScreen = () => {
                                 name="firstName"
                                 value={formData.firstName}
                                 onChange={handleInputChange}
+                                autoComplete="off"
                                 className="w-full px-4 py-3.5 bg-white dark:bg-surface-dark border border-gray-200 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white placeholder:text-gray-400 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all duration-200" 
                                 id="first_name" 
                                 placeholder="e.g. John" 
@@ -60,6 +61,7 @@ const NewCustomerScreen = () => {
                                 name="lastName"
                                 value={formData.lastName}
                                 onChange={handleInputChange}
+                                autoComplete="off"
                                 className="w-full px-4 py-3.5 bg-white dark:bg-surface-dark border border-gray-200 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white placeholder:text-gray-400 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all duration-200" 
                                 id="last_name" 
                                 placeholder="e.g. Doe" 
@@ -142,6 +144,7 @@ const NewCustomerScreen = () => {
                                 name="address"
                                 value={formData.address}
                                 onChange={handleInputChange}
+                                autoComplete="off"
                                 className="w-full px-4 py-3.5 pl-11 bg-white dark:bg-surface-dark border border-gray-200 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white placeholder:text-gray-400 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all duration-200 resize-none" 
                                 id="address" 
                                 placeholder="Street, City, State, Zip" 
