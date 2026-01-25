@@ -1,8 +1,12 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 import Header from '../components/Header';
 
 const TeamDispatch = () => {
+  const navigate = useNavigate();
+  const [selectedSegment, setSelectedSegment] = useState(null);
+
   return (
     <div className="flex flex-col h-full">
       <Header 
@@ -10,9 +14,17 @@ const TeamDispatch = () => {
         subtitle="8 Technicians Active" 
         icon="group"
         rightAction={
-            <button className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors text-gray-600 dark:text-gray-300">
-              <span className="material-symbols-outlined">tune</span>
-            </button>
+            <div className="flex items-center gap-1">
+                <button 
+                  onClick={() => navigate('/dispatch/map')}
+                  className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors text-gray-600 dark:text-gray-300"
+                >
+                  <span className="material-symbols-outlined">map</span>
+                </button>
+                <button className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors text-gray-600 dark:text-gray-300">
+                  <span className="material-symbols-outlined">tune</span>
+                </button>
+            </div>
         }
       />
 
@@ -43,13 +55,60 @@ const TeamDispatch = () => {
                   <p className="text-[11px] text-status-job font-bold uppercase tracking-wider">On Job · AC Repair</p>
                 </div>
               </div>
-              <button className="text-gray-400"><span className="material-symbols-outlined text-xl">more_vert</span></button>
+                <div className="flex gap-1">
+                  <button 
+                    onClick={() => navigate('/schedule')}
+                    className="p-1.5 rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
+                  >
+                    <span className="material-symbols-outlined text-lg">calendar_month</span>
+                  </button>
+                  <button 
+                    onClick={() => navigate('/route-preview')}
+                    className="p-1.5 rounded-lg bg-primary/10 text-primary hover:bg-primary/20 transition-colors"
+                  >
+                    <span className="material-symbols-outlined text-lg">map</span>
+                  </button>
+                </div>
             </div>
             <div className="relative h-1.5 w-full bg-gray-100 dark:bg-gray-800 rounded-full flex overflow-hidden">
-              <div className="h-full bg-status-job w-[20%]"></div>
-              <div className="h-full bg-status-travel w-[10%] border-l border-white/20"></div>
-              <div className="h-full bg-status-job w-[40%] border-l border-white/20"></div>
-              <div className="h-full bg-gray-300 dark:bg-gray-600 w-[30%] border-l border-white/20"></div>
+              <div 
+                onClick={() => setSelectedSegment({
+                  type: 'job',
+                  client: 'Margaret Ann',
+                  address: '123 Oak Street, Brooklyn, NY 11201',
+                  jobType: 'AC Repair',
+                  time: '8:00 AM - 9:30 AM'
+                })}
+                className="h-full bg-status-job w-[20%] cursor-pointer hover:opacity-80 transition-opacity"
+              ></div>
+              <div 
+                onClick={() => setSelectedSegment({
+                  type: 'travel',
+                  distance: '3.2 miles',
+                  duration: '12 minutes',
+                  from: '123 Oak Street',
+                  to: '456 Maple Avenue'
+                })}
+                className="h-full bg-status-travel w-[10%] border-l border-white/20 cursor-pointer hover:opacity-80 transition-opacity"
+              ></div>
+              <div 
+                onClick={() => setSelectedSegment({
+                  type: 'job',
+                  client: 'Robert Johnson',
+                  address: '456 Maple Avenue, Brooklyn, NY 11215',
+                  jobType: 'AC Maintenance',
+                  time: '9:45 AM - 1:15 PM'
+                })}
+                className="h-full bg-status-job w-[40%] border-l border-white/20 cursor-pointer hover:opacity-80 transition-opacity"
+              ></div>
+              <div 
+                onClick={() => setSelectedSegment({
+                  type: 'waiting',
+                  duration: '2 hours 30 minutes',
+                  reason: 'Scheduled break and lunch'
+                })}
+                className="h-full bg-gray-300 dark:bg-gray-600 w-[30%] border-l border-white/20 cursor-pointer hover:opacity-80 transition-opacity"
+              ></div>
             </div>
             <div className="flex justify-between mt-2 px-0.5">
               <span className="text-[9px] text-gray-400 font-medium">8 AM</span>
@@ -71,7 +130,20 @@ const TeamDispatch = () => {
                   <p className="text-[11px] text-status-travel font-bold uppercase tracking-wider">Traveling · 12 min ETA</p>
                 </div>
               </div>
-              <button className="text-gray-400"><span className="material-symbols-outlined text-xl">more_vert</span></button>
+                <div className="flex gap-1">
+                  <button 
+                    onClick={() => navigate('/schedule')}
+                    className="p-1.5 rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
+                  >
+                    <span className="material-symbols-outlined text-lg">calendar_month</span>
+                  </button>
+                  <button 
+                    onClick={() => navigate('/route-preview')}
+                    className="p-1.5 rounded-lg bg-primary/10 text-primary hover:bg-primary/20 transition-colors"
+                  >
+                    <span className="material-symbols-outlined text-lg">map</span>
+                  </button>
+                </div>
             </div>
             <div className="relative h-1.5 w-full bg-gray-100 dark:bg-gray-800 rounded-full flex overflow-hidden">
               <div className="h-full bg-status-job w-[30%]"></div>
@@ -98,7 +170,20 @@ const TeamDispatch = () => {
                   <p className="text-[11px] text-status-idle font-bold uppercase tracking-wider">Idle · Finished last job 2h ago</p>
                 </div>
               </div>
-              <button className="text-gray-400"><span className="material-symbols-outlined text-xl">more_vert</span></button>
+                <div className="flex gap-1">
+                  <button 
+                    onClick={() => navigate('/schedule')}
+                    className="p-1.5 rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
+                  >
+                    <span className="material-symbols-outlined text-lg">calendar_month</span>
+                  </button>
+                  <button 
+                    onClick={() => navigate('/route-preview')}
+                    className="p-1.5 rounded-lg bg-primary/10 text-primary hover:bg-primary/20 transition-colors"
+                  >
+                    <span className="material-symbols-outlined text-lg">map</span>
+                  </button>
+                </div>
             </div>
             <div className="relative h-1.5 w-full bg-gray-100 dark:bg-gray-800 rounded-full flex overflow-hidden">
               <div className="h-full bg-status-job w-[15%]"></div>
@@ -112,59 +197,188 @@ const TeamDispatch = () => {
               <span className="text-[9px] text-gray-400 font-medium">4 PM</span>
             </div>
           </div>
+
+          {/* Unassigned Jobs */}
+          <div className="bg-surface-light dark:bg-surface-dark rounded-2xl shadow-soft border border-gray-100 dark:border-gray-800 flex flex-col">
+            <div className="px-5 py-3 border-b border-gray-100 dark:border-gray-800 flex items-center justify-between bg-surface-light dark:bg-surface-dark rounded-t-2xl">
+              <div className="flex items-center gap-2">
+                <h2 className="font-bold text-sm text-gray-900 dark:text-white uppercase tracking-tight">Unassigned Jobs</h2>
+                <span className="bg-red-500 text-white text-[10px] px-1.5 py-0.5 rounded-full font-black">3</span>
+              </div>
+              <button 
+                onClick={() => navigate('/jobs/new')}
+                className="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center hover:bg-primary/20 transition-colors"
+              >
+                <span className="material-symbols-outlined text-xl">add</span>
+              </button>
+            </div>
+            <div className="overflow-x-auto no-scrollbar flex gap-3 p-4">
+              <div className="min-w-[160px] bg-gray-50 dark:bg-gray-800/50 p-3 rounded-xl border border-dashed border-gray-300 dark:border-gray-700 flex flex-col gap-2 relative group cursor-grab active:cursor-grabbing">
+                <div className="flex justify-between items-start">
+                  <span className="text-[10px] font-bold text-primary uppercase">Plumbing</span>
+                  <span className="text-[9px] text-gray-400">1.5h</span>
+                </div>
+                <p className="text-xs font-bold text-gray-800 dark:text-white line-clamp-1">Broken Pipe - Suite 204</p>
+                <div className="flex items-center gap-1">
+                  <span className="material-symbols-outlined text-[12px] text-gray-400">location_on</span>
+                  <span className="text-[10px] text-gray-500 truncate">Brooklyn</span>
+                </div>
+              </div>
+
+              <div className="min-w-[160px] bg-gray-50 dark:bg-gray-800/50 p-3 rounded-xl border border-dashed border-gray-300 dark:border-gray-700 flex flex-col gap-2 cursor-grab">
+                <div className="flex justify-between items-start">
+                  <span className="text-[10px] font-bold text-orange-500 uppercase">Emergency</span>
+                  <span className="text-[9px] text-gray-400">45m</span>
+                </div>
+                <p className="text-xs font-bold text-gray-800 dark:text-white line-clamp-1">Gas Leak Check</p>
+                <div className="flex items-center gap-1">
+                  <span className="material-symbols-outlined text-[12px] text-gray-400">location_on</span>
+                  <span className="text-[10px] text-gray-500 truncate">Manhattan</span>
+                </div>
+              </div>
+
+              <div className="min-w-[160px] bg-gray-50 dark:bg-gray-800/50 p-3 rounded-xl border border-dashed border-gray-300 dark:border-gray-700 flex flex-col gap-2 cursor-grab">
+                <div className="flex justify-between items-start">
+                  <span className="text-[10px] font-bold text-primary uppercase">HVAC</span>
+                  <span className="text-[9px] text-gray-400">2h</span>
+                </div>
+                <p className="text-xs font-bold text-gray-800 dark:text-white line-clamp-1">Filter Change x12</p>
+                <div className="flex items-center gap-1">
+                  <span className="material-symbols-outlined text-[12px] text-gray-400">location_on</span>
+                  <span className="text-[10px] text-gray-500 truncate">Queens</span>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </main>
 
-      <section className="absolute bottom-20 w-full z-20">
-        <div className="mx-4 bg-surface-light dark:bg-surface-dark rounded-t-2xl shadow-2xl border-t border-x border-gray-200 dark:border-gray-800 flex flex-col max-h-[220px]">
-          <div className="px-5 py-3 border-b border-gray-100 dark:border-gray-800 flex items-center justify-between sticky top-0 bg-surface-light dark:bg-surface-dark rounded-t-2xl">
-            <div className="flex items-center gap-2">
-              <h2 className="font-bold text-sm text-gray-900 dark:text-white uppercase tracking-tight">Unassigned Jobs</h2>
-              <span className="bg-red-500 text-white text-[10px] px-1.5 py-0.5 rounded-full font-black">3</span>
-            </div>
-            <button className="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center">
-              <span className="material-symbols-outlined text-xl">add</span>
-            </button>
-          </div>
-          <div className="overflow-x-auto no-scrollbar flex gap-3 p-4">
-            <div className="min-w-[160px] bg-gray-50 dark:bg-gray-800/50 p-3 rounded-xl border border-dashed border-gray-300 dark:border-gray-700 flex flex-col gap-2 relative group cursor-grab active:cursor-grabbing">
-              <div className="flex justify-between items-start">
-                <span className="text-[10px] font-bold text-primary uppercase">Plumbing</span>
-                <span className="text-[9px] text-gray-400">1.5h</span>
-              </div>
-              <p className="text-xs font-bold text-gray-800 dark:text-white line-clamp-1">Broken Pipe - Suite 204</p>
-              <div className="flex items-center gap-1">
-                <span className="material-symbols-outlined text-[12px] text-gray-400">location_on</span>
-                <span className="text-[10px] text-gray-500 truncate">Brooklyn</span>
-              </div>
-            </div>
-
-            <div className="min-w-[160px] bg-gray-50 dark:bg-gray-800/50 p-3 rounded-xl border border-dashed border-gray-300 dark:border-gray-700 flex flex-col gap-2 cursor-grab">
-              <div className="flex justify-between items-start">
-                <span className="text-[10px] font-bold text-orange-500 uppercase">Emergency</span>
-                <span className="text-[9px] text-gray-400">45m</span>
-              </div>
-              <p className="text-xs font-bold text-gray-800 dark:text-white line-clamp-1">Gas Leak Check</p>
-              <div className="flex items-center gap-1">
-                <span className="material-symbols-outlined text-[12px] text-gray-400">location_on</span>
-                <span className="text-[10px] text-gray-500 truncate">Manhattan</span>
-              </div>
-            </div>
-
-            <div className="min-w-[160px] bg-gray-50 dark:bg-gray-800/50 p-3 rounded-xl border border-dashed border-gray-300 dark:border-gray-700 flex flex-col gap-2 cursor-grab">
-              <div className="flex justify-between items-start">
-                <span className="text-[10px] font-bold text-primary uppercase">HVAC</span>
-                <span className="text-[9px] text-gray-400">2h</span>
-              </div>
-              <p className="text-xs font-bold text-gray-800 dark:text-white line-clamp-1">Filter Change x12</p>
-              <div className="flex items-center gap-1">
-                <span className="material-symbols-outlined text-[12px] text-gray-400">location_on</span>
-                <span className="text-[10px] text-gray-500 truncate">Queens</span>
-              </div>
-            </div>
+      {/* Modal for segment details */}
+      {selectedSegment && (
+        <div 
+          className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4"
+          onClick={() => setSelectedSegment(null)}
+        >
+          <div 
+            className="bg-surface-light dark:bg-surface-dark rounded-2xl shadow-2xl max-w-sm w-full p-6"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {selectedSegment.type === 'job' && (
+              <>
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-lg font-bold text-gray-900 dark:text-white">Job Details</h3>
+                  <button 
+                    onClick={() => setSelectedSegment(null)}
+                    className="p-1 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+                  >
+                    <span className="material-symbols-outlined text-gray-500">close</span>
+                  </button>
+                </div>
+                
+                <div className="space-y-4">
+                  <div>
+                    <p className="text-xs text-gray-500 dark:text-gray-400 uppercase font-semibold mb-1">Client</p>
+                    <p className="text-base font-bold text-gray-900 dark:text-white">{selectedSegment.client}</p>
+                  </div>
+                  
+                  <div>
+                    <p className="text-xs text-gray-500 dark:text-gray-400 uppercase font-semibold mb-1">Job Type</p>
+                    <p className="text-sm text-gray-700 dark:text-gray-300">{selectedSegment.jobType}</p>
+                  </div>
+                  
+                  <div>
+                    <p className="text-xs text-gray-500 dark:text-gray-400 uppercase font-semibold mb-1">Address</p>
+                    <p className="text-sm text-gray-700 dark:text-gray-300">{selectedSegment.address}</p>
+                  </div>
+                  
+                  <div>
+                    <p className="text-xs text-gray-500 dark:text-gray-400 uppercase font-semibold mb-1">Time</p>
+                    <p className="text-sm text-gray-700 dark:text-gray-300">{selectedSegment.time}</p>
+                  </div>
+                  
+                  <button 
+                    onClick={() => {
+                      setSelectedSegment(null);
+                      navigate('/jobs/new');
+                    }}
+                    className="w-full bg-status-job hover:bg-status-job/90 text-white font-bold py-3 px-4 rounded-xl transition-colors flex items-center justify-center gap-2"
+                  >
+                    <span className="material-symbols-outlined">visibility</span>
+                    View Job
+                  </button>
+                </div>
+              </>
+            )}
+            
+            {selectedSegment.type === 'travel' && (
+              <>
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-lg font-bold text-gray-900 dark:text-white">Travel Details</h3>
+                  <button 
+                    onClick={() => setSelectedSegment(null)}
+                    className="p-1 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+                  >
+                    <span className="material-symbols-outlined text-gray-500">close</span>
+                  </button>
+                </div>
+                
+                <div className="space-y-4">
+                  <div className="flex items-center gap-3 p-4 bg-status-travel/10 rounded-xl">
+                    <span className="material-symbols-outlined text-3xl text-status-travel">directions_car</span>
+                    <div>
+                      <p className="text-2xl font-bold text-gray-900 dark:text-white">{selectedSegment.duration}</p>
+                      <p className="text-sm text-gray-500 dark:text-gray-400">{selectedSegment.distance}</p>
+                    </div>
+                  </div>
+                  
+                  <div>
+                    <p className="text-xs text-gray-500 dark:text-gray-400 uppercase font-semibold mb-2">Route</p>
+                    <div className="space-y-2">
+                      <div className="flex items-start gap-2">
+                        <span className="material-symbols-outlined text-status-job text-sm mt-0.5">location_on</span>
+                        <p className="text-sm text-gray-700 dark:text-gray-300">{selectedSegment.from}</p>
+                      </div>
+                      <div className="flex items-start gap-2">
+                        <span className="material-symbols-outlined text-status-job text-sm mt-0.5">location_on</span>
+                        <p className="text-sm text-gray-700 dark:text-gray-300">{selectedSegment.to}</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </>
+            )}
+            
+            {selectedSegment.type === 'waiting' && (
+              <>
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-lg font-bold text-gray-900 dark:text-white">Waiting Time</h3>
+                  <button 
+                    onClick={() => setSelectedSegment(null)}
+                    className="p-1 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+                  >
+                    <span className="material-symbols-outlined text-gray-500">close</span>
+                  </button>
+                </div>
+                
+                <div className="space-y-4">
+                  <div className="flex items-center gap-3 p-4 bg-gray-100 dark:bg-gray-800 rounded-xl">
+                    <span className="material-symbols-outlined text-3xl text-gray-500">schedule</span>
+                    <div>
+                      <p className="text-2xl font-bold text-gray-900 dark:text-white">{selectedSegment.duration}</p>
+                      <p className="text-sm text-gray-500 dark:text-gray-400">Idle time</p>
+                    </div>
+                  </div>
+                  
+                  <div>
+                    <p className="text-xs text-gray-500 dark:text-gray-400 uppercase font-semibold mb-1">Reason</p>
+                    <p className="text-sm text-gray-700 dark:text-gray-300">{selectedSegment.reason}</p>
+                  </div>
+                </div>
+              </>
+            )}
           </div>
         </div>
-      </section>
+      )}
     </div>
   );
 };

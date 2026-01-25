@@ -93,14 +93,49 @@ const ClientProfileScreen = () => {
                         {[customer.street, customer.city].filter(Boolean).join(', ')}
                     </p>
                     <div className="flex items-center justify-center space-x-6 w-full">
-                        {['call', 'message', 'email', 'map'].map(icon => (
-                            <button key={icon} className="flex flex-col items-center group">
-                                <div className="w-12 h-12 rounded-full bg-blue-50 dark:bg-blue-900/30 text-primary flex items-center justify-center mb-1 group-active:scale-95 transition-transform">
-                                    <span className="material-icons-round text-xl">{icon}</span>
-                                </div>
-                                <span className="text-xs font-medium text-gray-500 dark:text-gray-400 capitalize">{icon}</span>
-                            </button>
-                        ))}
+                        <button 
+                            onClick={() => customer.phone ? window.open(`tel:${customer.phone}`, '_self') : alert("No phone number available")} 
+                            className="flex flex-col items-center group"
+                        >
+                            <div className="w-12 h-12 rounded-full bg-blue-50 dark:bg-blue-900/30 text-primary flex items-center justify-center mb-1 group-active:scale-95 transition-transform">
+                                <span className="material-icons-round text-xl">call</span>
+                            </div>
+                            <span className="text-xs font-medium text-gray-500 dark:text-gray-400 capitalize">call</span>
+                        </button>
+                        <button 
+                            onClick={() => navigate(`/chat/${id}`)} 
+                            className="flex flex-col items-center group"
+                        >
+                            <div className="w-12 h-12 rounded-full bg-blue-50 dark:bg-blue-900/30 text-primary flex items-center justify-center mb-1 group-active:scale-95 transition-transform">
+                                <span className="material-icons-round text-xl">message</span>
+                            </div>
+                            <span className="text-xs font-medium text-gray-500 dark:text-gray-400 capitalize">message</span>
+                        </button>
+                        <button 
+                            onClick={() => customer.email ? window.open(`mailto:${customer.email}`, '_self') : alert("No email available")} 
+                            className="flex flex-col items-center group"
+                        >
+                            <div className="w-12 h-12 rounded-full bg-blue-50 dark:bg-blue-900/30 text-primary flex items-center justify-center mb-1 group-active:scale-95 transition-transform">
+                                <span className="material-icons-round text-xl">email</span>
+                            </div>
+                            <span className="text-xs font-medium text-gray-500 dark:text-gray-400 capitalize">email</span>
+                        </button>
+                        <button 
+                            onClick={() => {
+                                const address = [customer.street, customer.city].filter(Boolean).join(', ');
+                                if (address) {
+                                    window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`, '_blank');
+                                } else {
+                                    alert("No address available");
+                                }
+                            }} 
+                            className="flex flex-col items-center group"
+                        >
+                            <div className="w-12 h-12 rounded-full bg-blue-50 dark:bg-blue-900/30 text-primary flex items-center justify-center mb-1 group-active:scale-95 transition-transform">
+                                <span className="material-icons-round text-xl">map</span>
+                            </div>
+                            <span className="text-xs font-medium text-gray-500 dark:text-gray-400 capitalize">map</span>
+                        </button>
                     </div>
                 </div>
                 <div className="grid grid-cols-2 gap-4 mb-6">
@@ -116,7 +151,7 @@ const ClientProfileScreen = () => {
                 
                 <div className="mb-4 flex items-center justify-between">
                     <h3 className="text-base font-semibold">Job History</h3>
-                    <button onClick={() => navigate('/chat')} className="text-xs font-medium text-primary bg-blue-50 dark:bg-blue-900/20 px-3 py-1.5 rounded-full hover:bg-blue-100 transition-colors">
+                    <button onClick={() => navigate(`/chat/${id}`)} className="text-xs font-medium text-primary bg-blue-50 dark:bg-blue-900/20 px-3 py-1.5 rounded-full hover:bg-blue-100 transition-colors">
                         + New Job
                     </button>
                 </div>

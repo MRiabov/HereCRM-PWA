@@ -1,0 +1,168 @@
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+
+const NewCustomerScreen = () => {
+    const navigate = useNavigate();
+    const [formData, setFormData] = useState({
+        firstName: '',
+        lastName: '',
+        company: '',
+        mobilePhone: '',
+        homePhone: '',
+        email: '',
+        address: ''
+    });
+
+    const handleInputChange = (e) => {
+        const { name, value } = e.target;
+        setFormData(prev => ({ ...prev, [name]: value }));
+    };
+
+    const handleSubmit = () => {
+        console.log('Creating customer:', formData);
+        // TODO: Integrate with backend API
+        navigate(-1);
+    };
+
+    const handleCancel = () => {
+        navigate(-1);
+    };
+
+    return (
+        <div className="w-full h-full bg-background-light dark:bg-background-dark flex flex-col">
+            <header className="pt-12 pb-4 px-6 flex items-center justify-between bg-surface-light/80 dark:bg-surface-dark/80 backdrop-blur-md sticky top-0 z-20 border-b border-gray-100 dark:border-gray-800">
+                <button onClick={handleCancel} className="text-primary font-medium flex items-center gap-1 hover:opacity-70 transition-opacity">
+                    <span className="material-symbols-outlined text-xl">close</span>
+                    <span>Cancel</span>
+                </button>
+                <h1 className="text-lg font-bold text-gray-900 dark:text-white">New Customer</h1>
+                <div className="w-[70px]"></div>
+            </header>
+
+            <main className="flex-1 overflow-y-auto px-6 pt-6 pb-32">
+                <div className="space-y-6">
+                    <div className="grid grid-cols-2 gap-4">
+                        <div>
+                            <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5 ml-1" htmlFor="first_name">First Name</label>
+                            <input 
+                                name="firstName"
+                                value={formData.firstName}
+                                onChange={handleInputChange}
+                                className="w-full px-4 py-3.5 bg-white dark:bg-surface-dark border border-gray-200 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white placeholder:text-gray-400 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all duration-200" 
+                                id="first_name" 
+                                placeholder="e.g. John" 
+                                type="text"
+                            />
+                        </div>
+                        <div>
+                            <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5 ml-1" htmlFor="last_name">Last Name</label>
+                            <input 
+                                name="lastName"
+                                value={formData.lastName}
+                                onChange={handleInputChange}
+                                className="w-full px-4 py-3.5 bg-white dark:bg-surface-dark border border-gray-200 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white placeholder:text-gray-400 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all duration-200" 
+                                id="last_name" 
+                                placeholder="e.g. Doe" 
+                                type="text"
+                            />
+                        </div>
+                    </div>
+
+                    <div>
+                        <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5 ml-1" htmlFor="company">Company <span className="text-gray-400 font-normal">(Optional)</span></label>
+                        <div className="relative">
+                            <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">business</span>
+                            <input 
+                                name="company"
+                                value={formData.company}
+                                onChange={handleInputChange}
+                                className="w-full px-4 py-3.5 pl-11 bg-white dark:bg-surface-dark border border-gray-200 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white placeholder:text-gray-400 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all duration-200" 
+                                id="company" 
+                                placeholder="Company Name" 
+                                type="text"
+                            />
+                        </div>
+                    </div>
+
+                    <div className="space-y-4">
+                        <div>
+                            <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5 ml-1" htmlFor="mobile_phone">Mobile Phone</label>
+                            <div className="relative">
+                                <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">smartphone</span>
+                                <input 
+                                    name="mobilePhone"
+                                    value={formData.mobilePhone}
+                                    onChange={handleInputChange}
+                                    className="w-full px-4 py-3.5 pl-11 bg-white dark:bg-surface-dark border border-gray-200 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white placeholder:text-gray-400 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all duration-200" 
+                                    id="mobile_phone" 
+                                    placeholder="(555) 000-0000" 
+                                    type="tel"
+                                />
+                            </div>
+                        </div>
+
+                        <div>
+                            <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5 ml-1" htmlFor="home_phone">Home Phone</label>
+                            <div className="relative">
+                                <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">phone</span>
+                                <input 
+                                    name="homePhone"
+                                    value={formData.homePhone}
+                                    onChange={handleInputChange}
+                                    className="w-full px-4 py-3.5 pl-11 bg-white dark:bg-surface-dark border border-gray-200 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white placeholder:text-gray-400 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all duration-200" 
+                                    id="home_phone" 
+                                    placeholder="(555) 000-0000" 
+                                    type="tel"
+                                />
+                            </div>
+                        </div>
+
+                        <div>
+                            <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5 ml-1" htmlFor="email">Email Address</label>
+                            <div className="relative">
+                                <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">mail</span>
+                                <input 
+                                    name="email"
+                                    value={formData.email}
+                                    onChange={handleInputChange}
+                                    className="w-full px-4 py-3.5 pl-11 bg-white dark:bg-surface-dark border border-gray-200 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white placeholder:text-gray-400 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all duration-200" 
+                                    id="email" 
+                                    placeholder="john.doe@example.com" 
+                                    type="email"
+                                />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5 ml-1" htmlFor="address">Physical Address</label>
+                        <div className="relative">
+                            <span className="material-symbols-outlined absolute left-4 top-4 text-gray-400">location_on</span>
+                            <textarea 
+                                name="address"
+                                value={formData.address}
+                                onChange={handleInputChange}
+                                className="w-full px-4 py-3.5 pl-11 bg-white dark:bg-surface-dark border border-gray-200 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white placeholder:text-gray-400 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all duration-200 resize-none" 
+                                id="address" 
+                                placeholder="Street, City, State, Zip" 
+                                rows="3"
+                            ></textarea>
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+            <div className="absolute bottom-0 w-full bg-surface-light/90 dark:bg-surface-dark/90 backdrop-blur-lg border-t border-gray-100 dark:border-gray-800 p-6 pb-10">
+                <button 
+                    onClick={handleSubmit}
+                    className="w-full bg-primary hover:bg-primary-dark text-white font-bold py-4 px-6 rounded-2xl shadow-xl shadow-blue-500/25 flex items-center justify-center gap-2 transition-all active:scale-[0.98]"
+                >
+                    <span className="material-symbols-outlined">person_add</span>
+                    Save Customer
+                </button>
+            </div>
+        </div>
+    );
+};
+
+export default NewCustomerScreen;

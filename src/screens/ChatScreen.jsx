@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { api } from '../services/api';
 import Header from '../components/Header';
+import ChatJobCard from '../components/ChatJobCard';
 
 const ChatScreen = () => {
     const navigate = useNavigate();
@@ -29,7 +30,8 @@ const ChatScreen = () => {
                         type: msg.is_outbound ? 'sent' : 'received',
                         text: msg.content,
                         time: new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-                        isCard: false // Assuming API messages are just text for now
+                        isCard: false, // Assuming API messages are just text for now
+                        status: 'sent'
                     }));
                     
                     setChatHistory(formattedHistory);
@@ -37,28 +39,18 @@ const ChatScreen = () => {
                 } catch (err) {
                     console.error("Failed to load chat:", err);
                     // Fallback or error handling
-                    setChatHistory([{ type: 'received', text: "Error loading chat history.", time: 'Now' }]);
+                    setChatHistory([{ type: 'received', text: "Error loading chat history.", time: 'Now', status: 'error' }]);
                 } finally {
                     setLoading(false);
                 }
              } else {
-                 // Mock AI Chat
+                 // Mock AI Chat Initial Message (client-side only for now)
                  setChatHistory([
                     {
                         type: 'received',
                         text: "Good morning! Ready to manage your day. Just text me the details when you finish a job or need to schedule one.",
-                        time: "10:23 AM"
-                    },
-                    {
-                        type: 'sent',
-                        text: "Add job Fix faucet for Bob at 42 Wallaby Way $80",
-                        time: "10:24 AM"
-                    },
-                    {
-                        type: 'received',
-                        text: "Got it. I've extracted the details. Does this look right?",
-                        time: "10:24 AM",
-                        isCard: true
+                        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                        status: 'sent'
                     }
                 ]);
              }
@@ -70,48 +62,134 @@ const ChatScreen = () => {
         if(scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }, [chatHistory, loading, isThinking]);
 
+    const parseResponse = (content) => {
+        try {
+            // Check if content looks like JSON
+            if (typeof content === 'string' && (content.trim().startsWith('{') || content.trim().startsWith('['))) {
+                const parsed = JSON.parse(content);
+                // Detect specific card types or generic 'card' type
+                if (parsed.type === 'job_draft' || parsed.type === 'card' || parsed.isCard) {
+                    return {
+                        text: parsed.text || parsed.message || "Here are the details.",
+                        isCard: true,
+                        cardData: parsed.data || parsed
+                    };
+                }
+            }
+        } catch (e) {
+            // Not JSON or failed to parse, treat as plain text
+        }
+        return { text: content, isCard: false };
+    };
+
     const handleSend = async () => {
         if (!message.trim()) return;
         
         const text = message; // Capture for use
         setMessage("");
 
-        // UI update immediately
-        setChatHistory(prev => [...prev, {
+        // optimistically add message
+        const optimisticMsg = {
             type: 'sent',
             text: text,
-            time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-        }]);
+            time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            status: 'sending'
+        };
+
+        setChatHistory(prev => [...prev, optimisticMsg]);
 
         if (id) {
-            // Send to Real API
+            // Send to Real Customer Chat API
             try {
-                await api.sendMessage({
+                const response = await api.sendMessage({
                     customer_id: parseInt(id),
                     message: text
                 });
-                // Note: Real confirmation might come via websocket or re-fetch, but for now we assume success.
-                // Optionally re-fetch history or just append locally.
+                
+                // Replace optimistic message with real one
+                setChatHistory(prev => {
+                    const newHistory = [...prev];
+                    const index = newHistory.findLastIndex(m => m.text === text && m.status === 'sending');
+                    if (index !== -1) {
+                         const parsed = parseResponse(response.content);
+                         newHistory[index] = {
+                            type: response.is_outbound ? 'sent' : 'received',
+                            text: parsed.text,
+                            time: new Date(response.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                            status: 'sent',
+                            isCard: parsed.isCard,
+                            cardData: parsed.cardData
+                         };
+                    }
+                    return newHistory;
+                });
             } catch (err) {
                  console.error("Failed to send message:", err);
-                 setChatHistory(prev => [...prev, {
-                    type: 'received',
-                    text: "Error sending message.",
-                    time: 'Now',
-                    error: true
-                }]);
+                 setChatHistory(prev => {
+                    const newHistory = [...prev];
+                    const index = newHistory.findLastIndex(m => m.text === text && m.status === 'sending');
+                    if (index !== -1) {
+                        newHistory[index] = { ...newHistory[index], status: 'error', error: true };
+                    }
+                    return newHistory;
+                 });
             }
         } else {
-            // Mock AI Reply
+            // Send to General AI Agent API
             setIsThinking(true);
-            setTimeout(() => {
+            try {
+                const response = await api.sendAiMessage({
+                    message: text
+                });
+                
                 setIsThinking(false);
-                setChatHistory(prev => [...prev, {
-                    type: 'received',
-                    text: "I've noted that down. Anything else?",
-                    time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-                }]);
-            }, 1000);
+                
+                // Handle success
+                setChatHistory(prev => {
+                    const newHistory = [...prev];
+                    // Update user message status
+                    const index = newHistory.findLastIndex(m => m.text === text && m.status === 'sending');
+                    if (index !== -1) {
+                        newHistory[index] = { ...newHistory[index], status: 'sent' };
+                    }
+                    
+                    const parsed = parseResponse(response.content);
+                    
+                    return [
+                        ...newHistory,
+                        {
+                            type: 'received',
+                            text: parsed.text,
+                            time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                            status: 'sent',
+                            isCard: parsed.isCard,
+                            cardData: parsed.cardData
+                        }
+                    ];
+                });
+
+            } catch (err) {
+                console.error("Failed to send AI message:", err);
+                setIsThinking(false);
+                setChatHistory(prev => {
+                    const newHistory = [...prev];
+                    const index = newHistory.findLastIndex(m => m.text === text && m.status === 'sending');
+                    if (index !== -1) {
+                        newHistory[index] = { ...newHistory[index], status: 'error', error: true };
+                    }
+                    return newHistory;
+                 });
+                 // Optional: Show error message from bot
+                 setChatHistory(prev => [
+                    ...prev,
+                    {
+                        type: 'received',
+                        text: "I'm having trouble connecting to the server right now. Please try again.",
+                        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                        status: 'error'
+                    }
+                 ]);
+            }
         }
     };
 
@@ -152,6 +230,18 @@ const ChatScreen = () => {
                     </div>
                 )}
 
+                {!loading && chatHistory.length === 0 && (
+                    <div className="flex flex-col items-center justify-center py-20 text-center space-y-4 px-8 mt-10">
+                        <div className="w-20 h-20 bg-blue-50 dark:bg-blue-900/20 rounded-full flex items-center justify-center text-primary/40">
+                             <span className="material-icons-round text-5xl">chat_bubble_outline</span>
+                        </div>
+                        <div>
+                            <p className="text-lg font-bold text-slate-700 dark:text-slate-200">No messages yet</p>
+                            <p className="text-sm text-slate-400 dark:text-slate-500 mt-1">Start the conversation by sending a message below.</p>
+                        </div>
+                    </div>
+                )}
+
                 {!loading && chatHistory.map((msg, idx) => (
                     <div key={idx} className={`flex gap-3 ${msg.type === 'sent' ? 'justify-end' : ''} w-full`}>
                         {msg.type === 'received' && (
@@ -162,51 +252,24 @@ const ChatScreen = () => {
                         <div className={`flex flex-col gap-1 ${msg.type === 'sent' ? 'items-end max-w-[85%]' : 'w-full max-w-sm'}`}>
                             {msg.isCard ? (
                                 <>
-                                    <div className="bg-white dark:bg-surface-dark p-3.5 rounded-2xl rounded-bl-sm shadow-sm border border-slate-100 dark:border-slate-700/50 w-fit mb-1">
-                                        <p className="text-[15px] text-slate-700 dark:text-slate-200">{msg.text}</p>
-                                    </div>
-                                    {/* Job Card Placeholder - Only for AI mock demo logic for now */}
-                                    <div className="bg-white dark:bg-surface-dark rounded-xl shadow-card border border-border-light dark:border-border-dark overflow-hidden transition-all duration-300 w-full">
-                                        <div className="bg-gradient-to-r from-blue-50 to-white dark:from-slate-800 dark:to-slate-800/50 px-4 py-3 border-b border-border-light dark:border-border-dark flex justify-between items-center">
-                                            <div className="flex items-center gap-2">
-                                                <span className="material-icons-round text-primary text-sm bg-blue-100 dark:bg-blue-900/30 p-1 rounded-md">verified</span>
-                                                <span className="text-xs font-bold text-primary tracking-wide uppercase">New Job Draft</span>
-                                            </div>
-                                            <button className="text-xs font-medium text-slate-500 hover:text-primary dark:text-slate-400 dark:hover:text-white transition-colors flex items-center gap-1">
-                                                Edit <span className="material-icons-round text-[14px]">edit</span>
-                                            </button>
+                                    {msg.text && (
+                                        <div className="bg-white dark:bg-surface-dark p-3.5 rounded-2xl rounded-bl-sm shadow-sm border border-slate-100 dark:border-slate-700/50 w-fit mb-1">
+                                            <p className="text-[15px] text-slate-700 dark:text-slate-200">{msg.text}</p>
                                         </div>
-                                        <div className="p-4 space-y-4">
-                                            <div className="flex items-start gap-3">
-                                                <div className="mt-0.5 p-1.5 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400">
-                                                    <span className="material-icons-round text-lg">person</span>
-                                                </div>
-                                                <div className="flex-1">
-                                                    <p className="text-[11px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-0.5">Customer</p>
-                                                    <p className="text-sm font-semibold text-slate-800 dark:text-white">Bob</p>
-                                                </div>
-                                            </div>
-                                            {/* ... more simplified card content ... */}
-                                             <div className="flex items-center justify-between mt-2">
-                                                <span className="text-sm text-slate-500 dark:text-slate-400">Total Estimate</span>
-                                                <span className="text-xl font-bold text-slate-900 dark:text-white">$80.00</span>
-                                            </div>
-                                        </div>
-                                        <div className="p-3 pt-0">
-                                            <button onClick={() => navigate('/schedule')} className="w-full bg-primary hover:bg-green-600 text-white font-semibold py-3 px-4 rounded-lg shadow-md hover:shadow-lg transition-all active:scale-[0.98] flex items-center justify-center gap-2">
-                                                <span>Confirm & Create Job</span>
-                                                <span className="material-icons-round text-lg">arrow_forward</span>
-                                            </button>
-                                        </div>
-                                    </div>
+                                    )}
+                                    <ChatJobCard data={msg.cardData} />
                                 </>
                             ) : (
-                                <div className={`${msg.type === 'sent' ? 'bg-primary text-white rounded-br-sm' : 'bg-white dark:bg-surface-dark text-slate-700 dark:text-slate-200 border border-slate-100 dark:border-slate-700/50 rounded-bl-sm'} p-3.5 rounded-2xl shadow-sm`}>
+                                <div className={`${msg.type === 'sent' ? 'bg-primary text-white rounded-br-sm' : 'bg-white dark:bg-surface-dark text-slate-700 dark:text-slate-200 border border-slate-100 dark:border-slate-700/50 rounded-bl-sm'} p-3.5 rounded-2xl shadow-sm ${msg.status === 'sending' ? 'opacity-70' : ''}`}>
                                     <p className="text-[15px] leading-relaxed">{msg.text}</p>
                                     {msg.error && <p className="text-xs text-red-200 mt-1">Failed to send</p>}
                                 </div>
                             )}
-                            <span className={`text-[10px] text-slate-400 ${msg.type === 'sent' ? 'mr-1' : 'ml-1'}`}>{msg.time}</span>
+                            <div className={`flex items-center gap-1 text-[10px] text-slate-400 ${msg.type === 'sent' ? 'mr-1' : 'ml-1'}`}>
+                                <span>{msg.time}</span>
+                                {msg.status === 'sending' && <span className="material-icons-round text-[10px] animate-spin">sync</span>}
+                                {msg.status === 'sent' && msg.type === 'sent' && <span className="material-icons-round text-[10px]">done</span>}
+                            </div>
                         </div>
                     </div>
                 ))}
