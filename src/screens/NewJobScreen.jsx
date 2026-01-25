@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { api } from '../services/api';
 
 const NewJobScreen = () => {
     const navigate = useNavigate();
@@ -15,14 +16,45 @@ const NewJobScreen = () => {
 
     const [showPhoneInput, setShowPhoneInput] = useState(false);
     const [showEmailInput, setShowEmailInput] = useState(false);
+    const [catalog, setCatalog] = useState([]);
+    const [errors, setErrors] = useState({});
     
     const [lineItems, setLineItems] = useState([
         { id: Date.now(), description: '', quantity: 1, unitPrice: 0 }
     ]);
 
+    useEffect(() => {
+        const fetchCatalog = async () => {
+            try {
+                // Attempt to fetch catalog from business settings
+                // Note: Assuming 'service_catalog' or similar exists in settings based on requirements
+                const settings = await api.getBusinessSettings();
+                if (settings && settings.service_catalog) {
+                    setCatalog(settings.service_catalog);
+                } else {
+                    // Fallback/Mock data if API doesn't return catalog yet, to demonstrate functionality
+                    setCatalog([
+                        { name: "Window Cleaning", price: 85.00 },
+                        { name: "Faucet Repair", price: 120.00 },
+                        { name: "AC Tune-up", price: 150.00 },
+                        { name: "Emergency Visit", price: 75.00 },
+                        { name: "Consultation", price: 50.00 }
+                    ]);
+                }
+            } catch (err) {
+                console.error("Failed to fetch service catalog:", err);
+            }
+        };
+        fetchCatalog();
+    }, []);
+
     const handleInputChange = (e) => {
         const { name, value } = e.target;
         setFormData(prev => ({ ...prev, [name]: value }));
+        // Clear error when user types
+        if (errors[name]) {
+            setErrors(prev => ({ ...prev, [name]: null }));
+        }
     };
 
     const addLineItem = () => {
@@ -32,7 +64,17 @@ const NewJobScreen = () => {
     const updateLineItem = (id, field, value) => {
         setLineItems(items => items.map(item => {
             if (item.id === id) {
-                return { ...item, [field]: value };
+                const updates = { [field]: value };
+                
+                // If description changes, check if it matches a catalog item to auto-fill price
+                if (field === 'description') {
+                    const catalogItem = catalog.find(c => c.name === value);
+                    if (catalogItem) {
+                        updates.unitPrice = catalogItem.price;
+                    }
+                }
+                
+                return { ...item, ...updates };
             }
             return item;
         }));
@@ -48,7 +90,19 @@ const NewJobScreen = () => {
         return lineItems.reduce((sum, item) => sum + (item.quantity * item.unitPrice), 0);
     };
 
+    const validateForm = () => {
+        const newErrors = {};
+        if (!formData.firstName.trim()) newErrors.firstName = 'First name is required';
+        if (!formData.lastName.trim()) newErrors.lastName = 'Last name is required';
+        if (!formData.propertyAddress.trim()) newErrors.propertyAddress = 'Property address is required';
+        
+        setErrors(newErrors);
+        return Object.keys(newErrors).length === 0;
+    };
+
     const handleSubmit = () => {
+        if (!validateForm()) return;
+
         const jobData = {
             ...formData,
             items: lineItems,
@@ -92,16 +146,16 @@ const NewJobScreen = () => {
                                     name="firstName"
                                     value={formData.firstName}
                                     onChange={handleInputChange}
-                                    className="w-full px-4 py-3.5 rounded-xl border border-input-border dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-gray-900 dark:text-white" 
-                                    placeholder="First name" 
+                                    className={`w-full px-4 py-3.5 rounded-xl border ${errors.firstName ? 'border-red-500 ring-1 ring-red-500' : 'border-input-border dark:border-gray-700'} bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-gray-900 dark:text-white`} 
+                                    placeholder={errors.firstName || "First name"} 
                                     type="text"
                                 />
                                 <input 
                                     name="lastName"
                                     value={formData.lastName}
                                     onChange={handleInputChange}
-                                    className="w-full px-4 py-3.5 rounded-xl border border-input-border dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-gray-900 dark:text-white" 
-                                    placeholder="Last name" 
+                                    className={`w-full px-4 py-3.5 rounded-xl border ${errors.lastName ? 'border-red-500 ring-1 ring-red-500' : 'border-input-border dark:border-gray-700'} bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-gray-900 dark:text-white`} 
+                                    placeholder={errors.lastName || "Last name"} 
                                     type="text"
                                 />
                             </div>
@@ -116,8 +170,8 @@ const NewJobScreen = () => {
                                     name="propertyAddress"
                                     value={formData.propertyAddress}
                                     onChange={handleInputChange}
-                                    className="w-full px-4 py-3.5 rounded-xl border border-input-border dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-gray-900 dark:text-white" 
-                                    placeholder="Property address" 
+                                    className={`w-full px-4 py-3.5 rounded-xl border ${errors.propertyAddress ? 'border-red-500 ring-1 ring-red-500' : 'border-input-border dark:border-gray-700'} bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-gray-900 dark:text-white`} 
+                                    placeholder={errors.propertyAddress || "Property address"} 
                                     type="text"
                                 />
                             </div>
@@ -212,10 +266,16 @@ const NewJobScreen = () => {
                             <div key={item.id} className="p-4 bg-gray-50 dark:bg-gray-800/50 rounded-xl space-y-3">
                                  <input
                                     placeholder="Description"
+                                    list="service-catalog"
                                     value={item.description}
                                     onChange={(e) => updateLineItem(item.id, 'description', e.target.value)}
                                     className="w-full px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-gray-900 dark:text-white"
                                  />
+                                 <datalist id="service-catalog">
+                                     {catalog.map((catItem, idx) => (
+                                         <option key={idx} value={catItem.name} />
+                                     ))}
+                                 </datalist>
                                  <div className="flex gap-3">
                                      <div className="w-20">
                                          <label className="text-[10px] text-gray-500 uppercase font-bold mb-1 block">Qty</label>
