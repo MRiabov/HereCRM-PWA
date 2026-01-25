@@ -13,8 +13,7 @@ const BottomNavigation = () => {
     const isManager = userRole === 'MANAGER';
     const isAtLeastManager = isOwner || isManager;
 
-    // Don't show bottom nav on Chat screen
-    if (currentPath === '/chat') return null;
+    const isChatScreen = currentPath.startsWith('/chat');
 
     return (
         <nav className="shrink-0 bg-surface-light/95 dark:bg-surface-dark/95 backdrop-blur-lg border-t border-border-light dark:border-border-dark h-16 sm:h-20 pb-safe z-50">
@@ -25,21 +24,23 @@ const BottomNavigation = () => {
                 {/* 2. Pipeline - Visible only to Manager/Owner */}
                 {isAtLeastManager && <NavLink to="/pipeline" icon="filter_alt" label="Pipeline" active={currentPath === '/pipeline'} />}
                 
-                {/* 3. Chat - Center Action - Visible to all */}
-                <div className="relative -top-6">
-                    <Link to="/chat" className="w-14 h-14 bg-primary hover:bg-primary-dark rounded-full shadow-lg shadow-blue-500/40 flex items-center justify-center text-white transition-transform active:scale-95 ring-4 ring-background-light dark:ring-background-dark">
-                        <span className="material-icons-round text-2xl">chat_bubble</span>
-                    </Link>
-                </div>
+                {/* 3. Chat - Center Action - Visible to all except on Chat screen */}
+                {!isChatScreen ? (
+                    <div className="relative -top-6">
+                        <Link to="/chat" className="w-14 h-14 bg-primary hover:bg-primary-dark rounded-full shadow-lg shadow-blue-500/40 flex items-center justify-center text-white transition-transform active:scale-95 ring-4 ring-background-light dark:ring-background-dark">
+                            <span className="material-icons-round text-2xl">chat_bubble</span>
+                        </Link>
+                    </div>
+                ) : (
+                    <div className="w-14"></div> // Spacer to keep layout
+                )}
                 
-                {/* 4. Dispatch / Map - Visible to all, but label/path changes for Managers/Owners if feature enabled */}
-                {(() => {
-                    const HAS_CLIENT_MANAGEMENT = false; // Mock feature flag
-                    if (isAtLeastManager && HAS_CLIENT_MANAGEMENT) {
-                        return <NavLink to="/dispatch" icon="group" label="Dispatch" active={currentPath === '/dispatch'} />;
-                    }
-                    return <NavLink to="/dispatch/map" icon="map" label="Map" active={currentPath === '/dispatch/map'} />;
-                })()}
+                {/* 4. Dispatch / Map - Visible to all, but label/path changes for Managers/Owners */}
+                {isAtLeastManager ? (
+                    <NavLink to="/dispatch" icon="group" label="Dispatch" active={currentPath === '/dispatch'} />
+                ) : (
+                    <NavLink to="/dispatch/map" icon="map" label="Map" active={currentPath === '/dispatch/map'} />
+                )}
                 
                 {/* 5. Search - Visible only to Manager/Owner */}
                 {isAtLeastManager && <NavLink to="/search" icon="search" label="Search" active={currentPath === '/search'} />}

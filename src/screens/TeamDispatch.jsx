@@ -1,17 +1,135 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-
+import { api } from '../services/api';
 import Header from '../components/Header';
 
 const TeamDispatch = () => {
   const navigate = useNavigate();
   const [selectedSegment, setSelectedSegment] = useState(null);
+  const [jobs, setJobs] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    const fetchJobs = async () => {
+      setLoading(true);
+      try {
+        // Fetch jobs for today
+        const today = new Date().toISOString().split('T')[0];
+        const data = await api.listJobs({ date_from: today, date_to: today });
+        setJobs(data.jobs || []);
+      } catch (err) {
+        console.error("Failed to fetch jobs:", err);
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchJobs();
+  }, []);
+
+  // Group jobs by employee
+  const groupedJobs = jobs.reduce((acc, job) => {
+    const empId = job.employee?.id || 'unassigned';
+    if (!acc[empId]) {
+      acc[empId] = {
+        employee: job.employee,
+        jobs: []
+      };
+    }
+    acc[empId].jobs.push(job);
+    return acc;
+  }, {});
+
+  const assignedEmployees = Object.entries(groupedJobs)
+    .filter(([id]) => id !== 'unassigned')
+    .map(([id, data]) => data);
+
+  const unassignedJobs = groupedJobs['unassigned']?.jobs || [];
+
+  const formatTime = (dateStr) => {
+    if (!dateStr) return '';
+    const date = new Date(dateStr);
+    return date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+  };
+
+  // Helper to calculate timeline segments for an 8-hour window (8 AM - 4 PM)
+  const calculateSegments = (empJobs) => {
+    const startHour = 8;
+    const endHour = 16;
+    const totalMinutes = (endHour - startHour) * 60;
+    
+    // Sort jobs by scheduled time
+    const sortedJobs = [...empJobs].sort((a, b) => new Date(a.scheduled_at) - new Date(b.scheduled_at));
+    
+    const segments = [];
+    let currentPos = 0; // minutes from 8 AM
+
+    sortedJobs.forEach((job, index) => {
+      const jobDate = new Date(job.scheduled_at);
+      const jobStartMinutes = (jobDate.getHours() - startHour) * 60 + jobDate.getMinutes();
+      const duration = job.estimated_duration || 60;
+
+      // Add idle/travel space before job if any
+      if (jobStartMinutes > currentPos) {
+        const gapDuration = jobStartMinutes - currentPos;
+        segments.push({
+          type: 'idle',
+          width: (gapDuration / totalMinutes) * 100,
+          label: 'Idle/Travel'
+        });
+      }
+
+      // Add job segment
+      segments.push({
+        type: 'job',
+        width: (duration / totalMinutes) * 100,
+        job: job,
+        label: job.description
+      });
+
+      currentPos = jobStartMinutes + duration;
+    });
+
+    // Add final idle segment if needed
+    if (currentPos < totalMinutes) {
+      segments.push({
+        type: 'idle',
+        width: ((totalMinutes - currentPos) / totalMinutes) * 100,
+        label: 'End of Day'
+      });
+    }
+
+    return segments;
+  };
+
+  const getStatusLabel = (employeeJobs) => {
+    const inProgress = employeeJobs.find(j => j.status === 'in_progress');
+    if (inProgress) return `On Job · ${inProgress.description}`;
+    
+    const completedToday = employeeJobs.filter(j => j.status === 'completed').length;
+    if (completedToday === employeeJobs.length && employeeJobs.length > 0) return 'Finished for today';
+    
+    const nextJob = employeeJobs.find(j => j.status === 'pending');
+    if (nextJob) return `Next: ${nextJob.description} @ ${formatTime(nextJob.scheduled_at)}`;
+    
+    return 'Available';
+  };
+
+  const getStatusColor = (employeeJobs) => {
+    const inProgress = employeeJobs.find(j => j.status === 'in_progress');
+    if (inProgress) return 'bg-status-job';
+    const nextJob = employeeJobs.find(j => j.status === 'pending');
+    if (nextJob) return 'bg-status-travel';
+    return 'bg-status-idle';
+  };
 
   return (
-    <div className="flex flex-col h-full">
+    <div className="flex flex-col h-full bg-background-light dark:bg-background-dark">
       <Header 
         title="Team Dispatch" 
-        subtitle="8 Technicians Active" 
+        subtitle={`${assignedEmployees.length} Technicians Active`} 
         icon="group"
         rightAction={
             <div className="flex items-center gap-1">
@@ -30,233 +148,150 @@ const TeamDispatch = () => {
 
       <main className="flex-1 overflow-y-auto no-scrollbar pb-40">
         <div className="px-6 py-4 flex items-center justify-between">
-          <span className="text-sm font-semibold text-gray-500 dark:text-gray-400">Today, June 12</span>
+          <span className="text-sm font-semibold text-gray-500 dark:text-gray-400">
+            {new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
+          </span>
           <div className="flex gap-2">
             <span className="flex items-center gap-1 text-[10px] font-bold text-status-job uppercase">
               <div className="status-dot bg-status-job"></div> Job
             </span>
             <span className="flex items-center gap-1 text-[10px] font-bold text-status-travel uppercase">
-              <div className="status-dot bg-status-travel"></div> Travel
+              <div className="status-dot bg-status-travel"></div> Idle
             </span>
           </div>
         </div>
 
-        <div className="space-y-4 px-4">
-          {/* Marcus Chen */}
-          <div className="bg-surface-light dark:bg-surface-dark p-4 rounded-2xl shadow-soft border border-gray-100 dark:border-gray-800">
-            <div className="flex items-center justify-between mb-3">
-              <div className="flex items-center gap-3">
-                <div className="relative">
-                  <img alt="Marcus Chen" className="w-10 h-10 rounded-full border border-gray-100 dark:border-gray-700" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDkgyxqKOo1Jxx2gnkHlgTRQ6e60w7JgGmRHSq88ij6aUDaL7vN0WZbKmW8MeXjVRkAEuyqZvCNCrIJpq2t6zNM1uaWIiz0cegEu-qr91t_LaQPdxSXihA9GAVwi2_lED45jDqKFM-YFXxfHVNe8aY_I9Tw-4YWfPgYkpWMGAVEA5r6MAAh3hR7p7BPDpfvqBHeh2S8sv8kZ6JF1xyWzYWYZ9aW7OrTWa1cpc4M4oomfEh2v6Eqx8KmA-Qp5WtsIv--0-ne-dTS2G-v"/>
-                  <div className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 bg-status-job border-2 border-white dark:border-surface-dark rounded-full"></div>
-                </div>
-                <div>
-                  <h3 className="font-bold text-gray-900 dark:text-white text-sm">Marcus Chen</h3>
-                  <p className="text-[11px] text-status-job font-bold uppercase tracking-wider">On Job · AC Repair</p>
-                </div>
-              </div>
-                <div className="flex gap-1">
-                  <button 
-                    onClick={() => navigate('/schedule')}
-                    className="p-1.5 rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
-                  >
-                    <span className="material-symbols-outlined text-lg">calendar_month</span>
-                  </button>
-                  <button 
-                    onClick={() => navigate('/route-preview')}
-                    className="p-1.5 rounded-lg bg-primary/10 text-primary hover:bg-primary/20 transition-colors"
-                  >
-                    <span className="material-symbols-outlined text-lg">map</span>
-                  </button>
-                </div>
-            </div>
-            <div className="relative h-1.5 w-full bg-gray-100 dark:bg-gray-800 rounded-full flex overflow-hidden">
-              <div 
-                onClick={() => setSelectedSegment({
-                  type: 'job',
-                  client: 'Margaret Ann',
-                  address: '123 Oak Street, Brooklyn, NY 11201',
-                  jobType: 'AC Repair',
-                  time: '8:00 AM - 9:30 AM'
-                })}
-                className="h-full bg-status-job w-[20%] cursor-pointer hover:opacity-80 transition-opacity"
-              ></div>
-              <div 
-                onClick={() => setSelectedSegment({
-                  type: 'travel',
-                  distance: '3.2 miles',
-                  duration: '12 minutes',
-                  from: '123 Oak Street',
-                  to: '456 Maple Avenue'
-                })}
-                className="h-full bg-status-travel w-[10%] border-l border-white/20 cursor-pointer hover:opacity-80 transition-opacity"
-              ></div>
-              <div 
-                onClick={() => setSelectedSegment({
-                  type: 'job',
-                  client: 'Robert Johnson',
-                  address: '456 Maple Avenue, Brooklyn, NY 11215',
-                  jobType: 'AC Maintenance',
-                  time: '9:45 AM - 1:15 PM'
-                })}
-                className="h-full bg-status-job w-[40%] border-l border-white/20 cursor-pointer hover:opacity-80 transition-opacity"
-              ></div>
-              <div 
-                onClick={() => setSelectedSegment({
-                  type: 'waiting',
-                  duration: '2 hours 30 minutes',
-                  reason: 'Scheduled break and lunch'
-                })}
-                className="h-full bg-gray-300 dark:bg-gray-600 w-[30%] border-l border-white/20 cursor-pointer hover:opacity-80 transition-opacity"
-              ></div>
-            </div>
-            <div className="flex justify-between mt-2 px-0.5">
-              <span className="text-[9px] text-gray-400 font-medium">8 AM</span>
-              <span className="text-[9px] text-gray-400 font-medium">12 PM</span>
-              <span className="text-[9px] text-gray-400 font-medium">4 PM</span>
-            </div>
+        {loading && (
+          <div className="flex items-center justify-center py-20">
+            <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary"></div>
           </div>
+        )}
 
-          {/* Sarah Jenkins */}
-          <div className="bg-surface-light dark:bg-surface-dark p-4 rounded-2xl shadow-soft border border-gray-100 dark:border-gray-800">
-            <div className="flex items-center justify-between mb-3">
-              <div className="flex items-center gap-3">
-                <div className="relative">
-                  <img alt="Sarah Jenkins" className="w-10 h-10 rounded-full border border-gray-100 dark:border-gray-700" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD0_6LNZLNNPxnl82z_Tk2s04v7B-EPpyhHNV5u2zZOZIuHYwMVaDpfd2F51DAIh4t4BPJT-X4VrYJ4Gp9uNkgM6jnsA36yja9MhcrXdh8jQFGwjywzlhiZ-3TPMcFZzy-8Uku_8kt5Ejbs1hW1_NpBttjEOGmvN9vaPM1fcwNToSNBLTHk1QZMXFH3B30IfjEx01AO6w3Au57uCrhdbWlSCIs8C-OtV-85OatRG5y2X0f-bn9Ci-njMYshUnIcMiPjxo_r_FOV_cgF"/>
-                  <div className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 bg-status-travel border-2 border-white dark:border-surface-dark rounded-full"></div>
-                </div>
-                <div>
-                  <h3 className="font-bold text-gray-900 dark:text-white text-sm">Sarah Jenkins</h3>
-                  <p className="text-[11px] text-status-travel font-bold uppercase tracking-wider">Traveling · 12 min ETA</p>
-                </div>
-              </div>
-                <div className="flex gap-1">
-                  <button 
-                    onClick={() => navigate('/schedule')}
-                    className="p-1.5 rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
-                  >
-                    <span className="material-symbols-outlined text-lg">calendar_month</span>
-                  </button>
-                  <button 
-                    onClick={() => navigate('/route-preview')}
-                    className="p-1.5 rounded-lg bg-primary/10 text-primary hover:bg-primary/20 transition-colors"
-                  >
-                    <span className="material-symbols-outlined text-lg">map</span>
-                  </button>
-                </div>
-            </div>
-            <div className="relative h-1.5 w-full bg-gray-100 dark:bg-gray-800 rounded-full flex overflow-hidden">
-              <div className="h-full bg-status-job w-[30%]"></div>
-              <div className="h-full bg-status-travel w-[15%] border-l border-white/20"></div>
-              <div className="h-full bg-gray-300 dark:bg-gray-600 w-[55%] border-l border-white/20"></div>
-            </div>
-            <div className="flex justify-between mt-2 px-0.5">
-              <span className="text-[9px] text-gray-400 font-medium">8 AM</span>
-              <span className="text-[9px] text-gray-400 font-medium">12 PM</span>
-              <span className="text-[9px] text-gray-400 font-medium">4 PM</span>
-            </div>
+        {error && (
+          <div className="px-6 py-4 text-center">
+            <p className="text-red-500 font-medium">Error: {error}</p>
+            <button 
+              onClick={() => window.location.reload()}
+              className="mt-2 text-primary text-sm font-bold underline"
+            >
+              Retry
+            </button>
           </div>
+        )}
 
-          {/* Dave Miller */}
-          <div className="bg-surface-light dark:bg-surface-dark p-4 rounded-2xl shadow-soft border border-gray-100 dark:border-gray-800">
-            <div className="flex items-center justify-between mb-3">
-              <div className="flex items-center gap-3">
-                <div className="relative">
-                  <img alt="Dave Miller" className="w-10 h-10 rounded-full border border-gray-100 dark:border-gray-700" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDZ2nGypVqWeJkdF0ExMp3f9Lr1rdPvhzbiSsXauYpYZrnEKr1cDE4DN6__GO9u715UgAZ6HURqnuGdU98E67pJsZDaM-9XGOujw_KBg8MltwdNdfNAyuk-1a0RWgn2pOx_MKJ-5nj9xNNppgwuGpHwI7nXpwlK2cXYMtFTY7QFilmnQX1yqGmprxxfAUiSY3rXdb6SYCp9CsSmqaQWKFNwTev4pDFFfuBlcN8kuDsoikg6Ik3JoiMOkDc9Gc-zH7n_ub6RJ2LwHfgG"/>
-                  <div className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 bg-status-idle border-2 border-white dark:border-surface-dark rounded-full"></div>
+        {!loading && !error && (
+          <div className="space-y-4 px-4">
+            {assignedEmployees.map(({ employee, jobs: empJobs }) => (
+              <div key={employee.id} className="bg-surface-light dark:bg-surface-dark p-4 rounded-2xl shadow-soft border border-gray-100 dark:border-gray-800">
+                <div className="flex items-center justify-between mb-3">
+                  <div className="flex items-center gap-3">
+                    <div className="relative">
+                      <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold border border-primary/20">
+                        {employee.name ? employee.name.charAt(0) : '?'}
+                      </div>
+                      <div className={`absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 ${getStatusColor(empJobs)} border-2 border-white dark:border-surface-dark rounded-full`}></div>
+                    </div>
+                    <div>
+                      <h3 className="font-bold text-gray-900 dark:text-white text-sm">{employee.name || 'Unknown'}</h3>
+                      <p className={`text-[11px] font-bold uppercase tracking-wider ${getStatusColor(empJobs).replace('bg-', 'text-')}`}>
+                        {getStatusLabel(empJobs)}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex gap-1">
+                    <button 
+                      onClick={() => navigate('/schedule')}
+                      className="p-1.5 rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
+                    >
+                      <span className="material-symbols-outlined text-lg">calendar_month</span>
+                    </button>
+                    <button 
+                      onClick={() => navigate('/dispatch/map')}
+                      className="p-1.5 rounded-lg bg-primary/10 text-primary hover:bg-primary/20 transition-colors"
+                    >
+                      <span className="material-symbols-outlined text-lg">map</span>
+                    </button>
+                  </div>
                 </div>
-                <div>
-                  <h3 className="font-bold text-gray-900 dark:text-white text-sm">Dave Miller</h3>
-                  <p className="text-[11px] text-status-idle font-bold uppercase tracking-wider">Idle · Finished last job 2h ago</p>
+                
+                <div className="relative h-1.5 w-full bg-gray-100 dark:bg-gray-800 rounded-full flex overflow-hidden">
+                  {calculateSegments(empJobs).map((seg, idx) => (
+                    <div 
+                      key={idx}
+                      onClick={() => seg.type === 'job' && setSelectedSegment({
+                        type: 'job',
+                        client: seg.job.customer?.name || 'Unknown',
+                        address: seg.job.location || 'No address',
+                        jobType: seg.job.description,
+                        time: `${formatTime(seg.job.scheduled_at)} (${seg.job.estimated_duration || 60}m)`
+                      })}
+                      style={{ width: `${seg.width}%` }}
+                      className={`h-full ${seg.type === 'job' ? 'bg-status-job cursor-pointer hover:opacity-80' : 'bg-gray-300 dark:bg-gray-600'} transition-opacity border-l border-white/20 first:border-l-0`}
+                    ></div>
+                  ))}
+                </div>
+                
+                <div className="flex justify-between mt-2 px-0.5">
+                  <span className="text-[9px] text-gray-400 font-medium">8 AM</span>
+                  <span className="text-[9px] text-gray-400 font-medium">12 PM</span>
+                  <span className="text-[9px] text-gray-400 font-medium">4 PM</span>
                 </div>
               </div>
-                <div className="flex gap-1">
+            ))}
+
+            {/* Unassigned Jobs Section */}
+            {unassignedJobs.length > 0 && (
+              <div className="bg-surface-light dark:bg-surface-dark rounded-2xl shadow-soft border border-gray-100 dark:border-gray-800 flex flex-col mt-6">
+                <div className="px-5 py-3 border-b border-gray-100 dark:border-gray-800 flex items-center justify-between bg-surface-light dark:bg-surface-dark rounded-t-2xl">
+                  <div className="flex items-center gap-2">
+                    <h2 className="font-bold text-sm text-gray-900 dark:text-white uppercase tracking-tight">Unassigned Jobs</h2>
+                    <span className="bg-red-500 text-white text-[10px] px-1.5 py-0.5 rounded-full font-black">{unassignedJobs.length}</span>
+                  </div>
                   <button 
-                    onClick={() => navigate('/schedule')}
-                    className="p-1.5 rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
+                    onClick={() => navigate('/jobs/new')}
+                    className="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center hover:bg-primary/20 transition-colors"
                   >
-                    <span className="material-symbols-outlined text-lg">calendar_month</span>
-                  </button>
-                  <button 
-                    onClick={() => navigate('/route-preview')}
-                    className="p-1.5 rounded-lg bg-primary/10 text-primary hover:bg-primary/20 transition-colors"
-                  >
-                    <span className="material-symbols-outlined text-lg">map</span>
+                    <span className="material-symbols-outlined text-xl">add</span>
                   </button>
                 </div>
-            </div>
-            <div className="relative h-1.5 w-full bg-gray-100 dark:bg-gray-800 rounded-full flex overflow-hidden">
-              <div className="h-full bg-status-job w-[15%]"></div>
-              <div className="h-full bg-status-travel w-[5%] border-l border-white/20"></div>
-              <div className="h-full bg-status-job w-[25%] border-l border-white/20"></div>
-              <div className="h-full bg-gray-300 dark:bg-gray-600 w-[55%] border-l border-white/20"></div>
-            </div>
-            <div className="flex justify-between mt-2 px-0.5">
-              <span className="text-[9px] text-gray-400 font-medium">8 AM</span>
-              <span className="text-[9px] text-gray-400 font-medium">12 PM</span>
-              <span className="text-[9px] text-gray-400 font-medium">4 PM</span>
-            </div>
+                <div className="overflow-x-auto no-scrollbar flex gap-3 p-4">
+                  {unassignedJobs.map(job => (
+                    <div key={job.id} className="min-w-[160px] bg-gray-50 dark:bg-gray-800/50 p-3 rounded-xl border border-dashed border-gray-300 dark:border-gray-700 flex flex-col gap-2 relative group cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700/50 transition-colors">
+                      <div className="flex justify-between items-start">
+                        <span className="text-[10px] font-bold text-primary uppercase">{job.status}</span>
+                        <span className="text-[9px] text-gray-400">{job.estimated_duration || 60}m</span>
+                      </div>
+                      <p className="text-xs font-bold text-gray-800 dark:text-white line-clamp-1">{job.description}</p>
+                      <div className="flex items-center gap-1">
+                        <span className="material-symbols-outlined text-[12px] text-gray-400">location_on</span>
+                        <span className="text-[10px] text-gray-500 truncate">{job.location || 'No location'}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {!loading && assignedEmployees.length === 0 && unassignedJobs.length === 0 && (
+              <div className="text-center py-20 bg-white dark:bg-surface-dark rounded-2xl border border-gray-100 dark:border-gray-800 mx-4">
+                <span className="material-symbols-outlined text-4xl text-gray-300 mb-2">event_busy</span>
+                <p className="text-gray-500 dark:text-gray-400">No jobs scheduled for today.</p>
+                <button 
+                  onClick={() => navigate('/jobs/new')}
+                  className="mt-4 bg-primary text-white px-6 py-2 rounded-xl font-bold text-sm"
+                >
+                  Create New Job
+                </button>
+              </div>
+            )}
           </div>
-
-          {/* Unassigned Jobs */}
-          <div className="bg-surface-light dark:bg-surface-dark rounded-2xl shadow-soft border border-gray-100 dark:border-gray-800 flex flex-col">
-            <div className="px-5 py-3 border-b border-gray-100 dark:border-gray-800 flex items-center justify-between bg-surface-light dark:bg-surface-dark rounded-t-2xl">
-              <div className="flex items-center gap-2">
-                <h2 className="font-bold text-sm text-gray-900 dark:text-white uppercase tracking-tight">Unassigned Jobs</h2>
-                <span className="bg-red-500 text-white text-[10px] px-1.5 py-0.5 rounded-full font-black">3</span>
-              </div>
-              <button 
-                onClick={() => navigate('/jobs/new')}
-                className="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center hover:bg-primary/20 transition-colors"
-              >
-                <span className="material-symbols-outlined text-xl">add</span>
-              </button>
-            </div>
-            <div className="overflow-x-auto no-scrollbar flex gap-3 p-4">
-              <div className="min-w-[160px] bg-gray-50 dark:bg-gray-800/50 p-3 rounded-xl border border-dashed border-gray-300 dark:border-gray-700 flex flex-col gap-2 relative group cursor-grab active:cursor-grabbing">
-                <div className="flex justify-between items-start">
-                  <span className="text-[10px] font-bold text-primary uppercase">Plumbing</span>
-                  <span className="text-[9px] text-gray-400">1.5h</span>
-                </div>
-                <p className="text-xs font-bold text-gray-800 dark:text-white line-clamp-1">Broken Pipe - Suite 204</p>
-                <div className="flex items-center gap-1">
-                  <span className="material-symbols-outlined text-[12px] text-gray-400">location_on</span>
-                  <span className="text-[10px] text-gray-500 truncate">Brooklyn</span>
-                </div>
-              </div>
-
-              <div className="min-w-[160px] bg-gray-50 dark:bg-gray-800/50 p-3 rounded-xl border border-dashed border-gray-300 dark:border-gray-700 flex flex-col gap-2 cursor-grab">
-                <div className="flex justify-between items-start">
-                  <span className="text-[10px] font-bold text-orange-500 uppercase">Emergency</span>
-                  <span className="text-[9px] text-gray-400">45m</span>
-                </div>
-                <p className="text-xs font-bold text-gray-800 dark:text-white line-clamp-1">Gas Leak Check</p>
-                <div className="flex items-center gap-1">
-                  <span className="material-symbols-outlined text-[12px] text-gray-400">location_on</span>
-                  <span className="text-[10px] text-gray-500 truncate">Manhattan</span>
-                </div>
-              </div>
-
-              <div className="min-w-[160px] bg-gray-50 dark:bg-gray-800/50 p-3 rounded-xl border border-dashed border-gray-300 dark:border-gray-700 flex flex-col gap-2 cursor-grab">
-                <div className="flex justify-between items-start">
-                  <span className="text-[10px] font-bold text-primary uppercase">HVAC</span>
-                  <span className="text-[9px] text-gray-400">2h</span>
-                </div>
-                <p className="text-xs font-bold text-gray-800 dark:text-white line-clamp-1">Filter Change x12</p>
-                <div className="flex items-center gap-1">
-                  <span className="material-symbols-outlined text-[12px] text-gray-400">location_on</span>
-                  <span className="text-[10px] text-gray-500 truncate">Queens</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+        )}
       </main>
 
       {/* Modal for segment details */}
       {selectedSegment && (
         <div 
-          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm"
           onClick={() => setSelectedSegment(null)}
         >
           <div 
@@ -266,44 +301,20 @@ const TeamDispatch = () => {
             {selectedSegment.type === 'job' && (
               <div className="text-center">
                 <h3 className="text-xl font-bold mb-1">{selectedSegment.client}</h3>
-                <p className="text-gray-300 text-sm mb-6 leading-relaxed">{selectedSegment.address}</p>
+                <p className="text-gray-300 text-sm mb-2 font-medium">{selectedSegment.jobType}</p>
+                <p className="text-gray-400 text-xs mb-6 leading-relaxed">{selectedSegment.address}</p>
+                <p className="text-primary text-xs font-bold mb-6">{selectedSegment.time}</p>
                 
                 <button 
                   onClick={() => {
                     setSelectedSegment(null);
-                    navigate('/jobs/new');
+                    // Navigate to job details if we had a job ID, but let's just go to jobs list for now
+                    navigate('/schedule');
                   }}
                   className="w-full bg-status-job hover:bg-status-job/90 text-white font-bold py-2.5 px-4 rounded-xl transition-colors flex items-center justify-center gap-2 shadow-lg shadow-status-job/20"
                 >
-                  View Job
+                  View in Schedule
                 </button>
-              </div>
-            )}
-            
-            {selectedSegment.type === 'travel' && (
-              <div className="text-center">
-                <div className="mb-4">
-                  <span className="material-symbols-outlined text-4xl text-status-travel mb-2">directions_car</span>
-                  <p className="text-3xl font-bold">{selectedSegment.duration}</p>
-                  <p className="text-gray-300 font-medium">{selectedSegment.distance}</p>
-                </div>
-                
-                <div className="space-y-1 pt-4 border-t border-white/10">
-                  <p className="text-xs text-gray-400">From: <span className="text-gray-300">{selectedSegment.from}</span></p>
-                  <p className="text-xs text-gray-400">To: <span className="text-gray-300">{selectedSegment.to}</span></p>
-                </div>
-              </div>
-            )}
-            
-            {selectedSegment.type === 'waiting' && (
-              <div className="text-center">
-                <span className="material-symbols-outlined text-4xl text-gray-400 mb-2">schedule</span>
-                <p className="text-3xl font-bold mb-1">{selectedSegment.duration}</p>
-                <p className="text-gray-300 font-medium mb-4">Waiting Time</p>
-                
-                <p className="text-xs text-gray-400 pt-3 border-t border-white/10">
-                  {selectedSegment.reason}
-                </p>
               </div>
             )}
           </div>
@@ -314,3 +325,4 @@ const TeamDispatch = () => {
 };
 
 export default TeamDispatch;
+
