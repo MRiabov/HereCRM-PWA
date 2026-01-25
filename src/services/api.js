@@ -122,6 +122,15 @@ export const api = {
     return handleResponse(response);
   },
 
+  updateCustomer: async (customerId, data) => {
+    const response = await fetch(`${BASE_URL}/customers/${customerId}`, {
+      method: 'PATCH',
+      headers: await getHeaders(),
+      body: JSON.stringify(data),
+    });
+    return handleResponse(response);
+  },
+
   // Chat
   getChatHistory: async (userId) => {
     const response = await fetch(`${BASE_URL}/chat/history/${userId}`, {
@@ -147,6 +156,18 @@ export const api = {
       body: JSON.stringify({
         customer_id: 0, // Using 0 to signify System/AI chat
         message: data.message
+      }),
+    });
+    return handleResponse(response);
+  },
+
+  executeToolCall: async (toolName, data) => {
+    const response = await fetch(`${BASE_URL}/chat/execute`, {
+      method: 'POST',
+      headers: await getHeaders(),
+      body: JSON.stringify({
+        tool_name: toolName,
+        arguments: data
       }),
     });
     return handleResponse(response);
@@ -224,6 +245,16 @@ export const api = {
 
   processOnboardingChoice: async (data) => {
     const response = await fetch(`${BASE_URL}/onboarding/choice`, {
+      method: 'POST',
+      headers: await getHeaders(),
+      body: JSON.stringify(data),
+    });
+    return handleResponse(response);
+  },
+
+  // Billing
+  createCheckoutSession: async (data) => {
+    const response = await fetch(`${BASE_URL}/billing/checkout`, {
       method: 'POST',
       headers: await getHeaders(),
       body: JSON.stringify(data),
