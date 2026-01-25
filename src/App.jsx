@@ -7,6 +7,7 @@ import DashboardScreen from './screens/DashboardScreen';
 import ChatScreen from './screens/ChatScreen';
 import ScheduleScreen from './screens/ScheduleScreen';
 import ClientProfileScreen from './screens/ClientProfileScreen';
+import SearchScreen from './screens/SearchScreen';
 import ProximitySearchScreen from './screens/ProximitySearchScreen';
 import PipelineScreen from './screens/PipelineScreen';
 import ServiceCatalogScreen from './screens/ServiceCatalogScreen';
@@ -46,7 +47,8 @@ const App = () => {
                                             <Route path="/pipeline" element={<PipelineScreen />} />
                                             <Route path="/clients" element={<ClientProfileScreen />} />
                                             <Route path="/clients/:id" element={<ClientProfileScreen />} />
-                                            <Route path="/search" element={<ProximitySearchScreen />} />
+                                            <Route path="/search" element={<SearchScreen />} />
+                                            <Route path="/proximity-search" element={<ProximitySearchScreen />} />
                                             <Route path="/route-preview" element={<RoutePreviewScreen />} />
                                             <Route path="/dispatch" element={<TeamDispatch />} />
                                             <Route path="/catalog" element={<ServiceCatalogScreen />} />

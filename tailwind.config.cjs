@@ -33,6 +33,7 @@ module.exports = {
         "status-idle": "#94A3B8",
         "status-travel": "#F59E0B",
         "status-job": "#10B981",
+        "search-bg": "#F1EFE9",
       },
       fontFamily: {
         sans: ["Inter", "sans-serif"],
