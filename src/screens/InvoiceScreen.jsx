@@ -2,12 +2,12 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { api } from '../services/api';
-
-
+import { useSettings } from '../context/SettingsContext';
 
 const InvoiceScreen = () => {
     const navigate = useNavigate();
     const { id } = useParams();
+    const { settings } = useSettings();
     const [invoice, setInvoice] = useState(null);
     const [invoicesList, setInvoicesList] = useState([]); // For list view
     const [loading, setLoading] = useState(true);
@@ -181,11 +181,22 @@ const InvoiceScreen = () => {
                     </div>
 
                     <div className="mt-8">
-                        <button className="w-full bg-[#635BFF] text-white rounded-lg py-3 px-4 flex items-center justify-center gap-2 font-bold text-sm active:scale-[0.98] transition-all hover:bg-opacity-90">
-                            <span className="material-symbols-outlined text-xl">payments</span>
-                            Pay Now
-                        </button>
-                        <p className="text-[9px] text-center text-gray-400 mt-2">Powered by Stripe</p>
+                        {settings.invoice_payment_link ? (
+                            <>
+                                <button 
+                                    onClick={() => window.open(settings.invoice_payment_link, '_blank', 'noopener,noreferrer')}
+                                    className="w-full bg-[#635BFF] text-white rounded-lg py-3 px-4 flex items-center justify-center gap-2 font-bold text-sm active:scale-[0.98] transition-all hover:bg-opacity-90"
+                                >
+                                    <span className="material-symbols-outlined text-xl">payments</span>
+                                    Pay Now
+                                </button>
+                                <p className="text-[9px] text-center text-gray-400 mt-2">Powered by your payment provider</p>
+                            </>
+                        ) : (
+                            <div className="bg-gray-50 dark:bg-gray-800/50 rounded-lg p-3 text-center">
+                                <p className="text-[10px] text-gray-500 dark:text-gray-400 italic">No payment link configured by business owner.</p>
+                            </div>
+                        )}
                     </div>
                 </div>
 

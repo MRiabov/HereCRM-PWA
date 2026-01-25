@@ -20,7 +20,8 @@ export const SettingsProvider = ({ children }) => {
         workflow_payment_timing: 'usually_paid_on_spot',
         workflow_tax_inclusive: true,
         workflow_include_payment_terms: false,
-        workflow_enable_reminders: false
+        workflow_enable_reminders: false,
+        invoice_payment_link: ''
     });
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);

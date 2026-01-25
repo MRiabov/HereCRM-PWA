@@ -1,16 +1,21 @@
 import React, { useState, useEffect } from 'react';
 import { useSettings } from '../context/SettingsContext';
+import { useClerk } from '@clerk/clerk-react';
 import Header from '../components/Header';
 
 const WorkflowSettingsScreen = () => {
     const { settings: contextSettings, loading: contextLoading, updateSettings } = useSettings();
+    const { user } = useClerk();
+    const isOwner = user?.publicMetadata?.role?.toUpperCase() === 'OWNER';
+
     const [settings, setSettings] = useState({
         workflow_invoicing: 'manual',
         workflow_quoting: 'manual',
         workflow_payment_timing: 'usually_paid_on_spot',
         workflow_tax_inclusive: true,
         workflow_include_payment_terms: false,
-        workflow_enable_reminders: false
+        workflow_enable_reminders: false,
+        invoice_payment_link: ''
     });
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState(null);
@@ -90,6 +95,25 @@ const WorkflowSettingsScreen = () => {
                                 </button>
                             ))}
                         </div>
+
+                        {/* Payment Link Input - OWNER ONLY */}
+                        {isOwner && settings.workflow_invoicing !== 'never' && (
+                            <div className="mt-4 p-4 bg-white dark:bg-surface-dark rounded-2xl border border-gray-100 dark:border-gray-800 space-y-2">
+                                <label className="block text-sm font-bold text-gray-900 dark:text-white">
+                                    Invoice Payment Link
+                                </label>
+                                <p className="text-xs text-gray-500 dark:text-gray-400">
+                                    Supply a link (e.g. Stripe, PayPal) for your customers to pay invoices.
+                                </p>
+                                <input 
+                                    type="url"
+                                    value={settings.invoice_payment_link || ''}
+                                    onChange={(e) => handleChange('invoice_payment_link', e.target.value)}
+                                    placeholder="https://link.to/your-payment-provider"
+                                    className="w-full p-3 rounded-xl border border-gray-100 dark:border-gray-800 bg-gray-50 dark:bg-background-dark/50 text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+                                />
+                            </div>
+                        )}
                     </section>
 
                     {/* Quoting Section */}
