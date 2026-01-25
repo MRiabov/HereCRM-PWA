@@ -69,7 +69,7 @@ const PipelineScreen = () => {
                 rightAction={<UserMenu />}
             />
 
-            <main className="flex-1 overflow-y-auto no-scrollbar pb-24">
+            <main className="flex-1 overflow-y-auto pb-24">
                 <section className="p-6 bg-white dark:bg-surface-dark/50 border-b border-border-light dark:border-border-dark">
                     <div className="flex flex-col items-center gap-1">
                         {pipelineData.map((stage, index) => {

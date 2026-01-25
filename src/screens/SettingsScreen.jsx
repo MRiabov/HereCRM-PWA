@@ -84,14 +84,14 @@ const SettingsScreen = () => {
     ];
 
     return (
-        <div className="flex flex-col h-screen bg-background-light dark:bg-background-dark">
+        <div className="flex flex-col h-full bg-background-light dark:bg-background-dark">
             <Header 
                 title="Settings" 
                 subtitle="Manage your business preferences" 
                 backButton={true}
             />
 
-            <main className="flex-1 overflow-y-auto px-6 py-6 no-scrollbar pb-12">
+            <main className="flex-1 overflow-y-auto px-6 py-6 pb-12">
                 <div className="max-w-md mx-auto space-y-8">
                     {sections.map((section, idx) => (
                         <div key={idx} className="space-y-3">

@@ -107,7 +107,7 @@ const ScheduleScreen = () => {
                 </div>
             </section>
 
-            <main className="flex-1 px-6 pb-24 overflow-y-auto no-scrollbar relative">
+            <main className="flex-1 px-6 pb-24 overflow-y-auto relative">
                 <div className="absolute left-[3.25rem] top-0 bottom-0 w-0.5 bg-gray-200 dark:bg-gray-700 z-0 hidden sm:block"></div>
                 
                 {loading && (
