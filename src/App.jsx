@@ -129,7 +129,9 @@ const AppContent = () => {
                                                 
                                                 <Route path="/dispatch/map" element={<TechnicianTrackingScreen />} />
                                                 <Route path="/jobs/new" element={<NewJobScreen />} />
+                                                <Route path="/jobs/:id/edit" element={<NewJobScreen />} />
                                                 <Route path="/customers/new" element={<NewCustomerScreen />} />
+                                                <Route path="/customers/:id/edit" element={<NewCustomerScreen />} />
                                                 <Route path="/expenses/new" element={<LogExpenseScreen />} />
                                                 <Route path="/settings/automatic-messaging" element={isAtLeastManager ? <MessageTriggersScreen /> : <SettingsScreen />} />
                                                 <Route path="/settings/workflow" element={isOwner ? <WorkflowSettingsScreen /> : <SettingsScreen />} />
