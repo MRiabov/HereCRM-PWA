@@ -1,17 +1,17 @@
 import React from 'react';
-import AddJobCard from './cards/AddJobCard';
-import AccessRestrictedCard from './cards/AccessRestrictedCard';
-import AutorouteCard from './cards/AutorouteCard';
-import FinishJobCard from './cards/FinishJobCard';
-import ProfitabilityCard from './cards/ProfitabilityCard';
-import QuoteReadyCard from './cards/QuoteReadyCard';
-import ETASharingCard from './cards/ETASharingCard';
-import UndoCard from './cards/UndoCard';
-import HelpCard from './cards/HelpCard';
-import RequestUpgradeCard from './cards/RequestUpgradeCard';
-import ExportQueryCard from './cards/ExportQueryCard';
+import AddJobCard from './chat/cards/AddJobCard';
+import AccessRestrictedCard from './chat/cards/AccessRestrictedCard';
+import AutorouteCard from './chat/cards/AutorouteCard';
+import FinishJobCard from './chat/cards/FinishJobCard';
+import ProfitabilityCard from './chat/cards/ProfitabilityCard';
+import QuoteReadyCard from './chat/cards/QuoteReadyCard';
+import ETASharingCard from './chat/cards/ETASharingCard';
+import UndoCard from './chat/cards/UndoCard';
+import HelpCard from './chat/cards/HelpCard';
+import RequestUpgradeCard from './chat/cards/RequestUpgradeCard';
+import ExportQueryCard from './chat/cards/ExportQueryCard';
 
-const ChatToolCard = ({ tool, data }) => {
+const ChatToolCard = ({ tool, data, onExecute }) => {
     // Map tool names from rbac_tools.yaml to card components
     const cardMap = {
         'AddJobTool': AddJobCard,
@@ -36,7 +36,7 @@ const ChatToolCard = ({ tool, data }) => {
 
     return (
         <div className="w-full animate-in fade-in slide-in-from-bottom-2 duration-300">
-            <CardComponent data={data} />
+            <CardComponent data={data} onExecute={onExecute} />
         </div>
     );
 };

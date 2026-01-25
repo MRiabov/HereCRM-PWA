@@ -17,49 +17,40 @@ const ChatScreen = () => {
     // Initial load: either fetch customer history or set default AI mock
     useEffect(() => {
         const loadChat = async () => {
-             if (id) {
-                setLoading(true);
-                try {
-                    const [historyData, customerData] = await Promise.all([
-                        api.getChatHistory(id),
-                        api.getCustomer(id)
-                    ]);
-                    
-                    // Transform API history to UI format
-                    const formattedHistory = historyData.map(msg => ({
-                        type: msg.is_outbound ? 'sent' : 'received',
-                        text: msg.content,
+             const chatId = id || 0; // Use 0 for AI if no ID
+             setLoading(true);
+             try {
+                const [historyData, customerData] = await Promise.all([
+                    api.getChatHistory(chatId),
+                    id ? api.getCustomer(id) : Promise.resolve(null)
+                ]);
+                
+                // Transform API history to UI format
+                const formattedHistory = historyData.map(msg => {
+                    const parsed = parseResponse(msg.content);
+                    return {
+                        type: msg.role === 'user' ? 'sent' : 'received',
+                        text: parsed.text,
                         time: new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-                        isCard: false, // Assuming API messages are just text for now
+                        isCard: parsed.isCard,
+                        tool: parsed.tool,
+                        cardData: parsed.cardData,
                         status: 'sent'
-                    }));
-                    
+                    };
+                });
+                
+                if (formattedHistory.length > 0) {
                     setChatHistory(formattedHistory);
-                    setCustomer(customerData);
-                } catch (err) {
-                    console.error("Failed to load chat:", err);
-                    // Fallback or error handling
-                    setChatHistory([{ type: 'received', text: "Error loading chat history.", time: 'Now', status: 'error' }]);
-                } finally {
-                    setLoading(false);
+                } else if (!id) {
+                     // fall back to mock welcome message ONLY if history is empty and it's AI chat
+                     setChatHistory([{ type: 'received', text: "Welcome to HereCRM! I me ready to manage your day. Just text me the details when you finish a job or need to schedule one.", time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), status: 'sent' }]);
                 }
-             } else {
-                  // Mock AI Chat Initial Message for verification of all cards
-                  const mockMessages = [
-                    { type: 'received', text: "Welcome to HereCRM! Here are examples of all our tool cards:", time: '10:00 AM', status: 'sent' },
-                    { type: 'received', isCard: true, tool: 'AddJobTool', cardData: { customerName: "Bob", service: "Fix faucet", location: "42 Wallaby Way", total: 80 }, time: '10:01 AM', status: 'sent' },
-                    { type: 'received', isCard: true, tool: 'AccessRestricted', cardData: { role: "Owner", message: "Only the owner can view tax settings." }, time: '10:02 AM', status: 'sent' },
-                    { type: 'received', isCard: true, tool: 'AutorouteTool', cardData: { miles: 35, timeSaved: "1.2", jobsCount: 5 }, time: '10:03 AM', status: 'sent' },
-                    { type: 'received', isCard: true, tool: 'FinishJobTool', cardData: { completedJobId: "105", nextJobTitle: "Garden Cleaning", nextJobTime: "3:00 PM", nextJobAddress: "78 Oak Lane" }, time: '10:04 AM', status: 'sent' },
-                    { type: 'received', isCard: true, tool: 'ProfitabilityTool', cardData: { jobId: "600", jobTitle: "Deck Repair", revenue: 1200, expenses: 400, laborCost: 300, netProfit: 500 }, time: '10:05 AM', status: 'sent' },
-                    { type: 'received', isCard: true, tool: 'CreateQuoteTool', cardData: { quoteId: "Q-9900", customerName: "Alice Smith", total: 250, itemsSummary: "Window Cleaning + Power Wash" }, time: '10:06 AM', status: 'sent' },
-                    { type: 'received', isCard: true, tool: 'CheckETATool', cardData: { technicianName: "Sam", etaMinutes: 8, arrivalAt: "2:15 PM" }, time: '10:07 AM', status: 'sent' },
-                    { type: 'received', isCard: true, tool: 'UndoTool', cardData: { jobId: "222", jobInfo: "Mowing - Mrs. Green", action: "restored" }, time: '10:08 AM', status: 'sent' },
-                    { type: 'received', isCard: true, tool: 'HelpTool', cardData: { originalPrompt: "Add client", failureReason: "requires a phone number.", fixSuggestion: "\"Add client [Name] [Phone]\"" }, time: '10:09 AM', status: 'sent' },
-                    { type: 'received', isCard: true, tool: 'RequestUpgradeTool', cardData: { featureName: "Employee Analytics", price: 15 }, time: '10:10 AM', status: 'sent' },
-                    { type: 'received', isCard: true, tool: 'ExportQueryTool', cardData: { fileName: "wrong_data.csv", errorCount: 3, errorMessage: "Missing Header", errorRow: 1 }, time: '10:11 AM', status: 'sent' }
-                  ];
-                  setChatHistory(mockMessages);
+                setCustomer(customerData);
+             } catch (err) {
+                 console.error("Failed to load chat:", err);
+                 setChatHistory([{ type: 'received', text: "Error loading chat history.", time: 'Now', status: 'error' }]);
+             } finally {
+                 setLoading(false);
              }
         };
         loadChat();
@@ -70,14 +61,47 @@ const ChatScreen = () => {
     }, [chatHistory, loading, isThinking]);
 
     const parseResponse = (content) => {
+        let parsed = content;
         try {
-            // Check if content looks like JSON
+            // If it's a string that looks like JSON, parse it
             if (typeof content === 'string' && (content.trim().startsWith('{') || content.trim().startsWith('['))) {
-                const parsed = JSON.parse(content);
+                parsed = JSON.parse(content);
+            }
+            
+            // Handle nested JSON in 'content' field if it exists
+            if (parsed && typeof parsed === 'object' && parsed.content && typeof parsed.content === 'string') {
+                try {
+                    if (parsed.content.trim().startsWith('{') || parsed.content.trim().startsWith('[')) {
+                        const nestedParsed = JSON.parse(parsed.content);
+                        // Merge nested content if it looks like a tool response
+                        if (nestedParsed.tool || nestedParsed.status === 'proposed') {
+                            parsed = {
+                                ...parsed,
+                                ...nestedParsed,
+                                // Use nested content as the main text if it's not just the tool data
+                                text: nestedParsed.content || nestedParsed.message || parsed.text || "" 
+                            };
+                        }
+                    }
+                } catch (e) {
+                    // Nested parsing failed, ignore
+                }
+            }
+
+            // Now handle the parsed object (or the original if it was already an object)
+            if (parsed && typeof parsed === 'object') {
                 // Detect tool calls or generic 'card' type
-                if (parsed.tool || parsed.type === 'job_draft' || parsed.type === 'card' || parsed.isCard) {
+                if (parsed.tool || parsed.type === 'job_draft' || parsed.type === 'card' || parsed.isCard || parsed.status === 'proposed') {
+                    
+                    // Filter out generic AI text
+                    let displayText = parsed.text || parsed.content || parsed.message || "";
+                    if (displayText === "I've prepared a draft for you. Please confirm below." || 
+                        displayText.includes("prepared a draft")) {
+                        displayText = "";
+                    }
+
                     return {
-                        text: parsed.text || parsed.message || (parsed.tool ? "" : "Here are the details."),
+                        text: displayText,
                         isCard: true,
                         tool: parsed.tool || 'AddJobTool', // Default for legacy/v1 drafts
                         cardData: parsed.data || parsed
@@ -87,7 +111,10 @@ const ChatScreen = () => {
         } catch (e) {
             // Not JSON or failed to parse, treat as plain text
         }
-        return { text: content, isCard: false };
+        return { 
+            text: parsed?.content || parsed?.message || parsed?.text || (typeof content === 'string' ? content : JSON.stringify(content)), 
+            isCard: false 
+        };
     };
 
     const handleSend = async () => {
@@ -119,7 +146,7 @@ const ChatScreen = () => {
                     const newHistory = [...prev];
                     const index = newHistory.findLastIndex(m => m.text === text && m.status === 'sending');
                     if (index !== -1) {
-                         const parsed = parseResponse(response.content);
+                         const parsed = parseResponse(response);
                          newHistory[index] = {
                             type: response.is_outbound ? 'sent' : 'received',
                             text: parsed.text,
@@ -162,7 +189,7 @@ const ChatScreen = () => {
                         newHistory[index] = { ...newHistory[index], status: 'sent' };
                     }
                     
-                    const parsed = parseResponse(response.reply || response.content);
+                    const parsed = parseResponse(response);
                     
                     return [
                         ...newHistory,
@@ -200,6 +227,41 @@ const ChatScreen = () => {
                     }
                  ]);
             }
+        }
+    };
+
+    const handleExecuteTool = async (toolName, data) => {
+        try {
+            setIsThinking(true);
+            const response = await api.executeToolCall(toolName, data);
+            setIsThinking(false);
+            
+            const parsed = parseResponse(response);
+            
+            setChatHistory(prev => [
+                ...prev,
+                {
+                    type: 'received',
+                    text: parsed.text,
+                    time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                    status: 'sent',
+                    isCard: parsed.isCard,
+                    tool: parsed.tool,
+                    cardData: parsed.cardData
+                }
+            ]);
+        } catch (err) {
+            console.error("Failed to execute tool:", err);
+            setIsThinking(false);
+            setChatHistory(prev => [
+                ...prev,
+                {
+                    type: 'received',
+                    text: `Error executing ${toolName}: ${err.message}`,
+                    time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                    status: 'error'
+                }
+            ]);
         }
     };
 
@@ -284,14 +346,18 @@ const ChatScreen = () => {
                                 <>
                                     {msg.text && (
                                         <div className="bg-white dark:bg-surface-dark p-3.5 rounded-2xl rounded-bl-sm shadow-sm border border-slate-100 dark:border-slate-700/50 w-fit mb-1">
-                                            <p className="text-[15px] text-slate-700 dark:text-slate-200">{msg.text}</p>
+                                            <p className="text-[15px] text-slate-700 dark:text-slate-200 whitespace-pre-wrap">{msg.text}</p>
                                         </div>
                                     )}
-                                    <ChatToolCard tool={msg.tool} data={msg.cardData} />
+                                    <ChatToolCard 
+                                        tool={msg.tool} 
+                                        data={msg.cardData} 
+                                        onExecute={handleExecuteTool}
+                                    />
                                 </>
                             ) : (
                                 <div className={`${msg.type === 'sent' ? 'bg-primary text-white rounded-br-sm' : 'bg-white dark:bg-surface-dark text-slate-700 dark:text-slate-200 border border-slate-100 dark:border-slate-700/50 rounded-bl-sm'} p-3.5 rounded-2xl shadow-sm ${msg.status === 'sending' ? 'opacity-70' : ''}`}>
-                                    <p className="text-[15px] leading-relaxed">{msg.text}</p>
+                                    <p className="text-[15px] leading-relaxed whitespace-pre-wrap">{msg.text}</p>
                                     {msg.error && <p className="text-xs text-red-200 mt-1">Failed to send</p>}
                                 </div>
                             )}
@@ -337,7 +403,7 @@ const ChatScreen = () => {
                     />
                     <button 
                         onClick={handleAttach}
-                        className="p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors shrink-0"
+                        className="hidden p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors shrink-0"
                     >
                         <span className="material-icons-round text-2xl">attach_file</span>
                     </button>

@@ -1,11 +1,19 @@
-import React from 'react';
+import React, { useState } from 'react';
+import EditableField from '../EditableField';
 
-const AutorouteCard = ({ data }) => {
-    const {
-        miles = 42,
-        timeSaved = "1.5",
-        jobsCount = 8
-    } = data || {};
+const AutorouteCard = ({ data, onExecute }) => {
+    const [editableData, setEditableData] = useState({
+        miles: data?.miles || 42,
+        timeSaved: data?.timeSaved || "1.5",
+        jobsCount: data?.jobsCount || 8
+    });
+
+    const handleFieldChange = (field, value) => {
+        setEditableData(prev => ({ 
+            ...prev, 
+            [field]: (field === 'miles' || field === 'jobsCount') ? parseInt(value) || 0 : value 
+        }));
+    };
 
     return (
         <div className="w-full bg-white dark:bg-surface-dark rounded-2xl shadow-soft border border-gray-100 dark:border-gray-800 overflow-hidden mt-2">
@@ -49,21 +57,44 @@ const AutorouteCard = ({ data }) => {
                     <span className="text-[10px] text-gray-500 dark:text-gray-400 uppercase font-bold tracking-tight">Total Miles</span>
                     <div className="flex items-center gap-1">
                         <span className="material-icons-round text-sm text-gray-400">distance</span>
-                        <span className="text-lg font-bold">{miles} <span className="text-xs font-normal text-gray-400">mi</span></span>
+                        <div className="flex items-baseline gap-1">
+                            <EditableField 
+                                value={editableData.miles}
+                                onChange={(val) => handleFieldChange('miles', val)}
+                                type="number"
+                                className="text-lg font-bold w-16"
+                            />
+                            <span className="text-xs font-normal text-gray-400">mi</span>
+                        </div>
                     </div>
                 </div>
                 <div className="flex flex-col">
                     <span className="text-[10px] text-gray-500 dark:text-gray-400 uppercase font-bold tracking-tight">Time Saved</span>
                     <div className="flex items-center gap-1">
                         <span className="material-icons-round text-sm text-green-500">timer</span>
-                        <span className="text-lg font-bold text-green-500">{timeSaved} <span className="text-xs font-normal">hrs</span></span>
+                        <div className="flex items-baseline gap-1">
+                            <EditableField 
+                                value={editableData.timeSaved}
+                                onChange={(val) => handleFieldChange('timeSaved', val)}
+                                className="text-lg font-bold text-green-500 w-16"
+                            />
+                            <span className="text-xs font-normal text-green-500">hrs</span>
+                        </div>
                     </div>
                 </div>
             </div>
             <div className="px-4 pb-4 flex flex-col gap-2">
-                <button className="w-full bg-primary text-white py-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 active:scale-[0.98] transition-all shadow-md">
+                <button 
+                    onClick={() => onExecute && onExecute('ApplyAutorouteTool', editableData)}
+                    className="w-full bg-primary text-white py-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 active:scale-[0.98] transition-all shadow-md"
+                >
                     <span className="material-icons-round text-sm">check_circle</span>
-                    Apply to Schedule ({jobsCount} jobs)
+                    Apply to Schedule (<EditableField 
+                        value={editableData.jobsCount}
+                        onChange={(val) => handleFieldChange('jobsCount', val)}
+                        type="number"
+                        className="inline-block w-8 text-center"
+                    /> jobs)
                 </button>
                 <button className="w-full bg-gray-50 dark:bg-gray-800 text-gray-600 dark:text-gray-300 py-2.5 rounded-xl text-sm font-semibold border border-gray-200 dark:border-gray-700 active:scale-[0.98] transition-all">
                     Cancel

@@ -1,17 +1,75 @@
 import React from 'react';
+import EditableField from '../EditableField';
 
-const AddJobCard = ({ data }) => {
-    const {
-        customerName = "Unknown Customer",
-        service = "Fixed Faucet",
-        location = "42 Wallaby Way",
-        total = 80,
-    } = data || {};
+const AddJobCard = ({ data, onExecute }) => {
+ 
+    
+    // Initialize line items from data or default to empty array
+    // Ensure we handle the case where the LLM might give us single objects instead of arrays or other weirdness
+    const initialLineItems = Array.isArray(data?.line_items) 
+        ? data.line_items.map(item => ({
+            description: item.description || "Service",
+            quantity: parseFloat(item.quantity) || 1,
+            unit_price: parseFloat(item.unit_price) || 0,
+            total_price: (parseFloat(item.quantity) || 1) * (parseFloat(item.unit_price) || 0)
+        }))
+        : [];
 
-    const formattedTotal = new Intl.NumberFormat('en-US', {
-        style: 'currency',
-        currency: 'USD'
-    }).format(total);
+    const [editableData, setEditableData] = React.useState({
+        customerName: data?.customer_name || "Unknown Customer",
+        service: data?.description || data?.service || "General Service",
+        location: data?.location || "Address not specified",
+        total: data?.price || data?.total || 0,
+        lineItems: initialLineItems
+    });
+
+    // Effect to recalculate total when line items change
+    React.useEffect(() => {
+        if (editableData.lineItems.length > 0) {
+            const newTotal = editableData.lineItems.reduce((sum, item) => sum + (item.quantity * item.unit_price), 0);
+            setEditableData(prev => ({ ...prev, total: newTotal }));
+        }
+    }, [editableData.lineItems]);
+
+    const handleFieldChange = (field, value) => {
+        setEditableData(prev => ({ 
+            ...prev, 
+            [field]: field === 'total' ? parseFloat(value) || 0 : value 
+        }));
+    };
+
+    const handleLineItemChange = (index, field, value) => {
+        setEditableData(prev => {
+            const newItems = [...prev.lineItems];
+            newItems[index] = { ...newItems[index], [field]: value };
+            
+            // Auto-calculate total for the line item if quantity or price changes
+            if (field === 'quantity' || field === 'unit_price') {
+                const qty = field === 'quantity' ? parseFloat(value) || 0 : newItems[index].quantity;
+                const price = field === 'unit_price' ? parseFloat(value) || 0 : newItems[index].unit_price;
+                newItems[index].total_price = qty * price;
+            }
+            
+            return { ...prev, lineItems: newItems };
+        });
+    };
+
+    const addLineItem = () => {
+        setEditableData(prev => ({
+            ...prev,
+            lineItems: [
+                ...prev.lineItems, 
+                { description: "New Item", quantity: 1, unit_price: 0, total_price: 0 }
+            ]
+        }));
+    };
+
+    const removeLineItem = (index) => {
+        setEditableData(prev => ({
+            ...prev,
+            lineItems: prev.lineItems.filter((_, i) => i !== index)
+        }));
+    };
 
     return (
         <div className="bg-white dark:bg-surface-dark rounded-xl shadow-card border border-border-light dark:border-border-dark overflow-hidden transition-all duration-300 w-full mt-2">
@@ -31,35 +89,140 @@ const AddJobCard = ({ data }) => {
                     </div>
                     <div className="flex-1">
                         <p className="text-[11px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-0.5">Customer</p>
-                        <p className="text-sm font-semibold text-slate-800 dark:text-white">{customerName}</p>
+                        <EditableField 
+                            value={editableData.customerName} 
+                            onChange={(val) => handleFieldChange('customerName', val)}
+                            className="text-sm font-semibold text-slate-800 dark:text-white"
+                        />
                     </div>
                 </div>
-                <div className="flex items-start gap-3">
-                    <div className="mt-0.5 p-1.5 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400">
-                        <span className="material-icons-round text-lg">build</span>
+
+                {/* Line Items Section */}
+                {editableData.lineItems.length > 0 ? (
+                    <div className="space-y-3">
+                        <div className="flex items-center justify-between">
+                            <p className="text-[11px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Line Items</p>
+                             <button onClick={addLineItem} className="text-xs text-primary hover:text-blue-600 flex items-center gap-1">
+                                <span className="material-icons-round text-[14px]">add</span> Add Item
+                            </button>
+                        </div>
+                        <div className="space-y-2">
+                            {editableData.lineItems.map((item, index) => (
+                                <div key={index} className="flex flex-col gap-1 p-2 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700">
+                                    <div className="flex items-start justify-between gap-2">
+                                        <EditableField 
+                                            value={item.description} 
+                                            onChange={(val) => handleLineItemChange(index, 'description', val)}
+                                            className="text-sm font-medium text-slate-800 dark:text-white flex-1"
+                                        />
+                                        <button onClick={() => removeLineItem(index)} className="text-slate-400 hover:text-red-500">
+                                            <span className="material-icons-round text-[16px]">close</span>
+                                        </button>
+                                    </div>
+                                    <div className="flex items-center gap-4 text-xs text-slate-500">
+                                        <div className="flex items-center gap-1">
+                                            <span>Qty:</span>
+                                            <EditableField 
+                                                value={item.quantity} 
+                                                onChange={(val) => handleLineItemChange(index, 'quantity', val)}
+                                                type="number"
+                                                className="w-12 font-medium bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-600 rounded px-1"
+                                            />
+                                        </div>
+                                        <div className="flex items-center gap-1">
+                                            <span>Price:</span>
+                                            <span className="font-medium">$</span>
+                                            <EditableField 
+                                                value={item.unit_price} 
+                                                onChange={(val) => handleLineItemChange(index, 'unit_price', val)}
+                                                type="number"
+                                                className="w-16 font-medium bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-600 rounded px-1"
+                                            />
+                                        </div>
+                                        <div className="ml-auto font-semibold text-slate-700 dark:text-slate-300">
+                                            ${(item.quantity * item.unit_price).toFixed(2)}
+                                        </div>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
                     </div>
-                    <div className="flex-1">
-                        <p className="text-[11px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-0.5">Service</p>
-                        <p className="text-sm font-medium text-slate-800 dark:text-white">{service}</p>
+                ) : (
+                    <div className="flex items-start gap-3">
+                        <div className="mt-0.5 p-1.5 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400">
+                            <span className="material-icons-round text-lg">build</span>
+                        </div>
+                        <div className="flex-1">
+                            <div className="flex justify-between items-start">
+                                <div>
+                                    <p className="text-[11px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-0.5">Service</p>
+                                    <EditableField 
+                                        value={editableData.service} 
+                                        onChange={(val) => handleFieldChange('service', val)}
+                                        className="text-sm font-medium text-slate-800 dark:text-white"
+                                    />
+                                </div>
+                                <button onClick={addLineItem} className="text-xs text-primary hover:text-blue-600 mt-1">
+                                    + Split into items
+                                </button>
+                            </div>
+                        </div>
                     </div>
-                </div>
+                )}
+
                 <div className="flex items-start gap-3">
                     <div className="mt-0.5 p-1.5 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400">
                         <span className="material-icons-round text-lg">location_on</span>
                     </div>
                     <div className="flex-1">
                         <p className="text-[11px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-0.5">Location</p>
-                        <p className="text-sm font-medium text-slate-800 dark:text-white">{location}</p>
+                        <EditableField 
+                            value={editableData.location} 
+                            onChange={(val) => handleFieldChange('location', val)}
+                            className="text-sm font-medium text-slate-800 dark:text-white"
+                        />
                     </div>
                 </div>
+                
                 <div className="border-t border-slate-100 dark:border-slate-700/50 my-2"></div>
                 <div className="flex items-center justify-between">
                     <span className="text-sm text-slate-500 dark:text-slate-400">Total Estimate</span>
-                    <span className="text-xl font-bold text-slate-900 dark:text-white">{formattedTotal}</span>
+                    <div className="flex items-center gap-1">
+                        <span className="text-xl font-bold text-slate-900 dark:text-white">$</span>
+                        <EditableField 
+                            value={editableData.total} 
+                            onChange={(val) => handleFieldChange('total', val)}
+                            type="number"
+                            // If we have line items, calculate total from them and disable manual edit if strict
+                            // But usually best to allow override or make it read-only if line items exist
+                            readOnly={editableData.lineItems.length > 0}
+                            className={`text-xl font-bold text-slate-900 dark:text-white w-24 ${editableData.lineItems.length > 0 ? 'opacity-80' : ''}`}
+                        />
+                    </div>
                 </div>
             </div>
             <div className="p-3 pt-0">
-                <button className="w-full bg-primary hover:bg-blue-600 text-white font-semibold py-3 px-4 rounded-lg shadow-md hover:shadow-lg transition-all active:scale-[0.98] flex items-center justify-center gap-2">
+                <button 
+                    onClick={() => {
+                        const payload = {
+                            customer_name: editableData.customerName,
+                            description: editableData.service,
+                            location: editableData.location,
+                            price: editableData.total,
+                            line_items: editableData.lineItems.length > 0 ? editableData.lineItems : undefined,
+                            
+                            // Map other fields if necessary, or just spread standard defaults
+                            status: data?.status || "pending",
+                            city: data?.city,
+                            country: data?.country,
+                            customer_phone: data?.customer_phone,
+                            time: data?.time,
+                            iso_time: data?.iso_time
+                        };
+                        onExecute('AddJobTool', payload);
+                    }}
+                    className="w-full bg-primary hover:bg-blue-600 text-white font-semibold py-3 px-4 rounded-lg shadow-md hover:shadow-lg transition-all active:scale-[0.98] flex items-center justify-center gap-2"
+                >
                     <span>Confirm & Create Job</span>
                     <span className="material-icons-round text-lg">arrow_forward</span>
                 </button>
