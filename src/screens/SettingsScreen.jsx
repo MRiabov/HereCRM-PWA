@@ -106,6 +106,20 @@ const SettingsScreen = () => {
                     onClick: () => alert("QuickBooks integration coming soon!")
                 }
             ]
+        },
+        {
+            title: "Billing",
+            items: [
+                {
+                    id: "billing",
+                    title: "Automatic Followups",
+                    subtitle: "Manage your subscription & payments",
+                    icon: "payments",
+                    color: "text-emerald-600",
+                    bgColor: "bg-emerald-50 dark:bg-emerald-900/20",
+                    onClick: () => navigate("/settings/billing")
+                }
+            ]
         }
     ];
 
@@ -150,17 +164,6 @@ const SettingsScreen = () => {
                     ))}
 
                     <div className="pt-4 border-t border-gray-100 dark:border-gray-800 space-y-3">
-                        <button 
-                            onClick={() => navigate("/settings/billing")}
-                            className="w-full flex items-center gap-4 p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-900/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-100 dark:hover:bg-emerald-900/20 transition-all active:scale-[0.98]"
-                        >
-                            <div className="w-12 h-12 bg-white dark:bg-surface-dark rounded-xl flex items-center justify-center shadow-sm">
-                                <span className="material-icons-round">payments</span>
-                            </div>
-                            <div className="flex-1 text-left font-bold text-base">Billing</div>
-                            <span className="material-icons-round text-emerald-300 dark:text-emerald-800">chevron_right</span>
-                        </button>
-
                         <button 
                             onClick={handleSignOut}
                             className="w-full flex items-center gap-4 p-4 rounded-2xl bg-red-50 dark:bg-red-900/10 text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/20 transition-all active:scale-[0.98]"
