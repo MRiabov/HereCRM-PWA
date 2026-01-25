@@ -8,8 +8,9 @@ const QuickActions = () => {
     const actions = [
         { label: 'Invoice', icon: 'receipt_long', color: 'text-blue-500', bgColor: 'bg-blue-50 dark:bg-blue-900/20', path: '/invoices' },
         { label: 'Quote', icon: 'description', color: 'text-orange-500', bgColor: 'bg-orange-50 dark:bg-orange-900/20', path: '/quotes' },
-        { label: 'Job', icon: 'construction', color: 'text-emerald-500', bgColor: 'bg-emerald-50 dark:bg-emerald-900/20', path: '/schedule' },
-        { label: 'Client', icon: 'person_add', color: 'text-slate-500', bgColor: 'bg-slate-50 dark:bg-slate-900/20', path: '/clients' },
+        { label: 'Job', icon: 'construction', color: 'text-emerald-500', bgColor: 'bg-emerald-50 dark:bg-emerald-900/20', path: '/jobs/new' },
+        { label: 'Client', icon: 'person_add', color: 'text-slate-500', bgColor: 'bg-slate-50 dark:bg-slate-900/20', path: '/customers/new' },
+        { label: 'Expense', icon: 'receipt', color: 'text-purple-500', bgColor: 'bg-purple-50 dark:bg-purple-900/20', path: '/expenses/new' },
     ];
 
     const toggleMenu = () => setIsOpen(!isOpen);
@@ -20,7 +21,7 @@ const QuickActions = () => {
     };
 
     return (
-        <div className="absolute bottom-4 right-4 z-[60]">
+        <div className="absolute bottom-4 right-2 z-[60] flex flex-col items-end">
             {/* Backdrop with blur */}
             {isOpen && (
                 <div 
