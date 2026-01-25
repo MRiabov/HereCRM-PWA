@@ -1,10 +1,21 @@
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useClerk } from '@clerk/clerk-react';
 import Header from '../components/Header';
 
 const SettingsScreen = () => {
     const navigate = useNavigate();
-    const { openUserProfile } = useClerk();
+    const { openUserProfile, signOut } = useClerk();
+    const [isDark, setIsDark] = useState(false);
+
+    useEffect(() => {
+        setIsDark(document.documentElement.classList.contains('dark'));
+    }, []);
+
+    const toggleTheme = () => {
+        document.documentElement.classList.toggle('dark');
+        setIsDark(document.documentElement.classList.contains('dark'));
+    };
 
     const handleSignOut = async () => {
         await signOut();
@@ -23,38 +34,16 @@ const SettingsScreen = () => {
                     color: "text-blue-600",
                     bgColor: "bg-blue-50 dark:bg-blue-900/20",
                     onClick: () => openUserProfile()
-                }
-            ]
-        },
-        {
-            title: "Integrations",
-            items: [
-                {
-                    id: "google-calendar",
-                    title: "Google Calendar",
-                    subtitle: "Sync your jobs with Google Calendar",
-                    icon: "calendar_month",
-                    color: "text-blue-500",
-                    bgColor: "bg-blue-50 dark:bg-blue-900/20",
-                    onClick: () => alert("Google Calendar integration coming soon!")
                 },
                 {
-                    id: "quickbooks",
-                    title: "QuickBooks",
-                    subtitle: "Connect your accounting software",
-                    icon: "account_balance",
-                    color: "text-green-600",
-                    bgColor: "bg-green-50 dark:bg-green-900/20",
-                    onClick: () => alert("QuickBooks integration coming soon!")
-                },
-                {
-                    id: "billing",
-                    title: "Billing",
-                    subtitle: "Manage subscriptions and payments",
-                    icon: "payments",
-                    color: "text-emerald-600",
-                    bgColor: "bg-emerald-50 dark:bg-emerald-900/20",
-                    onClick: () => alert("Billing management coming soon!")
+                    id: "dark-mode",
+                    title: "Dark Mode",
+                    subtitle: isDark ? "On" : "Off",
+                    icon: isDark ? "dark_mode" : "light_mode",
+                    color: "text-purple-600",
+                    bgColor: "bg-purple-50 dark:bg-purple-900/20",
+                    onClick: toggleTheme,
+                    isToggle: true
                 }
             ]
         },
@@ -82,7 +71,7 @@ const SettingsScreen = () => {
             ]
         },
         {
-            title: "Communication",
+            title: "Automatic Followups",
             items: [
                 {
                     id: "invoices",
@@ -92,6 +81,29 @@ const SettingsScreen = () => {
                     color: "text-purple-600",
                     bgColor: "bg-purple-50 dark:bg-purple-900/20",
                     onClick: () => navigate("/settings/triggers")
+                }
+            ]
+        },
+        {
+            title: "Integrations",
+            items: [
+                {
+                    id: "google-calendar",
+                    title: "Google Calendar",
+                    subtitle: "Sync your jobs with Google Calendar",
+                    icon: "calendar_month",
+                    color: "text-blue-500",
+                    bgColor: "bg-blue-50 dark:bg-blue-900/20",
+                    onClick: () => alert("Google Calendar integration coming soon!")
+                },
+                {
+                    id: "quickbooks",
+                    title: "QuickBooks",
+                    subtitle: "Connect your accounting software",
+                    icon: "account_balance",
+                    color: "text-green-600",
+                    bgColor: "bg-green-50 dark:bg-green-900/20",
+                    onClick: () => alert("QuickBooks integration coming soon!")
                 }
             ]
         }
@@ -124,14 +136,31 @@ const SettingsScreen = () => {
                                             <h3 className="font-bold text-gray-900 dark:text-white text-base leading-tight">{item.title}</h3>
                                             <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 font-medium">{item.subtitle}</p>
                                         </div>
-                                        <span className="material-icons-round text-gray-300 dark:text-gray-600 group-hover:text-primary transition-colors">chevron_right</span>
+                                        {item.isToggle ? (
+                                            <div className={`w-12 h-6 rounded-full p-1 transition-colors ${isDark ? 'bg-primary' : 'bg-gray-300'}`}>
+                                                <div className={`w-4 h-4 rounded-full bg-white shadow-sm transform transition-transform ${isDark ? 'translate-x-6' : 'translate-x-0'}`}></div>
+                                            </div>
+                                        ) : (
+                                            <span className="material-icons-round text-gray-300 dark:text-gray-600 group-hover:text-primary transition-colors">chevron_right</span>
+                                        )}
                                     </button>
                                 ))}
                             </div>
                         </div>
                     ))}
 
-                    <div className="pt-4 border-t border-gray-100 dark:border-gray-800">
+                    <div className="pt-4 border-t border-gray-100 dark:border-gray-800 space-y-3">
+                        <button 
+                            onClick={() => navigate("/settings/billing")}
+                            className="w-full flex items-center gap-4 p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-900/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-100 dark:hover:bg-emerald-900/20 transition-all active:scale-[0.98]"
+                        >
+                            <div className="w-12 h-12 bg-white dark:bg-surface-dark rounded-xl flex items-center justify-center shadow-sm">
+                                <span className="material-icons-round">payments</span>
+                            </div>
+                            <div className="flex-1 text-left font-bold text-base">Billing</div>
+                            <span className="material-icons-round text-emerald-300 dark:text-emerald-800">chevron_right</span>
+                        </button>
+
                         <button 
                             onClick={handleSignOut}
                             className="w-full flex items-center gap-4 p-4 rounded-2xl bg-red-50 dark:bg-red-900/10 text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/20 transition-all active:scale-[0.98]"

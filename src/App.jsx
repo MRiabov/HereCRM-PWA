@@ -1,7 +1,7 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { SignedIn, SignedOut, RedirectToSignIn } from '@clerk/clerk-react';
-import ThemeToggle from './components/ThemeToggle';
+
 import BottomNavigation from './components/BottomNavigation';
 import DashboardScreen from './screens/DashboardScreen';
 import ChatScreen from './screens/ChatScreen';
@@ -12,13 +12,17 @@ import PipelineScreen from './screens/PipelineScreen';
 import ServiceCatalogScreen from './screens/ServiceCatalogScreen';
 import TeamDispatch from './screens/TeamDispatch';
 import RoutePreviewScreen from './screens/RoutePreviewScreen';
-import TrackingScreen from './screens/TrackingScreen';
+import TechnicianTrackingScreen from './screens/TechnicianTrackingScreen';
 import InvoiceScreen from './screens/InvoiceScreen';
+import BillingScreen from './screens/BillingScreen';
 import MessageTriggersScreen from './screens/MessageTriggersScreen';
 import QuotesScreen from './screens/QuotesScreen';
 import LoginScreen from './screens/LoginScreen';
 import WorkflowSettingsScreen from './screens/WorkflowSettingsScreen';
 import SettingsScreen from './screens/SettingsScreen';
+import NewJobScreen from './screens/NewJobScreen';
+import NewCustomerScreen from './screens/NewCustomerScreen';
+import LogExpenseScreen from './screens/LogExpenseScreen';
 import QuickActions from './components/QuickActions';
 
 const App = () => {
@@ -31,8 +35,8 @@ const App = () => {
                     element={
                         <>
                             <SignedIn>
-                                <div className="h-screen flex flex-col bg-background-light dark:bg-background-dark max-w-md mx-auto shadow-2xl relative overflow-hidden">
-                                    <ThemeToggle />
+                                <div className="w-full h-screen flex flex-col bg-background-light dark:bg-background-dark md:max-w-md md:mx-auto md:shadow-2xl relative overflow-hidden">
+
                                     <div className="flex-1 overflow-hidden relative">
                                         <Routes>
                                             <Route path="/" element={<DashboardScreen />} />
@@ -48,8 +52,12 @@ const App = () => {
                                             <Route path="/catalog" element={<ServiceCatalogScreen />} />
                                             <Route path="/invoices" element={<InvoiceScreen />} />
                                             <Route path="/invoices/:id" element={<InvoiceScreen />} />
+                                            <Route path="/settings/billing" element={<BillingScreen />} />
                                             <Route path="/quotes" element={<QuotesScreen />} />
-                                            <Route path="/tracking" element={<TrackingScreen />} />
+                                            <Route path="/dispatch/map" element={<TechnicianTrackingScreen />} />
+                                            <Route path="/jobs/new" element={<NewJobScreen />} />
+                                            <Route path="/customers/new" element={<NewCustomerScreen />} />
+                                            <Route path="/expenses/new" element={<LogExpenseScreen />} />
                                             <Route path="/settings/triggers" element={<MessageTriggersScreen />} />
                                             <Route path="/settings/workflow" element={<WorkflowSettingsScreen />} />
                                             <Route path="/settings" element={<SettingsScreen />} />
