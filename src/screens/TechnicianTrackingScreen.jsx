@@ -49,8 +49,63 @@ const TechnicianTrackingScreen = () => {
     const [jobs, setJobs] = useState([]);
     const [loading, setLoading] = useState(true);
     const [locations, setLocations] = useState([]);
-    // Mock technician location (Dublin center as default if no data)
-    const [technicianLocation] = useState([53.3498, -6.2603]); 
+    
+    // User Location & Heading State
+    const [userLocation, setUserLocation] = useState(null);
+    const [heading, setHeading] = useState(0);
+    const [isCompassMode, setIsCompassMode] = useState(false);
+    
+    // Default fallback location (Dublin)
+    const defaultLocation = [53.3498, -6.2603];
+    const currentLocation = userLocation ? [userLocation.lat, userLocation.lng] : defaultLocation;
+
+    // Track User Location & Heading
+    useEffect(() => {
+        // Geolocation
+        const geoId = navigator.geolocation.watchPosition(
+            (pos) => {
+                setUserLocation({
+                    lat: pos.coords.latitude,
+                    lng: pos.coords.longitude,
+                    accuracy: pos.coords.accuracy,
+                });
+            },
+            (err) => console.warn("Geolocation error:", err),
+            { enableHighAccuracy: true, maximumAge: 10000, timeout: 5000 }
+        );
+
+        // Compass / Device Orientation
+        const handleOrientation = (e) => {
+            if (e.webkitCompassHeading) {
+                // iOS
+                setHeading(e.webkitCompassHeading);
+            } else if (e.alpha !== null) {
+                // Android/Other (approximate)
+                setHeading(360 - e.alpha);
+            }
+        };
+
+        window.addEventListener('deviceorientation', handleOrientation);
+
+        return () => {
+            navigator.geolocation.clearWatch(geoId);
+            window.removeEventListener('deviceorientation', handleOrientation);
+        };
+    }, []);
+
+    const toggleCompassMode = () => {
+        setIsCompassMode(!isCompassMode);
+    };
+
+    const handleLocateMe = () => {
+        const map = mapRef.current;
+        if (map && userLocation) {
+            map.flyTo([userLocation.lat, userLocation.lng], 16);
+        }
+    };
+
+    // Ref to access map instance
+    const mapRef = React.useRef(null);
 
     useEffect(() => {
         const fetchJobs = async () => {
@@ -136,75 +191,110 @@ const TechnicianTrackingScreen = () => {
             </header>
 
             {/* Map Area */}
-            <main className="flex-1 relative z-0">
-                <MapContainer 
-                    center={technicianLocation} 
-                    zoom={13} 
-                    style={{ height: "100%", width: "100%" }}
-                    zoomControl={false}
+            <main className="flex-1 relative z-0 overflow-hidden">
+                <div 
+                    className="w-full h-full transition-transform duration-500 ease-out will-change-transform"
+                    style={{ 
+                        transform: isCompassMode ? `scale(1.5) rotate(-${heading}deg)` : 'rotate(0deg)',
+                        transformOrigin: 'center center'
+                    }}
                 >
-                    <TileLayer
-                        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-                        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-                    />
-                    
-                    {/* Technician Marker */}
-                    <Marker position={technicianLocation} icon={technicianIcon}>
-                        <Popup>
-                            <div className="text-center">
-                                <h3 className="font-bold">Technician (You)</h3>
-                                <p>Status: Available</p>
-                            </div>
-                        </Popup>
-                    </Marker>
-
-                    {/* Job Markers */}
-                    {jobs.map(job => (
+                    <MapContainer 
+                        center={currentLocation} 
+                        zoom={13} 
+                        style={{ height: "100%", width: "100%" }}
+                        zoomControl={false}
+                        ref={mapRef}
+                    >
+                        <TileLayer
+                            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                        />
+                        
+                        {/* Technician Marker (You) */}
                         <Marker 
-                            key={job.id} 
-                            position={[job.lat, job.lng]} 
-                            icon={jobIcon}
-                            eventHandlers={{
-                                click: () => {
-                                    // Could navigate to job details or show larger popup
-                                    console.log('Clicked job:', job.id);
-                                },
-                            }}
+                            position={currentLocation} 
+                            icon={technicianIcon}
+                            // Optional: Rotate the marker icon itself if strictly desired, 
+                            // but rotating the map is what was requested ("twist the map")
                         >
                             <Popup>
-                                <div className="min-w-[150px]">
-                                    <h3 className="font-bold text-sm mb-1">{job.description || "Job #" + job.id}</h3>
-                                    <div className="text-xs text-gray-500 mb-2">
-                                        <p>{job.customer?.name || "Unknown Customer"}</p>
-                                        <p>{new Date(job.scheduled_at).toLocaleString()}</p>
-                                    </div>
-                                    <button 
-                                        onClick={() => navigate(`/jobs/${job.id}`)}
-                                        className="w-full bg-primary text-white text-xs py-1 px-2 rounded hover:bg-primary-dark transition-colors"
-                                    >
-                                        View Details
-                                    </button>
+                                <div className="text-center">
+                                    <h3 className="font-bold">You are here</h3>
+                                    {userLocation && (
+                                        <p className="text-xs text-gray-500">
+                                            Accuracy: ±{Math.round(userLocation.accuracy)}m
+                                        </p>
+                                    )}
                                 </div>
                             </Popup>
                         </Marker>
-                    ))}
 
-                    {/* Route Line */}
-                    {locations.length > 0 && (
-                        <Polyline 
-                            positions={[technicianLocation, ...locations]} 
-                            pathOptions={{ color: 'blue', dashArray: '10, 10', opacity: 0.6, weight: 4 }} 
-                        />
-                    )}
+                        {/* Job Markers */}
+                        {jobs.map(job => (
+                            <Marker 
+                                key={job.id} 
+                                position={[job.lat, job.lng]} 
+                                icon={jobIcon}
+                                eventHandlers={{
+                                    click: () => {
+                                        console.log('Clicked job:', job.id);
+                                    },
+                                }}
+                            >
+                                <Popup>
+                                    <div className="min-w-[150px]">
+                                        <h3 className="font-bold text-sm mb-1">{job.description || "Job #" + job.id}</h3>
+                                        <div className="text-xs text-gray-500 mb-2">
+                                            <p>{job.customer?.name || "Unknown Customer"}</p>
+                                            <p>{new Date(job.scheduled_at).toLocaleString()}</p>
+                                        </div>
+                                        <button 
+                                            onClick={() => navigate(`/jobs/${job.id}`)}
+                                            className="w-full bg-primary text-white text-xs py-1 px-2 rounded hover:bg-primary-dark transition-colors"
+                                        >
+                                            View Details
+                                        </button>
+                                    </div>
+                                </Popup>
+                            </Marker>
+                        ))}
 
-                    {locations.length > 0 && <MapRecenter locations={[...locations, technicianLocation]} />}
-                </MapContainer>
+                        {/* Route Line */}
+                        {locations.length > 0 && (
+                            <Polyline 
+                                positions={[currentLocation, ...locations]} 
+                                pathOptions={{ color: 'blue', dashArray: '10, 10', opacity: 0.6, weight: 4 }} 
+                            />
+                        )}
+
+                        {locations.length > 0 && <MapRecenter locations={[...locations, currentLocation]} />}
+                    </MapContainer>
+                </div>
 
                 {/* Map Controls */}
                 <div className="absolute bottom-6 right-4 flex flex-col gap-2 z-[400]">
-                    <button className="w-12 h-12 bg-white/90 dark:bg-surface-dark/90 backdrop-blur-md rounded-full shadow-lg flex items-center justify-center text-gray-600 dark:text-gray-300 hover:bg-white transition-colors">
+                    <button 
+                        onClick={handleLocateMe}
+                        className={`w-12 h-12 ${userLocation ? 'text-blue-500' : 'text-gray-600'} bg-white/90 dark:bg-surface-dark/90 backdrop-blur-md rounded-full shadow-lg flex items-center justify-center dark:text-gray-300 hover:bg-white transition-colors`}
+                        title="Locate Me"
+                    >
                         <span className="material-symbols-outlined">my_location</span>
                     </button>
+                    
+                    <button 
+                        onClick={toggleCompassMode}
+                        className={`w-12 h-12 ${isCompassMode ? 'text-blue-500 rotate-180' : 'text-gray-600'} bg-white/90 dark:bg-surface-dark/90 backdrop-blur-md rounded-full shadow-lg flex items-center justify-center dark:text-gray-300 hover:bg-white transition-all duration-300`}
+                        title="Compass Mode (Twist Map)"
+                    >
+                        <span 
+                            className="material-symbols-outlined" 
+                            style={{ transform: `rotate(${isCompassMode ? 0 : -heading}deg)`, transition: 'transform 0.3s' }}
+                        >
+                            explore
+                        </span>
+                    </button>
+                    
                     <button className="w-12 h-12 bg-white/90 dark:bg-surface-dark/90 backdrop-blur-md rounded-full shadow-lg flex items-center justify-center text-gray-600 dark:text-gray-300 hover:bg-white transition-colors">
                         <span className="material-symbols-outlined">layers</span>
                     </button>
