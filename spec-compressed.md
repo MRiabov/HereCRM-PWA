@@ -83,3 +83,19 @@ The QuickBooks integration automates the synchronization of financial data inclu
 ### Expenses & Payroll Ledger
 
 This comprehensive financial module allows for manual expense tracking and job-linked cost allocation to calculate true job profitability. It includes a payroll ledger that automatically calculates employee wages based on commission, hourly, or fixed-daily models. Employees can "Check In" and "Start Job" via text to provide the raw data for these calculations, while owners can record payouts to clear balances. This closes the financial loop from job revenue to operational expenses and employee payouts.
+
+### Job Documents & Attachments
+
+This feature allows customers and business owners to securely upload, store, and retrieve documents such as images, PDFs, and external cloud links related to specific jobs. Files are captured across multiple channels including WhatsApp, SMS, and Email, and are automatically associated with the most recent active job or the customer profile. All uploads are stored in private object storage and accessed via secure, time-limited presigned URLs, ensuring that sensitive job documentation is both easily accessible to authorized users and protected from unauthorized access.
+
+### Broadcast Marketing Campaigns
+
+The Broadcast Marketing module shifts the CRM from a reactive to a proactive tool by enabling business owners to send mass messages to targeted customer segments. Utilizing the Unified Search service, owners can identify specific groups—such as customers in a particular city or those who received a specific service—and reach them via WhatsApp or Email. To prevent accidental mass-spamming, the system includes a strict "Blast Protocol" that requires explicit typed confirmation before executing any large-scale campaign, providing a safe way to generate on-demand work during slow periods.
+
+### Google Calendar Integration
+
+This integration provides a one-way synchronization of scheduled jobs from the CRM to individual users' personal Google Calendars. Field workers and owners can view their daily assignments natively within their preferred calendar apps, with events automatically created, updated, or moved as jobs are scheduled or reassigned. Authentication is handled individually per user via a secure OAuth flow, allowing for a personalized view of the schedule while maintaining a strict boundary where calendar changes do not modify the core CRM data.
+
+### Clerk Authentication & User Management
+
+This feature implements robust authentication and multi-tenant authorization using Clerk, modeling businesses as Organizations and employees as Users. A specialized registration flow intercepts messages from unknown numbers on CRM control channels, prompting potential business users to verify their identity via a Clerk sign-up link before they can interact with the system. This ensures that only authorized personnel can access or modify business data, while maintaining a seamless transition between messaging interfaces and secure web-based management.
