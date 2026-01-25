@@ -1,8 +1,13 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { api } from '../services/api';
 
 const NewCustomerScreen = () => {
     const navigate = useNavigate();
+    const { id } = useParams();
+    const isEditing = !!id;
+    
+    const [loading, setLoading] = useState(false);
     const [formData, setFormData] = useState({
         firstName: '',
         lastName: '',
@@ -13,15 +18,66 @@ const NewCustomerScreen = () => {
         address: ''
     });
 
+    useEffect(() => {
+        if (id) {
+            const fetchCustomer = async () => {
+                setLoading(true);
+                try {
+                    const data = await api.getCustomer(id);
+                    // Map API response to form data
+                    // Assuming API returns snake_case or specific fields
+                    setFormData({
+                        firstName: data.first_name || '',
+                        lastName: data.last_name || '',
+                        company: data.company_name || data.company || '',
+                        mobilePhone: data.phone || data.mobile_phone || '',
+                        homePhone: data.home_phone || '',
+                        email: data.email || '',
+                        address: data.street || data.address || '' // Simplistic address mapping
+                    });
+                } catch (err) {
+                    console.error("Failed to load customer:", err);
+                    alert("Failed to load customer details");
+                } finally {
+                    setLoading(false);
+                }
+            };
+            fetchCustomer();
+        }
+    }, [id]);
+
     const handleInputChange = (e) => {
         const { name, value } = e.target;
         setFormData(prev => ({ ...prev, [name]: value }));
     };
 
-    const handleSubmit = () => {
-        console.log('Creating customer:', formData);
-        // TODO: Integrate with backend API
-        navigate(-1);
+    const handleSubmit = async () => {
+        setLoading(true);
+        try {
+            const payload = {
+                first_name: formData.firstName,
+                last_name: formData.lastName,
+                company_name: formData.company,
+                phone: formData.mobilePhone,
+                home_phone: formData.homePhone,
+                email: formData.email,
+                street: formData.address,
+                // Add default pipeline stage if creating
+                ...(!isEditing && { pipeline_stage: 'new_lead' }) 
+            };
+
+            if (isEditing) {
+                await api.updateCustomer(id, payload);
+            } else {
+                await api.createCustomer(payload);
+            }
+            navigate(-1);
+        } catch (err) {
+            console.error("Failed to save customer:", err);
+            alert(`Failed to ${isEditing ? 'update' : 'create'} customer: ` + err.message);
+        } finally {
+            setLoading(false);
+        }
     };
 
     const handleCancel = () => {
@@ -35,7 +91,7 @@ const NewCustomerScreen = () => {
                     <span className="material-symbols-outlined text-xl">close</span>
                     <span>Cancel</span>
                 </button>
-                <h1 className="text-lg font-bold text-gray-900 dark:text-white">New Customer</h1>
+                <h1 className="text-lg font-bold text-gray-900 dark:text-white">{isEditing ? 'Edit Customer' : 'New Customer'}</h1>
                 <div className="w-[70px]"></div>
             </header>
 
@@ -160,8 +216,8 @@ const NewCustomerScreen = () => {
                     onClick={handleSubmit}
                     className="w-full bg-primary hover:bg-primary-dark text-white font-bold py-4 px-6 rounded-2xl shadow-xl shadow-blue-500/25 flex items-center justify-center gap-2 transition-all active:scale-[0.98]"
                 >
-                    <span className="material-symbols-outlined">person_add</span>
-                    Save Customer
+                    <span className="material-symbols-outlined">{isEditing ? 'save' : 'person_add'}</span>
+                    {loading ? 'Saving...' : (isEditing ? 'Save Changes' : 'Save Customer')}
                 </button>
             </div>
         </div>

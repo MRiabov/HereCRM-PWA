@@ -78,7 +78,9 @@ const ClientProfileScreen = () => {
                 title="Client Details" 
                 backButton={true}
                 rightAction={
-                    <button className="p-2 -mr-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 text-primary transition-colors font-medium text-sm">
+                    <button 
+                        onClick={() => navigate(`/customers/${id}/edit`)}
+                        className="p-2 -mr-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 text-primary transition-colors font-medium text-sm">
                         Edit
                     </button>
                 }

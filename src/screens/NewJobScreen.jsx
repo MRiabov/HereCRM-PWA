@@ -1,9 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { api } from '../services/api';
 
 const NewJobScreen = () => {
     const navigate = useNavigate();
+    const { id } = useParams();
+    const isEditing = !!id;
+    
+    const [loading, setLoading] = useState(false);
     const [formData, setFormData] = useState({
         firstName: '',
         lastName: '',
@@ -22,6 +26,45 @@ const NewJobScreen = () => {
     const [lineItems, setLineItems] = useState([
         { id: Date.now(), description: '', quantity: 1, unitPrice: 0 }
     ]);
+
+    useEffect(() => {
+        if (id) {
+            const fetchJob = async () => {
+                setLoading(true);
+                try {
+                    const data = await api.getJob(id);
+                    // Map API response to form
+                    setFormData({
+                        firstName: data.customer?.first_name || '',
+                        lastName: data.customer?.last_name || '',
+                        propertyAddress: data.location || data.address || '',
+                        phone: data.customer?.phone || '',
+                        email: data.customer?.email || '',
+                        jobTitle: data.description || '',
+                        instructions: data.notes || data.instructions || ''
+                    });
+                    
+                    if (data.customer?.phone) setShowPhoneInput(true);
+                    if (data.customer?.email) setShowEmailInput(true);
+                    
+                    if (data.items && data.items.length > 0) {
+                        setLineItems(data.items.map(item => ({
+                            id: item.id || Date.now() + Math.random(),
+                            description: item.description || item.name || '',
+                            quantity: item.quantity || 1,
+                            unitPrice: item.unit_price || item.price || 0
+                        })));
+                    }
+                } catch (err) {
+                    console.error("Failed to load job:", err);
+                    alert("Failed to load job details");
+                } finally {
+                    setLoading(false);
+                }
+            };
+            fetchJob();
+        }
+    }, [id]);
 
     useEffect(() => {
         const fetchCatalog = async () => {
@@ -100,17 +143,41 @@ const NewJobScreen = () => {
         return Object.keys(newErrors).length === 0;
     };
 
-    const handleSubmit = () => {
+    const handleSubmit = async () => {
         if (!validateForm()) return;
+        setLoading(true);
 
-        const jobData = {
-            ...formData,
-            items: lineItems,
+        const jobPayload = {
+            description: formData.jobTitle,
+            location: formData.propertyAddress,
+            notes: formData.instructions,
+            customer: {
+                first_name: formData.firstName,
+                last_name: formData.lastName,
+                phone: formData.phone,
+                email: formData.email
+            },
+            items: lineItems.map(item => ({
+                description: item.description,
+                quantity: item.quantity,
+                unit_price: item.unitPrice
+            })),
             total: calculateTotal()
         };
-        console.log('Creating job:', jobData);
-        // TODO: Integrate with backend API
-        navigate(-1);
+
+        try {
+            if (isEditing) {
+                await api.updateJob(id, jobPayload);
+            } else {
+                await api.createJob(jobPayload);
+            }
+            navigate(-1);
+        } catch (err) {
+            console.error("Failed to save job:", err);
+            alert(`Failed to ${isEditing ? 'update' : 'create'} job: ` + err.message);
+        } finally {
+            setLoading(false);
+        }
     };
 
     const handleClose = () => {
@@ -124,7 +191,7 @@ const NewJobScreen = () => {
                     <button onClick={handleClose} className="p-1 -ml-1 text-gray-900 dark:text-white">
                         <span className="material-symbols-outlined text-2xl font-light">close</span>
                     </button>
-                    <h1 className="text-xl font-bold text-gray-900 dark:text-white">New job</h1>
+                    <h1 className="text-xl font-bold text-gray-900 dark:text-white">{isEditing ? 'Edit job' : 'New job'}</h1>
                 </div>
             </header>
 
@@ -334,7 +401,7 @@ const NewJobScreen = () => {
                     onClick={handleSubmit}
                     className="w-full bg-primary hover:bg-primary-dark text-white font-bold py-4 rounded-xl shadow-lg shadow-blue-500/20 transition-all active:scale-[0.98]"
                 >
-                    Create Job
+                    {loading ? 'Saving...' : (isEditing ? 'Save Changes' : 'Create Job')}
                 </button>
             </div>
         </div>

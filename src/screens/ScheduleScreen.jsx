@@ -195,16 +195,32 @@ const ScheduleScreen = () => {
                                 </div>
                                 
                                 {isActive && (
-                                    <button className="w-full bg-primary hover:bg-primary-dark text-white font-semibold py-3 px-4 rounded-xl shadow-lg shadow-green-500/30 flex items-center justify-center gap-2 transition-all transform active:scale-95">
-                                        <span className="material-icons-round">play_arrow</span>
-                                        Continue Job
-                                    </button>
+                                    <div className="flex gap-2">
+                                        <button className="flex-1 bg-primary hover:bg-primary-dark text-white font-semibold py-3 px-4 rounded-xl shadow-lg shadow-green-500/30 flex items-center justify-center gap-2 transition-all transform active:scale-95">
+                                            <span className="material-icons-round">play_arrow</span>
+                                            Continue
+                                        </button>
+                                        <button 
+                                            onClick={(e) => { e.stopPropagation(); navigate(`/jobs/${job.id}/edit`); }}
+                                            className="px-4 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 rounded-xl flex items-center justify-center transition-colors"
+                                        >
+                                            <span className="material-icons-round">edit</span>
+                                        </button>
+                                    </div>
                                 )}
                                 
                                 {!isActive && !isCompleted && (
-                                     <button onClick={() => handleStartJob(job.id)} className="w-full bg-primary hover:bg-primary-dark text-white font-semibold py-2 px-4 rounded-xl shadow-md flex items-center justify-center gap-2 transition-all transform active:scale-95 mt-2">
-                                        Start Job
-                                    </button>
+                                     <div className="flex gap-2 mt-2">
+                                        <button onClick={() => handleStartJob(job.id)} className="flex-1 bg-primary hover:bg-primary-dark text-white font-semibold py-2 px-4 rounded-xl shadow-md flex items-center justify-center gap-2 transition-all transform active:scale-95">
+                                            Start Job
+                                        </button>
+                                        <button 
+                                            onClick={(e) => { e.stopPropagation(); navigate(`/jobs/${job.id}/edit`); }}
+                                            className="px-4 bg-white dark:bg-surface-dark border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-xl flex items-center justify-center transition-colors shadow-sm"
+                                        >
+                                            <span className="material-icons-round">edit</span>
+                                        </button>
+                                     </div>
                                 )}
                             </div>
                         </div>
