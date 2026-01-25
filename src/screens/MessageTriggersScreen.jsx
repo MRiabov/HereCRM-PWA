@@ -22,7 +22,7 @@ const MessageTriggersScreen = () => {
                         <span className="material-symbols-outlined text-2xl">chevron_left</span>
                     </button>
                     <div>
-                        <h1 className="text-lg font-bold text-gray-900 dark:text-white leading-tight">Message Triggers</h1>
+                        <h1 className="text-lg font-bold text-gray-900 dark:text-white leading-tight">Automatic Messaging</h1>
                         <p className="text-xs text-gray-500 dark:text-gray-400 font-medium">Automated Customer Updates</p>
                     </div>
                 </div>

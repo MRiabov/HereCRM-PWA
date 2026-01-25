@@ -48,9 +48,6 @@ const LogExpenseScreen = () => {
                     </button>
                     <h1 className="text-xl font-bold text-gray-900 dark:text-white">Log Expense</h1>
                 </div>
-                <button onClick={handleCancel} className="text-primary font-semibold text-sm hover:opacity-80">
-                    Cancel
-                </button>
             </header>
 
             <main className="flex-1 overflow-y-auto no-scrollbar pb-32">

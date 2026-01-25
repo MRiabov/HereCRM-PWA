@@ -28,8 +28,8 @@ const SettingsScreen = () => {
             items: [
                 {
                     id: "account-preferences",
-                    title: "Account Preferences",
-                    subtitle: "Manage your profile and security",
+                    title: "Login & Security",
+                    subtitle: "Manage your authentication settings",
                     icon: "manage_accounts",
                     color: "text-blue-600",
                     bgColor: "bg-blue-50 dark:bg-blue-900/20",
@@ -75,12 +75,12 @@ const SettingsScreen = () => {
             items: [
                 {
                     id: "invoices",
-                    title: "Configure Invoices",
+                    title: "Automatic Messaging",
                     subtitle: "Manage automated message triggers",
                     icon: "bolt",
                     color: "text-purple-600",
                     bgColor: "bg-purple-50 dark:bg-purple-900/20",
-                    onClick: () => navigate("/settings/triggers")
+                    onClick: () => navigate("/settings/automatic-messaging")
                 }
             ]
         },
@@ -112,7 +112,7 @@ const SettingsScreen = () => {
             items: [
                 {
                     id: "billing",
-                    title: "Automatic Followups",
+                    title: "Billing",
                     subtitle: "Manage your subscription & payments",
                     icon: "payments",
                     color: "text-emerald-600",
