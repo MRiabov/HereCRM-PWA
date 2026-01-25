@@ -123,6 +123,15 @@ export const api = {
     return handleResponse(response);
   },
 
+  sendAiMessage: async (data) => {
+    const response = await fetch(`${BASE_URL}/chat/agent`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify(data),
+    });
+    return handleResponse(response);
+  },
+
   // Invoices
   listInvoices: async () => {
     const response = await fetch(`${BASE_URL}/invoices/`, {
