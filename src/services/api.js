@@ -179,4 +179,23 @@ export const api = {
     });
     return handleResponse(response);
   },
+
+  // Business Registration
+  createBusiness: async (data) => {
+    const response = await fetch(`${BASE_URL}/business/register`, {
+      method: 'POST',
+      headers: await getHeaders(),
+      body: JSON.stringify(data),
+    });
+    return handleResponse(response);
+  },
+
+  joinBusiness: async (data) => {
+    const response = await fetch(`${BASE_URL}/business/join`, {
+      method: 'POST',
+      headers: await getHeaders(),
+      body: JSON.stringify(data),
+    });
+    return handleResponse(response);
+  },
 };
