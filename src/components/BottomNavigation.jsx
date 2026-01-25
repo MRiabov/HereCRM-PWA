@@ -19,6 +19,18 @@ const BottomNavigation = () => {
                         <span className="material-icons-round text-2xl">chat_bubble</span>
                     </Link>
                 </div>
+                {/* 
+                  Toggle this flag to 'true' to simulate the "Client Management Addon" being active.
+                  In a real app, this would be derived from the user's profile/subscription state.
+                */}
+                {(() => {
+                    const HAS_CLIENT_MANAGEMENT = false; // Mock feature flag
+                    return HAS_CLIENT_MANAGEMENT ? (
+                        <NavLink to="/dispatch" icon="group" label="Dispatch" active={currentPath === '/dispatch'} />
+                    ) : (
+                        <NavLink to="/dispatch/map" icon="map" label="Map" active={currentPath === '/dispatch/map'} />
+                    );
+                })()}
                 <NavLink to="/search" icon="search" label="Search" active={currentPath === '/search'} />
             </div>
         </nav>

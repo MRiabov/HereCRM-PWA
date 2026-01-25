@@ -40,7 +40,7 @@ const LogExpenseScreen = () => {
     };
 
     return (
-        <div className="w-full h-full bg-white dark:bg-background-dark flex flex-col">
+        <div className="absolute inset-0 bg-white dark:bg-background-dark flex flex-col">
             <header className="pt-12 pb-4 px-6 flex items-center justify-between bg-white/95 dark:bg-surface-dark/95 backdrop-blur-md sticky top-0 z-20 border-b border-gray-100 dark:border-gray-800">
                 <div className="flex items-center gap-4">
                     <button onClick={handleCancel} className="p-1 -ml-1 text-gray-400 hover:text-gray-600 dark:hover:text-white transition-colors">

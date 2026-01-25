@@ -37,7 +37,7 @@ const InvoiceScreen = () => {
 
     if (loading) {
          return (
-             <div className="bg-background-light dark:bg-background-dark h-full flex items-center justify-center">
+             <div className="absolute inset-0 bg-background-light dark:bg-background-dark flex items-center justify-center">
                  <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
              </div>
          );
@@ -45,7 +45,7 @@ const InvoiceScreen = () => {
     
     if (error) {
         return (
-             <div className="bg-background-light dark:bg-background-dark h-full flex flex-col items-center justify-center p-6 text-center">
+             <div className="absolute inset-0 bg-background-light dark:bg-background-dark flex flex-col items-center justify-center p-6 text-center">
                 <p className="text-red-500 font-bold mb-2">Error loading invoice</p>
                 <p className="text-sm text-gray-500 mb-4">{error}</p>
                 <button onClick={() => navigate(-1)} className="px-4 py-2 bg-gray-200 dark:bg-gray-700 rounded-lg">Go Back</button>
@@ -56,7 +56,7 @@ const InvoiceScreen = () => {
     // LIST VIEW (if no ID)
     if (!id && invoicesList.length >= 0) {
          return (
-            <div className="bg-background-light dark:bg-background-dark h-full flex flex-col">
+            <div className="absolute inset-0 bg-background-light dark:bg-background-dark flex flex-col">
                 <header className="pt-12 pb-4 px-6 flex items-center justify-between bg-surface-light/80 dark:bg-surface-dark/80 backdrop-blur-md sticky top-0 z-20 border-b border-gray-200 dark:border-gray-800">
                     <div className="flex items-center gap-3">
                          <button onClick={() => navigate(-1)} className="p-1 -ml-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
@@ -94,7 +94,7 @@ const InvoiceScreen = () => {
     const items = invoice.items || [];
     
     return (
-        <div className="bg-background-light dark:bg-background-dark h-full flex flex-col">
+        <div className="absolute inset-0 bg-background-light dark:bg-background-dark flex flex-col">
             <header className="pt-12 pb-4 px-6 flex items-center justify-between bg-surface-light/80 dark:bg-surface-dark/80 backdrop-blur-md sticky top-0 z-20 border-b border-gray-200 dark:border-gray-800">
                 <div className="flex items-center gap-3">
                     <button 

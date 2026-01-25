@@ -138,7 +138,7 @@ const ChatScreen = () => {
             // Send to General AI Agent API
             setIsThinking(true);
             try {
-                const response = await api.sendAiMessage({
+                const response = await api.sendAssistantMessage({
                     message: text
                 });
                 

@@ -256,125 +256,55 @@ const TeamDispatch = () => {
       {/* Modal for segment details */}
       {selectedSegment && (
         <div 
-          className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
           onClick={() => setSelectedSegment(null)}
         >
           <div 
-            className="bg-surface-light dark:bg-surface-dark rounded-2xl shadow-2xl max-w-sm w-full p-6"
+            className="bg-black/85 backdrop-blur-md border border-white/10 rounded-2xl shadow-2xl max-w-xs w-full p-6 text-white transform transition-all scale-100"
             onClick={(e) => e.stopPropagation()}
           >
             {selectedSegment.type === 'job' && (
-              <>
-                <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-lg font-bold text-gray-900 dark:text-white">Job Details</h3>
-                  <button 
-                    onClick={() => setSelectedSegment(null)}
-                    className="p-1 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
-                  >
-                    <span className="material-symbols-outlined text-gray-500">close</span>
-                  </button>
-                </div>
+              <div className="text-center">
+                <h3 className="text-xl font-bold mb-1">{selectedSegment.client}</h3>
+                <p className="text-gray-300 text-sm mb-6 leading-relaxed">{selectedSegment.address}</p>
                 
-                <div className="space-y-4">
-                  <div>
-                    <p className="text-xs text-gray-500 dark:text-gray-400 uppercase font-semibold mb-1">Client</p>
-                    <p className="text-base font-bold text-gray-900 dark:text-white">{selectedSegment.client}</p>
-                  </div>
-                  
-                  <div>
-                    <p className="text-xs text-gray-500 dark:text-gray-400 uppercase font-semibold mb-1">Job Type</p>
-                    <p className="text-sm text-gray-700 dark:text-gray-300">{selectedSegment.jobType}</p>
-                  </div>
-                  
-                  <div>
-                    <p className="text-xs text-gray-500 dark:text-gray-400 uppercase font-semibold mb-1">Address</p>
-                    <p className="text-sm text-gray-700 dark:text-gray-300">{selectedSegment.address}</p>
-                  </div>
-                  
-                  <div>
-                    <p className="text-xs text-gray-500 dark:text-gray-400 uppercase font-semibold mb-1">Time</p>
-                    <p className="text-sm text-gray-700 dark:text-gray-300">{selectedSegment.time}</p>
-                  </div>
-                  
-                  <button 
-                    onClick={() => {
-                      setSelectedSegment(null);
-                      navigate('/jobs/new');
-                    }}
-                    className="w-full bg-status-job hover:bg-status-job/90 text-white font-bold py-3 px-4 rounded-xl transition-colors flex items-center justify-center gap-2"
-                  >
-                    <span className="material-symbols-outlined">visibility</span>
-                    View Job
-                  </button>
-                </div>
-              </>
+                <button 
+                  onClick={() => {
+                    setSelectedSegment(null);
+                    navigate('/jobs/new');
+                  }}
+                  className="w-full bg-status-job hover:bg-status-job/90 text-white font-bold py-2.5 px-4 rounded-xl transition-colors flex items-center justify-center gap-2 shadow-lg shadow-status-job/20"
+                >
+                  View Job
+                </button>
+              </div>
             )}
             
             {selectedSegment.type === 'travel' && (
-              <>
-                <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-lg font-bold text-gray-900 dark:text-white">Travel Details</h3>
-                  <button 
-                    onClick={() => setSelectedSegment(null)}
-                    className="p-1 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
-                  >
-                    <span className="material-symbols-outlined text-gray-500">close</span>
-                  </button>
+              <div className="text-center">
+                <div className="mb-4">
+                  <span className="material-symbols-outlined text-4xl text-status-travel mb-2">directions_car</span>
+                  <p className="text-3xl font-bold">{selectedSegment.duration}</p>
+                  <p className="text-gray-300 font-medium">{selectedSegment.distance}</p>
                 </div>
                 
-                <div className="space-y-4">
-                  <div className="flex items-center gap-3 p-4 bg-status-travel/10 rounded-xl">
-                    <span className="material-symbols-outlined text-3xl text-status-travel">directions_car</span>
-                    <div>
-                      <p className="text-2xl font-bold text-gray-900 dark:text-white">{selectedSegment.duration}</p>
-                      <p className="text-sm text-gray-500 dark:text-gray-400">{selectedSegment.distance}</p>
-                    </div>
-                  </div>
-                  
-                  <div>
-                    <p className="text-xs text-gray-500 dark:text-gray-400 uppercase font-semibold mb-2">Route</p>
-                    <div className="space-y-2">
-                      <div className="flex items-start gap-2">
-                        <span className="material-symbols-outlined text-status-job text-sm mt-0.5">location_on</span>
-                        <p className="text-sm text-gray-700 dark:text-gray-300">{selectedSegment.from}</p>
-                      </div>
-                      <div className="flex items-start gap-2">
-                        <span className="material-symbols-outlined text-status-job text-sm mt-0.5">location_on</span>
-                        <p className="text-sm text-gray-700 dark:text-gray-300">{selectedSegment.to}</p>
-                      </div>
-                    </div>
-                  </div>
+                <div className="space-y-1 pt-4 border-t border-white/10">
+                  <p className="text-xs text-gray-400">From: <span className="text-gray-300">{selectedSegment.from}</span></p>
+                  <p className="text-xs text-gray-400">To: <span className="text-gray-300">{selectedSegment.to}</span></p>
                 </div>
-              </>
+              </div>
             )}
             
             {selectedSegment.type === 'waiting' && (
-              <>
-                <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-lg font-bold text-gray-900 dark:text-white">Waiting Time</h3>
-                  <button 
-                    onClick={() => setSelectedSegment(null)}
-                    className="p-1 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
-                  >
-                    <span className="material-symbols-outlined text-gray-500">close</span>
-                  </button>
-                </div>
+              <div className="text-center">
+                <span className="material-symbols-outlined text-4xl text-gray-400 mb-2">schedule</span>
+                <p className="text-3xl font-bold mb-1">{selectedSegment.duration}</p>
+                <p className="text-gray-300 font-medium mb-4">Waiting Time</p>
                 
-                <div className="space-y-4">
-                  <div className="flex items-center gap-3 p-4 bg-gray-100 dark:bg-gray-800 rounded-xl">
-                    <span className="material-symbols-outlined text-3xl text-gray-500">schedule</span>
-                    <div>
-                      <p className="text-2xl font-bold text-gray-900 dark:text-white">{selectedSegment.duration}</p>
-                      <p className="text-sm text-gray-500 dark:text-gray-400">Idle time</p>
-                    </div>
-                  </div>
-                  
-                  <div>
-                    <p className="text-xs text-gray-500 dark:text-gray-400 uppercase font-semibold mb-1">Reason</p>
-                    <p className="text-sm text-gray-700 dark:text-gray-300">{selectedSegment.reason}</p>
-                  </div>
-                </div>
-              </>
+                <p className="text-xs text-gray-400 pt-3 border-t border-white/10">
+                  {selectedSegment.reason}
+                </p>
+              </div>
             )}
           </div>
         </div>

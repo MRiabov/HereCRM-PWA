@@ -123,11 +123,14 @@ export const api = {
     return handleResponse(response);
   },
 
-  sendAiMessage: async (data) => {
-    const response = await fetch(`${BASE_URL}/chat/agent`, {
+  sendAssistantMessage: async (data) => {
+    const response = await fetch(`${BASE_URL}/chat/send`, {
       method: 'POST',
       headers: getHeaders(),
-      body: JSON.stringify(data),
+      body: JSON.stringify({
+        customer_id: 0, // Using 0 to signify System/AI chat
+        message: data.message
+      }),
     });
     return handleResponse(response);
   },

@@ -13,13 +13,48 @@ const NewJobScreen = () => {
         instructions: ''
     });
 
+    const [showPhoneInput, setShowPhoneInput] = useState(false);
+    const [showEmailInput, setShowEmailInput] = useState(false);
+    
+    const [lineItems, setLineItems] = useState([
+        { id: Date.now(), description: '', quantity: 1, unitPrice: 0 }
+    ]);
+
     const handleInputChange = (e) => {
         const { name, value } = e.target;
         setFormData(prev => ({ ...prev, [name]: value }));
     };
 
+    const addLineItem = () => {
+        setLineItems([...lineItems, { id: Date.now(), description: '', quantity: 1, unitPrice: 0 }]);
+    };
+
+    const updateLineItem = (id, field, value) => {
+        setLineItems(items => items.map(item => {
+            if (item.id === id) {
+                return { ...item, [field]: value };
+            }
+            return item;
+        }));
+    };
+    
+    const removeLineItem = (id) => {
+         if (lineItems.length > 1) {
+            setLineItems(items => items.filter(item => item.id !== id));
+         }
+    };
+
+    const calculateTotal = () => {
+        return lineItems.reduce((sum, item) => sum + (item.quantity * item.unitPrice), 0);
+    };
+
     const handleSubmit = () => {
-        console.log('Creating job:', formData);
+        const jobData = {
+            ...formData,
+            items: lineItems,
+            total: calculateTotal()
+        };
+        console.log('Creating job:', jobData);
         // TODO: Integrate with backend API
         navigate(-1);
     };
@@ -88,15 +123,59 @@ const NewJobScreen = () => {
                             </div>
                         </div>
                         
-                        <button className="flex items-center gap-4 py-2 hover:opacity-80 transition-opacity">
-                            <span className="material-symbols-outlined text-gray-400">call</span>
-                            <span className="text-success-green font-medium">Add Phone Number</span>
-                        </button>
+                        {showPhoneInput || formData.phone ? (
+                            <div className="flex gap-4 items-start">
+                                <div className="pt-3.5">
+                                    <span className="material-symbols-outlined text-gray-400">call</span>
+                                </div>
+                                <div className="flex-1">
+                                    <input 
+                                        name="phone"
+                                        value={formData.phone}
+                                        onChange={handleInputChange}
+                                        className="w-full px-4 py-3.5 rounded-xl border border-input-border dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-gray-900 dark:text-white" 
+                                        placeholder="Phone number" 
+                                        type="tel"
+                                        autoFocus
+                                    />
+                                </div>
+                            </div>
+                        ) : (
+                            <button 
+                                onClick={() => setShowPhoneInput(true)}
+                                className="flex items-center gap-4 py-2 hover:opacity-80 transition-opacity w-full text-left"
+                            >
+                                <span className="material-symbols-outlined text-gray-400">call</span>
+                                <span className="text-success-green font-medium">Add Phone Number</span>
+                            </button>
+                        )}
                         
-                        <button className="flex items-center gap-4 py-2 hover:opacity-80 transition-opacity">
-                            <span className="material-symbols-outlined text-gray-400">mail</span>
-                            <span className="text-success-green font-medium">Add Email</span>
-                        </button>
+                        {showEmailInput || formData.email ? (
+                            <div className="flex gap-4 items-start">
+                                <div className="pt-3.5">
+                                    <span className="material-symbols-outlined text-gray-400">mail</span>
+                                </div>
+                                <div className="flex-1">
+                                    <input 
+                                        name="email"
+                                        value={formData.email}
+                                        onChange={handleInputChange}
+                                        className="w-full px-4 py-3.5 rounded-xl border border-input-border dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-gray-900 dark:text-white" 
+                                        placeholder="Email address" 
+                                        type="email"
+                                        autoFocus
+                                    />
+                                </div>
+                            </div>
+                        ) : (
+                            <button 
+                                onClick={() => setShowEmailInput(true)}
+                                className="flex items-center gap-4 py-2 hover:opacity-80 transition-opacity w-full text-left"
+                            >
+                                <span className="material-symbols-outlined text-gray-400">mail</span>
+                                <span className="text-success-green font-medium">Add Email</span>
+                            </button>
+                        )}
                     </div>
                 </div>
 
@@ -121,6 +200,68 @@ const NewJobScreen = () => {
                             placeholder="Instructions" 
                             rows="3"
                         ></textarea>
+                    </div>
+                </div>
+
+                <div className="h-1 bg-gray-50 dark:bg-gray-900 -mx-6 mb-8"></div>
+
+                <div className="mb-8">
+                    <h2 className="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-4">Line Items</h2>
+                    <div className="space-y-4">
+                        {lineItems.map((item) => (
+                            <div key={item.id} className="p-4 bg-gray-50 dark:bg-gray-800/50 rounded-xl space-y-3">
+                                 <input
+                                    placeholder="Description"
+                                    value={item.description}
+                                    onChange={(e) => updateLineItem(item.id, 'description', e.target.value)}
+                                    className="w-full px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-gray-900 dark:text-white"
+                                 />
+                                 <div className="flex gap-3">
+                                     <div className="w-20">
+                                         <label className="text-[10px] text-gray-500 uppercase font-bold mb-1 block">Qty</label>
+                                         <input
+                                            type="number"
+                                            value={item.quantity}
+                                            onChange={(e) => updateLineItem(item.id, 'quantity', parseFloat(e.target.value) || 0)}
+                                            className="w-full px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-gray-900 dark:text-white text-center"
+                                         />
+                                     </div>
+                                     <div className="flex-1">
+                                         <label className="text-[10px] text-gray-500 uppercase font-bold mb-1 block">Unit Price</label>
+                                         <div className="relative">
+                                             <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">$</span>
+                                             <input
+                                                type="number"
+                                                value={item.unitPrice}
+                                                onChange={(e) => updateLineItem(item.id, 'unitPrice', parseFloat(e.target.value) || 0)}
+                                                className="w-full pl-6 pr-3 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-gray-900 dark:text-white"
+                                             />
+                                         </div>
+                                     </div>
+                                     <div className="w-24 text-right">
+                                         <label className="text-[10px] text-gray-500 uppercase font-bold mb-1 block">Total</label>
+                                         <p className="py-2 font-bold text-gray-900 dark:text-white">
+                                             ${(item.quantity * item.unitPrice).toFixed(2)}
+                                         </p>
+                                     </div>
+                                 </div>
+                                 {lineItems.length > 1 && (
+                                     <button onClick={() => removeLineItem(item.id)} className="text-red-500 text-xs font-medium flex items-center gap-1 hover:opacity-80">
+                                         <span className="material-symbols-outlined text-sm">delete</span> Remove Item
+                                     </button>
+                                 )}
+                            </div>
+                        ))}
+                        
+                        <button onClick={addLineItem} className="w-full py-3 border-2 border-dashed border-gray-200 dark:border-gray-700 rounded-xl text-gray-500 font-medium hover:border-primary hover:text-primary transition-colors flex items-center justify-center gap-2">
+                            <span className="material-symbols-outlined">add</span>
+                            Add Line Item
+                        </button>
+
+                        <div className="flex justify-between items-center pt-4 border-t border-gray-100 dark:border-gray-800">
+                            <span className="text-lg font-bold text-gray-900 dark:text-white">Total</span>
+                            <span className="text-2xl font-black text-primary">${calculateTotal().toFixed(2)}</span>
+                        </div>
                     </div>
                 </div>
             </main>

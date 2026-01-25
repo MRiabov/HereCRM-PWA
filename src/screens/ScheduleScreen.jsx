@@ -5,29 +5,34 @@ import Header from '../components/Header';
 
 const ScheduleScreen = () => {
     const navigate = useNavigate();
-    const [selectedDate, setSelectedDate] = useState(new Date().getDate().toString());
+    // selectedDate tracks the actual day whose jobs we are viewing
+    const [selectedDate, setSelectedDate] = useState(new Date());
+    // viewDate tracks the starting day of the 5-day horizontal calendar strip
+    const [viewDate, setViewDate] = useState(new Date());
+    
     const [jobs, setJobs] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
 
-    // Generate next 5 days for the calendar strip
+    // Generate next 5 days for the calendar strip based on viewDate
     const generateCalendarDays = () => {
         const days = [];
-        const today = new Date();
+        const start = new Date(viewDate);
         for (let i = 0; i < 5; i++) {
-            const date = new Date(today);
-            date.setDate(today.getDate() + i);
+            const date = new Date(start);
+            date.setDate(start.getDate() + i);
             days.push({
                 dayName: date.toLocaleDateString('en-US', { weekday: 'short' }),
                 dayNumber: date.getDate().toString(),
-                fullDate: date.toISOString().split('T')[0] // YYYY-MM-DD
+                fullDate: date.toISOString().split('T')[0], // YYYY-MM-DD
+                dateObj: date
             });
         }
         return days;
     };
 
     const calendarDays = generateCalendarDays();
-    const currentFullDate = calendarDays.find(d => d.dayNumber === selectedDate)?.fullDate || new Date().toISOString().split('T')[0];
+    const currentFullDate = selectedDate.toISOString().split('T')[0];
 
     useEffect(() => {
         const fetchJobs = async () => {
@@ -48,7 +53,7 @@ const ScheduleScreen = () => {
         };
 
         fetchJobs();
-    }, [selectedDate, currentFullDate]);
+    }, [currentFullDate]);
 
     const handleStartJob = async (jobId) => {
         try {
@@ -65,6 +70,18 @@ const ScheduleScreen = () => {
         }
     };
 
+    const handlePrev = () => {
+        const newDate = new Date(viewDate);
+        newDate.setDate(viewDate.getDate() - 5);
+        setViewDate(newDate);
+    };
+
+    const handleNext = () => {
+        const newDate = new Date(viewDate);
+        newDate.setDate(viewDate.getDate() + 5);
+        setViewDate(newDate);
+    };
+
     return (
         <div className="bg-background-light dark:bg-background-dark h-full flex flex-col overflow-hidden">
             <Header 
@@ -76,24 +93,24 @@ const ScheduleScreen = () => {
             <section className="py-4 px-4 bg-background-light dark:bg-background-dark shrink-0">
                 <div className="flex items-center justify-between mb-4 px-2">
                     <h2 className="text-xl font-bold text-gray-800 dark:text-white">
-                        {new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
+                        {viewDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
                     </h2>
                     <div className="flex gap-2">
-                        <button className="p-1 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">
+                        <button onClick={handlePrev} className="p-1 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">
                             <span className="material-icons-round text-gray-500 dark:text-gray-400">chevron_left</span>
                         </button>
-                        <button className="p-1 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">
+                        <button onClick={handleNext} className="p-1 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">
                             <span className="material-icons-round text-gray-500 dark:text-gray-400">chevron_right</span>
                         </button>
                     </div>
                 </div>
                 <div className="flex gap-3 overflow-x-auto no-scrollbar px-2 pb-2">
                     {calendarDays.map((d) => {
-                        const active = d.dayNumber === selectedDate;
+                        const active = d.fullDate === currentFullDate;
                         return (
                             <div 
-                                key={d.dayNumber} 
-                                onClick={() => setSelectedDate(d.dayNumber)}
+                                key={d.fullDate} 
+                                onClick={() => setSelectedDate(d.dateObj)}
                                 className={`flex flex-col items-center justify-center min-w-[60px] h-[80px] rounded-2xl border shrink-0 transition-transform cursor-pointer ${active ? 'bg-primary text-white shadow-glow scale-105 border-transparent' : 'bg-white dark:bg-surface-dark border-gray-200 dark:border-gray-700 shadow-sm'}`}
                             >
                                 <span className={`text-xs font-semibold uppercase ${active ? 'text-green-100' : 'text-gray-400'}`}>{d.dayName}</span>

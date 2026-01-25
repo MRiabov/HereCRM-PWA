@@ -6,7 +6,7 @@ const QuotesScreen = () => {
     const tabs = ['Pending', 'Accepted', 'Expired'];
 
     return (
-        <div className="flex flex-col h-full bg-background-light dark:bg-background-dark">
+        <div className="absolute inset-0 flex flex-col bg-background-light dark:bg-background-dark">
             <header className="pt-12 pb-4 px-6 flex items-center justify-between bg-surface-light/80 dark:bg-surface-dark/80 backdrop-blur-lg sticky top-0 z-40 border-b border-gray-200 dark:border-gray-800">
                 <div className="flex items-center gap-3">
                     <div className="w-10 h-10 bg-primary rounded-xl flex items-center justify-center text-white shadow-glow">
