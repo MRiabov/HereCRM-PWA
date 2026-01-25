@@ -22,7 +22,10 @@ export const SettingsProvider = ({ children }) => {
         workflow_tax_inclusive: true,
         workflow_include_payment_terms: false,
         workflow_enable_reminders: false,
-        invoice_payment_link: ''
+        invoice_payment_link: '',
+        seat_count: 1,
+        employee_count: 1,
+        invite_code: ''
     });
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
@@ -30,10 +33,19 @@ export const SettingsProvider = ({ children }) => {
     const fetchSettings = async () => {
         try {
             setLoading(true);
-            const data = await api.getBusinessSettings();
-            if (data) {
-                setSettings(prev => ({ ...prev, ...data }));
-            }
+            const [settingsData, infoData] = await Promise.all([
+                api.getBusinessSettings(),
+                api.getBusinessInfo().catch(err => {
+                    console.warn("Failed to fetch business info, using defaults:", err);
+                    return {};
+                })
+            ]);
+            
+            setSettings(prev => ({ 
+                ...prev, 
+                ...settingsData, 
+                ...infoData 
+            }));
         } catch (err) {
             console.error("Failed to fetch settings:", err);
             setError("Failed to load settings.");

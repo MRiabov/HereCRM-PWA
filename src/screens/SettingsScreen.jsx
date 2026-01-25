@@ -1,17 +1,21 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useClerk } from '@clerk/clerk-react';
+import { useSettings } from '../context/SettingsContext';
 import Header from '../components/Header';
 
 const SettingsScreen = () => {
     const navigate = useNavigate();
     const { openUserProfile, signOut, user } = useClerk();
+    const { settings } = useSettings();
     const [isDark, setIsDark] = useState(false);
 
     const userRole = user?.publicMetadata?.role?.toUpperCase() || 'EMPLOYEE';
     const isOwner = userRole === 'OWNER';
     const isManager = userRole === 'MANAGER';
     const isAtLeastManager = isOwner || isManager;
+
+    const hasAvailableSeats = (settings?.seat_count || 0) > (settings?.employee_count || 0);
 
     useEffect(() => {
         setIsDark(document.documentElement.classList.contains('dark'));
@@ -72,6 +76,15 @@ const SettingsScreen = () => {
                     color: "text-orange-600",
                     bgColor: "bg-orange-50 dark:bg-orange-900/20",
                     onClick: () => navigate("/catalog")
+                },
+                hasAvailableSeats && {
+                    id: "invite",
+                    title: "Invite Team",
+                    subtitle: "Add new employees to your business",
+                    icon: "person_add",
+                    color: "text-emerald-600",
+                    bgColor: "bg-emerald-50 dark:bg-emerald-900/20",
+                    onClick: () => navigate("/settings/invite")
                 }
             ].filter(Boolean)
         },

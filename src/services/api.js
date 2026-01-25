@@ -19,8 +19,15 @@ const getHeaders = async () => {
 
 const handleResponse = async (response) => {
   if (!response.ok) {
-    const errorBody = await response.json().catch(() => ({}));
-    const errorMessage = errorBody.detail?.[0]?.msg || errorBody.detail || 'An error occurred';
+    let errorMessage = 'An error occurred';
+    try {
+      const errorBody = await response.json();
+      errorMessage = errorBody.detail?.[0]?.msg || errorBody.detail || errorBody.message || errorMessage;
+    } catch (e) {
+      // Not JSON or error parsing body
+      const text = await response.text().catch(() => '');
+      errorMessage = text.substring(0, 100) || response.statusText || errorMessage;
+    }
     throw new Error(errorMessage);
   }
   return response.json();
@@ -176,6 +183,22 @@ export const api = {
       method: 'PATCH',
       headers: await getHeaders(),
       body: JSON.stringify(data),
+    });
+    return handleResponse(response);
+  },
+
+  getBillingPrices: async () => {
+    const response = await fetch(`${BASE_URL}/billing/prices`, {
+      method: 'GET',
+      headers: await getHeaders(),
+    });
+    return handleResponse(response);
+  },
+
+  getBusinessInfo: async () => {
+    const response = await fetch(`${BASE_URL}/business/info`, {
+      method: 'GET',
+      headers: await getHeaders(),
     });
     return handleResponse(response);
   },

@@ -1,9 +1,40 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useSettings } from '../context/SettingsContext';
+import { api } from '../services/api';
 
 const BillingScreen = () => {
     const navigate = useNavigate();
-    const [seatCount, setSeatCount] = useState(2);
+    const { settings } = useSettings();
+    const [seatCount, setSeatCount] = useState(settings?.seat_count || 2);
+    const [prices, setPrices] = useState(null);
+    const [loadingPrices, setLoadingPrices] = useState(true);
+
+    useEffect(() => {
+        const fetchPrices = async () => {
+            try {
+                const data = await api.getBillingPrices();
+                setPrices(data);
+            } catch (err) {
+                console.error("Failed to fetch prices:", err);
+                // Fallback to defaults if backend fails
+                setPrices({
+                    seat_price: 20,
+                    addons: {
+                        campaign_messaging: 15,
+                        advanced_analytics: 10,
+                        quickbooks_sync: 5
+                    }
+                });
+            } finally {
+                setLoadingPrices(false);
+            }
+        };
+        fetchPrices();
+    }, []);
+
+    const currentEmployeeCount = settings?.employee_count || 1;
+    const hasAvailableSeats = (settings?.seat_count || 0) > currentEmployeeCount;
 
     const handleSeatChange = (delta) => {
         const newCount = seatCount + delta;
@@ -11,6 +42,27 @@ const BillingScreen = () => {
             setSeatCount(newCount);
         }
     };
+
+    if (loadingPrices) {
+        return (
+            <div className="bg-background-light dark:bg-background-dark min-h-screen flex items-center justify-center">
+                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+            </div>
+        );
+    }
+
+    const seatPrice = prices?.seat_price || 20;
+    const campaignPrice = prices?.addons?.campaign_messaging || 15;
+    const analyticsPrice = prices?.addons?.advanced_analytics || 10;
+    const quickbooksPrice = prices?.addons?.quickbooks_sync || 5;
+
+    // Calculate current total based on settings
+    const currentBaseTotal = (settings?.seat_count || 1) * seatPrice;
+    // Addons logic would normally come from settings too
+    const currentTotal = currentBaseTotal; // Simplified
+
+    // Calculate new total
+    const newTotal = (seatCount * seatPrice) + 0; // Simplified for now
 
     return (
         <div className="bg-background-light dark:bg-background-dark min-h-screen flex flex-col font-sans text-text-light dark:text-text-dark pb-32">
@@ -45,11 +97,24 @@ const BillingScreen = () => {
                             </div>
                         </div>
                         <div className="flex w-full min-w-72 grow flex-col items-stretch justify-center gap-1 py-5 px-5">
-                            <p className="text-text-light dark:text-text-dark text-xl font-bold leading-tight tracking-[-0.015em]">Expand Your Team</p>
-                            <p className="text-slate-500 dark:text-slate-400 text-sm font-normal leading-normal mt-1">Current Seats: {seatCount}. Add more to give your team access to shared leads and scheduling.</p>
+                            <div className="flex justify-between items-start">
+                                <div>
+                                    <p className="text-text-light dark:text-text-dark text-xl font-bold leading-tight tracking-[-0.015em]">Expand Your Team</p>
+                                    <p className="text-slate-500 dark:text-slate-400 text-sm font-normal leading-normal mt-1">Current Seats: {settings?.seat_count || 1}. Add more to give your team access to shared leads and scheduling.</p>
+                                </div>
+                                {hasAvailableSeats && (
+                                    <button 
+                                        onClick={() => navigate('/settings/invite')}
+                                        className="bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold px-3 py-2 rounded-lg flex items-center gap-1 transition-colors"
+                                    >
+                                        <span className="material-symbols-outlined text-sm">person_add</span>
+                                        Invite
+                                    </button>
+                                )}
+                            </div>
                             <div className="flex items-center justify-between mt-6 bg-slate-50 dark:bg-slate-800/50 p-4 rounded-lg">
                                 <div className="flex flex-col">
-                                    <p className="text-text-light dark:text-text-dark text-lg font-bold">$20<span className="text-sm font-normal text-slate-500">/seat</span></p>
+                                    <p className="text-text-light dark:text-text-dark text-lg font-bold">${seatPrice}<span className="text-sm font-normal text-slate-500">/seat</span></p>
                                     <p className="text-slate-500 text-xs font-normal">Billed monthly</p>
                                 </div>
                                 <div className="shrink-0">
@@ -94,7 +159,7 @@ const BillingScreen = () => {
                                     <p className="text-text-light dark:text-text-dark text-base font-bold leading-tight">Campaign Messaging</p>
                                 </div>
                                 <p className="text-slate-500 dark:text-slate-400 text-sm font-normal leading-tight mt-1">Unlock bulk SMS, automated follow-ups, and custom message templates.</p>
-                                <p className="text-primary text-sm font-bold leading-normal mt-1">$15/mo</p>
+                                <p className="text-primary text-sm font-bold leading-normal mt-1">${campaignPrice}/mo</p>
                             </div>
                             <button className="flex min-w-[100px] max-w-fit cursor-pointer items-center justify-center overflow-hidden rounded-lg h-9 px-4 bg-primary text-white text-sm font-bold transition-all hover:opacity-90">
                                 <span className="truncate">Add to Plan</span>
@@ -117,7 +182,7 @@ const BillingScreen = () => {
                                     <p className="text-text-light dark:text-text-dark text-base font-bold leading-tight">Advanced Analytics</p>
                                 </div>
                                 <p className="text-slate-500 dark:text-slate-400 text-sm font-normal leading-tight mt-1">Deep dive into revenue trends, technician performance, and ROI tracking.</p>
-                                <p className="text-primary text-sm font-bold leading-normal mt-1">$10/mo</p>
+                                <p className="text-primary text-sm font-bold leading-normal mt-1">${analyticsPrice}/mo</p>
                             </div>
                             <button className="flex min-w-[100px] max-w-fit cursor-pointer items-center justify-center overflow-hidden rounded-lg h-9 px-4 bg-slate-100 dark:bg-slate-700 text-text-light dark:text-text-dark text-sm font-bold transition-all">
                                 <span className="truncate">Add to Plan</span>
@@ -140,7 +205,7 @@ const BillingScreen = () => {
                                     <p className="text-text-light dark:text-text-dark text-base font-bold leading-tight">QuickBooks Sync</p>
                                 </div>
                                 <p className="text-slate-500 dark:text-slate-400 text-sm font-normal leading-tight mt-1">Automatically sync invoices, payments, and customers to your accounting software.</p>
-                                <p className="text-primary text-sm font-bold leading-normal mt-1">$5/mo</p>
+                                <p className="text-primary text-sm font-bold leading-normal mt-1">${quickbooksPrice}/mo</p>
                             </div>
                             <button className="flex min-w-[100px] max-w-fit cursor-pointer items-center justify-center overflow-hidden rounded-lg h-9 px-4 bg-slate-100 dark:bg-slate-700 text-text-light dark:text-text-dark text-sm font-bold transition-all">
                                 <span className="truncate">Add to Plan</span>
@@ -160,8 +225,10 @@ const BillingScreen = () => {
                     <div>
                         <p className="text-slate-500 text-xs font-semibold uppercase tracking-wider">New Monthly Total</p>
                         <div className="flex items-baseline gap-1">
-                            <p className="text-2xl font-bold text-text-light dark:text-text-dark">$124.00</p>
-                            <p className="text-xs text-primary font-bold">+$55.00</p>
+                            <p className="text-2xl font-bold text-text-light dark:text-text-dark">${(seatCount * seatPrice).toFixed(2)}</p>
+                            <p className="text-xs text-primary font-bold">
+                                {seatCount > (settings?.seat_count || 1) ? `+$${((seatCount - (settings?.seat_count || 1)) * seatPrice).toFixed(2)}` : ''}
+                            </p>
                         </div>
                     </div>
                     <div className="text-right">
