@@ -1,10 +1,20 @@
 const BASE_URL = import.meta.env.VITE_API_URL || '/api/v1/pwa';
 
-const getHeaders = () => {
-  return {
+let getTokenFn = async () => null;
+
+export const setTokenProvider = (fn) => {
+  getTokenFn = fn;
+};
+
+const getHeaders = async () => {
+  const headers = {
     'Content-Type': 'application/json',
-    // Add authentication headers here if needed in the future
   };
+  const token = await getTokenFn();
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`;
+  }
+  return headers;
 };
 
 const handleResponse = async (response) => {
@@ -21,7 +31,7 @@ export const api = {
   getDashboardStats: async () => {
     const response = await fetch(`${BASE_URL}/dashboard/stats`, {
       method: 'GET',
-      headers: getHeaders(),
+      headers: await getHeaders(),
     });
     return handleResponse(response);
   },
@@ -29,7 +39,7 @@ export const api = {
   getRecentActivity: async () => {
     const response = await fetch(`${BASE_URL}/dashboard/recent-activity`, {
       method: 'GET',
-      headers: getHeaders(),
+      headers: await getHeaders(),
     });
     return handleResponse(response);
   },
@@ -43,7 +53,7 @@ export const api = {
 
     const response = await fetch(`${BASE_URL}/jobs/?${queryParams.toString()}`, {
       method: 'GET',
-      headers: getHeaders(),
+      headers: await getHeaders(),
     });
     return handleResponse(response);
   },
@@ -51,7 +61,7 @@ export const api = {
   getJob: async (jobId) => {
     const response = await fetch(`${BASE_URL}/jobs/${jobId}`, {
       method: 'GET',
-      headers: getHeaders(),
+      headers: await getHeaders(),
     });
     return handleResponse(response);
   },
@@ -59,7 +69,7 @@ export const api = {
   updateJob: async (jobId, data) => {
     const response = await fetch(`${BASE_URL}/jobs/${jobId}`, {
       method: 'PATCH',
-      headers: getHeaders(),
+      headers: await getHeaders(),
       body: JSON.stringify(data),
     });
     return handleResponse(response);
@@ -68,7 +78,7 @@ export const api = {
   createJob: async (data) => {
     const response = await fetch(`${BASE_URL}/jobs/`, {
       method: 'POST',
-      headers: getHeaders(),
+      headers: await getHeaders(),
       body: JSON.stringify(data),
     });
     return handleResponse(response);
@@ -83,7 +93,7 @@ export const api = {
 
     const response = await fetch(`${BASE_URL}/customers/?${queryParams.toString()}`, {
       method: 'GET',
-      headers: getHeaders(),
+      headers: await getHeaders(),
     });
     return handleResponse(response);
   },
@@ -91,7 +101,7 @@ export const api = {
   createCustomer: async (data) => {
     const response = await fetch(`${BASE_URL}/customers/`, {
       method: 'POST',
-      headers: getHeaders(),
+      headers: await getHeaders(),
       body: JSON.stringify(data),
     });
     return handleResponse(response);
@@ -100,7 +110,7 @@ export const api = {
   getCustomer: async (customerId) => {
     const response = await fetch(`${BASE_URL}/customers/${customerId}`, {
       method: 'GET',
-      headers: getHeaders(),
+      headers: await getHeaders(),
     });
     return handleResponse(response);
   },
@@ -109,7 +119,7 @@ export const api = {
   getChatHistory: async (userId) => {
     const response = await fetch(`${BASE_URL}/chat/history/${userId}`, {
       method: 'GET',
-      headers: getHeaders(),
+      headers: await getHeaders(),
     });
     return handleResponse(response);
   },
@@ -117,7 +127,7 @@ export const api = {
   sendMessage: async (data) => {
     const response = await fetch(`${BASE_URL}/chat/send`, {
       method: 'POST',
-      headers: getHeaders(),
+      headers: await getHeaders(),
       body: JSON.stringify(data),
     });
     return handleResponse(response);
@@ -126,7 +136,7 @@ export const api = {
   sendAssistantMessage: async (data) => {
     const response = await fetch(`${BASE_URL}/chat/send`, {
       method: 'POST',
-      headers: getHeaders(),
+      headers: await getHeaders(),
       body: JSON.stringify({
         customer_id: 0, // Using 0 to signify System/AI chat
         message: data.message
@@ -139,7 +149,7 @@ export const api = {
   listInvoices: async () => {
     const response = await fetch(`${BASE_URL}/invoices/`, {
       method: 'GET',
-      headers: getHeaders(),
+      headers: await getHeaders(),
     });
     return handleResponse(response);
   },
@@ -147,7 +157,7 @@ export const api = {
   getInvoice: async (invoiceId) => {
     const response = await fetch(`${BASE_URL}/invoices/${invoiceId}`, {
       method: 'GET',
-      headers: getHeaders(),
+      headers: await getHeaders(),
     });
     return handleResponse(response);
   },
@@ -156,7 +166,7 @@ export const api = {
   getBusinessSettings: async () => {
     const response = await fetch(`${BASE_URL}/business/settings`, {
       method: 'GET',
-      headers: getHeaders(),
+      headers: await getHeaders(),
     });
     return handleResponse(response);
   },
@@ -164,7 +174,7 @@ export const api = {
   updateBusinessSettings: async (data) => {
     const response = await fetch(`${BASE_URL}/business/settings`, {
       method: 'PATCH',
-      headers: getHeaders(),
+      headers: await getHeaders(),
       body: JSON.stringify(data),
     });
     return handleResponse(response);
