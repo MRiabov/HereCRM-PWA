@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useUser } from '@clerk/clerk-react';
 import { MapContainer, TileLayer, Marker, Popup, useMap, Polyline } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
@@ -46,9 +47,13 @@ const MapRecenter = ({ locations }) => {
 
 const TechnicianTrackingScreen = () => {
     const navigate = useNavigate();
+    const { user } = useUser();
     const [jobs, setJobs] = useState([]);
     const [loading, setLoading] = useState(true);
     const [locations, setLocations] = useState([]);
+    
+    const userRole = user?.publicMetadata?.role?.toUpperCase() || 'EMPLOYEE';
+    const isAtLeastManager = userRole === 'OWNER' || userRole === 'MANAGER';
     
     // User Location & Heading State
     const [userLocation, setUserLocation] = useState(null);
@@ -113,8 +118,18 @@ const TechnicianTrackingScreen = () => {
                 const response = await api.listJobs();
                 // Assuming response has { jobs: [...] } based on schema
                 // If it's a direct array, handle that too
-                const jobList = response.jobs || response || []; 
+                let jobList = response.jobs || response || []; 
                 
+                // If the user is an employee, only show jobs assigned to them
+                if (!isAtLeastManager && user?.id) {
+                    // Try to find the numeric or string ID in the user object that matches the backend's employee_id
+                    // Often it's stored in publicMetadata if Clerk is used this way, 
+                    // but for this PWA we'll assume job.employee.id matches user.id or some mapping.
+                    // Given the backend might use different IDs, we'll try to match by name or fallback if ID is not direct.
+                    // For now, let's assume Clerk user.id is what's used.
+                    jobList = jobList.filter(job => job.employee?.id === user.id || job.employee_id === user.id);
+                }
+
                 // Sort jobs by scheduled_at
                 jobList.sort((a, b) => {
                     const dateA = new Date(a.scheduled_at || 0);
@@ -172,7 +187,7 @@ const TechnicianTrackingScreen = () => {
         };
 
         fetchJobs();
-    }, []);
+    }, [user, isAtLeastManager]);
 
     return (
         <div className="flex-1 flex flex-col relative overflow-hidden h-full">

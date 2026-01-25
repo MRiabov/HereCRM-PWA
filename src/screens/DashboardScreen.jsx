@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useUser } from '@clerk/clerk-react';
 import { api } from '../services/api';
 import { useSettings } from '../context/SettingsContext';
 import Header from '../components/Header';
@@ -7,10 +8,16 @@ import Header from '../components/Header';
 const DashboardScreen = () => {
     const navigate = useNavigate();
     const { settings } = useSettings();
+    const { user } = useUser();
     const [stats, setStats] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [recentActivity, setRecentActivity] = useState([]);
+
+    const userRole = user?.publicMetadata?.role?.toUpperCase() || 'EMPLOYEE';
+    const isOwner = userRole === 'OWNER';
+    const isManager = userRole === 'MANAGER';
+    const isAtLeastManager = isOwner || isManager;
 
     useEffect(() => {
         const fetchData = async () => {
@@ -71,7 +78,7 @@ const DashboardScreen = () => {
         <div className="bg-background-light dark:bg-background-dark h-full flex flex-col">
             <Header 
                 title="Sales Pipeline" 
-                subtitle="Conversion Metrics"
+                subtitle={isAtLeastManager ? "Conversion Metrics" : "Active Funnel"}
                 icon="filter_alt"
             />
             
@@ -98,7 +105,7 @@ const DashboardScreen = () => {
                                     <span className={`text-xs font-bold uppercase tracking-wider ${stage.textColor || ''}`}>{stage.label}</span>
                                     <div className="text-right">
                                         <div className={`text-sm font-bold leading-none ${stage.textColor ? stage.textColor.replace('/60', '/80') : ''}`}>{stage.count}</div>
-                                        <div className={`text-[10px] ${stage.textColor || 'opacity-80'}`}>${(stage.value / 1000).toFixed(1)}k</div>
+                                        {isAtLeastManager && <div className={`text-[10px] ${stage.textColor || 'opacity-80'}`}>${(stage.value / 1000).toFixed(1)}k</div>}
                                     </div>
                                 </div>
                             );

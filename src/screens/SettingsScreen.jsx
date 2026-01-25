@@ -5,8 +5,13 @@ import Header from '../components/Header';
 
 const SettingsScreen = () => {
     const navigate = useNavigate();
-    const { openUserProfile, signOut } = useClerk();
+    const { openUserProfile, signOut, user } = useClerk();
     const [isDark, setIsDark] = useState(false);
+
+    const userRole = user?.publicMetadata?.role?.toUpperCase() || 'EMPLOYEE';
+    const isOwner = userRole === 'OWNER';
+    const isManager = userRole === 'MANAGER';
+    const isAtLeastManager = isOwner || isManager;
 
     useEffect(() => {
         setIsDark(document.documentElement.classList.contains('dark'));
@@ -47,10 +52,10 @@ const SettingsScreen = () => {
                 }
             ]
         },
-        {
+        isAtLeastManager && {
             title: "Operations",
             items: [
-                {
+                isOwner && {
                     id: "workflow",
                     title: "Workflow Settings",
                     subtitle: "Tailor the app to your business",
@@ -68,9 +73,9 @@ const SettingsScreen = () => {
                     bgColor: "bg-orange-50 dark:bg-orange-900/20",
                     onClick: () => navigate("/catalog")
                 }
-            ]
+            ].filter(Boolean)
         },
-        {
+        isAtLeastManager && {
             title: "Automatic Followups",
             items: [
                 {
@@ -96,7 +101,7 @@ const SettingsScreen = () => {
                     bgColor: "bg-blue-50 dark:bg-blue-900/20",
                     onClick: () => alert("Google Calendar integration coming soon!")
                 },
-                {
+                isOwner && {
                     id: "quickbooks",
                     title: "QuickBooks",
                     subtitle: "Connect your accounting software",
@@ -105,9 +110,9 @@ const SettingsScreen = () => {
                     bgColor: "bg-green-50 dark:bg-green-900/20",
                     onClick: () => alert("QuickBooks integration coming soon!")
                 }
-            ]
+            ].filter(Boolean)
         },
-        {
+        isOwner && {
             title: "Billing",
             items: [
                 {
@@ -121,7 +126,7 @@ const SettingsScreen = () => {
                 }
             ]
         }
-    ];
+    ].filter(Boolean);
 
     return (
         <div className="flex flex-col h-full bg-background-light dark:bg-background-dark">

@@ -1,13 +1,18 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useUser } from '@clerk/clerk-react';
 import { api } from '../services/api';
 
 const SearchScreen = () => {
     const navigate = useNavigate();
+    const { user } = useUser();
     const [searchQuery, setSearchQuery] = useState('Bob');
     const [activeFilter, setActiveFilter] = useState('All');
     const [results, setResults] = useState([]);
     const [loading, setLoading] = useState(false);
+
+    const userRole = user?.publicMetadata?.role?.toUpperCase() || 'EMPLOYEE';
+    const isAtLeastManager = userRole === 'OWNER' || userRole === 'MANAGER';
 
     // Mock data for things we can't search easily via API yet
     const mockQuotes = [
@@ -20,7 +25,11 @@ const SearchScreen = () => {
         { id: 2, address: '500 W 23rd St', customer: 'Bob Jones' },
     ];
 
-    const filters = ['All', 'Customers', 'Jobs', 'Invoices', 'Quotes', 'Addresses'];
+    const allFilters = ['All', 'Customers', 'Jobs', 'Invoices', 'Quotes', 'Addresses'];
+    const filters = allFilters.filter(f => {
+        if ((f === 'Invoices' || f === 'Quotes') && !isAtLeastManager) return false;
+        return true;
+    });
 
     useEffect(() => {
         const fetchResults = async () => {
@@ -80,7 +89,7 @@ const SearchScreen = () => {
                 }
 
                 // 3. Invoices (Real API - fetch recent and filter client side)
-                if (activeFilter === 'All' || activeFilter === 'Invoices') {
+                if (isAtLeastManager && (activeFilter === 'All' || activeFilter === 'Invoices')) {
                     try {
                         const invoiceRes = await api.listInvoices();
                         const invoiceData = Array.isArray(invoiceRes) ? invoiceRes : (invoiceRes.invoices || []);
@@ -106,7 +115,7 @@ const SearchScreen = () => {
                 }
 
                 // 4. Quotes (Mock)
-                if (activeFilter === 'All' || activeFilter === 'Quotes') {
+                if (isAtLeastManager && (activeFilter === 'All' || activeFilter === 'Quotes')) {
                     const filteredQuotes = mockQuotes.filter(quote => 
                         quote.number.includes(q) || 
                         quote.customer.toLowerCase().includes(q)
@@ -169,10 +178,10 @@ const SearchScreen = () => {
                 navigate(`/schedule`); // Ideally specific job view if available
                 break;
             case 'invoice':
-                navigate(`/invoices/${item.id}`);
+                if (isAtLeastManager) navigate(`/invoices/${item.id}`);
                 break;
             case 'quote':
-                navigate(`/quotes`);
+                if (isAtLeastManager) navigate(`/quotes`);
                 break;
             case 'address':
                 // navigate to map or client profile
