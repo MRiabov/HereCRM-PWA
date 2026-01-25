@@ -1,6 +1,7 @@
-import React from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
-import { SignedIn, SignedOut, RedirectToSignIn } from '@clerk/clerk-react';
+import React, { useEffect } from 'react';
+import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
+import { SignedIn, SignedOut, RedirectToSignIn, useUser } from '@clerk/clerk-react';
+import { usePostHog } from 'posthog-js/react';
 import { SettingsProvider, useSettings } from './context/SettingsContext';
 
 import BottomNavigation from './components/BottomNavigation';
@@ -27,15 +28,59 @@ import NewQuoteScreen from './screens/NewQuoteScreen';
 import NewInvoiceScreen from './screens/NewInvoiceScreen';
 import NewCustomerScreen from './screens/NewCustomerScreen';
 import LogExpenseScreen from './screens/LogExpenseScreen';
+import OnboardingScreen from './screens/OnboardingScreen';
 import QuickActions from './components/QuickActions';
+
+const PostHogPageView = () => {
+    const location = useLocation();
+    const posthog = usePostHog();
+
+    useEffect(() => {
+        if (posthog) {
+            posthog.capture('$pageview');
+        }
+    }, [location, posthog]);
+
+    return null;
+};
 
 const AppContent = () => {
     const { settings } = useSettings();
+    const { user } = useUser();
+    const posthog = usePostHog();
     const showInvoices = settings?.workflow_invoicing !== 'never';
     const showQuotes = settings?.workflow_quoting !== 'never';
 
+    const userRole = user?.publicMetadata?.role?.toUpperCase() || (user?.publicMetadata?.business_id ? 'EMPLOYEE' : null);
+    const isOwner = userRole === 'OWNER';
+    const isManager = userRole === 'MANAGER';
+    const isAtLeastManager = isOwner || isManager;
+
+    useEffect(() => {
+        if (user) {
+            console.log('[Auth Debug] Current User:', {
+                id: user.id,
+                fullName: user.fullName,
+                publicMetadata: user.publicMetadata,
+                detectedRole: userRole
+            });
+        }
+    }, [user, userRole]);
+
+    useEffect(() => {
+        if (user && posthog) {
+            posthog.identify(user.id, {
+                email: user.primaryEmailAddress?.emailAddress,
+                firstName: user.firstName,
+                lastName: user.lastName,
+                role: userRole
+            });
+        }
+    }, [user, posthog, userRole]);
+
     return (
-        <Router>
+        <>
+            <PostHogPageView />
             <Routes>
                 <Route path="/sign-in/*" element={<LoginScreen />} />
                 <Route
@@ -43,52 +88,57 @@ const AppContent = () => {
                     element={
                         <>
                             <SignedIn>
-                                <div className="w-full h-screen flex flex-col bg-background-light dark:bg-background-dark md:max-w-md md:mx-auto md:shadow-2xl relative overflow-hidden">
-
-                                    <div className="flex-1 overflow-hidden relative">
-                                        <Routes>
-                                            <Route path="/" element={<DashboardScreen />} />
-                                            <Route path="/chat" element={<ChatScreen />} />
-                                            <Route path="/chat/:id" element={<ChatScreen />} />
-                                            <Route path="/schedule" element={<ScheduleScreen />} />
-                                            <Route path="/pipeline" element={<PipelineScreen />} />
-                                            <Route path="/clients" element={<ClientProfileScreen />} />
-                                            <Route path="/clients/:id" element={<ClientProfileScreen />} />
-                                            <Route path="/search" element={<SearchScreen />} />
-                                            <Route path="/proximity-search" element={<ProximitySearchScreen />} />
-                                            <Route path="/route-preview" element={<RoutePreviewScreen />} />
-                                            <Route path="/dispatch" element={<TeamDispatch />} />
-                                            <Route path="/catalog" element={<ServiceCatalogScreen />} />
-                                            
-                                            {showInvoices && (
-                                                <>
-                                                    <Route path="/invoices" element={<InvoiceScreen />} />
-                                                    <Route path="/invoices/new" element={<NewInvoiceScreen />} />
-                                                    <Route path="/invoices/:id" element={<InvoiceScreen />} />
-                                                </>
-                                            )}
-                                            
-                                            <Route path="/settings/billing" element={<BillingScreen />} />
-                                            
-                                            {showQuotes && (
-                                                <>
-                                                    <Route path="/quotes" element={<QuotesScreen />} />
-                                                    <Route path="/quotes/new" element={<NewQuoteScreen />} />
-                                                </>
-                                            )}
-                                            
-                                            <Route path="/dispatch/map" element={<TechnicianTrackingScreen />} />
-                                            <Route path="/jobs/new" element={<NewJobScreen />} />
-                                            <Route path="/customers/new" element={<NewCustomerScreen />} />
-                                            <Route path="/expenses/new" element={<LogExpenseScreen />} />
-                                            <Route path="/settings/automatic-messaging" element={<MessageTriggersScreen />} />
-                                            <Route path="/settings/workflow" element={<WorkflowSettingsScreen />} />
-                                            <Route path="/settings" element={<SettingsScreen />} />
-                                        </Routes>
-                                        <QuickActions />
+                                {!user?.publicMetadata?.business_id ? (
+                                    <div className="w-full h-screen flex flex-col bg-background-light dark:bg-background-dark md:max-w-md md:mx-auto md:shadow-2xl relative overflow-hidden">
+                                        <OnboardingScreen />
                                     </div>
-                                    <BottomNavigation />
-                                </div>
+                                ) : (
+                                    <div className="w-full h-screen flex flex-col bg-background-light dark:bg-background-dark md:max-w-md md:mx-auto md:shadow-2xl relative overflow-hidden">
+                                        <div className="flex-1 overflow-hidden relative">
+                                            <Routes>
+                                                <Route path="/" element={<DashboardScreen />} />
+                                                <Route path="/chat" element={<ChatScreen />} />
+                                                <Route path="/chat/:id" element={<ChatScreen />} />
+                                                <Route path="/schedule" element={<ScheduleScreen />} />
+                                                <Route path="/pipeline" element={isAtLeastManager ? <PipelineScreen /> : <DashboardScreen />} />
+                                                <Route path="/clients" element={<ClientProfileScreen />} />
+                                                <Route path="/clients/:id" element={<ClientProfileScreen />} />
+                                                <Route path="/search" element={<SearchScreen />} />
+                                                <Route path="/proximity-search" element={<ProximitySearchScreen />} />
+                                                <Route path="/route-preview" element={isAtLeastManager ? <RoutePreviewScreen /> : <DashboardScreen />} />
+                                                <Route path="/dispatch" element={isAtLeastManager ? <TeamDispatch /> : <DashboardScreen />} />
+                                                <Route path="/catalog" element={isAtLeastManager ? <ServiceCatalogScreen /> : <DashboardScreen />} />
+                                                
+                                                {showInvoices && (
+                                                    <>
+                                                        <Route path="/invoices" element={isAtLeastManager ? <InvoiceScreen /> : <DashboardScreen />} />
+                                                        <Route path="/invoices/new" element={isAtLeastManager ? <NewInvoiceScreen /> : <InvoiceScreen />} />
+                                                        <Route path="/invoices/:id" element={isAtLeastManager ? <InvoiceScreen /> : <DashboardScreen />} />
+                                                    </>
+                                                )}
+                                                
+                                                <Route path="/settings/billing" element={isOwner ? <BillingScreen /> : <SettingsScreen />} />
+                                                
+                                                {showQuotes && (
+                                                    <>
+                                                        <Route path="/quotes" element={isAtLeastManager ? <QuotesScreen /> : <DashboardScreen />} />
+                                                        <Route path="/quotes/new" element={isAtLeastManager ? <NewQuoteScreen /> : <QuotesScreen />} />
+                                                    </>
+                                                )}
+                                                
+                                                <Route path="/dispatch/map" element={<TechnicianTrackingScreen />} />
+                                                <Route path="/jobs/new" element={<NewJobScreen />} />
+                                                <Route path="/customers/new" element={<NewCustomerScreen />} />
+                                                <Route path="/expenses/new" element={<LogExpenseScreen />} />
+                                                <Route path="/settings/automatic-messaging" element={isAtLeastManager ? <MessageTriggersScreen /> : <SettingsScreen />} />
+                                                <Route path="/settings/workflow" element={isOwner ? <WorkflowSettingsScreen /> : <SettingsScreen />} />
+                                                <Route path="/settings" element={<SettingsScreen />} />
+                                            </Routes>
+                                            <QuickActions />
+                                        </div>
+                                        <BottomNavigation />
+                                    </div>
+                                )}
                             </SignedIn>
                             <SignedOut>
                                 <RedirectToSignIn />
@@ -97,14 +147,16 @@ const AppContent = () => {
                     }
                 />
             </Routes>
-        </Router>
+        </>
     );
 };
 
 const App = () => {
     return (
         <SettingsProvider>
-            <AppContent />
+            <Router>
+                <AppContent />
+            </Router>
         </SettingsProvider>
     );
 };
