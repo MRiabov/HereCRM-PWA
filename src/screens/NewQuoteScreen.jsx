@@ -1,0 +1,340 @@
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { api } from '../services/api';
+
+const NewQuoteScreen = () => {
+    const navigate = useNavigate();
+    const [formData, setFormData] = useState({
+        firstName: '',
+        lastName: '',
+        propertyAddress: '',
+        phone: '',
+        email: '',
+        quoteTitle: '',
+        notes: ''
+    });
+
+    const [showPhoneInput, setShowPhoneInput] = useState(false);
+    const [showEmailInput, setShowEmailInput] = useState(false);
+    const [catalog, setCatalog] = useState([]);
+    const [errors, setErrors] = useState({});
+    
+    const [lineItems, setLineItems] = useState([
+        { id: Date.now(), description: '', quantity: 1, unitPrice: 0 }
+    ]);
+
+    useEffect(() => {
+        const fetchCatalog = async () => {
+            try {
+                // Attempt to fetch catalog from business settings
+                const settings = await api.getBusinessSettings();
+                if (settings && settings.service_catalog) {
+                    setCatalog(settings.service_catalog);
+                } else {
+                    // Fallback/Mock data if API doesn't return catalog yet
+                    setCatalog([
+                        { name: "Window Cleaning", price: 85.00 },
+                        { name: "Faucet Repair", price: 120.00 },
+                        { name: "AC Tune-up", price: 150.00 },
+                        { name: "Emergency Visit", price: 75.00 },
+                        { name: "Consultation", price: 50.00 }
+                    ]);
+                }
+            } catch (err) {
+                console.error("Failed to fetch service catalog:", err);
+            }
+        };
+        fetchCatalog();
+    }, []);
+
+    const handleInputChange = (e) => {
+        const { name, value } = e.target;
+        setFormData(prev => ({ ...prev, [name]: value }));
+        // Clear error when user types
+        if (errors[name]) {
+            setErrors(prev => ({ ...prev, [name]: null }));
+        }
+    };
+
+    const addLineItem = () => {
+        setLineItems([...lineItems, { id: Date.now(), description: '', quantity: 1, unitPrice: 0 }]);
+    };
+
+    const updateLineItem = (id, field, value) => {
+        setLineItems(items => items.map(item => {
+            if (item.id === id) {
+                const updates = { [field]: value };
+                
+                // If description changes, check if it matches a catalog item to auto-fill price
+                if (field === 'description') {
+                    const catalogItem = catalog.find(c => c.name === value);
+                    if (catalogItem) {
+                        updates.unitPrice = catalogItem.price;
+                    }
+                }
+                
+                return { ...item, ...updates };
+            }
+            return item;
+        }));
+    };
+    
+    const removeLineItem = (id) => {
+         if (lineItems.length > 1) {
+            setLineItems(items => items.filter(item => item.id !== id));
+         }
+    };
+
+    const calculateTotal = () => {
+        return lineItems.reduce((sum, item) => sum + (item.quantity * item.unitPrice), 0);
+    };
+
+    const validateForm = () => {
+        const newErrors = {};
+        if (!formData.firstName.trim()) newErrors.firstName = 'First name is required';
+        if (!formData.lastName.trim()) newErrors.lastName = 'Last name is required';
+        if (!formData.propertyAddress.trim()) newErrors.propertyAddress = 'Property address is required';
+        
+        setErrors(newErrors);
+        return Object.keys(newErrors).length === 0;
+    };
+
+    const handleSubmit = () => {
+        if (!validateForm()) return;
+
+        const quoteData = {
+            ...formData,
+            items: lineItems,
+            total: calculateTotal()
+        };
+        console.log('Creating quote:', quoteData);
+        // TODO: Integrate with backend API
+        navigate(-1);
+    };
+
+    const handleClose = () => {
+        navigate(-1);
+    };
+
+    return (
+        <div className="w-full h-full bg-white dark:bg-background-dark flex flex-col">
+            <header className="pt-12 pb-4 px-6 flex items-center justify-between sticky top-0 z-20 bg-white/95 dark:bg-surface-dark/95 backdrop-blur-sm border-b border-gray-100 dark:border-gray-800">
+                <div className="flex items-center gap-4">
+                    <button onClick={handleClose} className="p-1 -ml-1 text-gray-900 dark:text-white">
+                        <span className="material-symbols-outlined text-2xl font-light">close</span>
+                    </button>
+                    <h1 className="text-xl font-bold text-gray-900 dark:text-white">New Quote</h1>
+                </div>
+            </header>
+
+            <main className="flex-1 px-6 pt-6 pb-32 overflow-y-auto no-scrollbar">
+                <div className="mb-8">
+                    <h2 className="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-4">Client info</h2>
+                    <div className="space-y-4">
+                        <button className="w-full flex items-center justify-center gap-2 py-3.5 px-4 rounded-xl border border-input-border dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
+                            <span className="material-symbols-outlined text-success-green">search</span>
+                            <span className="text-success-green font-medium">Select Existing Client</span>
+                        </button>
+                        
+                        <div className="flex gap-4 items-start pt-2">
+                            <div className="pt-3.5">
+                                <span className="material-symbols-outlined text-gray-400">contact_page</span>
+                            </div>
+                            <div className="flex-1 space-y-4">
+                                <input 
+                                    name="firstName"
+                                    value={formData.firstName}
+                                    onChange={handleInputChange}
+                                    className={`w-full px-4 py-3.5 rounded-xl border ${errors.firstName ? 'border-red-500 ring-1 ring-red-500' : 'border-input-border dark:border-gray-700'} bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-gray-900 dark:text-white`} 
+                                    placeholder={errors.firstName || "First name"} 
+                                    type="text"
+                                />
+                                <input 
+                                    name="lastName"
+                                    value={formData.lastName}
+                                    onChange={handleInputChange}
+                                    className={`w-full px-4 py-3.5 rounded-xl border ${errors.lastName ? 'border-red-500 ring-1 ring-red-500' : 'border-input-border dark:border-gray-700'} bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-gray-900 dark:text-white`} 
+                                    placeholder={errors.lastName || "Last name"} 
+                                    type="text"
+                                />
+                            </div>
+                        </div>
+                        
+                        <div className="flex gap-4 items-start">
+                            <div className="pt-3.5">
+                                <span className="material-symbols-outlined text-gray-400">location_on</span>
+                            </div>
+                            <div className="flex-1">
+                                <input 
+                                    name="propertyAddress"
+                                    value={formData.propertyAddress}
+                                    onChange={handleInputChange}
+                                    className={`w-full px-4 py-3.5 rounded-xl border ${errors.propertyAddress ? 'border-red-500 ring-1 ring-red-500' : 'border-input-border dark:border-gray-700'} bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-gray-900 dark:text-white`} 
+                                    placeholder={errors.propertyAddress || "Property address"} 
+                                    type="text"
+                                />
+                            </div>
+                        </div>
+                        
+                        {showPhoneInput || formData.phone ? (
+                            <div className="flex gap-4 items-start">
+                                <div className="pt-3.5">
+                                    <span className="material-symbols-outlined text-gray-400">call</span>
+                                </div>
+                                <div className="flex-1">
+                                    <input 
+                                        name="phone"
+                                        value={formData.phone}
+                                        onChange={handleInputChange}
+                                        className="w-full px-4 py-3.5 rounded-xl border border-input-border dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-gray-900 dark:text-white" 
+                                        placeholder="Phone number" 
+                                        type="tel"
+                                        autoFocus
+                                    />
+                                </div>
+                            </div>
+                        ) : (
+                            <button 
+                                onClick={() => setShowPhoneInput(true)}
+                                className="flex items-center gap-4 py-2 hover:opacity-80 transition-opacity w-full text-left"
+                            >
+                                <span className="material-symbols-outlined text-gray-400">call</span>
+                                <span className="text-success-green font-medium">Add Phone Number</span>
+                            </button>
+                        )}
+                        
+                        {showEmailInput || formData.email ? (
+                            <div className="flex gap-4 items-start">
+                                <div className="pt-3.5">
+                                    <span className="material-symbols-outlined text-gray-400">mail</span>
+                                </div>
+                                <div className="flex-1">
+                                    <input 
+                                        name="email"
+                                        value={formData.email}
+                                        onChange={handleInputChange}
+                                        className="w-full px-4 py-3.5 rounded-xl border border-input-border dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-gray-900 dark:text-white" 
+                                        placeholder="Email address" 
+                                        type="email"
+                                        autoFocus
+                                    />
+                                </div>
+                            </div>
+                        ) : (
+                            <button 
+                                onClick={() => setShowEmailInput(true)}
+                                className="flex items-center gap-4 py-2 hover:opacity-80 transition-opacity w-full text-left"
+                            >
+                                <span className="material-symbols-outlined text-gray-400">mail</span>
+                                <span className="text-success-green font-medium">Add Email</span>
+                            </button>
+                        )}
+                    </div>
+                </div>
+
+                <div className="h-1 bg-gray-50 dark:bg-gray-900 -mx-6 mb-8"></div>
+
+                <div className="mb-8">
+                    <h2 className="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-4">Overview</h2>
+                    <div className="space-y-4">
+                        <input 
+                            name="quoteTitle"
+                            value={formData.quoteTitle}
+                            onChange={handleInputChange}
+                            className="w-full px-4 py-3.5 rounded-xl border border-input-border dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-gray-900 dark:text-white" 
+                            placeholder="Quote title" 
+                            type="text"
+                        />
+                        <textarea 
+                            name="notes"
+                            value={formData.notes}
+                            onChange={handleInputChange}
+                            className="w-full px-4 py-3.5 rounded-xl border border-input-border dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none resize-none text-gray-900 dark:text-white" 
+                            placeholder="Notes" 
+                            rows="3"
+                        ></textarea>
+                    </div>
+                </div>
+
+                <div className="h-1 bg-gray-50 dark:bg-gray-900 -mx-6 mb-8"></div>
+
+                <div className="mb-8">
+                    <h2 className="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-4">Line Items</h2>
+                    <div className="space-y-4">
+                        {lineItems.map((item) => (
+                            <div key={item.id} className="p-4 bg-gray-50 dark:bg-gray-800/50 rounded-xl space-y-3">
+                                 <input
+                                    placeholder="Description"
+                                    list="service-catalog"
+                                    value={item.description}
+                                    onChange={(e) => updateLineItem(item.id, 'description', e.target.value)}
+                                    className="w-full px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-gray-900 dark:text-white"
+                                 />
+                                 <datalist id="service-catalog">
+                                     {catalog.map((catItem, idx) => (
+                                         <option key={idx} value={catItem.name} />
+                                     ))}
+                                 </datalist>
+                                 <div className="flex gap-3">
+                                     <div className="w-20">
+                                         <label className="text-[10px] text-gray-500 uppercase font-bold mb-1 block">Qty</label>
+                                         <input
+                                            type="number"
+                                            value={item.quantity}
+                                            onChange={(e) => updateLineItem(item.id, 'quantity', parseFloat(e.target.value) || 0)}
+                                            className="w-full px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-gray-900 dark:text-white text-center"
+                                         />
+                                     </div>
+                                     <div className="flex-1">
+                                         <label className="text-[10px] text-gray-500 uppercase font-bold mb-1 block">Unit Price</label>
+                                         <div className="relative">
+                                             <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">$</span>
+                                             <input
+                                                type="number"
+                                                value={item.unitPrice}
+                                                onChange={(e) => updateLineItem(item.id, 'unitPrice', parseFloat(e.target.value) || 0)}
+                                                className="w-full pl-6 pr-3 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-gray-900 dark:text-white"
+                                             />
+                                         </div>
+                                     </div>
+                                     <div className="w-24 text-right">
+                                         <label className="text-[10px] text-gray-500 uppercase font-bold mb-1 block">Total</label>
+                                         <p className="py-2 font-bold text-gray-900 dark:text-white">
+                                             ${(item.quantity * item.unitPrice).toFixed(2)}
+                                         </p>
+                                     </div>
+                                 </div>
+                                 {lineItems.length > 1 && (
+                                     <button onClick={() => removeLineItem(item.id)} className="text-red-500 text-xs font-medium flex items-center gap-1 hover:opacity-80">
+                                         <span className="material-symbols-outlined text-sm">delete</span> Remove Item
+                                     </button>
+                                 )}
+                            </div>
+                        ))}
+                        
+                        <button onClick={addLineItem} className="w-full py-3 border-2 border-dashed border-gray-200 dark:border-gray-700 rounded-xl text-gray-500 font-medium hover:border-primary hover:text-primary transition-colors flex items-center justify-center gap-2">
+                            <span className="material-symbols-outlined">add</span>
+                            Add Line Item
+                        </button>
+
+                        <div className="flex justify-between items-center pt-4 border-t border-gray-100 dark:border-gray-800">
+                            <span className="text-lg font-bold text-gray-900 dark:text-white">Total</span>
+                            <span className="text-2xl font-black text-primary">${calculateTotal().toFixed(2)}</span>
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+            <div className="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-white via-white dark:from-background-dark dark:via-background-dark to-transparent pt-10">
+                <button 
+                    onClick={handleSubmit}
+                    className="w-full bg-primary hover:bg-primary-dark text-white font-bold py-4 rounded-xl shadow-lg shadow-blue-500/20 transition-all active:scale-[0.98]"
+                >
+                    Create Quote
+                </button>
+            </div>
+        </div>
+    );
+};
+
+export default NewQuoteScreen;

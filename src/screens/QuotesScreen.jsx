@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 const QuotesScreen = () => {
+    const navigate = useNavigate();
     const [activeTab, setActiveTab] = useState('Pending');
 
     const tabs = ['Pending', 'Accepted', 'Expired'];
@@ -157,7 +159,7 @@ const QuotesScreen = () => {
                 </div>
             </main>
 
-            <button className="fixed bottom-28 right-6 w-14 h-14 bg-primary rounded-full shadow-lg shadow-blue-500/40 flex items-center justify-center text-white z-40 hover:bg-primary-dark transition-colors transform active:scale-95 sm:right-[calc(50%-12rem+1.5rem)]">
+            <button onClick={() => navigate('/quotes/new')} className="fixed bottom-28 right-6 w-14 h-14 bg-primary rounded-full shadow-lg shadow-blue-500/40 flex items-center justify-center text-white z-40 hover:bg-primary-dark transition-colors transform active:scale-95 sm:right-[calc(50%-12rem+1.5rem)]">
                 <span className="material-symbols-outlined text-3xl">add_card</span>
             </button>
         </div>
