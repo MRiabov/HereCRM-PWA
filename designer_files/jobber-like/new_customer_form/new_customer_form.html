@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>HereCRM - New Customer</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,typography,container-queries"></script>
+<script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#0066FF",
+                        "primary-dark": "#0052CC",
+                        "background-light": "#F9FAFB",
+                        "background-dark": "#0B1120",
+                        "surface-light": "#FFFFFF",
+                        "surface-dark": "#1F2937",
+                        "border-light": "#E5E7EB",
+                    },
+                    fontFamily: {
+                        display: ["Inter", "sans-serif"],
+                        body: ["Inter", "sans-serif"],
+                    },
+                    borderRadius: {
+                        DEFAULT: "0.75rem",
+                        'xl': '1rem',
+                        '2xl': '1.5rem',
+                    },
+                },
+            },
+        };
+    </script>
+<style type="text/tailwindcss">
+        @layer base {
+            input:focus {
+                @apply outline-none ring-2 ring-primary/20 border-primary !important;
+            }
+        }
+        .ios-input {
+            @apply w-full px-4 py-3.5 bg-white dark:bg-surface-dark border border-gray-200 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white placeholder:text-gray-400 focus:border-primary transition-all duration-200;
+        }
+        .input-label {
+            @apply block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5 ml-1;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark font-body text-gray-800 dark:text-gray-100 min-h-screen flex justify-center selection:bg-primary selection:text-white antialiased">
+<div class="w-full max-w-md bg-background-light dark:bg-background-dark min-h-screen relative shadow-2xl overflow-hidden flex flex-col">
+<header class="pt-12 pb-4 px-6 flex items-center justify-between bg-surface-light/80 dark:bg-surface-dark/80 backdrop-blur-md sticky top-0 z-20 border-b border-gray-100 dark:border-gray-800">
+<button class="text-primary font-medium flex items-center gap-1 hover:opacity-70 transition-opacity">
+<span class="material-symbols-outlined text-xl">close</span>
+<span>Cancel</span>
+</button>
+<h1 class="text-lg font-bold text-gray-900 dark:text-white">New Customer</h1>
+<div class="w-[70px]"></div> 
+</header>
+<main class="flex-1 overflow-y-auto px-6 pt-6 pb-32">
+<div class="space-y-6">
+<div class="grid grid-cols-2 gap-4">
+<div>
+<label class="input-label" for="first_name">First Name</label>
+<input class="ios-input" id="first_name" placeholder="e.g. John" type="text"/>
+</div>
+<div>
+<label class="input-label" for="last_name">Last Name</label>
+<input class="ios-input" id="last_name" placeholder="e.g. Doe" type="text"/>
+</div>
+</div>
+<div>
+<label class="input-label" for="company">Company <span class="text-gray-400 font-normal">(Optional)</span></label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">business</span>
+<input class="ios-input pl-11" id="company" placeholder="Company Name" type="text"/>
+</div>
+</div>
+<div class="space-y-4">
+<div>
+<label class="input-label" for="mobile_phone">Mobile Phone</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">smartphone</span>
+<input class="ios-input pl-11" id="mobile_phone" placeholder="(555) 000-0000" type="tel"/>
+</div>
+</div>
+<div>
+<label class="input-label" for="home_phone">Home Phone</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">phone</span>
+<input class="ios-input pl-11" id="home_phone" placeholder="(555) 000-0000" type="tel"/>
+</div>
+</div>
+<div>
+<label class="input-label" for="email">Email Address</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">mail</span>
+<input class="ios-input pl-11" id="email" placeholder="john.doe@example.com" type="email"/>
+</div>
+</div>
+</div>
+<div>
+<label class="input-label" for="address">Physical Address</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-4 top-4 text-gray-400">location_on</span>
+<textarea class="ios-input pl-11 resize-none" id="address" placeholder="Street, City, State, Zip" rows="3"></textarea>
+</div>
+</div>
+</div>
+</main>
+<div class="absolute bottom-0 w-full bg-surface-light/90 dark:bg-surface-dark/90 backdrop-blur-lg border-t border-gray-100 dark:border-gray-800 p-6 pb-10">
+<button class="w-full bg-primary hover:bg-primary-dark text-white font-bold py-4 px-6 rounded-2xl shadow-xl shadow-blue-500/25 flex items-center justify-center gap-2 transition-all active:scale-[0.98]">
+<span class="material-symbols-outlined">person_add</span>
+                Save Customer
+            </button>
+</div>
+</div>
+<script>
+        // Simple dark mode toggle placeholder for development
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'd') {
+                document.documentElement.classList.toggle('dark');
+            }
+        });
+    </script>
+
+</body></html>

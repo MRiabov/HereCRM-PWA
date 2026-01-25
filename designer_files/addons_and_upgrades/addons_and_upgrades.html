@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Addons &amp; Seat Upgrades</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#2b8cee",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#101922",
+                    },
+                    fontFamily: {
+                        "display": ["Manrope"]
+                    },
+                    borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body {
+            -webkit-tap-highlight-color: transparent;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark font-display text-[#0d141b] dark:text-slate-50 min-h-screen">
+<!-- Top AppBar -->
+<div class="sticky top-0 z-50 flex items-center bg-background-light/80 dark:bg-background-dark/80 backdrop-blur-md p-4 pb-2 justify-between border-b border-slate-200 dark:border-slate-800">
+<div class="text-[#0d141b] dark:text-slate-50 flex size-12 shrink-0 items-center">
+<span class="material-symbols-outlined cursor-pointer">arrow_back_ios</span>
+</div>
+<h2 class="text-[#0d141b] dark:text-slate-50 text-lg font-bold leading-tight tracking-[-0.015em] flex-1 text-center">Addons &amp; Upgrades</h2>
+<div class="flex w-12 items-center justify-end">
+<button class="flex max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-12 bg-transparent text-[#0d141b] dark:text-slate-50 gap-2 text-base font-bold leading-normal tracking-[0.015em] min-w-0 p-0">
+<span class="material-symbols-outlined">help</span>
+</button>
+</div>
+</div>
+<main class="pb-32">
+<!-- Seat Upgrade Hero Section -->
+<div class="p-4 @container">
+<div class="flex flex-col items-stretch justify-start rounded-xl shadow-[0_4px_12px_rgba(0,0,0,0.05)] bg-white dark:bg-[#1a2632] overflow-hidden border border-slate-100 dark:border-slate-800">
+<div class="w-full bg-center bg-no-repeat aspect-[21/9] bg-cover" data-alt="Professional office space with collaborative team members" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuALmJxR32qxhl6Vzc0bkkYq6faGInDwOpfSGJNL1dY49amJrSKrSR2Cv-ZiN922uR2kpD7xSJX042hlWaB53DQm_KO5gfidWQVLcjFumlJQrTE2SrzgwK8S8lvBzHhyUEpPGsjNAbDxZjYPmoZGmQcQ70qsxAUCDSYPWd4EnHEDHt4XwmSeXxTcvSmdJHz6RuZKwmkExyN4WbEuw3YWTmDajQO7JfROaTXwzIjbrz2nfBZVgWszBQ6l18c1YpzzXnWe315a1UuAwazV");'>
+<div class="w-full h-full bg-black/30 flex items-end p-4">
+<span class="bg-primary text-white text-xs font-bold px-2 py-1 rounded">MOST POPULAR</span>
+</div>
+</div>
+<div class="flex w-full min-w-72 grow flex-col items-stretch justify-center gap-1 py-5 px-5">
+<p class="text-[#0d141b] dark:text-slate-50 text-xl font-bold leading-tight tracking-[-0.015em]">Expand Your Team</p>
+<p class="text-[#4c739a] dark:text-slate-400 text-sm font-normal leading-normal mt-1">Current Seats: 2. Add more to give your team access to shared leads and scheduling.</p>
+<div class="flex items-center justify-between mt-6 bg-slate-50 dark:bg-[#243442] p-4 rounded-lg">
+<div class="flex flex-col">
+<p class="text-[#0d141b] dark:text-slate-50 text-lg font-bold">$20<span class="text-sm font-normal text-[#4c739a]">/seat</span></p>
+<p class="text-[#4c739a] text-xs font-normal">Billed monthly</p>
+</div>
+<div class="shrink-0">
+<div class="flex items-center gap-4 text-[#0d141b] dark:text-slate-50 bg-white dark:bg-[#1a2632] rounded-full px-2 py-1 shadow-sm border border-slate-200 dark:border-slate-700">
+<button class="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 transition-colors cursor-pointer">
+<span class="material-symbols-outlined text-sm">remove</span>
+</button>
+<input class="text-lg font-bold w-6 p-0 text-center bg-transparent focus:outline-0 focus:ring-0 focus:border-none border-none" readonly="" type="number" value="2"/>
+<button class="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-white hover:bg-primary/90 transition-colors cursor-pointer">
+<span class="material-symbols-outlined text-sm">add</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="px-4">
+<h2 class="text-[#0d141b] dark:text-slate-50 text-[20px] font-bold leading-tight tracking-[-0.015em] pb-1 pt-4">Feature Expansions</h2>
+<p class="text-[#4c739a] dark:text-slate-400 text-sm mb-4">Powerful tools to scale your operations</p>
+</div>
+<!-- Addon Card: Campaign Messaging -->
+<div class="px-4 mb-4">
+<div class="flex items-stretch justify-between gap-4 rounded-xl p-4 bg-white dark:bg-[#1a2632] border border-slate-100 dark:border-slate-800 shadow-sm">
+<div class="flex flex-[2_2_0px] flex-col justify-between gap-3">
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-lg">chat_bubble</span>
+<p class="text-[#0d141b] dark:text-slate-50 text-base font-bold leading-tight">Campaign Messaging</p>
+</div>
+<p class="text-[#4c739a] dark:text-slate-400 text-sm font-normal leading-tight mt-1">Unlock bulk SMS, automated follow-ups, and custom message templates.</p>
+<p class="text-primary text-sm font-bold leading-normal mt-1">$15/mo</p>
+</div>
+<button class="flex min-w-[100px] max-w-fit cursor-pointer items-center justify-center overflow-hidden rounded-lg h-9 px-4 bg-primary text-white text-sm font-bold transition-all hover:opacity-90">
+<span class="truncate">Add to Plan</span>
+</button>
+</div>
+<div class="w-32 h-32 bg-center bg-no-repeat bg-cover rounded-lg shrink-0" data-alt="Illustration of text messages and campaign bubbles" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuBBz_13AwP4fJWzzqHX6zfih8qCYl9n2EzL7_gEQuVwu3xt1-s_E7tduVxwif5tcIckIPpDWFg4jvyMz8LzU04dX7D86zaymEbzfRr070X5AO2fY6LpeFsLnm0JyjVxiaC-6Bc3aRAmWirw0qQSC5tfOiabvRNbViZ8RfLuUu__s_M9A2RhPMgrgBpWlSMRHTp78mOzSNK1PwGRFwqfOjGCb4WOpoPjmynhL3kgzCT-SXSjDVbRYbUfBWCAIRUIqeeyJYkdJapvbLeP");'></div>
+</div>
+</div>
+<!-- Addon Card: Advanced Analytics -->
+<div class="px-4 mb-4">
+<div class="flex items-stretch justify-between gap-4 rounded-xl p-4 bg-white dark:bg-[#1a2632] border border-slate-100 dark:border-slate-800 shadow-sm">
+<div class="flex flex-[2_2_0px] flex-col justify-between gap-3">
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-lg">analytics</span>
+<p class="text-[#0d141b] dark:text-slate-50 text-base font-bold leading-tight">Advanced Analytics</p>
+</div>
+<p class="text-[#4c739a] dark:text-slate-400 text-sm font-normal leading-tight mt-1">Deep dive into revenue trends, technician performance, and ROI tracking.</p>
+<p class="text-primary text-sm font-bold leading-normal mt-1">$10/mo</p>
+</div>
+<button class="flex min-w-[100px] max-w-fit cursor-pointer items-center justify-center overflow-hidden rounded-lg h-9 px-4 bg-slate-100 dark:bg-slate-700 text-[#0d141b] dark:text-slate-50 text-sm font-bold transition-all">
+<span class="truncate">Add to Plan</span>
+</button>
+</div>
+<div class="w-32 h-32 bg-center bg-no-repeat bg-cover rounded-lg shrink-0" data-alt="Data visualization charts and financial graphs" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuA1Z0roac38V_6POqUEK008Y9zOFAM2_GljXgnB_c8iw64DzgUhvR1WAdHfh-VVipZWw2tl_EZeJTpLinuqQTh8prmAiV2wyzKWWA3_GoqaQ_tjdXs2DqwA1UcQGrdXBaQJpEcHop0GZUkkHcDHX7U5DFPpr2xbBS_5O5dS1fla9trgr3OFeN8xXrT1ybkuoCwjSk24kr0vbAG-g8BNZd7hytQx7PAXC7OKoQaa71QQnHChklurhDzkldhO9sS0FmiTs8eYkhhtVJgM");'></div>
+</div>
+</div>
+<!-- Addon Card: QuickBooks Sync -->
+<div class="px-4 mb-4">
+<div class="flex items-stretch justify-between gap-4 rounded-xl p-4 bg-white dark:bg-[#1a2632] border border-slate-100 dark:border-slate-800 shadow-sm">
+<div class="flex flex-[2_2_0px] flex-col justify-between gap-3">
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-lg">sync_alt</span>
+<p class="text-[#0d141b] dark:text-slate-50 text-base font-bold leading-tight">QuickBooks Sync</p>
+</div>
+<p class="text-[#4c739a] dark:text-slate-400 text-sm font-normal leading-tight mt-1">Automatically sync invoices, payments, and customers to your accounting software.</p>
+<p class="text-primary text-sm font-bold leading-normal mt-1">$5/mo</p>
+</div>
+<button class="flex min-w-[100px] max-w-fit cursor-pointer items-center justify-center overflow-hidden rounded-lg h-9 px-4 bg-slate-100 dark:bg-slate-700 text-[#0d141b] dark:text-slate-50 text-sm font-bold transition-all">
+<span class="truncate">Add to Plan</span>
+</button>
+</div>
+<div class="w-32 h-32 bg-center bg-no-repeat bg-cover rounded-lg shrink-0" data-alt="Cloud computing and sync icon metaphor" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuAFJmzNz0E_R0YA7voAn0Q-yA89Naj-hGtfHcy43bTHEbvm9ou01XzOljyHVMif40NgQZoJQH-WpLpl9_q8iCGLjP80R3be8BId7mypAZzY18_5U2-2_0G5LrJDdZZTCWalrktGlP93uZ_TUg22y5VE4y_vWIO6TiGA0VoQHePPUDFe1t9X5PH6H7EQnyYhcJMFTNCRe3zgAFcSRqskeMA5KthIsdJU6mKiJAxMKXtlhTX8HtdGC94Nneoe2GEWpxRm6WA_s15g924z");'></div>
+</div>
+</div>
+</main>
+<!-- Sticky Summary Footer -->
+<div class="fixed bottom-0 left-0 right-0 bg-white/95 dark:bg-[#1a2632]/95 backdrop-blur-lg border-t border-slate-200 dark:border-slate-800 p-4 pb-8 safe-area-bottom">
+<div class="flex items-center justify-between mb-4">
+<div>
+<p class="text-[#4c739a] text-xs font-semibold uppercase tracking-wider">New Monthly Total</p>
+<div class="flex items-baseline gap-1">
+<p class="text-2xl font-bold text-[#0d141b] dark:text-slate-50">$124.00</p>
+<p class="text-xs text-primary font-bold">+$55.00</p>
+</div>
+</div>
+<div class="text-right">
+<p class="text-[#4c739a] text-xs font-normal">Next bill: Oct 12</p>
+</div>
+</div>
+<button class="w-full bg-primary text-white font-bold py-4 rounded-xl shadow-lg shadow-primary/20 active:scale-[0.98] transition-transform">
+            Confirm &amp; Update Plan
+        </button>
+</div>
+</body></html>
