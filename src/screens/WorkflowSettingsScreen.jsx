@@ -15,6 +15,7 @@ const WorkflowSettingsScreen = () => {
         workflow_tax_inclusive: true,
         workflow_include_payment_terms: false,
         workflow_enable_reminders: false,
+        workflow_job_creation_default: 'unscheduled',
         invoice_payment_link: ''
     });
     const [saving, setSaving] = useState(false);
@@ -141,6 +142,38 @@ const WorkflowSettingsScreen = () => {
                                     </div>
                                     <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${settings.workflow_quoting === option ? 'border-primary' : 'border-gray-300'}`}>
                                         {settings.workflow_quoting === option && <div className="w-2.5 h-2.5 bg-primary rounded-full"></div>}
+                                    </div>
+                                </button>
+                            ))}
+                        </div>
+
+                    </section>
+
+                    {/* Job Creation Default Section */}
+                    <section className="space-y-4">
+                        <div className="flex items-center gap-2 text-gray-900 dark:text-white">
+                            <span className="material-icons-round text-primary">add_task</span>
+                            <h2 className="text-lg font-bold">Job Creation Default</h2>
+                        </div>
+                        <div className="grid grid-cols-1 gap-3">
+                            {[
+                                { id: 'mark_done', label: 'Mark as Done', desc: 'Auto-sets status to done' },
+                                { id: 'unscheduled', label: 'Unscheduled', desc: 'Sets status to pending' },
+                                { id: 'auto_schedule', label: 'Auto Schedule', desc: 'Sets pending (auto-schedule hook)' }
+                            ].map(option => (
+                                <button 
+                                    key={option.id}
+                                    onClick={() => handleChange('workflow_job_creation_default', option.id)}
+                                    className={`flex items-center justify-between p-4 rounded-2xl border transition-all ${settings.workflow_job_creation_default === option.id 
+                                        ? 'bg-primary/5 border-primary ring-1 ring-primary' 
+                                        : 'bg-white dark:bg-surface-dark border-gray-100 dark:border-gray-800'}`}
+                                >
+                                    <div className="text-left">
+                                        <div className="font-bold text-sm text-gray-900 dark:text-white">{option.label}</div>
+                                        <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{option.desc}</p>
+                                    </div>
+                                    <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${settings.workflow_job_creation_default === option.id ? 'border-primary' : 'border-gray-300'}`}>
+                                        {settings.workflow_job_creation_default === option.id && <div className="w-2.5 h-2.5 bg-primary rounded-full"></div>}
                                     </div>
                                 </button>
                             ))}

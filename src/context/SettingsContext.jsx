@@ -22,6 +22,7 @@ export const SettingsProvider = ({ children }) => {
         workflow_tax_inclusive: true,
         workflow_include_payment_terms: false,
         workflow_enable_reminders: false,
+        workflow_job_creation_default: 'unscheduled',
         invoice_payment_link: '',
         seat_count: 1,
         employee_count: 1,
