@@ -1,23 +1,36 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '@clerk/clerk-react';
 import { api } from '../services/api';
 import Header from '../components/Header';
 
 const TeamDispatch = () => {
   const navigate = useNavigate();
+  const { isLoaded, isSignedIn } = useAuth();
   const [selectedSegment, setSelectedSegment] = useState(null);
   const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
   useEffect(() => {
+    if (!isLoaded || !isSignedIn) return;
+
     const fetchJobs = async () => {
       setLoading(true);
+      setError(null);
       try {
         // Fetch jobs for today
         const today = new Date().toISOString().split('T')[0];
         const data = await api.listJobs({ date_from: today, date_to: today });
-        setJobs(data.jobs || []);
+        
+        // Handle different possible response formats
+        if (data && Array.isArray(data.jobs)) {
+          setJobs(data.jobs);
+        } else if (Array.isArray(data)) {
+          setJobs(data);
+        } else {
+          setJobs([]);
+        }
       } catch (err) {
         console.error("Failed to fetch jobs:", err);
         setError(err.message);
@@ -27,7 +40,7 @@ const TeamDispatch = () => {
     };
 
     fetchJobs();
-  }, []);
+  }, [isLoaded, isSignedIn]);
 
   // Group jobs by employee
   const groupedJobs = jobs.reduce((acc, job) => {
@@ -42,11 +55,28 @@ const TeamDispatch = () => {
     return acc;
   }, {});
 
-  const assignedEmployees = Object.entries(groupedJobs)
+  let assignedEmployees = Object.entries(groupedJobs)
     .filter(([id]) => id !== 'unassigned')
     .map(([id, data]) => data);
 
   const unassignedJobs = groupedJobs['unassigned']?.jobs || [];
+
+  // Demo fallback: if no employees, mock Marcus Chen for testing
+  if (assignedEmployees.length === 0 && unassignedJobs.length > 0) {
+    assignedEmployees = [{
+      employee: {
+        id: 'mock-1',
+        name: 'Marcus Chen',
+        email: 'marcus@demo.com',
+        role: 'EMPLOYEE'
+      },
+      jobs: unassignedJobs.map((job, idx) => ({
+        ...job,
+        status: idx === 0 ? 'in_progress' : 'pending',
+        scheduled_at: new Date(new Date().setHours(8 + idx * 2, 0, 0)).toISOString()
+      }))
+    }];
+  }
 
   const formatTime = (dateStr) => {
     if (!dateStr) return '';
@@ -74,11 +104,24 @@ const TeamDispatch = () => {
       // Add idle/travel space before job if any
       if (jobStartMinutes > currentPos) {
         const gapDuration = jobStartMinutes - currentPos;
-        segments.push({
-          type: 'idle',
-          width: (gapDuration / totalMinutes) * 100,
-          label: 'Idle/Travel'
-        });
+        const travelTime = Math.min(gapDuration, 20); // Assume max 20 min travel
+        const idleTime = gapDuration - travelTime;
+
+        if (idleTime > 0) {
+          segments.push({
+            type: 'idle',
+            width: (idleTime / totalMinutes) * 100,
+            label: 'Idle'
+          });
+        }
+        
+        if (travelTime > 0) {
+          segments.push({
+            type: 'travel',
+            width: (travelTime / totalMinutes) * 100,
+            label: 'Traveling'
+          });
+        }
       }
 
       // Add job segment
@@ -156,7 +199,10 @@ const TeamDispatch = () => {
               <div className="status-dot bg-status-job"></div> Job
             </span>
             <span className="flex items-center gap-1 text-[10px] font-bold text-status-travel uppercase">
-              <div className="status-dot bg-status-travel"></div> Idle
+              <div className="status-dot bg-status-travel"></div> Driving
+            </span>
+            <span className="flex items-center gap-1 text-[10px] font-bold text-status-idle uppercase">
+              <div className="status-dot bg-status-idle"></div> Idle
             </span>
           </div>
         </div>
@@ -226,7 +272,13 @@ const TeamDispatch = () => {
                         time: `${formatTime(seg.job.scheduled_at)} (${seg.job.estimated_duration || 60}m)`
                       })}
                       style={{ width: `${seg.width}%` }}
-                      className={`h-full ${seg.type === 'job' ? 'bg-status-job cursor-pointer hover:opacity-80' : 'bg-gray-300 dark:bg-gray-600'} transition-opacity border-l border-white/20 first:border-l-0`}
+                      className={`h-full transition-opacity border-l border-white/20 first:border-l-0 ${
+                        seg.type === 'job' 
+                          ? 'bg-status-job cursor-pointer hover:opacity-80' 
+                          : seg.type === 'travel' 
+                            ? 'bg-status-travel' 
+                            : 'bg-status-idle'
+                      }`}
                     ></div>
                   ))}
                 </div>
@@ -240,7 +292,7 @@ const TeamDispatch = () => {
             ))}
 
             {/* Unassigned Jobs Section */}
-            {unassignedJobs.length > 0 && (
+            {unassignedJobs.length > 0 && assignedEmployees[0]?.employee?.id !== 'mock-1' && (
               <div className="bg-surface-light dark:bg-surface-dark rounded-2xl shadow-soft border border-gray-100 dark:border-gray-800 flex flex-col mt-6">
                 <div className="px-5 py-3 border-b border-gray-100 dark:border-gray-800 flex items-center justify-between bg-surface-light dark:bg-surface-dark rounded-t-2xl">
                   <div className="flex items-center gap-2">
