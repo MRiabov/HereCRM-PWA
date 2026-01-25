@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { useAuth } from '@clerk/clerk-react';
+import { useAuth, useUser } from '@clerk/clerk-react';
 import { api, setTokenProvider } from '../services/api';
 
 const SettingsContext = createContext();
@@ -14,6 +14,7 @@ export const useSettings = () => {
 
 export const SettingsProvider = ({ children }) => {
     const { getToken, isSignedIn, isLoaded } = useAuth();
+    const { user } = useUser();
     const [settings, setSettings] = useState({
         workflow_invoicing: 'manual',
         workflow_quoting: 'manual',
@@ -44,13 +45,14 @@ export const SettingsProvider = ({ children }) => {
     useEffect(() => {
         if (isLoaded) {
             setTokenProvider(getToken);
-            if (isSignedIn) {
+            // Only fetch if we have a business_id, otherwise we're in onboarding
+            if (isSignedIn && user?.publicMetadata?.business_id) {
                 fetchSettings();
             } else {
                 setLoading(false);
             }
         }
-    }, [isLoaded, isSignedIn, getToken]);
+    }, [isLoaded, isSignedIn, getToken, user?.publicMetadata?.business_id]);
 
     const updateSettings = async (newSettings) => {
         try {

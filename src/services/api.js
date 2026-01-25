@@ -164,7 +164,7 @@ export const api = {
 
   // Business Settings
   getBusinessSettings: async () => {
-    const response = await fetch(`${BASE_URL}/business/settings`, {
+    const response = await fetch(`${BASE_URL}/settings/workflow`, {
       method: 'GET',
       headers: await getHeaders(),
     });
@@ -172,7 +172,7 @@ export const api = {
   },
 
   updateBusinessSettings: async (data) => {
-    const response = await fetch(`${BASE_URL}/business/settings`, {
+    const response = await fetch(`${BASE_URL}/settings/workflow`, {
       method: 'PATCH',
       headers: await getHeaders(),
       body: JSON.stringify(data),
@@ -192,6 +192,15 @@ export const api = {
 
   joinBusiness: async (data) => {
     const response = await fetch(`${BASE_URL}/business/join`, {
+      method: 'POST',
+      headers: await getHeaders(),
+      body: JSON.stringify(data),
+    });
+    return handleResponse(response);
+  },
+
+  processOnboardingChoice: async (data) => {
+    const response = await fetch(`${BASE_URL}/onboarding/choice`, {
       method: 'POST',
       headers: await getHeaders(),
       body: JSON.stringify(data),

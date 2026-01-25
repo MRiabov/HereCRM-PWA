@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useUser } from '@clerk/clerk-react';
-// import { api } from '../services/api';
+import { api } from '../services/api';
 
 const OnboardingScreen = () => {
     const { user } = useUser();
@@ -15,16 +15,35 @@ const OnboardingScreen = () => {
         setLoading(true);
         setError('');
         try {
-            // Placeholder: Backend needs to handle this and update clerk metadata
-            // For now we simulate success and reload to trigger App.jsx check
             console.log("Creating business:", businessName);
-            // Simulate API call
-            await new Promise(resolve => setTimeout(resolve, 1500));
-            // In a real app, this would call api.createBusiness and then the backend would update Clerk metadata.
-            // When metadata updates, Clerk will eventually re-sync, but for now we might need to tell the user to wait or reload.
-            window.location.reload(); 
+            await api.processOnboardingChoice({ 
+                choice: 'create',
+                business_name: businessName
+            });
+            
+            // The backend updates Clerk metadata, but it takes time to propagate
+            console.log("Onboarding choice submitted successfully. Waiting for account sync...");
+            
+            // Poll for metadata update
+            let attempts = 0;
+            const maxAttempts = 10;
+            while (attempts < maxAttempts) {
+                console.log(`Sync attempt ${attempts + 1}/${maxAttempts}...`);
+                const updatedUser = await user.reload();
+                if (updatedUser?.publicMetadata?.business_id) {
+                    console.log("Sync complete! Business ID found:", updatedUser.publicMetadata.business_id);
+                    window.location.href = '/';
+                    return;
+                }
+                await new Promise(resolve => setTimeout(resolve, 1500));
+                attempts++;
+            }
+            
+            console.warn("Sync taking longer than expected. Forcing reload.");
+            window.location.reload();
         } catch (err) {
-            setError(err.message || 'Failed to create business');
+            console.error("Onboarding error:", err);
+            setError(err.message || 'Failed to process onboarding choice');
         } finally {
             setLoading(false);
         }
@@ -36,11 +55,28 @@ const OnboardingScreen = () => {
         setError('');
         try {
             console.log("Joining business with code:", inviteCode);
-            // Simulate API call
-            await new Promise(resolve => setTimeout(resolve, 1500));
-            // In a real app, this would call api.joinBusiness.
+            await api.processOnboardingChoice({ 
+                choice: 'join',
+                invite_code: inviteCode 
+            });
+            
+            console.log("Join request submitted. Waiting for account sync...");
+            
+            let attempts = 0;
+            const maxAttempts = 10;
+            while (attempts < maxAttempts) {
+                const updatedUser = await user.reload();
+                if (updatedUser?.publicMetadata?.business_id) {
+                    window.location.href = '/';
+                    return;
+                }
+                await new Promise(resolve => setTimeout(resolve, 1500));
+                attempts++;
+            }
+            
             window.location.reload();
         } catch (err) {
+            console.error("Join error:", err);
             setError(err.message || 'Failed to join business');
         } finally {
             setLoading(false);
