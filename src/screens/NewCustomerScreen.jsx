@@ -29,7 +29,7 @@ const NewCustomerScreen = () => {
     };
 
     return (
-        <div className="w-full h-full bg-background-light dark:bg-background-dark flex flex-col">
+        <div className="absolute inset-0 bg-background-light dark:bg-background-dark flex flex-col">
             <header className="pt-12 pb-4 px-6 flex items-center justify-between bg-surface-light/80 dark:bg-surface-dark/80 backdrop-blur-md sticky top-0 z-20 border-b border-gray-100 dark:border-gray-800">
                 <button onClick={handleCancel} className="text-primary font-medium flex items-center gap-1 hover:opacity-70 transition-opacity">
                     <span className="material-symbols-outlined text-xl">close</span>
