@@ -91,7 +91,7 @@ const ScheduleScreen = () => {
             />
 
             <section className="py-4 px-4 bg-background-light dark:bg-background-dark shrink-0">
-                <div className="flex items-center justify-between mb-4 px-2">
+                <div className="flex items-center justify-between mb-0 px-2">
                     <h2 className="text-xl font-bold text-gray-800 dark:text-white transition-all duration-300">
                         {viewDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
                     </h2>
@@ -110,7 +110,7 @@ const ScheduleScreen = () => {
                         </button>
                     </div>
                 </div>
-                <div className="flex gap-3 overflow-x-auto no-scrollbar px-2 pb-2">
+                <div className="flex gap-3 overflow-x-auto no-scrollbar px-4 pt-4 pb-4">
                     {calendarDays.map((d, i) => {
                         const active = d.fullDate === currentFullDate;
                         return (
