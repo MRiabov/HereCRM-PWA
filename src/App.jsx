@@ -1,6 +1,7 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { SignedIn, SignedOut, RedirectToSignIn } from '@clerk/clerk-react';
+import { SettingsProvider, useSettings } from './context/SettingsContext';
 
 import BottomNavigation from './components/BottomNavigation';
 import DashboardScreen from './screens/DashboardScreen';
@@ -22,11 +23,17 @@ import LoginScreen from './screens/LoginScreen';
 import WorkflowSettingsScreen from './screens/WorkflowSettingsScreen';
 import SettingsScreen from './screens/SettingsScreen';
 import NewJobScreen from './screens/NewJobScreen';
+import NewQuoteScreen from './screens/NewQuoteScreen';
+import NewInvoiceScreen from './screens/NewInvoiceScreen';
 import NewCustomerScreen from './screens/NewCustomerScreen';
 import LogExpenseScreen from './screens/LogExpenseScreen';
 import QuickActions from './components/QuickActions';
 
-const App = () => {
+const AppContent = () => {
+    const { settings } = useSettings();
+    const showInvoices = settings?.workflow_invoicing !== 'never';
+    const showQuotes = settings?.workflow_quoting !== 'never';
+
     return (
         <Router>
             <Routes>
@@ -52,15 +59,29 @@ const App = () => {
                                             <Route path="/route-preview" element={<RoutePreviewScreen />} />
                                             <Route path="/dispatch" element={<TeamDispatch />} />
                                             <Route path="/catalog" element={<ServiceCatalogScreen />} />
-                                            <Route path="/invoices" element={<InvoiceScreen />} />
-                                            <Route path="/invoices/:id" element={<InvoiceScreen />} />
+                                            
+                                            {showInvoices && (
+                                                <>
+                                                    <Route path="/invoices" element={<InvoiceScreen />} />
+                                                    <Route path="/invoices/new" element={<NewInvoiceScreen />} />
+                                                    <Route path="/invoices/:id" element={<InvoiceScreen />} />
+                                                </>
+                                            )}
+                                            
                                             <Route path="/settings/billing" element={<BillingScreen />} />
-                                            <Route path="/quotes" element={<QuotesScreen />} />
+                                            
+                                            {showQuotes && (
+                                                <>
+                                                    <Route path="/quotes" element={<QuotesScreen />} />
+                                                    <Route path="/quotes/new" element={<NewQuoteScreen />} />
+                                                </>
+                                            )}
+                                            
                                             <Route path="/dispatch/map" element={<TechnicianTrackingScreen />} />
                                             <Route path="/jobs/new" element={<NewJobScreen />} />
                                             <Route path="/customers/new" element={<NewCustomerScreen />} />
                                             <Route path="/expenses/new" element={<LogExpenseScreen />} />
-                                            <Route path="/settings/triggers" element={<MessageTriggersScreen />} />
+                                            <Route path="/settings/automatic-messaging" element={<MessageTriggersScreen />} />
                                             <Route path="/settings/workflow" element={<WorkflowSettingsScreen />} />
                                             <Route path="/settings" element={<SettingsScreen />} />
                                         </Routes>
@@ -77,6 +98,14 @@ const App = () => {
                 />
             </Routes>
         </Router>
+    );
+};
+
+const App = () => {
+    return (
+        <SettingsProvider>
+            <AppContent />
+        </SettingsProvider>
     );
 };
 

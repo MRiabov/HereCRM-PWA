@@ -1,17 +1,26 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useSettings } from '../context/SettingsContext';
 
 const QuickActions = () => {
     const [isOpen, setIsOpen] = useState(false);
     const navigate = useNavigate();
+    const { settings } = useSettings();
 
-    const actions = [
-        { label: 'Invoice', icon: 'receipt_long', color: 'text-blue-500', bgColor: 'bg-blue-50 dark:bg-blue-900/20', path: '/invoices' },
-        { label: 'Quote', icon: 'description', color: 'text-orange-500', bgColor: 'bg-orange-50 dark:bg-orange-900/20', path: '/quotes' },
+    const allActions = [
+        { label: 'Invoice', icon: 'receipt_long', color: 'text-blue-500', bgColor: 'bg-blue-50 dark:bg-blue-900/20', path: '/invoices/new', settingKey: 'workflow_invoicing' },
+        { label: 'Quote', icon: 'description', color: 'text-orange-500', bgColor: 'bg-orange-50 dark:bg-orange-900/20', path: '/quotes/new', settingKey: 'workflow_quoting' },
         { label: 'Job', icon: 'construction', color: 'text-emerald-500', bgColor: 'bg-emerald-50 dark:bg-emerald-900/20', path: '/jobs/new' },
         { label: 'Client', icon: 'person_add', color: 'text-slate-500', bgColor: 'bg-slate-50 dark:bg-slate-900/20', path: '/customers/new' },
         { label: 'Expense', icon: 'receipt', color: 'text-purple-500', bgColor: 'bg-purple-50 dark:bg-purple-900/20', path: '/expenses/new' },
     ];
+
+    const actions = allActions.filter(action => {
+        if (action.settingKey && settings) {
+            return settings[action.settingKey] !== 'never';
+        }
+        return true;
+    });
 
     const toggleMenu = () => setIsOpen(!isOpen);
 

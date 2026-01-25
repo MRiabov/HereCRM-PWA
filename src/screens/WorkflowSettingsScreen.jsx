@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { api } from '../services/api';
+import { useSettings } from '../context/SettingsContext';
 import Header from '../components/Header';
 
 const WorkflowSettingsScreen = () => {
+    const { settings: contextSettings, loading: contextLoading, updateSettings } = useSettings();
     const [settings, setSettings] = useState({
         workflow_invoicing: 'manual',
         workflow_quoting: 'manual',
@@ -11,34 +12,22 @@ const WorkflowSettingsScreen = () => {
         workflow_include_payment_terms: false,
         workflow_enable_reminders: false
     });
-    const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState(null);
     const [success, setSuccess] = useState(false);
 
     useEffect(() => {
-        const fetchSettings = async () => {
-            try {
-                const data = await api.getBusinessSettings();
-                if (data) {
-                    setSettings(prev => ({ ...prev, ...data }));
-                }
-            } catch (err) {
-                console.error("Failed to fetch settings:", err);
-                setError("Failed to load settings. Please try again.");
-            } finally {
-                setLoading(false);
-            }
-        };
-        fetchSettings();
-    }, []);
+        if (contextSettings) {
+            setSettings(prev => ({ ...prev, ...contextSettings }));
+        }
+    }, [contextSettings]);
 
     const handleSave = async () => {
         setSaving(true);
         setError(null);
         setSuccess(false);
         try {
-            await api.updateBusinessSettings(settings);
+            await updateSettings(settings);
             setSuccess(true);
             setTimeout(() => setSuccess(false), 3000);
         } catch (err) {
@@ -53,7 +42,7 @@ const WorkflowSettingsScreen = () => {
         setSettings(prev => ({ ...prev, [field]: value }));
     };
 
-    if (loading) {
+    if (contextLoading) {
         return (
             <div className="flex h-screen items-center justify-center bg-background-light dark:bg-background-dark">
                 <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>

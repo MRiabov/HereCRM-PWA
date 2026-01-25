@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../services/api';
+import { useSettings } from '../context/SettingsContext';
 import Header from '../components/Header';
 
 const DashboardScreen = () => {
     const navigate = useNavigate();
+    const { settings } = useSettings();
     const [stats, setStats] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
@@ -141,7 +143,7 @@ const DashboardScreen = () => {
                                             <span className="material-icons-round text-sm">visibility</span> View Job
                                         </button>
                                     )}
-                                     {activity.type === 'invoice_paid' && (
+                                     {activity.type === 'invoice_paid' && settings?.workflow_invoicing !== 'never' && (
                                          <button onClick={() => navigate('/invoices')} className="flex-1 bg-green-500 text-white py-2 rounded-xl text-sm font-bold flex items-center justify-center gap-2 active:scale-95 transition-transform">
                                             <span className="material-icons-round text-sm">receipt</span> View Invoice
                                         </button>
