@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>HereCRM - Import Error</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#0066FF",
+                        "primary-dark": "#0052CC",
+                        "background-light": "#F3F4F6",
+                        "background-dark": "#0B1120",
+                        "surface-light": "#FFFFFF",
+                        "surface-dark": "#1F2937",
+                        "error-red": "#EF4444",
+                    },
+                    fontFamily: {
+                        display: ["Inter", "sans-serif"],
+                        body: ["Inter", "sans-serif"],
+                    },
+                    borderRadius: {
+                        DEFAULT: "1rem",
+                        'xl': '1rem',
+                        '2xl': '1.5rem',
+                    },
+                    boxShadow: {
+                        'soft': '0 4px 20px -2px rgba(0, 0, 0, 0.05)',
+                        'glow': '0 0 15px rgba(0, 102, 255, 0.3)',
+                    }
+                },
+            },
+        };
+    </script>
+<style type="text/tailwindcss">
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .chat-bubble-user {
+            @apply bg-primary text-white rounded-2xl rounded-tr-none px-4 py-3 shadow-sm;
+        }
+        .chat-bubble-system {
+            @apply bg-white dark:bg-surface-dark text-gray-800 dark:text-gray-100 rounded-2xl rounded-tl-none px-4 py-3 shadow-soft border border-gray-100 dark:border-gray-800;
+        }
+    </style>
+<style>
+        body {
+            min-height: max(884px, 100dvh);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark font-body text-gray-800 dark:text-gray-100 min-h-screen flex justify-center selection:bg-primary selection:text-white antialiased">
+<div class="w-full max-w-md bg-background-light dark:bg-background-dark min-h-screen relative shadow-2xl overflow-hidden flex flex-col">
+<header class="pt-12 pb-4 px-6 flex items-center justify-between bg-surface-light/80 dark:bg-surface-dark/80 backdrop-blur-md sticky top-0 z-20 border-b border-gray-200 dark:border-gray-800">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 bg-primary rounded-xl flex items-center justify-center text-white font-bold text-xl shadow-glow">
+<span class="material-symbols-outlined">forum</span>
+</div>
+<div>
+<h1 class="text-lg font-bold text-gray-900 dark:text-white leading-tight">Data Support</h1>
+<p class="text-xs text-green-500 font-medium flex items-center gap-1">
+<span class="w-1.5 h-1.5 bg-green-500 rounded-full"></span> Online
+                    </p>
+</div>
+</div>
+<button class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors text-gray-600 dark:text-gray-300">
+<span class="material-symbols-outlined text-2xl">info</span>
+</button>
+</header>
+<main class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-6 pb-28">
+<div class="text-center">
+<span class="text-[10px] font-bold text-gray-400 uppercase tracking-widest bg-gray-100 dark:bg-gray-800/50 px-3 py-1 rounded-full">Today</span>
+</div>
+<div class="flex flex-col items-end gap-2">
+<div class="chat-bubble-user max-w-[80%]">
+<div class="flex items-center gap-3 bg-white/20 p-2 rounded-lg mb-2">
+<span class="material-symbols-outlined text-3xl">csv</span>
+<div class="text-left">
+<p class="text-xs font-bold truncate">leads_export_q3.csv</p>
+<p class="text-[10px] opacity-70">142 KB</p>
+</div>
+</div>
+<p class="text-sm">Upload CSV</p>
+</div>
+<span class="text-[10px] text-gray-400 pr-2">14:02</span>
+</div>
+<div class="flex flex-col items-start gap-2">
+<div class="chat-bubble-system max-w-[90%] border-red-100 dark:border-red-900/30 overflow-hidden !p-0">
+<div class="bg-red-50 dark:bg-red-900/20 p-4 border-b border-red-100 dark:border-red-900/30">
+<div class="flex items-center gap-2 text-error-red mb-1">
+<span class="material-symbols-outlined text-xl">error</span>
+<h3 class="font-bold text-sm">Import Failed: 1 invalid row found</h3>
+</div>
+<p class="text-xs text-red-600 dark:text-red-400">Spec-007: Validation sequence interrupted.</p>
+</div>
+<div class="p-4 bg-white dark:bg-surface-dark">
+<div class="flex items-start gap-3 bg-gray-50 dark:bg-gray-800/50 p-3 rounded-xl border border-gray-100 dark:border-gray-700 mb-4">
+<span class="text-xs font-mono font-bold text-gray-400">14</span>
+<div>
+<p class="text-xs font-bold text-gray-800 dark:text-gray-200">Invalid Phone Format</p>
+<p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Value: "+1 23-456-7890x"</p>
+</div>
+</div>
+<div class="space-y-2">
+<button class="w-full bg-error-red text-white py-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 active:scale-[0.98] transition-all shadow-sm">
+<span class="material-symbols-outlined text-lg">build</span>
+                                Retry with Fix
+                            </button>
+<button class="w-full bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 py-3 rounded-xl text-sm font-semibold border border-gray-200 dark:border-gray-700 flex items-center justify-center gap-2 active:scale-[0.98] transition-all">
+<span class="material-symbols-outlined text-lg">download</span>
+                                Download Error Log
+                            </button>
+</div>
+</div>
+</div>
+<span class="text-[10px] text-gray-400 pl-2">14:02</span>
+</div>
+</main>
+<div class="absolute bottom-0 w-full bg-white/95 dark:bg-surface-dark/95 backdrop-blur-xl border-t border-gray-200 dark:border-gray-800 px-4 pb-8 pt-3 z-30">
+<div class="flex items-center gap-3">
+<button class="w-10 h-10 flex items-center justify-center text-primary bg-blue-50 dark:bg-blue-900/20 rounded-full">
+<span class="material-symbols-outlined">add</span>
+</button>
+<div class="flex-1 relative">
+<input class="w-full bg-gray-100 dark:bg-gray-800 border-none rounded-full px-4 py-2.5 text-sm focus:ring-2 focus:ring-primary/50 text-gray-900 dark:text-white placeholder-gray-400" placeholder="Type a message..." type="text"/>
+</div>
+<button class="w-10 h-10 flex items-center justify-center bg-primary text-white rounded-full shadow-lg shadow-blue-500/20">
+<span class="material-symbols-outlined">arrow_upward</span>
+</button>
+</div>
+</div>
+<button class="absolute bottom-24 left-1/2 -translate-x-1/2 bg-gray-900/80 dark:bg-white/10 backdrop-blur-md text-white px-4 py-2 rounded-full text-[11px] font-medium flex items-center gap-2 z-20 shadow-xl border border-white/10">
+<span class="material-symbols-outlined text-sm">history</span>
+            Show Version History
+        </button>
+</div>
+
+</body></html>

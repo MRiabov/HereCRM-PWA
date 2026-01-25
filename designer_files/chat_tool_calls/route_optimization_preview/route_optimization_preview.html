@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>HereCRM - Route Optimization</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#0066FF",
+                        "primary-dark": "#0052CC",
+                        "background-light": "#F3F4F6",
+                        "background-dark": "#0B1120",
+                        "surface-light": "#FFFFFF",
+                        "surface-dark": "#1F2937",
+                    },
+                    fontFamily: {
+                        display: ["Inter", "sans-serif"],
+                        body: ["Inter", "sans-serif"],
+                    },
+                    borderRadius: {
+                        DEFAULT: "1rem",
+                        'xl': '1rem',
+                        '2xl': '1.5rem',
+                    },
+                    boxShadow: {
+                        'soft': '0 4px 20px -2px rgba(0, 0, 0, 0.05)',
+                        'glow': '0 0 15px rgba(0, 102, 255, 0.3)',
+                    }
+                },
+            },
+        };
+    </script>
+<style type="text/tailwindcss">
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .chat-bubble-user {
+            border-bottom-right-radius: 4px;
+        }
+        .chat-bubble-system {
+            border-bottom-left-radius: 4px;
+        }.map-pin {
+            @apply absolute w-5 h-5 bg-primary text-white text-[10px] font-bold rounded-full border-2 border-white flex items-center justify-center shadow-md;
+        }
+        .map-pin::after {
+            content: '';
+            @apply absolute -bottom-1 left-1/2 -translate-x-1/2 w-0 h-0 border-t-[4px] border-t-primary border-x-[3px] border-x-transparent;
+        }
+    </style>
+<style>
+        body {
+            min-height: max(884px, 100dvh);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark font-body text-gray-800 dark:text-gray-100 min-h-screen flex justify-center selection:bg-primary selection:text-white antialiased">
+<div class="w-full max-w-md bg-background-light dark:bg-background-dark min-h-screen relative shadow-2xl overflow-hidden flex flex-col">
+<header class="pt-12 pb-4 px-6 flex items-center justify-between bg-surface-light/80 dark:bg-surface-dark/80 backdrop-blur-md sticky top-0 z-20 border-b border-gray-200 dark:border-gray-800">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 bg-primary rounded-xl flex items-center justify-center text-white font-bold text-xl shadow-glow">
+<span class="material-symbols-outlined">route</span>
+</div>
+<div>
+<h1 class="text-lg font-bold text-gray-900 dark:text-white leading-tight">Route Optimization</h1>
+<p class="text-xs text-green-500 font-medium flex items-center gap-1">
+<span class="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"></span>
+                        AI Dispatch Assistant
+                    </p>
+</div>
+</div>
+<button class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors text-gray-600 dark:text-gray-300">
+<span class="material-symbols-outlined text-2xl">more_vert</span>
+</button>
+</header>
+<main class="flex-1 overflow-y-auto no-scrollbar p-4 flex flex-col gap-6 pb-32">
+<div class="flex flex-col items-start max-w-[85%]">
+<div class="bg-white dark:bg-surface-dark p-3 rounded-2xl chat-bubble-system shadow-sm border border-gray-100 dark:border-gray-800">
+<p class="text-sm">Good morning! Your schedule for today has 8 appointments. Would you like me to optimize your travel route?</p>
+</div>
+<span class="text-[10px] text-gray-400 mt-1 ml-2">8:30 AM</span>
+</div>
+<div class="flex flex-col items-end max-w-[85%] self-end">
+<div class="bg-primary text-white p-3 rounded-2xl chat-bubble-user shadow-md">
+<p class="text-sm">autoroute today</p>
+</div>
+<span class="text-[10px] text-gray-400 mt-1 mr-2">8:32 AM</span>
+</div>
+<div class="flex flex-col items-start w-full">
+<div class="w-full bg-white dark:bg-surface-dark rounded-2xl shadow-soft border border-gray-100 dark:border-gray-800 overflow-hidden">
+<div class="p-4 border-b border-gray-100 dark:border-gray-800 flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary">magic_button</span>
+<span class="font-bold text-sm">Route Optimization Preview</span>
+</div>
+<span class="text-[10px] font-bold text-primary bg-blue-50 dark:bg-blue-900/30 px-2 py-0.5 rounded uppercase">Optimized</span>
+</div>
+<div class="relative w-full h-48 bg-gray-100 dark:bg-gray-900 overflow-hidden">
+<div class="absolute inset-0 opacity-40 dark:opacity-20">
+<svg class="w-full h-full" viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg">
+<path d="M0 40h400M0 80h400M0 120h400M0 160h400M40 0v200M120 0v200M200 0v200M280 0v200M360 0v200" fill="none" stroke="currentColor" stroke-width="1"></path>
+<path d="M0 0l400 200M400 0L0 200" fill="none" stroke="currentColor" stroke-width="0.5"></path>
+</svg>
+</div>
+<svg class="absolute inset-0 w-full h-full" viewBox="0 0 400 200">
+<path d="M80 60 L140 40 L220 90 L300 70 L260 140 L120 160" fill="none" stroke="#0066FF" stroke-dasharray="8 4" stroke-linecap="round" stroke-width="3"></path>
+</svg>
+<div class="map-pin" style="left: 75px; top: 50px;">1</div>
+<div class="map-pin" style="left: 135px; top: 30px;">2</div>
+<div class="map-pin" style="left: 215px; top: 80px;">3</div>
+<div class="map-pin" style="left: 295px; top: 60px;">4</div>
+<div class="map-pin" style="left: 255px; top: 130px;">5</div>
+<div class="map-pin" style="left: 115px; top: 150px;">6</div>
+<div class="absolute bottom-2 right-2 bg-white/90 dark:bg-surface-dark/90 backdrop-blur-sm p-1 rounded-md border border-gray-200 dark:border-gray-700">
+<span class="material-symbols-outlined text-sm text-gray-500">layers</span>
+</div>
+</div>
+<div class="p-4 grid grid-cols-2 gap-4">
+<div class="flex flex-col">
+<span class="text-[10px] text-gray-500 dark:text-gray-400 uppercase font-bold tracking-tight">Total Miles</span>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-sm text-gray-400">distance</span>
+<span class="text-lg font-bold">42 <span class="text-xs font-normal text-gray-400">mi</span></span>
+</div>
+</div>
+<div class="flex flex-col">
+<span class="text-[10px] text-gray-500 dark:text-gray-400 uppercase font-bold tracking-tight">Time Saved</span>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-sm text-green-500">timer</span>
+<span class="text-lg font-bold text-green-500">1.5 <span class="text-xs font-normal">hrs</span></span>
+</div>
+</div>
+</div>
+<div class="px-4 pb-4 flex flex-col gap-2">
+<button class="w-full bg-primary text-white py-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 active:scale-[0.98] transition-all shadow-md">
+<span class="material-symbols-outlined text-sm">check_circle</span>
+                            Apply to Schedule
+                        </button>
+<button class="w-full bg-gray-50 dark:bg-gray-800 text-gray-600 dark:text-gray-300 py-2.5 rounded-xl text-sm font-semibold border border-gray-200 dark:border-gray-700 active:scale-[0.98] transition-all">
+                            Cancel
+                        </button>
+</div>
+</div>
+<span class="text-[10px] text-gray-400 mt-2 ml-2 italic">Calculated using live traffic data</span>
+</div>
+</main>
+<div class="absolute bottom-0 w-full bg-white/90 dark:bg-surface-dark/90 backdrop-blur-md border-t border-gray-200 dark:border-gray-800 pb-10 pt-3 px-4 z-30">
+<div class="flex items-center gap-2">
+<button class="w-9 h-9 flex items-center justify-center text-primary bg-blue-50 dark:bg-blue-900/30 rounded-full">
+<span class="material-symbols-outlined">add</span>
+</button>
+<div class="flex-1 bg-gray-100 dark:bg-gray-800 rounded-2xl px-4 py-2 border border-gray-200 dark:border-gray-700 flex items-center justify-between">
+<span class="text-gray-400 text-sm">Ask assistant...</span>
+<span class="material-symbols-outlined text-gray-400 text-lg">mic</span>
+</div>
+<button class="w-9 h-9 flex items-center justify-center bg-primary text-white rounded-full">
+<span class="material-symbols-outlined text-sm">send</span>
+</button>
+</div>
+</div>
+</div>
+
+</body></html>
