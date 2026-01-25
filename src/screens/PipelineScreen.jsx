@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../services/api';
 import Header from '../components/Header';
+import { formatPipelineStage } from '../utils/formatters';
+
 
 const PipelineScreen = () => {
     const navigate = useNavigate();
@@ -100,7 +102,16 @@ const PipelineScreen = () => {
 
                 <section className="p-6">
                     <div className="flex items-center justify-between mb-4">
-                        <h2 className="text-lg font-bold text-gray-900 dark:text-white">All Customers</h2>
+                        <div className="flex items-center gap-2">
+                            <h2 className="text-lg font-bold text-gray-900 dark:text-white">All Customers</h2>
+                            <button 
+                                onClick={() => navigate('/search')}
+                                className="flex items-center justify-center p-1 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors"
+                                title="Show All Clients"
+                            >
+                                <span className="material-symbols-outlined text-gray-500 dark:text-gray-400">menu</span>
+                            </button>
+                        </div>
                          <span className="text-xs font-bold bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400 px-2 py-1 rounded-full">{customers.length} Total</span>
                     </div>
                     

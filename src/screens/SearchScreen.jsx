@@ -3,10 +3,12 @@ import { useNavigate } from 'react-router-dom';
 import { useUser } from '@clerk/clerk-react';
 import { api } from '../services/api';
 
+import ProfileButton from '../components/ProfileButton';
+
 const SearchScreen = () => {
     const navigate = useNavigate();
     const { user } = useUser();
-    const [searchQuery, setSearchQuery] = useState('Bob');
+    const [searchQuery, setSearchQuery] = useState('');
     const [activeFilter, setActiveFilter] = useState('All');
     const [results, setResults] = useState([]);
     const [loading, setLoading] = useState(false);
@@ -205,9 +207,7 @@ const SearchScreen = () => {
                             placeholder="Search..."
                         />
                     </div>
-                    <button className="p-2 rounded-full text-gray-600 dark:text-gray-300">
-                        <span className="material-symbols-outlined text-3xl">account_circle</span>
-                    </button>
+                    <ProfileButton />
                 </div>
                 <div className="flex gap-2 overflow-x-auto no-scrollbar pb-2">
                     {filters.map(filter => (
@@ -249,28 +249,21 @@ const SearchScreen = () => {
                                 <span className="material-symbols-outlined text-gray-300 group-hover:text-primary transition-colors">chevron_right</span>
                             </div>
                         ))
-                    ) : (
+                    ) : searchQuery.length > 0 ? (
                         <div className="text-center py-10 text-gray-500">
                             <span className="material-symbols-outlined text-4xl mb-2">search_off</span>
                             <p>No results found for "{searchQuery}"</p>
+                        </div>
+                    ) : (
+                        <div className="text-center py-10 text-gray-400">
+                            <span className="material-symbols-outlined text-4xl mb-2">manage_search</span>
+                            <p>Type to search for customers, jobs, or invoices</p>
                         </div>
                     )}
                     
                     {/* Placeholder for visual consistency with design if results are empty or just to show variety */}
                     {results.length === 0 && searchQuery === 'Bob' && (
                         <>
-                             {/* Hardcoded fallback to match design exactly if "Bob" is searched and API fails or returns nothing useful */}
-                             <div className="flex items-center gap-4 p-4 bg-white dark:bg-surface-dark rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800 hover:border-primary/30 transition-all cursor-pointer group">
-                                <div className="flex items-center justify-center rounded-2xl w-14 h-14 transition-all duration-200 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
-                                <span className="material-symbols-outlined text-3xl">person</span>
-                                </div>
-                                <div className="flex-1 min-w-0">
-                                <h3 className="text-lg font-extrabold text-slate-800 dark:text-white leading-tight truncate">Bob McInnis</h3>
-                                <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Customer</p>
-                                </div>
-                                <span className="material-symbols-outlined text-gray-300 group-hover:text-primary transition-colors">chevron_right</span>
-                            </div>
-                            {/* Add other design elements if needed, but the dynamic list should take precedence */}
                         </>
                     )}
                 </div>
