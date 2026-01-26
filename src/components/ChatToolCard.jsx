@@ -1,5 +1,6 @@
 import React from 'react';
 import AddJobCard from './chat/cards/AddJobCard';
+import AddLeadCard from './chat/cards/AddLeadCard';
 import AccessRestrictedCard from './chat/cards/AccessRestrictedCard';
 import AutorouteCard from './chat/cards/AutorouteCard';
 import FinishJobCard from './chat/cards/FinishJobCard';
@@ -32,7 +33,7 @@ const ChatToolCard = ({ tool, data, onExecute }) => {
         'ShowScheduleTool': ScheduleCard,
         
         // Employee Level
-        'AddLeadTool': DefaultToolCard,
+        'AddLeadTool': AddLeadCard,
         'EditCustomerTool': DefaultToolCard,
         'AddRequestTool': DefaultToolCard,
         'SearchTool': DefaultToolCard,
