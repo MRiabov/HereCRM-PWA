@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { api } from '../services/api';
 
 const NewJobScreen = () => {
     const navigate = useNavigate();
     const { id } = useParams();
+    const [searchParams] = useSearchParams();
+    const customerIdParam = searchParams.get('customerId');
     const isEditing = !!id;
     
     const [loading, setLoading] = useState(false);
@@ -63,8 +65,30 @@ const NewJobScreen = () => {
                 }
             };
             fetchJob();
+        } else if (customerIdParam) {
+            const fetchCustomer = async () => {
+                setLoading(true);
+                try {
+                    const data = await api.getCustomer(customerIdParam);
+                    setFormData(prev => ({
+                        ...prev,
+                        firstName: data.first_name || '',
+                        lastName: data.last_name || '',
+                        propertyAddress: data.street || data.address || '',
+                        phone: data.phone || '',
+                        email: data.email || ''
+                    }));
+                    if (data.phone) setShowPhoneInput(true);
+                    if (data.email) setShowEmailInput(true);
+                } catch (err) {
+                    console.error("Failed to load customer for pre-fill:", err);
+                } finally {
+                    setLoading(false);
+                }
+            };
+            fetchCustomer();
         }
-    }, [id]);
+    }, [id, customerIdParam]);
 
     useEffect(() => {
         const fetchCatalog = async () => {

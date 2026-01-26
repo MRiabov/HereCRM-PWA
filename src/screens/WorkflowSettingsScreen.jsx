@@ -1,10 +1,18 @@
 import React, { useState, useEffect } from 'react';
+import { api } from '../services/api';
 import { useSettings } from '../context/SettingsContext';
 import { useClerk } from '@clerk/clerk-react';
 import Header from '../components/Header';
 
 const WorkflowSettingsScreen = () => {
-    const { settings: contextSettings, loading: contextLoading, updateSettings } = useSettings();
+    const { 
+        settings: contextSettings, 
+        integrations, 
+        loading: contextLoading, 
+        updateSettings, 
+        fetchIntegrations,
+        fetchSettings 
+    } = useSettings();
     const { user } = useClerk();
     const isOwner = user?.publicMetadata?.role?.toUpperCase() === 'OWNER';
 
@@ -16,17 +24,81 @@ const WorkflowSettingsScreen = () => {
         workflow_include_payment_terms: false,
         workflow_enable_reminders: false,
         workflow_job_creation_default: 'unscheduled',
-        invoice_payment_link: ''
+        invoice_payment_link: '',
+        quickbooks_connected: false,
+        quickbooks_last_sync: null
     });
     const [saving, setSaving] = useState(false);
+    const [isSyncing, setIsSyncing] = useState(false);
     const [error, setError] = useState(null);
     const [success, setSuccess] = useState(false);
+
+    useEffect(() => {
+        // Handle QB callback results from URL params
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('qb_success') === 'true') {
+            setSuccess("QuickBooks connected successfully!");
+            // Clean up URL
+            window.history.replaceState({}, '', window.location.pathname);
+            if (fetchSettings) fetchSettings();
+        } else if (params.get('qb_error') === 'true') {
+            setError("Failed to connect QuickBooks. Please try again.");
+            window.history.replaceState({}, '', window.location.pathname);
+        }
+    }, [fetchSettings]);
 
     useEffect(() => {
         if (contextSettings) {
             setSettings(prev => ({ ...prev, ...contextSettings }));
         }
     }, [contextSettings]);
+
+    const handleQBConnect = async () => {
+        try {
+            const { url } = await api.getQBConnectUrl();
+            window.location.href = url;
+        } catch (err) {
+            console.error("Failed to get QB connect URL:", err);
+            setError("Failed to initiate QuickBooks connection.");
+        }
+    };
+
+    const handleQBSync = async () => {
+        setIsSyncing(true);
+        setError(null);
+        try {
+            await api.triggerQBSync();
+            setSuccess("QuickBooks sync triggered successfully!");
+            if (fetchSettings) await fetchSettings();
+        } catch (err) {
+            console.error("Failed to sync QuickBooks:", err);
+            setError("Failed to trigger QuickBooks sync.");
+        } finally {
+            setIsSyncing(false);
+        }
+    };
+
+    const handleQBDisconnect = async () => {
+        if (!window.confirm("Are you sure you want to disconnect QuickBooks? This will stop automatic synchronization.")) {
+            return;
+        }
+        try {
+            await api.disconnectQB();
+            setSuccess("QuickBooks disconnected successfully.");
+            if (fetchSettings) await fetchSettings();
+        } catch (err) {
+            console.error("Failed to disconnect QuickBooks:", err);
+            setError("Failed to disconnect QuickBooks.");
+        }
+    };
+
+    const formatDate = (dateString) => {
+        if (!dateString) return 'Never';
+        return new Date(dateString).toLocaleString([], { 
+            dateStyle: 'medium', 
+            timeStyle: 'short' 
+        });
+    };
 
     const handleSave = async () => {
         setSaving(true);
@@ -46,6 +118,28 @@ const WorkflowSettingsScreen = () => {
 
     const handleChange = (field, value) => {
         setSettings(prev => ({ ...prev, [field]: value }));
+    };
+
+    const handleConnectGoogleCalendar = async () => {
+        try {
+            const { auth_url } = await api.getGoogleCalendarAuthUrl();
+            window.location.href = auth_url;
+        } catch (err) {
+            console.error("Failed to get Google Auth URL:", err);
+            setError("Failed to initiate Google Calendar connection.");
+        }
+    };
+
+    const handleDisconnectGoogleCalendar = async () => {
+        if (!window.confirm("Disconnect Google Calendar? Future jobs will not sync.")) return;
+        
+        try {
+            await api.disconnectGoogleCalendar();
+            if (fetchIntegrations) await fetchIntegrations();
+        } catch (err) {
+            console.error("Failed to disconnect Google Calendar:", err);
+            setError("Failed to disconnect Google Calendar.");
+        }
     };
 
     if (contextLoading) {
@@ -146,7 +240,6 @@ const WorkflowSettingsScreen = () => {
                                 </button>
                             ))}
                         </div>
-
                     </section>
 
                     {/* Job Creation Default Section */}
@@ -211,8 +304,8 @@ const WorkflowSettingsScreen = () => {
                         </div>
                     </section>
 
-                    {/* Toggles Section */}
-                    <section className="space-y-2">
+                    {/* Advanced Settings Section */}
+                    <section className="space-y-4">
                         <div className="flex items-center gap-2 text-gray-900 dark:text-white mb-4">
                             <span className="material-icons-round text-primary">tune</span>
                             <h2 className="text-lg font-bold">Advanced Settings</h2>
@@ -259,6 +352,123 @@ const WorkflowSettingsScreen = () => {
                             </div>
                         </div>
                     </section>
+
+                    {/* Google Calendar Integration Section */}
+                    <section className="space-y-4">
+                        <div className="flex items-center gap-2 text-gray-900 dark:text-white">
+                            <span className="material-icons-round text-primary">extension</span>
+                            <h2 className="text-lg font-bold">Integrations</h2>
+                        </div>
+                        
+                        <div className="p-4 bg-white dark:bg-surface-dark rounded-2xl border border-gray-100 dark:border-gray-800 space-y-4">
+                            <div className="flex items-center justify-between">
+                                <div className="flex items-center gap-3">
+                                    <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-900/20 flex items-center justify-center">
+                                        <img src="https://www.gstatic.com/images/branding/product/1x/calendar_48dp.png" alt="Google Calendar" className="w-6 h-6" />
+                                    </div>
+                                    <div>
+                                        <div className="font-bold text-sm text-gray-900 dark:text-white">Google Calendar</div>
+                                        <div className="text-xs text-gray-500 dark:text-gray-400">
+                                            {integrations?.google_calendar?.connected 
+                                                ? `Connected to ${integrations.google_calendar.email || 'your account'}`
+                                                : 'Sync jobs to your calendar'}
+                                        </div>
+                                    </div>
+                                </div>
+                                {integrations?.google_calendar?.connected ? (
+                                    <button 
+                                        onClick={handleDisconnectGoogleCalendar}
+                                        className="text-xs font-bold text-red-500 hover:text-red-600 px-3 py-1.5 rounded-lg border border-red-100 dark:border-red-900/30 transition-colors"
+                                    >
+                                        Disconnect
+                                    </button>
+                                ) : (
+                                    <button 
+                                        onClick={handleConnectGoogleCalendar}
+                                        className="text-xs font-bold text-primary hover:text-primary-dark px-3 py-1.5 rounded-lg border border-primary/20 transition-colors"
+                                    >
+                                        Connect
+                                    </button>
+                                )}
+                            </div>
+                            <p className="text-[10px] text-gray-400 dark:text-gray-500 leading-relaxed">
+                                Automatically syncs scheduled jobs one-way to your personal Google Calendar. 
+                                Changes made in Google Calendar will not update HereCRM.
+                            </p>
+                        </div>
+                    </section>
+
+                    {/* Accounting Integration Section - OWNER ONLY */}
+                    {isOwner && (
+                        <section className="space-y-4">
+                            <div className="flex items-center gap-2 text-gray-900 dark:text-white">
+                                <span className="material-icons-round text-primary">account_balance</span>
+                                <h2 className="text-lg font-bold">Accounting Integration</h2>
+                            </div>
+                            
+                            <div className="p-5 bg-white dark:bg-surface-dark rounded-2xl border border-gray-100 dark:border-gray-800 space-y-4">
+                                <div className="flex items-center justify-between">
+                                    <div className="flex items-center gap-3">
+                                        <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${settings.quickbooks_connected ? 'bg-green-50 dark:bg-green-900/20' : 'bg-gray-50 dark:bg-background-dark/50'}`}>
+                                            <span className={`material-icons-round ${settings.quickbooks_connected ? 'text-green-600' : 'text-gray-400'}`}>
+                                                {settings.quickbooks_connected ? 'sync' : 'link_off'}
+                                            </span>
+                                        </div>
+                                        <div>
+                                            <div className="font-bold text-sm text-gray-900 dark:text-white">QuickBooks Online</div>
+                                            <div className="flex items-center gap-1.5 mt-0.5">
+                                                <div className={`w-1.5 h-1.5 rounded-full ${settings.quickbooks_connected ? 'bg-green-500' : 'bg-gray-300'}`}></div>
+                                                <p className="text-xs text-gray-500 dark:text-gray-400">
+                                                    {settings.quickbooks_connected ? 'Connected' : 'Not connected'}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    {!settings.quickbooks_connected && (
+                                        <button 
+                                            onClick={handleQBConnect}
+                                            className="px-4 py-2 bg-primary text-white text-xs font-bold rounded-xl shadow-sm active:scale-95 transition-all"
+                                        >
+                                            Connect
+                                        </button>
+                                    )}
+                                </div>
+
+                                {settings.quickbooks_connected && (
+                                    <div className="pt-4 border-t border-gray-50 dark:border-gray-800 space-y-4">
+                                        <div className="flex items-center justify-between text-xs">
+                                            <span className="text-gray-500 dark:text-gray-400">Last Synced</span>
+                                            <span className="font-mono text-gray-900 dark:text-white">
+                                                {formatDate(settings.quickbooks_last_sync)}
+                                            </span>
+                                        </div>
+                                        
+                                        <div className="flex gap-2">
+                                            <button 
+                                                onClick={handleQBSync}
+                                                disabled={isSyncing}
+                                                className="flex-1 flex items-center justify-center gap-2 py-2.5 bg-gray-50 dark:bg-background-dark/50 hover:bg-gray-100 dark:hover:bg-background-dark text-gray-700 dark:text-gray-300 text-xs font-bold rounded-xl transition-all disabled:opacity-50"
+                                            >
+                                                {isSyncing ? (
+                                                    <div className="animate-spin rounded-full h-3.5 w-3.5 border-2 border-primary/30 border-t-primary"></div>
+                                                ) : (
+                                                    <span className="material-icons-round text-base">sync</span>
+                                                )}
+                                                Sync Now
+                                            </button>
+                                            <button 
+                                                onClick={handleQBDisconnect}
+                                                className="px-4 py-2.5 bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 text-xs font-bold rounded-xl hover:bg-red-100 dark:hover:bg-red-900/30 transition-all"
+                                            >
+                                                Disconnect
+                                            </button>
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                        </section>
+                    )}
                 </div>
             </main>
 
