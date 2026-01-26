@@ -1,0 +1,121 @@
+import React from 'react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { MemoryRouter, Routes, Route } from 'react-router-dom';
+import NewInvoiceScreen from './NewInvoiceScreen';
+import { api } from '../services/api';
+
+// Mock dependencies
+vi.mock('../services/api', () => ({
+    api: {
+        listJobs: vi.fn()
+    }
+}));
+
+const renderWithRouter = (initialEntries = ['/invoices/new']) => {
+    return render(
+        <MemoryRouter initialEntries={initialEntries}>
+            <Routes>
+                <Route path="/invoices/new" element={<NewInvoiceScreen />} />
+                <Route path="/invoices" element={<div>Invoices List</div>} />
+            </Routes>
+        </MemoryRouter>
+    );
+};
+
+describe('NewInvoiceScreen', () => {
+    beforeEach(() => {
+        vi.clearAllMocks();
+        api.listJobs.mockResolvedValue([]);
+    });
+
+    it('renders job selection step initially', async () => {
+        renderWithRouter();
+        expect(screen.getByText('Select Job to Invoice')).toBeInTheDocument();
+        expect(screen.getByPlaceholderText('Search jobs or customers...')).toBeInTheDocument();
+    });
+
+    it('filters jobs based on search term', async () => {
+        const mockJobs = [
+            { 
+                group_name: 'Recent',
+                jobs: [
+                    { id: 1, title: 'Fix Leak', customer: { name: 'Bob Jones' }, status: 'Completed', date: '2024-01-20', total: 100 },
+                    { id: 2, title: 'AC Service', customer: { name: 'Alice Smith' }, status: 'Completed', date: '2024-01-22', total: 200 }
+                ]
+            }
+        ];
+        api.listJobs.mockResolvedValue(mockJobs);
+
+        renderWithRouter();
+
+        await waitFor(() => {
+            expect(screen.getByText('Fix Leak')).toBeInTheDocument();
+            expect(screen.getByText('AC Service')).toBeInTheDocument();
+        });
+
+        const input = screen.getByPlaceholderText('Search jobs or customers...');
+        
+        // Search by title
+        fireEvent.change(input, { target: { value: 'Leak' } });
+        expect(screen.getByText('Fix Leak')).toBeInTheDocument();
+        expect(screen.queryByText('AC Service')).not.toBeInTheDocument();
+
+        // Search by customer
+        fireEvent.change(input, { target: { value: 'Alice' } });
+        expect(screen.queryByText('Fix Leak')).not.toBeInTheDocument();
+        expect(screen.getByText('AC Service')).toBeInTheDocument();
+    });
+
+    it('navigates to details step when a job is selected', async () => {
+        const mockJobs = [
+            { 
+                group_name: 'Recent',
+                jobs: [
+                    { 
+                        id: 1, 
+                        title: 'Fix Leak', 
+                        customer: { name: 'Bob Jones', address: '123 Main St' }, 
+                        status: 'Completed', 
+                        date: '2024-01-20', 
+                        total: 100,
+                        items: [{ description: 'Labor', quantity: 1, unitPrice: 100 }]
+                    }
+                ]
+            }
+        ];
+        api.listJobs.mockResolvedValue(mockJobs);
+
+        renderWithRouter();
+
+        await waitFor(() => {
+            const jobButton = screen.getByText('Fix Leak').closest('button');
+            fireEvent.click(jobButton);
+        });
+
+        expect(screen.getByText('New Invoice')).toBeInTheDocument();
+        expect(screen.getByText('For: Fix Leak')).toBeInTheDocument();
+        expect(screen.getByText('Bob Jones')).toBeInTheDocument();
+    });
+
+    it('shows empty state when no jobs match search', async () => {
+        const mockJobs = [
+            { 
+                group_name: 'Recent',
+                jobs: [{ id: 1, title: 'Fix Leak', customer: { name: 'Bob' }, status: 'Completed' }]
+            }
+        ];
+        api.listJobs.mockResolvedValue(mockJobs);
+
+        renderWithRouter();
+
+        await waitFor(() => {
+            expect(screen.getByText('Fix Leak')).toBeInTheDocument();
+        });
+
+        const input = screen.getByPlaceholderText('Search jobs or customers...');
+        fireEvent.change(input, { target: { value: 'NonExistent' } });
+
+        expect(screen.getByText('No jobs found matching "NonExistent"')).toBeInTheDocument();
+    });
+});
