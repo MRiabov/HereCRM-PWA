@@ -31,6 +31,8 @@ const NewJobScreen = () => {
     const [geocoding, setGeocoding] = useState(false);
 
     const [selectedCustomerId, setSelectedCustomerId] = useState(null);
+    const [employees, setEmployees] = useState([]);
+    const [selectedEmployeeId, setSelectedEmployeeId] = useState('');
     const [showPhoneInput, setShowPhoneInput] = useState(false);
     const [showEmailInput, setShowEmailInput] = useState(false);
     const [catalog, setCatalog] = useState([]);
@@ -39,6 +41,18 @@ const NewJobScreen = () => {
     const [lineItems, setLineItems] = useState([
         { id: Date.now(), description: '', quantity: 1, unitPrice: 0 }
     ]);
+
+    useEffect(() => {
+        const fetchEmployees = async () => {
+            try {
+                const data = await api.listEmployees();
+                setEmployees(data);
+            } catch (err) {
+                console.error("Failed to fetch employees:", err);
+            }
+        };
+        fetchEmployees();
+    }, []);
 
     useEffect(() => {
         if (id) {
@@ -73,6 +87,7 @@ const NewJobScreen = () => {
                     });
                     
                     if (data.customer?.id) setSelectedCustomerId(data.customer.id);
+                    if (data.employee?.id) setSelectedEmployeeId(data.employee.id);
                     if (data.customer?.phone) setShowPhoneInput(true);
                     if (data.customer?.email) setShowEmailInput(true);
                     
@@ -280,6 +295,7 @@ const NewJobScreen = () => {
                 description: formData.jobTitle,
                 location: formData.propertyAddress,
                 notes: formData.instructions,
+                employee_id: selectedEmployeeId ? parseInt(selectedEmployeeId) : null,
                 items: lineItems.map(item => ({
                     description: item.description,
                     quantity: item.quantity,
@@ -548,6 +564,32 @@ const NewJobScreen = () => {
                             placeholder="Instructions" 
                             rows="3"
                         ></textarea>
+                    </div>
+                </div>
+
+                <div className="form-divider"></div>
+
+                <div className="mb-8">
+                    <h2 className="form-section-title">Assignment</h2>
+                    <div className="space-y-4">
+                        <div className="flex gap-4 items-start">
+                            <div className="pt-3.5">
+                                <span className="material-symbols-outlined text-gray-400">person</span>
+                            </div>
+                            <div className="flex-1">
+                                <select 
+                                    value={selectedEmployeeId}
+                                    onChange={(e) => setSelectedEmployeeId(e.target.value)}
+                                    className="form-input"
+                                >
+                                    <option value="">Unassigned</option>
+                                    {employees.map(emp => (
+                                        <option key={emp.id} value={emp.id}>{emp.name || emp.email}</option>
+                                    ))}
+                                </select>
+                                <p className="text-[10px] text-gray-500 mt-1 ml-1 uppercase font-bold tracking-wider">Assigned Technician</p>
+                            </div>
+                        </div>
                     </div>
                 </div>
 

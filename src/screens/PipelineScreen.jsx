@@ -219,8 +219,12 @@ const PipelineScreen = () => {
                                              <button onClick={() => navigate(`/clients/${customer.id}`)} className="flex-1 bg-white dark:bg-surface-dark border-2 border-primary text-primary py-2 rounded-xl text-sm font-bold flex items-center justify-center gap-2 active:scale-95 transition-transform">
                                                 <span className="material-symbols-outlined text-sm">visibility</span> View Profile
                                             </button>
-                                            <button onClick={() => navigate('/chat')} className="flex-1 bg-primary text-white py-2 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 active:scale-95 transition-transform">
-                                                <span className="material-symbols-outlined text-sm">chat</span> Message
+                                            <button 
+                                                onClick={() => customer.phone && window.open(`tel:${customer.phone}`, '_self')} 
+                                                className={`flex-1 ${customer.phone ? 'bg-primary text-white' : 'bg-gray-100 dark:bg-gray-800 text-gray-400 dark:text-gray-500 cursor-not-allowed'} py-2 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 active:scale-95 transition-transform`}
+                                                disabled={!customer.phone}
+                                            >
+                                                <span className="material-symbols-outlined text-sm">call</span> Call
                                             </button>
                                         </div>
                                     </div>
