@@ -1,18 +1,50 @@
-import React, { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import React, { useState, useEffect, useMemo } from 'react';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { useUser } from '@clerk/clerk-react';
 import { api } from '../services/api';
 import Header from '../components/Header';
 
 const ScheduleScreen = () => {
     const navigate = useNavigate();
-    // selectedDate tracks the actual day whose jobs we are viewing
+    const location = useLocation();
+    const { user } = useUser();
+    
+    // Parse employee_id from query params
+    const queryParams = useMemo(() => new URLSearchParams(location.search), [location.search]);
+    const initialEmployeeId = queryParams.get('employee_id');
+
     const [selectedDate, setSelectedDate] = useState(new Date());
-    // viewDate tracks the starting day of the 5-day horizontal calendar strip
     const [viewDate, setViewDate] = useState(new Date());
+    const [selectedEmployeeId, setSelectedEmployeeId] = useState(initialEmployeeId || '');
+    const [employees, setEmployees] = useState([]);
     
     const [jobs, setJobs] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
+
+    const userRole = user?.publicMetadata?.role?.toLowerCase();
+    const isManager = userRole === 'owner' || userRole === 'manager';
+
+    useEffect(() => {
+        if (isManager) {
+            const fetchEmployees = async () => {
+                try {
+                    const data = await api.listEmployees();
+                    setEmployees(data);
+                } catch (err) {
+                    console.error("Failed to fetch employees:", err);
+                }
+            };
+            fetchEmployees();
+        }
+    }, [isManager]);
+
+    // Update selected employee if URL changes
+    useEffect(() => {
+        if (initialEmployeeId) {
+            setSelectedEmployeeId(initialEmployeeId);
+        }
+    }, [initialEmployeeId]);
 
     // Generate next 5 days for the calendar strip based on viewDate
     const generateCalendarDays = () => {
@@ -38,12 +70,17 @@ const ScheduleScreen = () => {
         const fetchJobs = async () => {
             setLoading(true);
             try {
-                // Fetch for the specific selected date
-                const data = await api.listJobs({ 
+                // Fetch for the specific selected date and employee
+                const params = { 
                     date_from: currentFullDate,
                     date_to: currentFullDate 
-                });
-                setJobs(data.jobs || []);
+                };
+                if (selectedEmployeeId) {
+                    params.employee_id = selectedEmployeeId;
+                }
+                const data = await api.listJobs(params);
+                // Backend returns List[JobListResponse], so we take the first one
+                setJobs(data && data.length > 0 ? data[0].jobs : []);
             } catch (err) {
                 console.error("Failed to fetch jobs:", err);
                 setError(err.message);
@@ -53,17 +90,21 @@ const ScheduleScreen = () => {
         };
 
         fetchJobs();
-    }, [currentFullDate]);
+    }, [currentFullDate, selectedEmployeeId]);
 
     const handleStartJob = async (jobId) => {
         try {
             await api.updateJob(jobId, { status: 'in_progress' });
             // Refresh jobs
-            const data = await api.listJobs({ 
+            const params = { 
                 date_from: currentFullDate,
                 date_to: currentFullDate 
-            });
-            setJobs(data.jobs || []);
+            };
+            if (selectedEmployeeId) {
+                params.employee_id = selectedEmployeeId;
+            }
+            const data = await api.listJobs(params);
+            setJobs(data && data.length > 0 ? data[0].jobs : []);
         } catch (err) {
             console.error("Failed to start job:", err);
             alert("Failed to start job: " + err.message);
@@ -82,12 +123,37 @@ const ScheduleScreen = () => {
         setViewDate(newDate);
     };
 
+    const handleEmployeeChange = (e) => {
+        const id = e.target.value;
+        setSelectedEmployeeId(id);
+        // Update URL to reflect the filter
+        if (id) {
+            navigate(`/schedule?employee_id=${id}`, { replace: true });
+        } else {
+            navigate(`/schedule`, { replace: true });
+        }
+    };
+
     return (
         <div className="bg-background-light dark:bg-background-dark h-full flex flex-col overflow-hidden">
             <Header 
                 title="Schedule" 
                 subtitle="HereCRM" 
                 icon="calendar_today"
+                rightAction={isManager && (
+                    <div className="flex items-center">
+                        <select 
+                            value={selectedEmployeeId}
+                            onChange={handleEmployeeChange}
+                            className="bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 text-xs font-bold py-1.5 px-3 rounded-xl border-none focus:ring-2 focus:ring-primary outline-none transition-all"
+                        >
+                            <option value="">All Team</option>
+                            {employees.map(emp => (
+                                <option key={emp.id} value={emp.id}>{emp.name || emp.email}</option>
+                            ))}
+                        </select>
+                    </div>
+                )}
             />
 
             <section className="py-4 px-4 bg-background-light dark:bg-background-dark shrink-0">
@@ -144,7 +210,7 @@ const ScheduleScreen = () => {
                 
                 {!loading && jobs.length === 0 && (
                     <div className="text-center text-gray-500 dark:text-gray-400 py-10 relative z-10">
-                        No jobs scheduled for this day.
+                        No jobs scheduled {selectedEmployeeId ? 'for this employee' : ''} on this day.
                     </div>
                 )}
 
@@ -153,17 +219,17 @@ const ScheduleScreen = () => {
                     const isActive = job.status === 'in_progress';
                     const isCompleted = job.status === 'completed';
                     
-                    const jobTime = new Date(job.scheduled_at);
-                    const hours = jobTime.getHours();
-                    const minutes = jobTime.getMinutes().toString().padStart(2, '0');
+                    const jobTime = job.scheduled_at ? new Date(job.scheduled_at) : null;
+                    const hours = jobTime ? jobTime.getHours() : 0;
+                    const minutes = jobTime ? jobTime.getMinutes().toString().padStart(2, '0') : '00';
                     const ampm = hours >= 12 ? 'PM' : 'AM';
                     const formattedHours = hours % 12 || 12;
 
                     return (
                         <div key={job.id} className={`relative z-10 mb-6 flex gap-4 ${isCompleted ? 'opacity-75 grayscale-[0.5]' : ''}`}>
                             <div className="flex flex-col items-end min-w-[3.5rem] pt-3">
-                                <span className={`text-sm font-bold ${isActive ? 'text-primary' : 'text-gray-500 dark:text-gray-400'}`}>{formattedHours}:{minutes}</span>
-                                <span className={`text-xs ${isActive ? 'text-primary' : 'text-gray-400'}`}>{ampm}</span>
+                                <span className={`text-sm font-bold ${isActive ? 'text-primary' : 'text-gray-500 dark:text-gray-400'}`}>{jobTime ? `${formattedHours}:${minutes}` : '--:--'}</span>
+                                <span className={`text-xs ${isActive ? 'text-primary' : 'text-gray-400'}`}>{jobTime ? ampm : ''}</span>
                             </div>
                             
                             <div className={`flex-1 bg-white dark:bg-surface-dark rounded-2xl p-5 shadow-sm border ${isActive ? 'shadow-soft dark:shadow-none border-l-4 border-l-primary dark:border-l-primary border-t border-r border-b border-gray-100 dark:border-gray-700 ring-2 ring-primary/5 dark:ring-primary/20' : 'border-gray-100 dark:border-gray-700'}`}>
@@ -186,12 +252,12 @@ const ScheduleScreen = () => {
                                     <div className="w-6 h-6 rounded-full bg-gray-200 dark:bg-gray-600 flex items-center justify-center text-xs font-bold text-gray-600 dark:text-gray-300">
                                         {job.employee?.name ? job.employee.name.substring(0,2).toUpperCase() : 'NA'}
                                     </div>
-                                    <span className="text-sm text-gray-700 dark:text-gray-300 font-semibold">{job.employee?.name || 'Unassigned'}</span>
+                                    <span className="text-sm text-gray-700 dark:text-gray-300 font-semibold">{job.employee?.name || (job.employee?.email ? job.employee.email.split('@')[0] : 'Unassigned')}</span>
                                 </div>
                                 
                                 <div className={`flex items-start gap-2 ${isActive ? 'mb-5' : 'mb-3'}`}>
                                     <span className="material-icons-round text-gray-400 text-sm mt-0.5">location_on</span>
-                                    <span className="text-sm text-gray-500 dark:text-gray-400 leading-snug">{job.location}</span>
+                                    <span className="text-sm text-gray-500 dark:text-gray-400 leading-snug">{job.location || 'No location set'}</span>
                                 </div>
                                 
                                 {isActive && (
@@ -230,5 +296,6 @@ const ScheduleScreen = () => {
         </div>
     );
 };
+
 
 export default ScheduleScreen;

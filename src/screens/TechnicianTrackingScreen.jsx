@@ -59,6 +59,8 @@ const TechnicianTrackingScreen = () => {
     const [userLocation, setUserLocation] = useState(null);
     const [heading, setHeading] = useState(0);
     const [isCompassMode, setIsCompassMode] = useState(false);
+    const [employees, setEmployees] = useState([]);
+    const [selectedEmployeeId, setSelectedEmployeeId] = useState('all');
     
     // Default fallback location (Dublin)
     const defaultLocation = [53.3498, -6.2603];
@@ -111,6 +113,20 @@ const TechnicianTrackingScreen = () => {
 
     // Ref to access map instance
     const mapRef = React.useRef(null);
+
+    useEffect(() => {
+        const fetchEmployees = async () => {
+            if (isAtLeastManager) {
+                try {
+                    const data = await api.listEmployees();
+                    setEmployees(data);
+                } catch (error) {
+                    console.error("Failed to fetch employees:", error);
+                }
+            }
+        };
+        fetchEmployees();
+    }, [isAtLeastManager]);
 
     useEffect(() => {
         const fetchJobs = async () => {
@@ -192,18 +208,37 @@ const TechnicianTrackingScreen = () => {
     return (
         <div className="flex-1 flex flex-col relative overflow-hidden h-full">
             {/* Header / Search Overlay */}
-            <header className="absolute top-0 left-0 right-0 z-[1000] pt-12 pb-4 px-4 pointer-events-none">
-                <div className="relative group pointer-events-auto">
-                    <div className="absolute inset-y-0 left-4 flex items-center pointer-events-none">
-                        <span className="material-symbols-outlined text-gray-400">search</span>
+            {isAtLeastManager && employees.length > 1 && (
+                <header className="absolute top-0 left-0 right-0 z-[1000] pt-12 pb-4 px-4 pointer-events-none">
+                    <div className="relative group pointer-events-auto max-w-md mx-auto">
+                        <div className="absolute inset-y-0 left-4 flex items-center pointer-events-none">
+                            <span className="material-symbols-outlined text-primary">group</span>
+                        </div>
+                        <select 
+                            className="w-full pl-11 pr-10 py-3 bg-white/90 dark:bg-surface-dark/90 backdrop-blur-xl border-none rounded-2xl shadow-lg focus:ring-2 focus:ring-primary text-sm font-bold transition-all appearance-none" 
+                            value={selectedEmployeeId}
+                            onChange={(e) => {
+                                const val = e.target.value;
+                                setSelectedEmployeeId(val);
+                                if (val !== 'all') {
+                                    const emp = employees.find(p => p.id.toString() === val);
+                                    if (emp && emp.current_latitude && emp.current_longitude) {
+                                        mapRef.current?.flyTo([emp.current_latitude, emp.current_longitude], 15);
+                                    }
+                                }
+                            }}
+                        >
+                            <option value="all">All Technicians ({employees.length})</option>
+                            {employees.map(emp => (
+                                <option key={emp.id} value={emp.id}>{emp.name || `User #${emp.id}`}</option>
+                            ))}
+                        </select>
+                        <div className="absolute inset-y-0 right-4 flex items-center pointer-events-none">
+                            <span className="material-symbols-outlined text-gray-400">expand_more</span>
+                        </div>
                     </div>
-                    <input 
-                        className="w-full pl-11 pr-4 py-3 bg-white/90 dark:bg-surface-dark/90 backdrop-blur-xl border-none rounded-2xl shadow-lg focus:ring-2 focus:ring-primary text-sm font-medium transition-all" 
-                        placeholder="Locate technician..." 
-                        type="text"
-                    />
-                </div>
-            </header>
+                </header>
+            )}
 
             {/* Map Area */}
             <main className="flex-1 relative z-0 overflow-hidden">
@@ -226,54 +261,82 @@ const TechnicianTrackingScreen = () => {
                             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
                         />
                         
-                        {/* Technician Marker (You) */}
-                        <Marker 
-                            position={currentLocation} 
-                            icon={technicianIcon}
-                            // Optional: Rotate the marker icon itself if strictly desired, 
-                            // but rotating the map is what was requested ("twist the map")
-                        >
-                            <Popup>
-                                <div className="text-center">
-                                    <h3 className="font-bold">You are here</h3>
-                                    {userLocation && (
-                                        <p className="text-xs text-gray-500">
-                                            Accuracy: ±{Math.round(userLocation.accuracy)}m
-                                        </p>
-                                    )}
-                                </div>
-                            </Popup>
-                        </Marker>
+                        {/* Technician Markers (Team) */}
+                        {employees
+                            .filter(emp => emp.id !== user?.id && emp.current_latitude && emp.current_longitude)
+                            .filter(emp => selectedEmployeeId === 'all' || selectedEmployeeId === emp.id.toString())
+                            .map(emp => (
+                                <Marker 
+                                    key={emp.id}
+                                    position={[emp.current_latitude, emp.current_longitude]} 
+                                    icon={technicianIcon}
+                                >
+                                    <Popup>
+                                        <div className="text-center p-1">
+                                            <h3 className="font-bold text-sm">{emp.name}</h3>
+                                            <p className="text-[10px] text-gray-500 uppercase font-bold">{emp.role}</p>
+                                            {emp.location_updated_at && (
+                                                <p className="text-[9px] text-gray-400 mt-1">
+                                                    Updated: {new Date(emp.location_updated_at).toLocaleTimeString()}
+                                                </p>
+                                            )}
+                                        </div>
+                                    </Popup>
+                                </Marker>
+                            ))
+                        }
 
-                        {/* Job Markers */}
-                        {jobs.map(job => (
+                        {/* Technician Marker (You) */}
+                        {(!userLocation || (selectedEmployeeId === 'all' || selectedEmployeeId === user?.id?.toString())) && (
                             <Marker 
-                                key={job.id} 
-                                position={[job.lat, job.lng]} 
-                                icon={jobIcon}
-                                eventHandlers={{
-                                    click: () => {
-                                        console.log('Clicked job:', job.id);
-                                    },
-                                }}
+                                position={currentLocation} 
+                                icon={technicianIcon}
                             >
                                 <Popup>
-                                    <div className="min-w-[150px]">
-                                        <h3 className="font-bold text-sm mb-1">{job.description || "Job #" + job.id}</h3>
-                                        <div className="text-xs text-gray-500 mb-2">
-                                            <p>{job.customer?.name || "Unknown Customer"}</p>
-                                            <p>{new Date(job.scheduled_at).toLocaleString()}</p>
-                                        </div>
-                                        <button 
-                                            onClick={() => navigate(`/jobs/${job.id}`)}
-                                            className="w-full bg-primary text-white text-xs py-1 px-2 rounded hover:bg-primary-dark transition-colors"
-                                        >
-                                            View Details
-                                        </button>
+                                    <div className="text-center">
+                                        <h3 className="font-bold">You are here</h3>
+                                        {userLocation && (
+                                            <p className="text-xs text-gray-500">
+                                                Accuracy: ±{Math.round(userLocation.accuracy)}m
+                                            </p>
+                                        )}
                                     </div>
                                 </Popup>
                             </Marker>
-                        ))}
+                        )}
+
+                        {/* Job Markers */}
+                        {jobs
+                            .filter(job => selectedEmployeeId === 'all' || job.employee_id?.toString() === selectedEmployeeId || job.employee?.id?.toString() === selectedEmployeeId)
+                            .map(job => (
+                                <Marker 
+                                    key={job.id} 
+                                    position={[job.lat, job.lng]} 
+                                    icon={jobIcon}
+                                    eventHandlers={{
+                                        click: () => {
+                                            console.log('Clicked job:', job.id);
+                                        },
+                                    }}
+                                >
+                                    <Popup>
+                                        <div className="min-w-[150px]">
+                                            <h3 className="font-bold text-sm mb-1">{job.description || "Job #" + job.id}</h3>
+                                            <div className="text-xs text-gray-500 mb-2">
+                                                <p>{job.customer?.name || "Unknown Customer"}</p>
+                                                <p>{new Date(job.scheduled_at).toLocaleString()}</p>
+                                                {job.employee && <p className="text-primary font-bold mt-1">Tech: {job.employee.name}</p>}
+                                            </div>
+                                            <button 
+                                                onClick={() => navigate(`/jobs/${job.id}`)}
+                                                className="w-full bg-primary text-white text-xs py-1 px-2 rounded hover:bg-primary-dark transition-colors"
+                                            >
+                                                View Details
+                                            </button>
+                                        </div>
+                                    </Popup>
+                                </Marker>
+                            ))}
 
                         {/* Route Line */}
                         {locations.length > 0 && (

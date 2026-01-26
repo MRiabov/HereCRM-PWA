@@ -177,6 +177,13 @@ const TeamDispatch = () => {
         rightAction={
             <div className="flex items-center gap-1">
                 <button 
+                  onClick={() => navigate('/route-preview')}
+                  className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors text-primary"
+                  title="Optimize Routes"
+                >
+                  <span className="material-symbols-outlined">auto_fix</span>
+                </button>
+                <button 
                   onClick={() => navigate('/dispatch/map')}
                   className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors text-gray-600 dark:text-gray-300"
                 >
@@ -244,9 +251,9 @@ const TeamDispatch = () => {
                       </p>
                     </div>
                   </div>
-                  <div className="flex gap-1">
+                    <div className="flex gap-1">
                     <button 
-                      onClick={() => navigate('/schedule')}
+                      onClick={() => navigate(`/schedule?employee_id=${employee.id}`)}
                       className="p-1.5 rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
                     >
                       <span className="material-symbols-outlined text-lg">calendar_month</span>
@@ -299,12 +306,21 @@ const TeamDispatch = () => {
                     <h2 className="font-bold text-sm text-gray-900 dark:text-white uppercase tracking-tight">Unassigned Jobs</h2>
                     <span className="bg-red-500 text-white text-[10px] px-1.5 py-0.5 rounded-full font-black">{unassignedJobs.length}</span>
                   </div>
-                  <button 
-                    onClick={() => navigate('/jobs/new')}
-                    className="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center hover:bg-primary/20 transition-colors"
-                  >
-                    <span className="material-symbols-outlined text-xl">add</span>
-                  </button>
+                  <div className="flex gap-2">
+                    <button 
+                      onClick={() => navigate('/route-preview')}
+                      className="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center hover:bg-primary/20 transition-colors"
+                      title="Optimize Schedule"
+                    >
+                      <span className="material-symbols-outlined text-xl">auto_fix</span>
+                    </button>
+                    <button 
+                      onClick={() => navigate('/jobs/new')}
+                      className="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center hover:bg-primary/20 transition-colors"
+                    >
+                      <span className="material-symbols-outlined text-xl">add</span>
+                    </button>
+                  </div>
                 </div>
                 <div className="overflow-x-auto no-scrollbar flex gap-3 p-4">
                   {unassignedJobs.map(job => (
@@ -320,6 +336,15 @@ const TeamDispatch = () => {
                       </div>
                     </div>
                   ))}
+                </div>
+                <div className="px-4 pb-4">
+                  <button 
+                    onClick={() => navigate('/route-preview')}
+                    className="w-full bg-primary/10 text-primary py-2.5 rounded-xl font-bold text-xs flex items-center justify-center gap-2 hover:bg-primary/20 transition-colors"
+                  >
+                    <span className="material-symbols-outlined text-sm">auto_fix</span>
+                    Optimize Unassigned Schedule
+                  </button>
                 </div>
               </div>
             )}
