@@ -14,8 +14,9 @@ import ExportQueryCard from './chat/cards/ExportQueryCard';
 import ScheduleCard from './chat/cards/ScheduleCard';
 import AddExpenseCard from './chat/cards/AddExpenseCard';
 import DefaultToolCard from './chat/cards/DefaultToolCard';
+import SearchCard from './chat/cards/SearchCard';
 
-const ChatToolCard = ({ tool, data, onExecute }) => {
+const ChatToolCard = ({ tool, data, onExecute, isExecuted = false }) => {
     // Map tool names from rbac_tools.yaml to card components
     const cardMap = {
         'AddJobTool': AddJobCard,
@@ -36,7 +37,7 @@ const ChatToolCard = ({ tool, data, onExecute }) => {
         'AddLeadTool': AddLeadCard,
         'EditCustomerTool': DefaultToolCard,
         'AddRequestTool': DefaultToolCard,
-        'SearchTool': DefaultToolCard,
+        'SearchTool': SearchCard,
         'SendStatusTool': DefaultToolCard,
         'LeaveBusinessTool': DefaultToolCard,
         'AddExpenseTool': AddExpenseCard,
@@ -79,7 +80,7 @@ const ChatToolCard = ({ tool, data, onExecute }) => {
 
     return (
         <div className="w-full animate-in fade-in slide-in-from-bottom-2 duration-300">
-            <CardComponent tool={tool} data={data} onExecute={onExecute} />
+            <CardComponent tool={tool} data={data} onExecute={onExecute} isExecuted={isExecuted} />
         </div>
     );
 };

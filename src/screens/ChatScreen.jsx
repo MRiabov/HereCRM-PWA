@@ -256,13 +256,27 @@ const ChatScreen = () => {
         }
     };
 
-    const handleExecuteTool = async (toolName, data) => {
+    const handleExecuteTool = async (toolName, data, messageIndex) => {
         try {
             setIsThinking(true);
             const response = await api.executeToolCall(toolName, data);
             setIsThinking(false);
             
             const parsed = parseResponse(response);
+            
+            // Mark the specific message as executed
+            if (messageIndex !== undefined) {
+                setChatHistory(prev => {
+                    const newHistory = [...prev];
+                    if (newHistory[messageIndex]) {
+                        newHistory[messageIndex] = {
+                            ...newHistory[messageIndex],
+                            isExecuted: true
+                        };
+                    }
+                    return newHistory;
+                });
+            }
             
             setChatHistory(prev => [
                 ...prev,
@@ -291,6 +305,20 @@ const ChatScreen = () => {
                          const retryResponse = await api.executeToolCall(toolName, data);
                          setIsThinking(false);
                          
+                         // Mark as executed on retry as well
+                         if (messageIndex !== undefined) {
+                             setChatHistory(prev => {
+                                 const newHistory = [...prev];
+                                 if (newHistory[messageIndex]) {
+                                     newHistory[messageIndex] = {
+                                         ...newHistory[messageIndex],
+                                         isExecuted: true
+                                     };
+                                 }
+                                 return newHistory;
+                             });
+                         }
+
                          const parsedRetry = parseResponse(retryResponse);
                          setChatHistory(prev => [
                             ...prev,
@@ -409,7 +437,8 @@ const ChatScreen = () => {
                                     <ChatToolCard 
                                         tool={msg.tool} 
                                         data={msg.cardData} 
-                                        onExecute={handleExecuteTool}
+                                        isExecuted={msg.isExecuted}
+                                        onExecute={(tool, data) => handleExecuteTool(tool, data, idx)}
                                     />
                                 </>
                             ) : (

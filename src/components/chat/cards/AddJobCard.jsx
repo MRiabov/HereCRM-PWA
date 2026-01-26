@@ -1,7 +1,7 @@
 import React from 'react';
 import EditableField from '../EditableField';
 
-const AddJobCard = ({ tool = 'AddJobTool', data, onExecute }) => {
+const AddJobCard = ({ tool = 'AddJobTool', data, onExecute, isExecuted = false }) => {
  
     
     // Initialize line items from data or default to empty array
@@ -78,14 +78,16 @@ const AddJobCard = ({ tool = 'AddJobTool', data, onExecute }) => {
         <div className="bg-white dark:bg-surface-dark rounded-xl shadow-card border border-border-light dark:border-border-dark overflow-hidden transition-all duration-300 w-full mt-2">
             <div className="bg-gradient-to-r from-blue-50 to-white dark:from-slate-800 dark:to-slate-800/50 px-4 py-3 border-b border-border-light dark:border-border-dark flex justify-between items-center">
                 <div className="flex items-center gap-2">
-                    <span className="material-icons-round text-primary text-sm bg-blue-100 dark:bg-blue-900/30 p-1 rounded-md">verified</span>
-                    <span className="text-xs font-bold text-primary tracking-wide uppercase">New Job Draft</span>
+                    <span className="material-icons-round text-primary text-sm bg-blue-100 dark:bg-blue-900/30 p-1 rounded-md">{isExecuted ? 'check_circle' : 'verified'}</span>
+                    <span className="text-xs font-bold text-primary tracking-wide uppercase">{isExecuted ? 'Job Confirmed' : 'New Job Draft'}</span>
                 </div>
-                <button className="text-xs font-medium text-slate-500 hover:text-primary dark:text-slate-400 dark:hover:text-white transition-colors flex items-center gap-1">
-                    Edit <span className="material-icons-round text-[14px]">edit</span>
-                </button>
+                {!isExecuted && (
+                    <button className="text-xs font-medium text-slate-500 hover:text-primary dark:text-slate-400 dark:hover:text-white transition-colors flex items-center gap-1">
+                        Edit <span className="material-icons-round text-[14px]">edit</span>
+                    </button>
+                )}
             </div>
-            <div className="p-4 space-y-4">
+            <div className={`p-4 space-y-4 ${isExecuted ? 'opacity-80 pointer-events-none' : ''}`}>
                 <div className="flex items-start gap-3">
                     <div className="mt-0.5 p-1.5 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400">
                         <span className="material-icons-round text-lg">person</span>
@@ -255,6 +257,7 @@ const AddJobCard = ({ tool = 'AddJobTool', data, onExecute }) => {
             </div>
             <div className="p-3 pt-0">
                 <button 
+                    disabled={isExecuted}
                     onClick={() => {
                         const payload = {
                             customer_name: editableData.customerName,
@@ -276,10 +279,23 @@ const AddJobCard = ({ tool = 'AddJobTool', data, onExecute }) => {
                         };
                         onExecute(tool, payload);
                     }}
-                    className="w-full bg-primary hover:bg-blue-600 text-white font-semibold py-3 px-4 rounded-lg shadow-md hover:shadow-lg transition-all active:scale-[0.98] flex items-center justify-center gap-2"
+                    className={`w-full font-semibold py-3 px-4 rounded-lg shadow-md transition-all flex items-center justify-center gap-2 ${
+                        isExecuted 
+                        ? 'bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 cursor-default shadow-none' 
+                        : 'bg-primary hover:bg-blue-600 text-white hover:shadow-lg active:scale-[0.98]'
+                    }`}
                 >
-                    <span>{tool === 'ScheduleJobTool' ? 'Confirm Schedule' : 'Confirm & Create Job'}</span>
-                    <span className="material-icons-round text-lg">arrow_forward_ios</span>
+                    {isExecuted ? (
+                        <>
+                            <span>Confirmed</span>
+                            <span className="material-icons-round text-lg">check_circle</span>
+                        </>
+                    ) : (
+                        <>
+                            <span>{tool === 'ScheduleJobTool' ? 'Confirm Schedule' : 'Confirm & Create Job'}</span>
+                            <span className="material-icons-round text-lg">arrow_forward_ios</span>
+                        </>
+                    )}
                 </button>
             </div>
         </div>

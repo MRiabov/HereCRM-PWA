@@ -371,6 +371,24 @@ export const api = {
     return handleResponse(response);
   },
 
+  // Services
+  listServices: async () => {
+    const response = await fetch(`${BASE_URL}/services/`, {
+      method: 'GET',
+      headers: await getHeaders(),
+    });
+    return handleResponse(response);
+  },
+
+  createService: async (data) => {
+    const response = await fetch(`${BASE_URL}/services/`, {
+      method: 'POST',
+      headers: await getHeaders(),
+      body: JSON.stringify(data),
+    });
+    return handleResponse(response);
+  },
+
   // Routing
   getAutoroutePreview: async (date = null) => {
     const queryParams = new URLSearchParams();
