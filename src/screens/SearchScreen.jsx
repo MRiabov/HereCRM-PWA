@@ -27,7 +27,7 @@ const SearchScreen = () => {
         { id: 2, address: '500 W 23rd St', customer: 'Bob Jones' },
     ];
 
-    const allFilters = ['All', 'Customers', 'Jobs', 'Invoices', 'Quotes', 'Addresses'];
+    const allFilters = ['All', 'Customers', 'Jobs', 'Invoices', 'Quotes', 'Addresses', 'Expenses'];
     const filters = allFilters.filter(f => {
         if ((f === 'Invoices' || f === 'Quotes') && !isAtLeastManager) return false;
         return true;
@@ -154,6 +154,28 @@ const SearchScreen = () => {
                     combinedResults = [...combinedResults, ...addressItems];
                 }
 
+                // 6. Expenses (Real API)
+                if (isAtLeastManager && (activeFilter === 'All' || activeFilter === 'Expenses')) {
+                    try {
+                        const expenseRes = await api.listExpenses({ search: searchQuery });
+                        const expenseData = Array.isArray(expenseRes) ? expenseRes : (expenseRes.expenses || []);
+                        const expenseItems = expenseData.map(e => ({
+                            type: 'expense',
+                            id: e.id,
+                            title: `${e.category}: $${e.amount.toFixed(2)}`,
+                            subtitle: e.description || 'No description',
+                            icon: 'payments',
+                            iconBg: 'bg-orange-50 dark:bg-orange-900/20',
+                            iconColor: 'text-orange-700 dark:text-orange-400',
+                            data: e
+                        }));
+                        combinedResults = [...combinedResults, ...expenseItems];
+                    } catch (e) {
+                        console.error("Error fetching expenses", e);
+                    }
+                }
+
+
                 setResults(combinedResults);
 
             } catch (error) {
@@ -164,8 +186,7 @@ const SearchScreen = () => {
         };
 
         const timeoutId = setTimeout(() => {
-            if (searchQuery) fetchResults();
-            else setResults([]);
+            fetchResults();
         }, 300); // Debounce
 
         return () => clearTimeout(timeoutId);
@@ -188,6 +209,10 @@ const SearchScreen = () => {
             case 'address':
                 // navigate to map or client profile
                 break;
+            case 'expense':
+                if (isAtLeastManager) navigate(`/finance`); // Or specifically expenses view if exists
+                break;
+
             default:
                 break;
         }
@@ -233,22 +258,74 @@ const SearchScreen = () => {
                              <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
                         </div>
                     ) : results.length > 0 ? (
-                        results.map((item, index) => (
-                            <div 
-                                key={`${item.type}-${item.id}-${index}`}
-                                onClick={() => handleItemClick(item)}
-                                className="flex items-center gap-4 p-4 bg-white dark:bg-surface-dark rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800 hover:border-primary/30 transition-all cursor-pointer group"
-                            >
-                                <div className={`flex items-center justify-center rounded-2xl w-14 h-14 transition-all duration-200 ${item.iconBg} ${item.iconColor}`}>
-                                    <span className="material-symbols-outlined text-3xl">{item.icon}</span>
+                        results.map((item, index) => {
+                            const handleStatusChange = async (e, newStage) => {
+                                e.stopPropagation();
+                                try {
+                                    await api.updateCustomer(item.id, { pipeline_stage: newStage });
+                                    // Update local results state
+                                    const updatedResults = results.map(r => {
+                                        if (r.type === 'customer' && r.id === item.id) {
+                                            const newData = { ...r.data, pipeline_stage: newStage };
+                                            return { ...r, data: newData };
+                                        }
+                                        return r;
+                                    });
+                                    setResults(updatedResults);
+                                } catch (err) {
+                                    console.error("Failed to update status:", err);
+                                    alert("Failed to update status: " + err.message);
+                                }
+                            };
+
+                            const getBadgeStyle = (stage) => {
+                                switch(stage) {
+                                    case 'not_contacted': return 'text-blue-600 dark:text-blue-400';
+                                    case 'contacted': return 'text-blue-500 dark:text-blue-400';
+                                    case 'converted_once': return 'text-green-600 dark:text-green-400';
+                                    case 'converted_recurrent': return 'text-purple-600 dark:text-purple-400';
+                                    case 'not_interested': return 'text-orange-600 dark:text-orange-400';
+                                    case 'lost': return 'text-gray-500 dark:text-gray-400';
+                                    default: return 'text-gray-500 dark:text-gray-400';
+                                }
+                            };
+
+                            return (
+                                <div 
+                                    key={`${item.type}-${item.id}-${index}`}
+                                    onClick={() => handleItemClick(item)}
+                                    className="flex items-center gap-4 p-4 bg-white dark:bg-surface-dark rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800 hover:border-primary/30 transition-all cursor-pointer group"
+                                >
+                                    <div className={`flex items-center justify-center rounded-2xl w-14 h-14 transition-all duration-200 ${item.iconBg} ${item.iconColor}`}>
+                                        <span className="material-symbols-outlined text-3xl">{item.icon}</span>
+                                    </div>
+                                    <div className="flex-1 min-w-0">
+                                        <div className="flex items-center justify-between gap-2 mb-1">
+                                            <h3 className="text-lg font-extrabold text-slate-800 dark:text-white leading-tight truncate">{item.title}</h3>
+                                            {item.type === 'customer' && (
+                                                <div className="relative group/status" onClick={(e) => e.stopPropagation()}>
+                                                    <select 
+                                                        value={item.data.pipeline_stage}
+                                                        onChange={(e) => handleStatusChange(e, e.target.value)}
+                                                        className={`appearance-none bg-transparent text-[10px] font-bold pl-0 pr-4 py-0 rounded-[2px] uppercase cursor-pointer focus:outline-none transition-all border border-transparent hover:border-gray-200 dark:hover:border-gray-700 ${getBadgeStyle(item.data.pipeline_stage)}`}
+                                                    >
+                                                        <option value="not_contacted">Not Contacted</option>
+                                                        <option value="contacted">Lead</option>
+                                                        <option value="converted_once">Converted</option>
+                                                        <option value="converted_recurrent">Returning</option>
+                                                        <option value="not_interested">Not Interested</option>
+                                                        <option value="lost">Lost</option>
+                                                    </select>
+                                                    <span className="material-symbols-outlined absolute right-0 top-1/2 -translate-y-1/2 text-[10px] pointer-events-none opacity-30 group-hover/status:opacity-60 transition-opacity">expand_more</span>
+                                                </div>
+                                            )}
+                                        </div>
+                                        <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">{item.subtitle}</p>
+                                    </div>
+                                    <span className="material-symbols-outlined text-gray-300 group-hover:text-primary transition-colors">chevron_right</span>
                                 </div>
-                                <div className="flex-1 min-w-0">
-                                    <h3 className="text-lg font-extrabold text-slate-800 dark:text-white leading-tight truncate">{item.title}</h3>
-                                    <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">{item.subtitle}</p>
-                                </div>
-                                <span className="material-symbols-outlined text-gray-300 group-hover:text-primary transition-colors">chevron_right</span>
-                            </div>
-                        ))
+                            );
+                        })
                     ) : searchQuery.length > 0 ? (
                         <div className="text-center py-10 text-gray-500">
                             <span className="material-symbols-outlined text-4xl mb-2">search_off</span>
@@ -257,7 +334,7 @@ const SearchScreen = () => {
                     ) : (
                         <div className="text-center py-10 text-gray-400">
                             <span className="material-symbols-outlined text-4xl mb-2">manage_search</span>
-                            <p>Type to search for customers, jobs, or invoices</p>
+                            <p>Recent activity and items shown above. Type to filter results.</p>
                         </div>
                     )}
                     
