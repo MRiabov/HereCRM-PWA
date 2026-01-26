@@ -27,149 +27,163 @@ const SearchScreen = () => {
     });
 
     useEffect(() => {
-        const fetchResults = async () => {
-            if (!searchQuery && activeFilter === 'All') {
-                setResults([]);
-                return;
-            }
+        let isStale = false;
 
+        const fetchResults = async () => {
             setLoading(true);
             try {
-                let combinedResults = [];
-                
-                const searchParams = { search: searchQuery };
+                const queryParams = { search: searchQuery };
+                const promises = [];
 
                 // 1. Customers
                 if (activeFilter === 'All' || activeFilter === 'Customers') {
-                    try {
-                        const customerRes = await api.listCustomers(searchParams);
-                        const customerData = Array.isArray(customerRes) ? customerRes : (customerRes.customers || []);
-                        const customerItems = customerData.map(c => ({
-                            type: 'customer',
-                            id: c.id,
-                            title: c.name,
-                            subtitle: 'Customer',
-                            icon: 'person',
-                            iconBg: 'bg-slate-100 dark:bg-slate-800',
-                            iconColor: 'text-slate-700 dark:text-slate-300',
-                            data: c
-                        }));
-                        combinedResults = [...combinedResults, ...customerItems];
-                    } catch (e) {
-                        console.error("Error fetching customers", e);
-                    }
+                    promises.push(
+                        api.listCustomers(queryParams).then(res => {
+                            const data = Array.isArray(res) ? res : (res.customers || []);
+                            const mapped = data.map(c => ({
+                                type: 'customer',
+                                id: c.id,
+                                title: c.name,
+                                subtitle: 'Customer',
+                                icon: 'person',
+                                iconBg: 'bg-slate-100 dark:bg-slate-800',
+                                iconColor: 'text-slate-700 dark:text-slate-300',
+                                data: c
+                            }));
+                            return activeFilter === 'Customers' ? mapped : mapped.slice(0, 10);
+                        }).catch(e => {
+                            console.error("Error fetching customers", e);
+                            return [];
+                        })
+                    );
                 }
 
-                                // 2. Jobs (Real API)
-                                if (activeFilter === 'All' || activeFilter === 'Jobs') {
-                                    try {
-                                        const jobRes = await api.listJobs({ search: searchQuery });
-                                        const jobData = Array.isArray(jobRes) ? jobRes.flatMap(group => group.jobs || []) : [];
-                                        const jobItems = jobData.map(j => ({
-                                            type: 'job',
-                                            id: j.id,
-                                            title: j.description || `Job #${j.id}`,
-                                            subtitle: j.customer?.name || 'Unknown Customer',
-                                            icon: 'construction',
-                                            iconBg: 'bg-green-50 dark:bg-green-900/20',
-                                            iconColor: 'text-green-700 dark:text-green-400',
-                                            data: j
-                                        }));
-                                        combinedResults = [...combinedResults, ...jobItems];
-                                    } catch (e) {
-                                        console.error("Error fetching jobs", e);
-                                    }
-                                }
+                // 2. Jobs
+                if (activeFilter === 'All' || activeFilter === 'Jobs') {
+                    promises.push(
+                        api.listJobs({ search: searchQuery }).then(res => {
+                            const data = Array.isArray(res) ? res.flatMap(group => group.jobs || []) : [];
+                            const mapped = data.map(j => ({
+                                type: 'job',
+                                id: j.id,
+                                title: j.description || `Job #${j.id}`,
+                                subtitle: j.customer?.name || 'Unknown Customer',
+                                icon: 'construction',
+                                iconBg: 'bg-green-50 dark:bg-green-900/20',
+                                iconColor: 'text-green-700 dark:text-green-400',
+                                data: j
+                            }));
+                            return activeFilter === 'Jobs' ? mapped : mapped.slice(0, 10);
+                        }).catch(e => {
+                            console.error("Error fetching jobs", e);
+                            return [];
+                        })
+                    );
+                }
+
                 // 3. Invoices
                 if (isAtLeastManager && (activeFilter === 'All' || activeFilter === 'Invoices')) {
-                    try {
-                        const invoiceRes = await api.listInvoices(searchParams);
-                        const invoiceData = Array.isArray(invoiceRes) ? invoiceRes : (invoiceRes.invoices || []);
-                        const invoiceItems = invoiceData.map(i => ({
-                            type: 'invoice',
-                            id: i.id,
-                            title: `Invoice #${i.id}`,
-                            subtitle: i.customer_name || 'Unknown Customer',
-                            icon: 'description',
-                            iconBg: 'bg-blue-50 dark:bg-blue-900/20',
-                            iconColor: 'text-blue-700 dark:text-blue-400',
-                            data: i
-                        }));
-                        combinedResults = [...combinedResults, ...invoiceItems];
-                    } catch (e) {
-                        console.error("Error fetching invoices", e);
-                    }
+                    promises.push(
+                        api.listInvoices(queryParams).then(res => {
+                            const data = Array.isArray(res) ? res : (res.invoices || []);
+                            const mapped = data.map(i => ({
+                                type: 'invoice',
+                                id: i.id,
+                                title: `Invoice #${i.id}`,
+                                subtitle: i.customer_name || 'Unknown Customer',
+                                icon: 'description',
+                                iconBg: 'bg-blue-50 dark:bg-blue-900/20',
+                                iconColor: 'text-blue-700 dark:text-blue-400',
+                                data: i
+                            }));
+                            return activeFilter === 'Invoices' ? mapped : mapped.slice(0, 10);
+                        }).catch(e => {
+                            console.error("Error fetching invoices", e);
+                            return [];
+                        })
+                    );
                 }
 
                 // 4. Quotes
                 if (isAtLeastManager && (activeFilter === 'All' || activeFilter === 'Quotes')) {
-                    try {
-                        const quoteRes = await api.listQuotes(searchParams);
-                        const quoteData = Array.isArray(quoteRes) ? quoteRes : (quoteRes.quotes || []);
-                        const quoteItems = quoteData.map(q => ({
-                            type: 'quote',
-                            id: q.id,
-                            title: `Quote #${q.id}`,
-                            subtitle: q.customer?.name || 'Unknown Customer',
-                            icon: 'square_foot',
-                            iconBg: 'bg-red-100 dark:bg-red-900/30',
-                            iconColor: 'text-red-700 dark:text-red-400',
-                            data: q
-                        }));
-                        combinedResults = [...combinedResults, ...quoteItems];
-                    } catch (e) {
-                        console.error("Error fetching quotes", e);
-                    }
+                    promises.push(
+                        api.listQuotes(queryParams).then(res => {
+                            const data = Array.isArray(res) ? res : (res.quotes || []);
+                            const mapped = data.map(q => ({
+                                type: 'quote',
+                                id: q.id,
+                                title: `Quote #${q.id}`,
+                                subtitle: q.customer?.name || 'Unknown Customer',
+                                icon: 'square_foot',
+                                iconBg: 'bg-red-100 dark:bg-red-900/30',
+                                iconColor: 'text-red-700 dark:text-red-400',
+                                data: q
+                            }));
+                            return activeFilter === 'Quotes' ? mapped : mapped.slice(0, 10);
+                        }).catch(e => {
+                            console.error("Error fetching quotes", e);
+                            return [];
+                        })
+                    );
                 }
 
                 // 5. Addresses
                 if (activeFilter === 'All' || activeFilter === 'Addresses') {
-                    try {
-                        const addressRes = await api.listAddresses(searchParams);
-                        const addressItems = addressRes.map(a => ({
-                            type: 'address',
-                            id: a.id,
-                            title: a.address,
-                            subtitle: a.customer,
-                            icon: 'home',
-                            iconBg: 'bg-slate-100 dark:bg-slate-800',
-                            iconColor: 'text-slate-700 dark:text-slate-300',
-                            data: a
-                        }));
-                        combinedResults = [...combinedResults, ...addressItems];
-                    } catch (e) {
-                        console.error("Error fetching addresses", e);
-                    }
+                    promises.push(
+                        api.listAddresses(queryParams).then(res => {
+                            const data = Array.isArray(res) ? res : [];
+                            const mapped = data.map(a => ({
+                                type: 'address',
+                                id: a.id,
+                                title: a.address,
+                                subtitle: a.customer,
+                                icon: 'home',
+                                iconBg: 'bg-slate-100 dark:bg-slate-800',
+                                iconColor: 'text-slate-700 dark:text-slate-300',
+                                data: a
+                            }));
+                            return activeFilter === 'Addresses' ? mapped : mapped.slice(0, 5);
+                        }).catch(e => {
+                            console.error("Error fetching addresses", e);
+                            return [];
+                        })
+                    );
                 }
 
                 // 6. Expenses
                 if (isAtLeastManager && (activeFilter === 'All' || activeFilter === 'Expenses')) {
-                    try {
-                        const expenseRes = await api.listExpenses(searchParams);
-                        const expenseData = Array.isArray(expenseRes) ? expenseRes : (expenseRes.expenses || []);
-                        const expenseItems = expenseData.map(e => ({
-                            type: 'expense',
-                            id: e.id,
-                            title: `${e.category}: $${e.amount.toFixed(2)}`,
-                            subtitle: e.description || 'No description',
-                            icon: 'payments',
-                            iconBg: 'bg-orange-50 dark:bg-orange-900/20',
-                            iconColor: 'text-orange-700 dark:text-orange-400',
-                            data: e
-                        }));
-                        combinedResults = [...combinedResults, ...expenseItems];
-                    } catch (e) {
-                        console.error("Error fetching expenses", e);
-                    }
+                    promises.push(
+                        api.listExpenses(queryParams).then(res => {
+                            const data = Array.isArray(res) ? res : (res.expenses || []);
+                            const mapped = data.map(e => ({
+                                type: 'expense',
+                                id: e.id,
+                                title: `${e.category}: $${e.amount.toFixed(2)}`,
+                                subtitle: e.description || 'No description',
+                                icon: 'payments',
+                                iconBg: 'bg-orange-50 dark:bg-orange-900/20',
+                                iconColor: 'text-orange-700 dark:text-orange-400',
+                                data: e
+                            }));
+                            return activeFilter === 'Expenses' ? mapped : mapped.slice(0, 5);
+                        }).catch(e => {
+                            console.error("Error fetching expenses", e);
+                            return [];
+                        })
+                    );
                 }
 
+                const allResults = await Promise.all(promises);
+                if (isStale) return;
 
+                const combinedResults = allResults.flat();
                 setResults(combinedResults);
 
             } catch (error) {
+                if (isStale) return;
                 console.error("Global search error:", error);
             } finally {
-                setLoading(false);
+                if (!isStale) setLoading(false);
             }
         };
 
@@ -177,8 +191,11 @@ const SearchScreen = () => {
             fetchResults();
         }, 300); // Debounce
 
-        return () => clearTimeout(timeoutId);
-    }, [searchQuery, activeFilter]);
+        return () => {
+            isStale = true;
+            clearTimeout(timeoutId);
+        };
+    }, [searchQuery, activeFilter, isAtLeastManager]);
 
     const handleItemClick = (item) => {
         if (selectMode === 'customer' && item.type === 'customer') {
