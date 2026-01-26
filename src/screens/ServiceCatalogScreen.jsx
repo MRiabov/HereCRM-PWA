@@ -1,11 +1,37 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { api } from '../services/api';
 
 const ServiceCatalogScreen = () => {
+    const navigate = useNavigate();
+    const [services, setServices] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [searchTerm, setSearchTerm] = useState('');
+
+    useEffect(() => {
+        const fetchServices = async () => {
+            try {
+                const data = await api.listServices();
+                setServices(data);
+            } catch (error) {
+                console.error('Error fetching services:', error);
+            } finally {
+                setLoading(false);
+            }
+        };
+        fetchServices();
+    }, []);
+
+    const filteredServices = services.filter(s => 
+        s.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
+        (s.description && s.description.toLowerCase().includes(searchTerm.toLowerCase()))
+    );
+
     return (
-        <div className="flex flex-col h-full">
+        <div className="flex flex-col h-full bg-background-light dark:bg-background-dark">
             <header className="pt-12 pb-4 px-6 flex items-center justify-between bg-surface-light/80 dark:bg-surface-dark/80 backdrop-blur-md sticky top-0 z-20 border-b border-gray-200 dark:border-gray-800">
                 <div className="flex items-center gap-3">
-                    <button className="p-1 -ml-1 text-gray-500">
+                    <button onClick={() => navigate(-1)} className="p-1 -ml-1 text-gray-500 hover:text-gray-700 dark:hover:text-gray-300">
                         <span className="material-icons-round">chevron_left</span>
                     </button>
                     <div>
@@ -25,10 +51,15 @@ const ServiceCatalogScreen = () => {
                         className="w-full pl-10 pr-4 py-2.5 bg-white dark:bg-surface-dark border border-gray-200 dark:border-gray-700 rounded-xl text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all" 
                         placeholder="Search services..." 
                         type="text"
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
                     />
                 </div>
                 <div className="mt-4 flex gap-2">
-                    <button className="flex-1 bg-primary text-white font-semibold py-2.5 px-4 rounded-xl shadow-soft flex items-center justify-center gap-2 text-sm">
+                    <button 
+                        onClick={() => navigate('/catalog/new')}
+                        className="flex-1 bg-primary hover:bg-primary-dark text-white font-semibold py-2.5 px-4 rounded-xl shadow-soft flex items-center justify-center gap-2 text-sm transition-all active:scale-[0.98]"
+                    >
                         <span className="material-icons-round text-lg">add_circle</span>
                         Add New Service
                     </button>
@@ -40,53 +71,31 @@ const ServiceCatalogScreen = () => {
 
             <main className="flex-1 overflow-y-auto no-scrollbar pb-24">
                 <div className="px-6 py-4">
-                    <h2 className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-4">Common Services</h2>
-                    <div className="space-y-3">
-                        <ServiceItem 
-                            icon="window" 
-                            title="Window Cleaning" 
-                            price="$85.00" 
-                            unit="/ per job" 
-                            iconColor="text-primary" 
-                            iconBg="bg-blue-50 dark:bg-blue-900/20" 
-                        />
-                        <ServiceItem 
-                            icon="faucet" 
-                            title="Faucet Repair" 
-                            price="$120.00" 
-                            unit="/ hour" 
-                            iconColor="text-orange-500" 
-                            iconBg="bg-orange-50 dark:bg-orange-900/20" 
-                        />
-                        <ServiceItem 
-                            icon="ac_unit" 
-                            title="AC Tune-up" 
-                            price="$150.00" 
-                            unit="/ unit" 
-                            iconColor="text-green-500" 
-                            iconBg="bg-green-50 dark:bg-green-900/20" 
-                        />
-                    </div>
-
-                    <h2 className="text-xs font-bold text-gray-400 uppercase tracking-widest mt-6 mb-4">Hourly & Consultation</h2>
-                    <div className="space-y-3">
-                        <ServiceItem 
-                            icon="engineering" 
-                            title="Emergency Visit" 
-                            price="$75.00" 
-                            unit="/ flat fee" 
-                            iconColor="text-purple-500" 
-                            iconBg="bg-purple-50 dark:bg-purple-900/20" 
-                        />
-                        <ServiceItem 
-                            icon="content_paste" 
-                            title="Consultation" 
-                            price="$50.00" 
-                            unit="/ 30 min" 
-                            iconColor="text-gray-500" 
-                            iconBg="bg-gray-50 dark:bg-gray-800" 
-                        />
-                    </div>
+                    <h2 className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-4">Services</h2>
+                    {loading ? (
+                        <div className="flex justify-center py-10">
+                            <div className="animate-spin rounded-full h-8 w-8 border-2 border-primary/30 border-t-primary"></div>
+                        </div>
+                    ) : (
+                        <div className="space-y-3">
+                            {filteredServices.map(service => (
+                                <ServiceItem 
+                                    key={service.id}
+                                    icon="build" 
+                                    title={service.name}
+                                    price={`$${service.default_price.toFixed(2)}`}
+                                    unit={service.estimated_duration ? `/ ${service.estimated_duration} min` : ''}
+                                    iconColor="text-primary" 
+                                    iconBg="bg-blue-50 dark:bg-blue-900/20" 
+                                />
+                            ))}
+                            {!loading && filteredServices.length === 0 && (
+                                <div className="text-center py-10 text-gray-500">
+                                    No services found. Click "Add New Service" to get started.
+                                </div>
+                            )}
+                        </div>
+                    )}
                 </div>
             </main>
         </div>
