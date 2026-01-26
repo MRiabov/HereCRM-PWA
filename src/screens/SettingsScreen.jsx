@@ -144,11 +144,11 @@ const SettingsScreen = () => {
                 isOwner && {
                     id: "quickbooks",
                     title: "QuickBooks",
-                    subtitle: "Connect your accounting software",
+                    subtitle: settings?.quickbooks_connected ? "Connected" : "Connect your accounting software",
                     icon: "account_balance",
-                    color: "text-green-600",
-                    bgColor: "bg-green-50 dark:bg-green-900/20",
-                    onClick: () => alert("QuickBooks integration coming soon!")
+                    color: settings?.quickbooks_connected ? "text-green-600" : "text-gray-500",
+                    bgColor: settings?.quickbooks_connected ? "bg-green-50 dark:bg-green-900/20" : "bg-gray-50 dark:bg-gray-900/20",
+                    onClick: () => navigate("/settings/quickbooks")
                 }
             ].filter(Boolean)
         },
