@@ -24,6 +24,8 @@ const WorkflowSettingsScreen = () => {
         workflow_include_payment_terms: false,
         workflow_enable_reminders: false,
         workflow_job_creation_default: 'unscheduled',
+        default_city: '',
+        default_country: '',
         invoice_payment_link: '',
         quickbooks_connected: false,
         quickbooks_last_sync: null
@@ -161,6 +163,43 @@ const WorkflowSettingsScreen = () => {
             <main className="flex-1 overflow-y-auto px-6 py-6 pb-32">
                 <div className="max-w-md mx-auto space-y-8">
                     
+                    {/* Business Location Section */}
+                    <section className="space-y-4">
+                        <div className="flex items-center gap-2 text-gray-900 dark:text-white">
+                            <span className="material-icons-round text-primary">location_on</span>
+                            <h2 className="text-lg font-bold">Business Location</h2>
+                        </div>
+                        <div className="p-4 bg-white dark:bg-surface-dark rounded-2xl border border-gray-100 dark:border-gray-800 space-y-4">
+                            <div className="space-y-2">
+                                <label className="block text-sm font-bold text-gray-900 dark:text-white">
+                                    Default City
+                                </label>
+                                <input 
+                                    type="text"
+                                    value={settings.default_city || ''}
+                                    onChange={(e) => handleChange('default_city', e.target.value)}
+                                    placeholder="e.g. Dublin"
+                                    className="w-full p-3 rounded-xl border border-gray-100 dark:border-gray-800 bg-gray-50 dark:bg-background-dark/50 text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+                                />
+                            </div>
+                            <div className="space-y-2">
+                                <label className="block text-sm font-bold text-gray-900 dark:text-white">
+                                    Default Country
+                                </label>
+                                <input 
+                                    type="text"
+                                    value={settings.default_country || ''}
+                                    onChange={(e) => handleChange('default_country', e.target.value)}
+                                    placeholder="e.g. Ireland"
+                                    className="w-full p-3 rounded-xl border border-gray-100 dark:border-gray-800 bg-gray-50 dark:bg-background-dark/50 text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+                                />
+                            </div>
+                            <p className="text-[10px] text-gray-400 dark:text-gray-500 leading-relaxed">
+                                These defaults help the AI accurately identify job locations and enable distance-based safeguards (within 100km of city center).
+                            </p>
+                        </div>
+                    </section>
+
                     {/* Invoicing Section */}
                     <section className="space-y-4">
                         <div className="flex items-center gap-2 text-gray-900 dark:text-white">
@@ -249,10 +288,9 @@ const WorkflowSettingsScreen = () => {
                             <h2 className="text-lg font-bold">Job Creation Default</h2>
                         </div>
                         <div className="grid grid-cols-1 gap-3">
-                            {[
-                                { id: 'mark_done', label: 'Mark as Done', desc: 'Auto-sets status to done' },
-                                { id: 'unscheduled', label: 'Unscheduled', desc: 'Sets status to pending' },
-                                { id: 'auto_schedule', label: 'Auto Schedule', desc: 'Sets pending (auto-schedule hook)' }
+                            {[{"id": 'mark_done', "label": 'Mark as Done', "desc": 'Auto-sets status to done'},
+                                {"id": 'unscheduled', "label": 'Unscheduled', "desc": 'Sets status to pending'},
+                                {"id": 'auto_schedule', "label": 'Auto Schedule', "desc": 'Sets pending (auto-schedule hook)'}
                             ].map(option => (
                                 <button 
                                     key={option.id}
@@ -280,10 +318,9 @@ const WorkflowSettingsScreen = () => {
                             <h2 className="text-lg font-bold">Payment Timing</h2>
                         </div>
                         <div className="grid grid-cols-1 gap-3">
-                            {[
-                                { id: 'always_paid_on_spot', label: 'Always paid on spot', desc: 'Auto-mark as paid, hide tracking' },
-                                { id: 'usually_paid_on_spot', label: 'Usually paid on spot', desc: 'Manual tracking, default unpaid' },
-                                { id: 'paid_later', label: 'Paid later', desc: 'Invoice based with terms' }
+                            {[{"id": 'always_paid_on_spot', "label": 'Always paid on spot', "desc": 'Auto-mark as paid, hide tracking'},
+                                {"id": 'usually_paid_on_spot', "label": 'Usually paid on spot', "desc": 'Manual tracking, default unpaid'},
+                                {"id": 'paid_later', "label": 'Paid later', "desc": 'Invoice based with terms'}
                             ].map(option => (
                                 <button 
                                     key={option.id}
