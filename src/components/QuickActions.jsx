@@ -45,6 +45,7 @@ const QuickActions = () => {
     const toggleMenu = () => setIsOpen(!isOpen);
 
     const handleAction = (path) => {
+        console.log('[DEBUG] QuickAction clicked, navigating to:', path);
         setIsOpen(false);
         navigate(path);
     };

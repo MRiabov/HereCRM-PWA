@@ -39,11 +39,13 @@ const ClientProfileScreen = () => {
 
             try {
                 const data = await api.getCustomer(id);
+                console.log('[DEBUG] Customer Data:', data);
                 setCustomer(data);
                 
                 // Fetch jobs
                 try {
                     const jobsData = await api.listJobs({ customer_id: id });
+                    console.log('[DEBUG] Jobs Data:', jobsData);
                     
                     if (jobsData && !Array.isArray(jobsData) && jobsData.jobs) {
                         // Single JobListResponse object
@@ -125,8 +127,10 @@ const ClientProfileScreen = () => {
     }
 
     const displayName = customer.name || [customer.first_name, customer.last_name].filter(Boolean).join(' ') || 'Unknown Client';
-    const displayAddress = customer.street || customer.address || [customer.city, customer.state].filter(Boolean).join(', ');
-    const hasMapAddress = !!(customer.street || customer.address || customer.city);
+    const displayAddress = customer.street || customer.address || [customer.city, customer.state || customer.postal_code].filter(Boolean).join(', ') || customer.city || customer.postal_code;
+    const hasMapAddress = !!(customer.street || customer.address || customer.city || customer.postal_code);
+
+    console.log('[DEBUG] Rendering ClientProfileScreen for ID:', id);
 
     return (
         <div className="flex flex-col h-full bg-background-light dark:bg-background-dark">
@@ -204,7 +208,13 @@ const ClientProfileScreen = () => {
                 
                 <div className="mb-4 flex items-center justify-between">
                     <h3 className="text-base font-semibold">Job History</h3>
-                    <button onClick={() => navigate(`/jobs/new?customerId=${id}`)} className="text-xs font-medium text-primary bg-blue-50 dark:bg-blue-900/20 px-3 py-1.5 rounded-full hover:bg-blue-100 transition-colors">
+                    <button 
+                        onClick={() => {
+                            console.log('[DEBUG] + New Job button clicked. id:', id);
+                            navigate(`/jobs/new?customerId=${id}`);
+                        }}
+                        className="text-xs font-medium text-primary bg-blue-50 dark:bg-blue-900/20 px-3 py-1.5 rounded-full hover:bg-blue-100 transition-colors"
+                    >
                         + New Job
                     </button>
                 </div>
