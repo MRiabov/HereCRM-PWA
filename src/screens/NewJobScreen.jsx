@@ -9,6 +9,8 @@ const NewJobScreen = () => {
     const customerIdParam = searchParams.get('customerId');
     const isEditing = !!id;
     
+    console.log('[DEBUG] NewJobScreen mount. id:', id, 'customerIdParam:', customerIdParam);
+    
     const [loading, setLoading] = useState(false);
     const [formData, setFormData] = useState({
         firstName: '',
@@ -19,6 +21,8 @@ const NewJobScreen = () => {
         jobTitle: '',
         instructions: ''
     });
+    const [geocodedData, setGeocodedData] = useState(null);
+    const [geocoding, setGeocoding] = useState(false);
 
     const [showPhoneInput, setShowPhoneInput] = useState(false);
     const [showEmailInput, setShowEmailInput] = useState(false);
@@ -115,6 +119,22 @@ const NewJobScreen = () => {
         fetchCatalog();
     }, []);
 
+    const handlePreviewAddress = async () => {
+        if (!formData.propertyAddress.trim()) return;
+        setGeocoding(true);
+        try {
+            const data = await api.geocode({ address: formData.propertyAddress });
+            setGeocodedData(data);
+            if (data.full_address) {
+                setFormData(prev => ({ ...prev, propertyAddress: data.full_address }));
+            }
+        } catch (err) {
+            console.error("Geocoding failed:", err);
+        } finally {
+            setGeocoding(false);
+        }
+    };
+
     const handleInputChange = (e) => {
         const { name, value } = e.target;
         setFormData(prev => ({ ...prev, [name]: value }));
@@ -168,7 +188,15 @@ const NewJobScreen = () => {
     };
 
     const handleSubmit = async () => {
-        if (!validateForm()) return;
+        if (!validateForm()) {
+            // Show feedback to user
+            const missing = [];
+            if (!formData.firstName.trim()) missing.push("First Name");
+            if (!formData.lastName.trim()) missing.push("Last Name");
+            if (!formData.propertyAddress.trim()) missing.push("Address");
+            alert(`Please fill in required fields: ${missing.join(', ')}`);
+            return;
+        }
         setLoading(true);
 
         const jobPayload = {
@@ -251,27 +279,50 @@ const NewJobScreen = () => {
                                     placeholder={errors.lastName || "Last name"} 
                                     type="text"
                                 />
+                                <div className="space-y-2">
+                                    <input 
+                                        name="propertyAddress"
+                                        value={formData.propertyAddress}
+                                        onChange={handleInputChange}
+                                        autoComplete="off"
+                                        className={`w-full px-4 py-3.5 rounded-xl border ${errors.propertyAddress ? 'border-red-500 ring-1 ring-red-500' : 'border-input-border dark:border-gray-700'} bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-gray-900 dark:text-white`} 
+                                        placeholder={errors.propertyAddress || "Property address"} 
+                                        type="text"
+                                    />
+                                    <button 
+                                        type="button"
+                                        onClick={handlePreviewAddress}
+                                        disabled={geocoding || !formData.propertyAddress.trim()}
+                                        className="text-xs font-bold text-primary hover:text-primary-dark disabled:opacity-50 flex items-center gap-1"
+                                    >
+                                        {geocoding ? "Checking..." : <><span className="material-symbols-outlined text-sm">map</span> Preview on Map</>}
+                                    </button>
+                                    {geocodedData && geocodedData.latitude && (
+                                        <div className="mt-2 rounded-xl overflow-hidden border border-gray-100 dark:border-gray-800 shadow-sm">
+                                            <a 
+                                                href={`https://www.google.com/maps?q=${geocodedData.latitude},${geocodedData.longitude}`} 
+                                                target="_blank" 
+                                                rel="noopener noreferrer"
+                                                className="block relative group"
+                                            >
+                                                <img 
+                                                    src={`https://static-maps.yandex.ru/1.x/?ll=${geocodedData.longitude},${geocodedData.latitude}&size=450,150&z=14&l=map&pt=${geocodedData.longitude},${geocodedData.latitude},pm2rdm`}
+                                                    alt="Location Preview"
+                                                    className="w-full h-[100px] object-cover"
+                                                />
+                                                <div className="absolute inset-0 bg-black/0 group-hover:bg-black/5 transition-colors flex items-center justify-center">
+                                                    <span className="bg-white/90 dark:bg-gray-800/90 px-3 py-1.5 rounded-lg text-[10px] font-bold text-gray-600 dark:text-gray-300 opacity-0 group-hover:opacity-100 transition-opacity shadow-md">
+                                                        OPEN IN GOOGLE MAPS
+                                                    </span>
+                                                </div>
+                                            </a>
+                                        </div>
+                                    )}
+                                </div>
                             </div>
                         </div>
-                        
-                        <div className="flex gap-4 items-start">
-                            <div className="pt-3.5">
-                                <span className="material-symbols-outlined text-gray-400">location_on</span>
-                            </div>
-                            <div className="flex-1">
-                                <input 
-                                    name="propertyAddress"
-                                    value={formData.propertyAddress}
-                                    onChange={handleInputChange}
-                                    autoComplete="off"
-                                    className={`w-full px-4 py-3.5 rounded-xl border ${errors.propertyAddress ? 'border-red-500 ring-1 ring-red-500' : 'border-input-border dark:border-gray-700'} bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-gray-900 dark:text-white`} 
-                                    placeholder={errors.propertyAddress || "Property address"} 
-                                    type="text"
-                                />
-                            </div>
-                        </div>
-                        
-                        {showPhoneInput || formData.phone ? (
+
+                        {showPhoneInput ? (
                             <div className="flex gap-4 items-start">
                                 <div className="pt-3.5">
                                     <span className="material-symbols-outlined text-gray-400">call</span>
@@ -297,8 +348,8 @@ const NewJobScreen = () => {
                                 <span className="text-success-green font-medium">Add Phone Number</span>
                             </button>
                         )}
-                        
-                        {showEmailInput || formData.email ? (
+
+                        {showEmailInput ? (
                             <div className="flex gap-4 items-start">
                                 <div className="pt-3.5">
                                     <span className="material-symbols-outlined text-gray-400">mail</span>
@@ -324,30 +375,6 @@ const NewJobScreen = () => {
                                 <span className="text-success-green font-medium">Add Email</span>
                             </button>
                         )}
-                    </div>
-                </div>
-
-                <div className="h-1 bg-gray-50 dark:bg-gray-900 -mx-6 mb-8"></div>
-
-                <div className="mb-8">
-                    <h2 className="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-4">Overview</h2>
-                    <div className="space-y-4">
-                        <input 
-                            name="jobTitle"
-                            value={formData.jobTitle}
-                            onChange={handleInputChange}
-                            className="w-full px-4 py-3.5 rounded-xl border border-input-border dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-gray-900 dark:text-white" 
-                            placeholder="Job title" 
-                            type="text"
-                        />
-                        <textarea 
-                            name="instructions"
-                            value={formData.instructions}
-                            onChange={handleInputChange}
-                            className="w-full px-4 py-3.5 rounded-xl border border-input-border dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none resize-none text-gray-900 dark:text-white" 
-                            placeholder="Instructions" 
-                            rows="3"
-                        ></textarea>
                     </div>
                 </div>
 
@@ -418,9 +445,33 @@ const NewJobScreen = () => {
                         </div>
                     </div>
                 </div>
+
+                <div className="h-1 bg-gray-50 dark:bg-gray-900 -mx-6 mb-8"></div>
+
+                <div className="mb-8">
+                    <h2 className="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-4">Comments</h2>
+                    <div className="space-y-4">
+                        <input 
+                            name="jobTitle"
+                            value={formData.jobTitle}
+                            onChange={handleInputChange}
+                            className="w-full px-4 py-3.5 rounded-xl border border-input-border dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-gray-900 dark:text-white" 
+                            placeholder="Job title" 
+                            type="text"
+                        />
+                        <textarea 
+                            name="instructions"
+                            value={formData.instructions}
+                            onChange={handleInputChange}
+                            className="w-full px-4 py-3.5 rounded-xl border border-input-border dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none resize-none text-gray-900 dark:text-white" 
+                            placeholder="Instructions" 
+                            rows="3"
+                        ></textarea>
+                    </div>
+                </div>
             </main>
 
-            <div className="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-white via-white dark:from-background-dark dark:via-background-dark to-transparent pt-10">
+            <div className="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-white via-white dark:from-background-dark dark:via-background-dark to-transparent pt-10 z-30">
                 <button 
                     onClick={handleSubmit}
                     className="w-full bg-primary hover:bg-primary-dark text-white font-bold py-4 rounded-xl shadow-lg shadow-blue-500/20 transition-all active:scale-[0.98]"
