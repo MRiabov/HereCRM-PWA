@@ -103,6 +103,15 @@ const SettingsScreen = () => {
                     bgColor: "bg-orange-50 dark:bg-orange-900/20",
                     onClick: () => navigate("/catalog")
                 },
+                {
+                    id: "employees",
+                    title: "Employees",
+                    subtitle: "Manage your team members",
+                    icon: "people",
+                    color: "text-blue-600",
+                    bgColor: "bg-blue-50 dark:bg-blue-900/20",
+                    onClick: () => navigate("/settings/employees")
+                },
                 hasAvailableSeats && {
                     id: "invite",
                     title: "Invite Team",

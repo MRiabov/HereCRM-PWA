@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, useLocation, Navigate } from 'react-router-dom';
 import { SignedIn, SignedOut, RedirectToSignIn, useUser } from '@clerk/clerk-react';
 import { usePostHog } from 'posthog-js/react';
 import { SettingsProvider, useSettings } from './context/SettingsContext';
@@ -23,7 +23,9 @@ import QuotesScreen from './screens/QuotesScreen';
 import LoginScreen from './screens/LoginScreen';
 import WorkflowSettingsScreen from './screens/WorkflowSettingsScreen';
 import SettingsScreen from './screens/SettingsScreen';
+import EmployeeSettingsScreen from './screens/EmployeeSettingsScreen';
 import QuickBooksSettingsScreen from './screens/QuickBooksSettingsScreen';
+import LedgerScreen from './screens/LedgerScreen';
 import InviteEmployeeScreen from './screens/InviteEmployeeScreen';
 import NewJobScreen from './screens/NewJobScreen';
 import NewQuoteScreen from './screens/NewQuoteScreen';
@@ -98,7 +100,7 @@ const AppContent = () => {
                                     <div className="w-full h-screen flex flex-col bg-background-light dark:bg-background-dark md:max-w-md md:mx-auto md:shadow-2xl relative overflow-hidden">
                                         <div className="flex-1 overflow-hidden relative">
                                             <Routes>
-                                                <Route path="/" element={<DashboardScreen />} />
+                                                <Route path="/" element={<Navigate to="/schedule" replace />} />
                                                 <Route path="/chat" element={<ChatScreen />} />
                                                 <Route path="/chat/:id" element={<ChatScreen />} />
                                                 <Route path="/schedule" element={<ScheduleScreen />} />
@@ -137,7 +139,9 @@ const AppContent = () => {
                                                 <Route path="/settings/automatic-messaging" element={isAtLeastManager ? <MessageTriggersScreen /> : <SettingsScreen />} />
                                                 <Route path="/settings/workflow" element={isOwner ? <WorkflowSettingsScreen /> : <SettingsScreen />} />
                                                 <Route path="/settings/quickbooks" element={isOwner ? <QuickBooksSettingsScreen /> : <SettingsScreen />} />
+                                                <Route path="/ledger" element={isAtLeastManager ? <LedgerScreen /> : <DashboardScreen />} />
                                                 <Route path="/settings/invite" element={isAtLeastManager ? <InviteEmployeeScreen /> : <SettingsScreen />} />
+                                                <Route path="/settings/employees" element={isAtLeastManager ? <EmployeeSettingsScreen /> : <SettingsScreen />} />
                                                 <Route path="/settings" element={<SettingsScreen />} />
                                             </Routes>
                                             <QuickActions />
