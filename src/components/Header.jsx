@@ -1,6 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import ProfileButton from './ProfileButton';
+import BackendHealthAlert from './BackendHealthAlert';
 
 const Header = ({ 
     title, 
@@ -46,11 +47,12 @@ const Header = ({
                         {title}
                     </h1>
                     {subtitle && (
-                        <div className="text-xs text-gray-500 dark:text-gray-400 font-medium">
+                        <div className="text-xs text-gray-500 dark:text-gray-400 font-medium text-nowrap">
                             {subtitle}
                         </div>
                     )}
                 </div>
+                <BackendHealthAlert />
             </div>
 
             <div className="flex items-center gap-2">
