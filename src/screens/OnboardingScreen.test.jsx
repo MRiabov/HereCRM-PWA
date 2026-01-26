@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import OnboardingScreen from './OnboardingScreen';
 import { api } from '../services/api';
@@ -28,6 +28,10 @@ describe('OnboardingScreen', () => {
         // Mock window.location.href
         delete window.location;
         window.location = { href: '', reload: vi.fn() };
+    });
+
+    afterEach(() => {
+        vi.useRealTimers();
     });
 
     it('renders the initial choice step', () => {
@@ -98,6 +102,56 @@ describe('OnboardingScreen', () => {
         await waitFor(() => {
             expect(window.location.href).toBe('/');
         });
+    });
+
+    it('polls for metadata and reloads window if sync takes too long', async () => {
+        vi.useFakeTimers();
+        api.processOnboardingChoice.mockResolvedValue({ status: 'success' });
+        
+        // Return no business_id for all attempts
+        mockReload.mockResolvedValue({ publicMetadata: {} });
+
+        render(<OnboardingScreen />);
+        fireEvent.click(screen.getByText('Create a New Business'));
+        fireEvent.change(screen.getByLabelText('Business Name'), { target: { value: 'Acme Corp' } });
+        
+        // Use act for the submission
+        await act(async () => {
+            fireEvent.click(screen.getByText('Create Business'));
+        });
+
+        // The first reload should happen almost immediately after choice submission
+        // But there is an await api... before it.
+        
+        // Fast-forward through polling attempts
+        for (let i = 0; i < 10; i++) {
+            await act(async () => {
+                await vi.advanceTimersByTimeAsync(1500);
+            });
+        }
+
+        expect(mockReload).toHaveBeenCalled();
+        expect(window.location.reload).toHaveBeenCalled();
+    });
+
+    it('navigates back to choice step from create step', () => {
+        render(<OnboardingScreen />);
+        fireEvent.click(screen.getByText('Create a New Business'));
+        expect(screen.getByLabelText('Business Name')).toBeInTheDocument();
+        
+        fireEvent.click(screen.getByText('Back'));
+        expect(screen.getByText('Create a New Business')).toBeInTheDocument();
+        expect(screen.queryByLabelText('Business Name')).not.toBeInTheDocument();
+    });
+
+    it('navigates back to choice step from join step', () => {
+        render(<OnboardingScreen />);
+        fireEvent.click(screen.getByText('Join a Business'));
+        expect(screen.getByLabelText('Invitation Code')).toBeInTheDocument();
+        
+        fireEvent.click(screen.getByText('Back'));
+        expect(screen.getByText('Join a Business')).toBeInTheDocument();
+        expect(screen.queryByLabelText('Invitation Code')).not.toBeInTheDocument();
     });
 
     it('shows error message when API fails', async () => {

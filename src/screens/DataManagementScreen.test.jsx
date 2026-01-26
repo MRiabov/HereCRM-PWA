@@ -5,6 +5,16 @@ import { MemoryRouter } from 'react-router-dom';
 import DataManagementScreen from './DataManagementScreen';
 import { api } from '../services/api';
 
+// Mock useNavigate
+const mockNavigate = vi.fn();
+vi.mock('react-router-dom', async () => {
+    const actual = await vi.importActual('react-router-dom');
+    return {
+        ...actual,
+        useNavigate: () => mockNavigate
+    };
+});
+
 // Mock dependencies
 vi.mock('../services/api', () => ({
     api: {
@@ -45,6 +55,15 @@ describe('DataManagementScreen', () => {
         });
     });
 
+    it('renders empty state when no activity', async () => {
+        api.getDataActivity.mockResolvedValue({ imports: [], exports: [] });
+        renderWithRouter(<DataManagementScreen />);
+
+        await waitFor(() => {
+            expect(screen.getByText('No recent activity')).toBeInTheDocument();
+        });
+    });
+
     it('allows changing export format', async () => {
         renderWithRouter(<DataManagementScreen />);
         
@@ -80,7 +99,6 @@ describe('DataManagementScreen', () => {
     });
 
     it('navigates to mapping screen when file is selected', async () => {
-        // Need to mock navigate but MemoryRouter handles it internally for testing
         renderWithRouter(<DataManagementScreen />);
         
         const fileInput = document.querySelector('input[type="file"]');
@@ -88,6 +106,6 @@ describe('DataManagementScreen', () => {
         
         fireEvent.change(fileInput, { target: { files: [file] } });
         
-        // Navigation would happen here
+        expect(mockNavigate).toHaveBeenCalledWith('/import-mapping');
     });
 });

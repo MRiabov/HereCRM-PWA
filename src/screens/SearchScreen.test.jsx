@@ -5,9 +5,11 @@ import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import SearchScreen from './SearchScreen';
 import { api } from '../services/api';
 import { useUser } from '@clerk/clerk-react';
+import { SettingsProvider } from '../context/SettingsContext';
 
 // Mock dependencies
 vi.mock('../services/api', () => ({
+    setTokenProvider: vi.fn(),
     api: {
         listCustomers: vi.fn(),
         listJobs: vi.fn(),
@@ -19,7 +21,12 @@ vi.mock('../services/api', () => ({
 }));
 
 vi.mock('@clerk/clerk-react', () => ({
-    useUser: vi.fn()
+    useUser: vi.fn(),
+    useAuth: vi.fn(() => ({
+        getToken: vi.fn().mockResolvedValue('token'),
+        isSignedIn: true,
+        isLoaded: true
+    }))
 }));
 
 vi.mock('../components/ProfileButton', () => ({
@@ -29,11 +36,13 @@ vi.mock('../components/ProfileButton', () => ({
 const renderWithRouter = (initialEntries = ['/search']) => {
     return render(
         <MemoryRouter initialEntries={initialEntries}>
-            <Routes>
-                <Route path="/search" element={<SearchScreen />} />
-                <Route path="/clients/:id" element={<div>Client Profile</div>} />
-                <Route path="/schedule" element={<div>Schedule</div>} />
-            </Routes>
+            <SettingsProvider>
+                <Routes>
+                    <Route path="/search" element={<SearchScreen />} />
+                    <Route path="/clients/:id" element={<div>Client Profile</div>} />
+                    <Route path="/schedule" element={<div>Schedule</div>} />
+                </Routes>
+            </SettingsProvider>
         </MemoryRouter>
     );
 };

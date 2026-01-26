@@ -4,9 +4,23 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import ClientProfileScreen from './ClientProfileScreen';
 import { api } from '../services/api';
+import { SettingsProvider } from '../context/SettingsContext';
+
+// Mock Clerk
+vi.mock('@clerk/clerk-react', () => ({
+    useUser: vi.fn(() => ({
+        user: { publicMetadata: { role: 'OWNER' } }
+    })),
+    useAuth: vi.fn(() => ({
+        getToken: vi.fn().mockResolvedValue('token'),
+        isSignedIn: true,
+        isLoaded: true
+    }))
+}));
 
 // Mock dependencies
 vi.mock('../services/api', () => ({
+    setTokenProvider: vi.fn(),
     api: {
         getCustomer: vi.fn(),
         listJobs: vi.fn()
@@ -26,9 +40,11 @@ vi.mock('../components/Header', () => ({
 const renderWithRouter = (id = '123') => {
     return render(
         <MemoryRouter initialEntries={[`/customers/${id}`]}>
-            <Routes>
-                <Route path="/customers/:id" element={<ClientProfileScreen />} />
-            </Routes>
+            <SettingsProvider>
+                <Routes>
+                    <Route path="/customers/:id" element={<ClientProfileScreen />} />
+                </Routes>
+            </SettingsProvider>
         </MemoryRouter>
     );
 };

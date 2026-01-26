@@ -14,7 +14,8 @@ vi.mock('../services/api', () => ({
         createJob: vi.fn(),
         updateJob: vi.fn(),
         createCustomer: vi.fn(),
-        geocode: vi.fn()
+        geocode: vi.fn(),
+        listEmployees: vi.fn()
     }
 }));
 
@@ -52,6 +53,7 @@ describe('NewJobScreen', () => {
     beforeEach(() => {
         vi.clearAllMocks();
         api.getBusinessSettings.mockResolvedValue({ service_catalog: [] });
+        api.listEmployees.mockResolvedValue([]);
     });
 
     it('renders correctly for a new job', () => {
@@ -143,5 +145,47 @@ describe('NewJobScreen', () => {
         expect(screen.getByDisplayValue('Alice')).toBeInTheDocument();
         expect(screen.getByDisplayValue('Fix leak')).toBeInTheDocument();
         expect(screen.getByDisplayValue('Washers')).toBeInTheDocument();
+    });
+
+    it('previews address using geocoding', async () => {
+        api.geocode.mockResolvedValue({
+            full_address: '123 Verified St, City, Country',
+            latitude: 45.0,
+            longitude: 90.0
+        });
+
+        renderWithRouter();
+
+        const addressInput = screen.getByTestId('address-autocomplete');
+        fireEvent.change(addressInput, { target: { value: '123 Unverified St' } });
+
+        const previewBtn = screen.getByText('Preview on Map');
+        fireEvent.click(previewBtn);
+
+        await waitFor(() => {
+            expect(api.geocode).toHaveBeenCalledWith({ address: '123 Unverified St' });
+            expect(screen.getByDisplayValue('123 Verified St, City, Country')).toBeInTheDocument();
+        });
+    });
+
+    it('handles API errors during job creation', async () => {
+        api.createJob.mockRejectedValue(new Error('API failure'));
+        const alertMock = vi.spyOn(window, 'alert').mockImplementation(() => {});
+
+        renderWithRouter();
+
+        fireEvent.change(screen.getByPlaceholderText('First name'), { target: { value: 'Jane' } });
+        fireEvent.change(screen.getByPlaceholderText('Last name'), { target: { value: 'Smith' } });
+        fireEvent.change(screen.getByTestId('address-autocomplete'), { target: { value: '456 Oak St' } });
+        fireEvent.change(screen.getByPlaceholderText('Job title'), { target: { value: 'Fix' } });
+
+        const submitBtn = screen.getByText('Create Job');
+        fireEvent.click(submitBtn);
+
+        await waitFor(() => {
+            expect(alertMock).toHaveBeenCalledWith(expect.stringContaining('Failed to create job: API failure'));
+        });
+        
+        alertMock.mockRestore();
     });
 });
