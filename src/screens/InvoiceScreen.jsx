@@ -181,10 +181,10 @@ const InvoiceScreen = () => {
                     </div>
 
                     <div className="mt-8">
-                        {settings.invoice_payment_link ? (
+                        {settings.payment_link ? (
                             <>
                                 <button 
-                                    onClick={() => window.open(settings.invoice_payment_link, '_blank', 'noopener,noreferrer')}
+                                    onClick={() => window.open(settings.payment_link, '_blank', 'noopener,noreferrer')}
                                     className="w-full bg-[#635BFF] text-white rounded-lg py-3 px-4 flex items-center justify-center gap-2 font-bold text-sm active:scale-[0.98] transition-all hover:bg-opacity-90"
                                 >
                                     <span className="material-symbols-outlined text-xl">payments</span>
