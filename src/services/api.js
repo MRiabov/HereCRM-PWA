@@ -58,6 +58,7 @@ export const api = {
     if (params.date_to) queryParams.append('date_to', params.date_to);
     if (params.employee_id) queryParams.append('employee_id', params.employee_id);
     if (params.customer_id) queryParams.append('customer_id', params.customer_id);
+    if (params.search) queryParams.append('search', params.search);
 
     const response = await fetch(`${BASE_URL}/jobs/?${queryParams.toString()}`, {
       method: 'GET',
@@ -176,8 +177,34 @@ export const api = {
   },
 
   // Invoices
-  listInvoices: async () => {
-    const response = await fetch(`${BASE_URL}/invoices/`, {
+  listInvoices: async (params = {}) => {
+    const queryParams = new URLSearchParams();
+    if (params.search) queryParams.append('search', params.search);
+    
+    const response = await fetch(`${BASE_URL}/invoices/?${queryParams.toString()}`, {
+      method: 'GET',
+      headers: await getHeaders(),
+    });
+    return handleResponse(response);
+  },
+
+  // Quotes
+  listQuotes: async (params = {}) => {
+    const queryParams = new URLSearchParams();
+    if (params.search) queryParams.append('search', params.search);
+    
+    const response = await fetch(`${BASE_URL}/quotes/?${queryParams.toString()}`, {
+      method: 'GET',
+      headers: await getHeaders(),
+    });
+    return handleResponse(response);
+  },
+
+  listAddresses: async (params = {}) => {
+    const queryParams = new URLSearchParams();
+    if (params.search) queryParams.append('search', params.search);
+    
+    const response = await fetch(`${BASE_URL}/addresses/?${queryParams.toString()}`, {
       method: 'GET',
       headers: await getHeaders(),
     });
@@ -292,8 +319,11 @@ export const api = {
     return handleResponse(response);
   },
 
-  getGoogleCalendarAuthUrl: async () => {
-    const response = await fetch(`${BASE_URL}/user/integrations/google-calendar/auth-url`, {
+  getGoogleCalendarAuthUrl: async (successUrl = null) => {
+    const queryParams = new URLSearchParams();
+    if (successUrl) queryParams.append('success_url', successUrl);
+    
+    const response = await fetch(`${BASE_URL}/user/integrations/google-calendar/auth-url?${queryParams.toString()}`, {
       method: 'GET',
       headers: await getHeaders(),
     });
