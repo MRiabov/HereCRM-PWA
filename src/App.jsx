@@ -23,6 +23,7 @@ import QuotesScreen from './screens/QuotesScreen';
 import LoginScreen from './screens/LoginScreen';
 import WorkflowSettingsScreen from './screens/WorkflowSettingsScreen';
 import SettingsScreen from './screens/SettingsScreen';
+import QuickBooksSettingsScreen from './screens/QuickBooksSettingsScreen';
 import InviteEmployeeScreen from './screens/InviteEmployeeScreen';
 import NewJobScreen from './screens/NewJobScreen';
 import NewQuoteScreen from './screens/NewQuoteScreen';
@@ -135,6 +136,7 @@ const AppContent = () => {
                                                 <Route path="/expenses/new" element={<LogExpenseScreen />} />
                                                 <Route path="/settings/automatic-messaging" element={isAtLeastManager ? <MessageTriggersScreen /> : <SettingsScreen />} />
                                                 <Route path="/settings/workflow" element={isOwner ? <WorkflowSettingsScreen /> : <SettingsScreen />} />
+                                                <Route path="/settings/quickbooks" element={isOwner ? <QuickBooksSettingsScreen /> : <SettingsScreen />} />
                                                 <Route path="/settings/invite" element={isAtLeastManager ? <InviteEmployeeScreen /> : <SettingsScreen />} />
                                                 <Route path="/settings" element={<SettingsScreen />} />
                                             </Routes>
