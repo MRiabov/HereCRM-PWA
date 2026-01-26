@@ -122,28 +122,6 @@ const WorkflowSettingsScreen = () => {
         setSettings(prev => ({ ...prev, [field]: value }));
     };
 
-    const handleConnectGoogleCalendar = async () => {
-        try {
-            const { auth_url } = await api.getGoogleCalendarAuthUrl();
-            window.location.href = auth_url;
-        } catch (err) {
-            console.error("Failed to get Google Auth URL:", err);
-            setError("Failed to initiate Google Calendar connection.");
-        }
-    };
-
-    const handleDisconnectGoogleCalendar = async () => {
-        if (!window.confirm("Disconnect Google Calendar? Future jobs will not sync.")) return;
-        
-        try {
-            await api.disconnectGoogleCalendar();
-            if (fetchIntegrations) await fetchIntegrations();
-        } catch (err) {
-            console.error("Failed to disconnect Google Calendar:", err);
-            setError("Failed to disconnect Google Calendar.");
-        }
-    };
-
     if (contextLoading) {
         return (
             <div className="flex h-screen items-center justify-center bg-background-light dark:bg-background-dark">
@@ -387,51 +365,6 @@ const WorkflowSettingsScreen = () => {
                                     <div className={`absolute top-1 w-4 h-4 bg-white rounded-full transition-all ${settings.workflow_enable_reminders ? 'left-7' : 'left-1'}`}></div>
                                 </button>
                             </div>
-                        </div>
-                    </section>
-
-                    {/* Google Calendar Integration Section */}
-                    <section className="space-y-4">
-                        <div className="flex items-center gap-2 text-gray-900 dark:text-white">
-                            <span className="material-icons-round text-primary">extension</span>
-                            <h2 className="text-lg font-bold">Integrations</h2>
-                        </div>
-                        
-                        <div className="p-4 bg-white dark:bg-surface-dark rounded-2xl border border-gray-100 dark:border-gray-800 space-y-4">
-                            <div className="flex items-center justify-between">
-                                <div className="flex items-center gap-3">
-                                    <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-900/20 flex items-center justify-center">
-                                        <img src="https://www.gstatic.com/images/branding/product/1x/calendar_48dp.png" alt="Google Calendar" className="w-6 h-6" />
-                                    </div>
-                                    <div>
-                                        <div className="font-bold text-sm text-gray-900 dark:text-white">Google Calendar</div>
-                                        <div className="text-xs text-gray-500 dark:text-gray-400">
-                                            {integrations?.google_calendar?.connected 
-                                                ? `Connected to ${integrations.google_calendar.email || 'your account'}`
-                                                : 'Sync jobs to your calendar'}
-                                        </div>
-                                    </div>
-                                </div>
-                                {integrations?.google_calendar?.connected ? (
-                                    <button 
-                                        onClick={handleDisconnectGoogleCalendar}
-                                        className="text-xs font-bold text-red-500 hover:text-red-600 px-3 py-1.5 rounded-lg border border-red-100 dark:border-red-900/30 transition-colors"
-                                    >
-                                        Disconnect
-                                    </button>
-                                ) : (
-                                    <button 
-                                        onClick={handleConnectGoogleCalendar}
-                                        className="text-xs font-bold text-primary hover:text-primary-dark px-3 py-1.5 rounded-lg border border-primary/20 transition-colors"
-                                    >
-                                        Connect
-                                    </button>
-                                )}
-                            </div>
-                            <p className="text-[10px] text-gray-400 dark:text-gray-500 leading-relaxed">
-                                Automatically syncs scheduled jobs one-way to your personal Google Calendar. 
-                                Changes made in Google Calendar will not update HereCRM.
-                            </p>
                         </div>
                     </section>
 

@@ -2,12 +2,13 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useClerk } from '@clerk/clerk-react';
 import { useSettings } from '../context/SettingsContext';
+import { api } from '../services/api';
 import Header from '../components/Header';
 
 const SettingsScreen = () => {
     const navigate = useNavigate();
     const { openUserProfile, signOut, user } = useClerk();
-    const { settings } = useSettings();
+    const { settings, integrations, fetchIntegrations } = useSettings();
     const [isDark, setIsDark] = useState(false);
 
     const userRole = user?.publicMetadata?.role?.toUpperCase() || 'EMPLOYEE';
@@ -16,9 +17,12 @@ const SettingsScreen = () => {
     const isAtLeastManager = isOwner || isManager;
 
     const hasAvailableSeats = (settings?.seat_count || 0) > (settings?.employee_count || 0);
+    const isGoogleConnected = integrations?.google_calendar?.connected;
 
     useEffect(() => {
         setIsDark(document.documentElement.classList.contains('dark'));
+        // Refresh integrations on mount to ensure status is up to date
+        if (fetchIntegrations) fetchIntegrations();
     }, []);
 
     const toggleTheme = () => {
@@ -29,6 +33,27 @@ const SettingsScreen = () => {
     const handleSignOut = async () => {
         await signOut();
         navigate('/sign-in');
+    };
+
+    const handleGoogleCalendarAction = async () => {
+        if (isGoogleConnected) {
+            if (!window.confirm("Disconnect Google Calendar? Future jobs will not sync.")) return;
+            try {
+                await api.disconnectGoogleCalendar();
+                await fetchIntegrations();
+            } catch (err) {
+                console.error("Failed to disconnect Google Calendar:", err);
+                alert("Failed to disconnect Google Calendar.");
+            }
+        } else {
+            try {
+                const { auth_url } = await api.getGoogleCalendarAuthUrl();
+                window.location.href = auth_url;
+            } catch (err) {
+                console.error("Failed to get Google Auth URL:", err);
+                alert("Failed to initiate Google Calendar connection.");
+            }
+        }
     };
 
     const sections = [
@@ -108,11 +133,13 @@ const SettingsScreen = () => {
                 {
                     id: "google-calendar",
                     title: "Google Calendar",
-                    subtitle: "Sync your jobs with Google Calendar",
+                    subtitle: isGoogleConnected 
+                        ? `Connected (${integrations.google_calendar.email})` 
+                        : "Sync your jobs with Google Calendar",
                     icon: "calendar_month",
-                    color: "text-blue-500",
-                    bgColor: "bg-blue-50 dark:bg-blue-900/20",
-                    onClick: () => alert("Google Calendar integration coming soon!")
+                    color: isGoogleConnected ? "text-green-600" : "text-blue-500",
+                    bgColor: isGoogleConnected ? "bg-green-50 dark:bg-green-900/20" : "bg-blue-50 dark:bg-blue-900/20",
+                    onClick: handleGoogleCalendarAction
                 },
                 isOwner && {
                     id: "quickbooks",
