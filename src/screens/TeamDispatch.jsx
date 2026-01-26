@@ -189,9 +189,6 @@ const TeamDispatch = () => {
                 >
                   <span className="material-symbols-outlined">map</span>
                 </button>
-                <button className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors text-gray-600 dark:text-gray-300">
-                  <span className="material-symbols-outlined">tune</span>
-                </button>
             </div>
         }
       />
