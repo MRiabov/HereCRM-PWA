@@ -13,7 +13,6 @@ vi.mock('../services/api', () => ({
         listJobs: vi.fn(),
         listInvoices: vi.fn(),
         listQuotes: vi.fn(),
-        listAddresses: vi.fn(),
         listExpenses: vi.fn(),
         updateCustomer: vi.fn()
     }
@@ -56,7 +55,6 @@ describe('SearchScreen', () => {
         api.listJobs.mockResolvedValue([]);
         api.listInvoices.mockResolvedValue([]);
         api.listQuotes.mockResolvedValue([]);
-        api.listAddresses.mockResolvedValue([]);
         api.listExpenses.mockResolvedValue([]);
     });
 
@@ -64,7 +62,7 @@ describe('SearchScreen', () => {
         renderWithRouter();
         expect(screen.getByPlaceholderText('Search...')).toBeInTheDocument();
         
-        const expectedFilters = ['All', 'Customers', 'Jobs', 'Invoices', 'Quotes', 'Addresses', 'Expenses'];
+        const expectedFilters = ['All', 'Customers', 'Jobs', 'Invoices', 'Quotes', 'Expenses'];
         expectedFilters.forEach(filter => {
             expect(screen.getByText(filter)).toBeInTheDocument();
         });
@@ -86,7 +84,7 @@ describe('SearchScreen', () => {
             expect(screen.queryByText(filter)).not.toBeInTheDocument();
         });
 
-        const allowedFilters = ['All', 'Customers', 'Jobs', 'Addresses'];
+        const allowedFilters = ['All', 'Customers', 'Jobs'];
         allowedFilters.forEach(filter => {
             expect(screen.getByText(filter)).toBeInTheDocument();
         });

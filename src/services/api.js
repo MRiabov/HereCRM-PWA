@@ -199,16 +199,6 @@ export const api = {
     return handleResponse(response);
   },
 
-  listAddresses: async (params = {}) => {
-    const queryParams = new URLSearchParams();
-    if (params.search !== undefined) queryParams.append('search', params.search);
-    
-    const response = await fetch(`${BASE_URL}/addresses/?${queryParams.toString()}`, {
-      method: 'GET',
-      headers: await getHeaders(),
-    });
-    return handleResponse(response);
-  },
 
   listExpenses: async (params = {}) => {
     const queryParams = new URLSearchParams();
@@ -420,6 +410,24 @@ export const api = {
 
     const response = await fetch(`${BASE_URL}/routing/geocode?${queryParams.toString()}`, {
       method: "GET",
+      headers: await getHeaders(),
+    });
+    return handleResponse(response);
+  },
+
+  // Data Management
+  generateExport: async (data) => {
+    const response = await fetch(`${BASE_URL}/data-management/export`, {
+      method: 'POST',
+      headers: await getHeaders(),
+      body: JSON.stringify(data),
+    });
+    return handleResponse(response);
+  },
+
+  getDataActivity: async () => {
+    const response = await fetch(`${BASE_URL}/data-management/activity`, {
+      method: 'GET',
       headers: await getHeaders(),
     });
     return handleResponse(response);

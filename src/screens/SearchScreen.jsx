@@ -20,7 +20,7 @@ const SearchScreen = () => {
     const userRole = user?.publicMetadata?.role?.toUpperCase() || 'EMPLOYEE';
     const isAtLeastManager = userRole === 'OWNER' || userRole === 'MANAGER';
 
-    const allFilters = ['All', 'Customers', 'Jobs', 'Invoices', 'Quotes', 'Addresses', 'Expenses'];
+    const allFilters = ['All', 'Customers', 'Jobs', 'Invoices', 'Quotes', 'Expenses'];
     const filters = allFilters.filter(f => {
         if (['Invoices', 'Quotes', 'Expenses'].includes(f) && !isAtLeastManager) return false;
         return true;
@@ -30,6 +30,13 @@ const SearchScreen = () => {
         let isStale = false;
 
         const fetchResults = async () => {
+            if (!searchQuery && activeFilter === 'All') {
+                // If we want "Recent activity" in "All" view even without query,
+                // we should continue. But if we want it empty, we should clear.
+                // The user said "nothing shows up", so they EXPECT something.
+                // Let's continue and fetch default results from categories.
+            }
+
             setLoading(true);
             try {
                 const queryParams = { search: searchQuery };
@@ -50,10 +57,10 @@ const SearchScreen = () => {
                                 iconColor: 'text-slate-700 dark:text-slate-300',
                                 data: c
                             }));
-                            return activeFilter === 'Customers' ? mapped : mapped.slice(0, 10);
+                            return { type: 'customer', data: activeFilter === 'Customers' ? mapped : mapped.slice(0, 5) };
                         }).catch(e => {
                             console.error("Error fetching customers", e);
-                            return [];
+                            return { type: 'customer', data: [] };
                         })
                     );
                 }
@@ -73,10 +80,10 @@ const SearchScreen = () => {
                                 iconColor: 'text-green-700 dark:text-green-400',
                                 data: j
                             }));
-                            return activeFilter === 'Jobs' ? mapped : mapped.slice(0, 10);
+                            return { type: 'job', data: activeFilter === 'Jobs' ? mapped : mapped.slice(0, 5) };
                         }).catch(e => {
                             console.error("Error fetching jobs", e);
-                            return [];
+                            return { type: 'job', data: [] };
                         })
                     );
                 }
@@ -96,10 +103,10 @@ const SearchScreen = () => {
                                 iconColor: 'text-blue-700 dark:text-blue-400',
                                 data: i
                             }));
-                            return activeFilter === 'Invoices' ? mapped : mapped.slice(0, 10);
+                            return { type: 'invoice', data: activeFilter === 'Invoices' ? mapped : mapped.slice(0, 5) };
                         }).catch(e => {
                             console.error("Error fetching invoices", e);
-                            return [];
+                            return { type: 'invoice', data: [] };
                         })
                     );
                 }
@@ -119,36 +126,14 @@ const SearchScreen = () => {
                                 iconColor: 'text-red-700 dark:text-red-400',
                                 data: q
                             }));
-                            return activeFilter === 'Quotes' ? mapped : mapped.slice(0, 10);
+                            return { type: 'quote', data: activeFilter === 'Quotes' ? mapped : mapped.slice(0, 5) };
                         }).catch(e => {
                             console.error("Error fetching quotes", e);
-                            return [];
+                            return { type: 'quote', data: [] };
                         })
                     );
                 }
 
-                // 5. Addresses
-                if (activeFilter === 'All' || activeFilter === 'Addresses') {
-                    promises.push(
-                        api.listAddresses(queryParams).then(res => {
-                            const data = Array.isArray(res) ? res : [];
-                            const mapped = data.map(a => ({
-                                type: 'address',
-                                id: a.id,
-                                title: a.address,
-                                subtitle: a.customer,
-                                icon: 'home',
-                                iconBg: 'bg-slate-100 dark:bg-slate-800',
-                                iconColor: 'text-slate-700 dark:text-slate-300',
-                                data: a
-                            }));
-                            return activeFilter === 'Addresses' ? mapped : mapped.slice(0, 5);
-                        }).catch(e => {
-                            console.error("Error fetching addresses", e);
-                            return [];
-                        })
-                    );
-                }
 
                 // 6. Expenses
                 if (isAtLeastManager && (activeFilter === 'All' || activeFilter === 'Expenses')) {
@@ -165,23 +150,28 @@ const SearchScreen = () => {
                                 iconColor: 'text-orange-700 dark:text-orange-400',
                                 data: e
                             }));
-                            return activeFilter === 'Expenses' ? mapped : mapped.slice(0, 5);
+                            return { type: 'expense', data: activeFilter === 'Expenses' ? mapped : mapped.slice(0, 5) };
                         }).catch(e => {
                             console.error("Error fetching expenses", e);
-                            return [];
+                            return { type: 'expense', data: [] };
                         })
                     );
                 }
 
-                const allResults = await Promise.all(promises);
+                const allResultsSets = await Promise.all(promises);
                 if (isStale) return;
 
-                const combinedResults = allResults.flat();
-                setResults(combinedResults);
+                // Even more strict filtering: ensure only correct types are in results if not 'All'
+                const filteredResults = allResultsSets
+                    .filter(set => activeFilter === 'All' || set.type.toLowerCase() === activeFilter.toLowerCase().replace(/s$/, ''))
+                    .flatMap(set => set.data);
+
+                setResults(filteredResults);
 
             } catch (error) {
                 if (isStale) return;
                 console.error("Global search error:", error);
+                setResults([]);
             } finally {
                 if (!isStale) setLoading(false);
             }
@@ -209,16 +199,13 @@ const SearchScreen = () => {
                 navigate(`/clients/${item.id}`);
                 break;
             case 'job':
-                navigate(`/schedule`); // Ideally specific job view if available
+                navigate(`/jobs/${item.id}/edit`);
                 break;
             case 'invoice':
                 if (isAtLeastManager) navigate(`/invoices/${item.id}`);
                 break;
             case 'quote':
                 if (isAtLeastManager) navigate(`/quotes`);
-                break;
-            case 'address':
-                // navigate to map or client profile
                 break;
             case 'expense':
                 if (isAtLeastManager) navigate(`/finance`); // Or specifically expenses view if exists
