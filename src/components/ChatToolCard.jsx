@@ -10,11 +10,15 @@ import UndoCard from './chat/cards/UndoCard';
 import HelpCard from './chat/cards/HelpCard';
 import RequestUpgradeCard from './chat/cards/RequestUpgradeCard';
 import ExportQueryCard from './chat/cards/ExportQueryCard';
+import ScheduleCard from './chat/cards/ScheduleCard';
+import AddExpenseCard from './chat/cards/AddExpenseCard';
+import DefaultToolCard from './chat/cards/DefaultToolCard';
 
 const ChatToolCard = ({ tool, data, onExecute }) => {
     // Map tool names from rbac_tools.yaml to card components
     const cardMap = {
         'AddJobTool': AddJobCard,
+        'ScheduleJobTool': AddJobCard, // Alias ScheduleJobTool to AddJobCard
         'AccessRestricted': AccessRestrictedCard, // Persona disclaimer / restriction
         'AutorouteTool': AutorouteCard,
         'FinishJobTool': FinishJobCard,
@@ -25,6 +29,44 @@ const ChatToolCard = ({ tool, data, onExecute }) => {
         'HelpTool': HelpCard,
         'RequestUpgradeTool': RequestUpgradeCard,
         'ExportQueryTool': ExportQueryCard,
+        'ShowScheduleTool': ScheduleCard,
+        
+        // Employee Level
+        'AddLeadTool': DefaultToolCard,
+        'EditCustomerTool': DefaultToolCard,
+        'AddRequestTool': DefaultToolCard,
+        'SearchTool': DefaultToolCard,
+        'SendStatusTool': DefaultToolCard,
+        'LeaveBusinessTool': DefaultToolCard,
+        'AddExpenseTool': AddExpenseCard,
+        'CheckInTool': DefaultToolCard,
+        'CheckOutTool': DefaultToolCard,
+        'StartJobTool': DefaultToolCard,
+        
+        // Manager Level
+        'LocateEmployeeTool': DefaultToolCard,
+        'AssignJobTool': DefaultToolCard,
+        'GetPipelineTool': DefaultToolCard,
+        'UpdateCustomerStageTool': DefaultToolCard,
+        'ConvertRequestTool': DefaultToolCard,
+        'MassEmailTool': DefaultToolCard,
+        'SendInvoiceTool': DefaultToolCard,
+        
+        // Owner Level
+        'UpdateSettingsTool': DefaultToolCard,
+        'AddServiceTool': DefaultToolCard,
+        'EditServiceTool': DefaultToolCard,
+        'DeleteServiceTool': DefaultToolCard,
+        'GetBillingStatusTool': DefaultToolCard,
+        'ManageEmployeesTool': DefaultToolCard,
+        'ExitDataManagementTool': DefaultToolCard,
+        'GetWorkflowSettingsTool': DefaultToolCard,
+        'UpdateWorkflowSettingsTool': DefaultToolCard,
+        'ConnectQuickBooksTool': DefaultToolCard,
+        'DisconnectQuickBooksTool': DefaultToolCard,
+        'GetSyncStatusTool': DefaultToolCard,
+        'PromoteUserTool': DefaultToolCard,
+        'DismissUserTool': DefaultToolCard,
     };
 
     const CardComponent = cardMap[tool];
@@ -36,7 +78,7 @@ const ChatToolCard = ({ tool, data, onExecute }) => {
 
     return (
         <div className="w-full animate-in fade-in slide-in-from-bottom-2 duration-300">
-            <CardComponent data={data} onExecute={onExecute} />
+            <CardComponent tool={tool} data={data} onExecute={onExecute} />
         </div>
     );
 };
