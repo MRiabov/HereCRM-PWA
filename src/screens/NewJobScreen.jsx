@@ -40,10 +40,22 @@ const NewJobScreen = () => {
                 setLoading(true);
                 try {
                     const data = await api.getJob(id);
+                    
+                    // Robust name handling
+                    let fName = data.customer?.first_name || '';
+                    let lName = data.customer?.last_name || '';
+                    if (!fName && !lName && data.customer?.name) {
+                        const parts = data.customer.name.trim().split(' ');
+                        fName = parts[0];
+                        if (parts.length > 1) {
+                            lName = parts.slice(1).join(' ');
+                        }
+                    }
+
                     // Map API response to form
                     setFormData({
-                        firstName: data.customer?.first_name || '',
-                        lastName: data.customer?.last_name || '',
+                        firstName: fName,
+                        lastName: lName,
                         propertyAddress: data.location || data.address || '',
                         phone: data.customer?.phone || '',
                         email: data.customer?.email || '',
@@ -77,11 +89,23 @@ const NewJobScreen = () => {
                 setLoading(true);
                 try {
                     const data = await api.getCustomer(customerIdParam);
+                    
+                    // Robust name handling
+                    let fName = data.first_name || '';
+                    let lName = data.last_name || '';
+                    if (!fName && !lName && data.name) {
+                        const parts = data.name.trim().split(' ');
+                        fName = parts[0];
+                        if (parts.length > 1) {
+                            lName = parts.slice(1).join(' ');
+                        }
+                    }
+
                     setFormData(prev => ({
                         ...prev,
-                        firstName: data.first_name || '',
-                        lastName: data.last_name || data.name || '',
-                        propertyAddress: data.street || data.address || '',
+                        firstName: fName,
+                        lastName: lName,
+                        propertyAddress: data.street || data.address || data.full_address || '',
                         phone: data.phone || '',
                         email: data.email || ''
                     }));
