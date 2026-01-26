@@ -120,6 +120,15 @@ const SettingsScreen = () => {
                     color: "text-emerald-600",
                     bgColor: "bg-emerald-50 dark:bg-emerald-900/20",
                     onClick: () => navigate("/settings/invite")
+                },
+                {
+                    id: "data-management",
+                    title: "Data Management",
+                    subtitle: "Import and Export customer data",
+                    icon: "storage",
+                    color: "text-blue-600",
+                    bgColor: "bg-blue-50 dark:bg-blue-900/20",
+                    onClick: () => navigate("/settings/data-management")
                 }
             ].filter(Boolean)
         },

@@ -32,9 +32,9 @@ const Header = ({
                     <div className="mr-1">{avatar}</div>
                 )}
                 
-                {!avatar && icon && !backButton && (
+                {!avatar && icon && (
                     typeof icon === 'string' ? (
-                        <div className="w-10 h-10 bg-primary rounded-xl flex items-center justify-center text-white font-bold text-xl shadow-glow">
+                        <div className="w-10 h-10 bg-primary rounded-full flex items-center justify-center text-white font-bold text-xl shadow-glow">
                             <span className="material-icons-round">{icon}</span>
                         </div>
                     ) : (
@@ -57,7 +57,7 @@ const Header = ({
 
             <div className="flex items-center gap-2">
                 {rightAction}
-                {showProfile && !backButton && <ProfileButton />}
+                {showProfile && <ProfileButton />}
             </div>
         </header>
     );

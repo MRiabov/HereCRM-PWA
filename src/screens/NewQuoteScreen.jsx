@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import { api } from '../services/api';
+import AddressAutocomplete from '../components/AddressAutocomplete';
 
 const NewQuoteScreen = () => {
     const navigate = useNavigate();
@@ -13,6 +14,8 @@ const NewQuoteScreen = () => {
         quoteTitle: '',
         notes: ''
     });
+    const [geocodedData, setGeocodedData] = useState(null);
+    const [geocoding, setGeocoding] = useState(false);
 
     const [searchParams] = useSearchParams();
     const location = useLocation();
@@ -91,6 +94,22 @@ const NewQuoteScreen = () => {
         };
         fetchCatalog();
     }, []);
+
+    const handlePreviewAddress = async () => {
+        if (!formData.propertyAddress.trim()) return;
+        setGeocoding(true);
+        try {
+            const data = await api.geocode({ address: formData.propertyAddress });
+            setGeocodedData(data);
+            if (data.full_address) {
+                setFormData(prev => ({ ...prev, propertyAddress: data.full_address }));
+            }
+        } catch (err) {
+            console.error("Geocoding failed:", err);
+        } finally {
+            setGeocoding(false);
+        }
+    };
 
     const handleInputChange = (e) => {
         const { name, value } = e.target;
@@ -246,16 +265,43 @@ const NewQuoteScreen = () => {
                             <div className="pt-3.5">
                                 <span className="material-symbols-outlined text-gray-400">location_on</span>
                             </div>
-                            <div className="flex-1">
-                                <input 
-                                    name="propertyAddress"
+                            <div className="flex-1 space-y-2">
+                                <AddressAutocomplete 
                                     value={formData.propertyAddress}
-                                    onChange={handleInputChange}
-                                    autoComplete="off"
-                                    className={`form-input ${errors.propertyAddress ? 'border-red-500 ring-1 ring-red-500' : ''}`} 
-                                    placeholder={errors.propertyAddress || "Property address"} 
-                                    type="text"
+                                    onChange={(val) => setFormData(prev => ({ ...prev, propertyAddress: val }))}
+                                    className="w-full"
+                                    placeholder={errors.propertyAddress || "Property address"}
+                                    hasIcon={false}
                                 />
+                                <button 
+                                    type="button"
+                                    onClick={handlePreviewAddress}
+                                    disabled={geocoding || !formData.propertyAddress.trim()}
+                                    className="text-xs font-bold text-primary hover:text-primary-dark disabled:opacity-50 flex items-center gap-1"
+                                >
+                                    {geocoding ? "Checking..." : <><span className="material-symbols-outlined text-sm">map</span> Preview on Map</>}
+                                </button>
+                                {geocodedData && geocodedData.latitude && (
+                                    <div className="mt-2 rounded-xl overflow-hidden border border-gray-100 dark:border-gray-800 shadow-sm">
+                                        <a 
+                                            href={`https://www.google.com/maps?q=${geocodedData.latitude},${geocodedData.longitude}`} 
+                                            target="_blank" 
+                                            rel="noopener noreferrer"
+                                            className="block relative group"
+                                        >
+                                            <img 
+                                                src={`https://static-maps.yandex.ru/1.x/?ll=${geocodedData.longitude},${geocodedData.latitude}&size=450,150&z=14&l=map&pt=${geocodedData.longitude},${geocodedData.latitude},pm2rdm`}
+                                                alt="Location Preview"
+                                                className="w-full h-[100px] object-cover"
+                                            />
+                                            <div className="absolute inset-0 bg-black/0 group-hover:bg-black/5 transition-colors flex items-center justify-center">
+                                                <span className="bg-white/90 dark:bg-gray-800/90 px-3 py-1.5 rounded-lg text-[10px] font-bold text-gray-600 dark:text-gray-300 opacity-0 group-hover:opacity-100 transition-opacity shadow-md">
+                                                    OPEN IN GOOGLE MAPS
+                                                </span>
+                                            </div>
+                                        </a>
+                                    </div>
+                                )}
                             </div>
                         </div>
                         

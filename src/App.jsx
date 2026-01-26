@@ -28,11 +28,14 @@ import QuickBooksSettingsScreen from './screens/QuickBooksSettingsScreen';
 import LedgerScreen from './screens/LedgerScreen';
 import InviteEmployeeScreen from './screens/InviteEmployeeScreen';
 import NewJobScreen from './screens/NewJobScreen';
+import NewServiceScreen from './screens/NewServiceScreen';
 import NewQuoteScreen from './screens/NewQuoteScreen';
 import NewInvoiceScreen from './screens/NewInvoiceScreen';
 import NewCustomerScreen from './screens/NewCustomerScreen';
 import LogExpenseScreen from './screens/LogExpenseScreen';
 import OnboardingScreen from './screens/OnboardingScreen';
+import DataManagementScreen from './screens/DataManagementScreen';
+import ImportMappingScreen from './screens/ImportMappingScreen';
 import QuickActions from './components/QuickActions';
 
 const PostHogPageView = () => {
@@ -112,6 +115,7 @@ const AppContent = () => {
                                                 <Route path="/route-preview" element={isAtLeastManager ? <RoutePreviewScreen /> : <DashboardScreen />} />
                                                 <Route path="/dispatch" element={isAtLeastManager ? <TeamDispatch /> : <DashboardScreen />} />
                                                 <Route path="/catalog" element={isAtLeastManager ? <ServiceCatalogScreen /> : <DashboardScreen />} />
+                                                <Route path="/catalog/new" element={isAtLeastManager ? <NewServiceScreen /> : <DashboardScreen />} />
                                                 
                                                 {showInvoices && (
                                                     <>
@@ -142,6 +146,8 @@ const AppContent = () => {
                                                 <Route path="/ledger" element={isAtLeastManager ? <LedgerScreen /> : <DashboardScreen />} />
                                                 <Route path="/settings/invite" element={isAtLeastManager ? <InviteEmployeeScreen /> : <SettingsScreen />} />
                                                 <Route path="/settings/employees" element={isAtLeastManager ? <EmployeeSettingsScreen /> : <SettingsScreen />} />
+                                                <Route path="/settings/data-management" element={isAtLeastManager ? <DataManagementScreen /> : <DashboardScreen />} />
+                                                <Route path="/import-mapping" element={isAtLeastManager ? <ImportMappingScreen /> : <DashboardScreen />} />
                                                 <Route path="/settings" element={<SettingsScreen />} />
                                             </Routes>
                                             <QuickActions />

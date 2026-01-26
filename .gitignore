@@ -90,3 +90,4 @@ ENV/
 .kittify/.dashboard
 .cursorignore
 .cursorindexingignore
+data/crm.db

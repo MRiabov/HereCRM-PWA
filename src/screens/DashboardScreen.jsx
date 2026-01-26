@@ -113,6 +113,24 @@ const DashboardScreen = () => {
                     </div>
                 </section>
                 
+                {isAtLeastManager && (
+                    <section className="px-6 py-2">
+                        <button 
+                            onClick={() => navigate('/settings/data-management')}
+                            className="w-full bg-white dark:bg-surface-dark p-4 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-soft flex items-center gap-4 group active:scale-[0.98] transition-all"
+                        >
+                            <div className="w-12 h-12 bg-blue-50 dark:bg-blue-900/20 text-primary rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform">
+                                <span className="material-symbols-outlined text-2xl">database</span>
+                            </div>
+                            <div className="flex-1 text-left">
+                                <h3 className="font-bold text-gray-900 dark:text-white">Data Management</h3>
+                                <p className="text-xs text-gray-500 dark:text-gray-400">Import & Export customer data</p>
+                            </div>
+                            <span className="material-symbols-outlined text-gray-300 group-hover:text-primary transition-colors">chevron_right</span>
+                        </button>
+                    </section>
+                )}
+                
                 <section className="p-6">
                     <div className="flex items-center justify-between mb-4">
                         <h2 className="text-lg font-bold text-gray-900 dark:text-white">Recent Activity</h2>
