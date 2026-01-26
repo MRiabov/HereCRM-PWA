@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { api } from '../services/api';
+import { useSettings } from '../context/SettingsContext';
 import Header from '../components/Header';
 
 const ActionButton = ({ icon, label, onClick, disabled }) => (
@@ -23,6 +24,7 @@ const ActionButton = ({ icon, label, onClick, disabled }) => (
 const ClientProfileScreen = () => {
     const navigate = useNavigate();
     const { id } = useParams();
+    const { settings } = useSettings();
     const [customer, setCustomer] = useState(null);
     const [jobs, setJobs] = useState([]);
     const [jobsLoading, setJobsLoading] = useState(true);
@@ -186,6 +188,14 @@ const ClientProfileScreen = () => {
                             disabled={!customer.phone}
                             onClick={() => navigate(`/chat/${id}`)}
                         />
+                        {settings?.workflow_show_whatsapp_button && (
+                            <ActionButton 
+                                icon="chat" 
+                                label="whatsapp" 
+                                disabled={!customer.phone}
+                                onClick={() => window.open(`https://wa.me/${customer.phone.replace(/\D/g, '')}`, '_blank')}
+                            />
+                        )}
                         <ActionButton 
                             icon="email" 
                             label="email" 

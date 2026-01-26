@@ -24,6 +24,7 @@ const WorkflowSettingsScreen = () => {
         workflow_tax_inclusive: true,
         workflow_include_payment_terms: false,
         workflow_enable_reminders: false,
+        workflow_show_whatsapp_button: false,
         workflow_job_creation_default: 'unscheduled',
         default_city: '',
         default_country: '',
@@ -313,6 +314,19 @@ const WorkflowSettingsScreen = () => {
                                     className={`w-12 h-6 rounded-full transition-colors relative ${settings.workflow_enable_reminders ? 'bg-primary' : 'bg-gray-200 dark:bg-gray-700'}`}
                                 >
                                     <div className={`absolute top-1 w-4 h-4 bg-white rounded-full transition-all ${settings.workflow_enable_reminders ? 'left-7' : 'left-1'}`}></div>
+                                </button>
+                            </div>
+
+                            <div className="flex items-center justify-between p-4 bg-white dark:bg-surface-dark rounded-2xl border border-gray-100 dark:border-gray-800">
+                                <div>
+                                    <div className="font-bold text-sm text-gray-900 dark:text-white">Show WhatsApp Button</div>
+                                    <p className="text-xs text-gray-500 dark:text-gray-400">Enable wa.me links for customers</p>
+                                </div>
+                                <button 
+                                    onClick={() => handleChange('workflow_show_whatsapp_button', !settings.workflow_show_whatsapp_button)}
+                                    className={`w-12 h-6 rounded-full transition-colors relative ${settings.workflow_show_whatsapp_button ? 'bg-primary' : 'bg-gray-200 dark:bg-gray-700'}`}
+                                >
+                                    <div className={`absolute top-1 w-4 h-4 bg-white rounded-full transition-all ${settings.workflow_show_whatsapp_button ? 'left-7' : 'left-1'}`}></div>
                                 </button>
                             </div>
                         </div>

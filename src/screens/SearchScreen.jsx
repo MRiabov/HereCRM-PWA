@@ -2,12 +2,14 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useUser } from '@clerk/clerk-react';
 import { api } from '../services/api';
+import { useSettings } from '../context/SettingsContext';
 
 import ProfileButton from '../components/ProfileButton';
 
 const SearchScreen = () => {
     const navigate = useNavigate();
     const { user } = useUser();
+    const { settings } = useSettings();
     const [searchParams] = useSearchParams();
     const selectMode = searchParams.get('selectMode'); // e.g., 'customer'
     const returnTo = searchParams.get('returnTo');
@@ -301,24 +303,38 @@ const SearchScreen = () => {
                                     <div className="flex-1 min-w-0">
                                         <div className="flex items-start justify-between gap-2 mb-1">
                                             <h3 className="text-lg font-extrabold text-slate-800 dark:text-white leading-tight truncate">{item.title}</h3>
-                                            {item.type === 'customer' && (
-                                                <div className="relative group/status" onClick={(e) => e.stopPropagation()}>
-                                                    <select 
-                                                        value={item.data.pipeline_stage}
-                                                        onChange={(e) => handleStatusChange(e, e.target.value)}
-                                                        className={`appearance-none bg-none bg-transparent text-base md:text-[10px] font-bold pl-0 pr-4 py-0 rounded-[2px] uppercase cursor-pointer focus:outline-none transition-all border border-transparent hover:border-gray-200 dark:hover:border-gray-700 ${getBadgeStyle(item.data.pipeline_stage)}`}
-                                                        style={{ backgroundImage: 'none' }}
+                                            <div className="flex items-center gap-2">
+                                                {item.type === 'customer' && settings?.workflow_show_whatsapp_button && item.data.phone && (
+                                                    <button 
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            window.open(`https://wa.me/${item.data.phone.replace(/\D/g, '')}`, '_blank');
+                                                        }}
+                                                        className="p-1.5 bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-green-400 rounded-lg hover:bg-green-100 transition-colors"
+                                                        title="WhatsApp"
                                                     >
-                                                        <option value="not_contacted">Not Contacted</option>
-                                                        <option value="contacted">Lead</option>
-                                                        <option value="converted_once">Converted</option>
-                                                        <option value="converted_recurrent">Returning</option>
-                                                        <option value="not_interested">Not Interested</option>
-                                                        <option value="lost">Lost</option>
-                                                    </select>
-                                                    <span className="material-symbols-outlined absolute right-0 top-1/2 -translate-y-1/2 text-[10px] pointer-events-none opacity-30 group-hover/status:opacity-60 transition-opacity">expand_more</span>
-                                                </div>
-                                            )}
+                                                        <span className="material-symbols-outlined text-sm">chat</span>
+                                                    </button>
+                                                )}
+                                                {item.type === 'customer' && (
+                                                    <div className="relative group/status" onClick={(e) => e.stopPropagation()}>
+                                                        <select 
+                                                            value={item.data.pipeline_stage}
+                                                            onChange={(e) => handleStatusChange(e, e.target.value)}
+                                                            className={`appearance-none bg-none bg-transparent text-base md:text-[10px] font-bold pl-0 pr-4 py-0 rounded-[2px] uppercase cursor-pointer focus:outline-none transition-all border border-transparent hover:border-gray-200 dark:hover:border-gray-700 ${getBadgeStyle(item.data.pipeline_stage)}`}
+                                                            style={{ backgroundImage: 'none' }}
+                                                        >
+                                                            <option value="not_contacted">Not Contacted</option>
+                                                            <option value="contacted">Lead</option>
+                                                            <option value="converted_once">Converted</option>
+                                                            <option value="converted_recurrent">Returning</option>
+                                                            <option value="not_interested">Not Interested</option>
+                                                            <option value="lost">Lost</option>
+                                                        </select>
+                                                        <span className="material-symbols-outlined absolute right-0 top-1/2 -translate-y-1/2 text-[10px] pointer-events-none opacity-30 group-hover/status:opacity-60 transition-opacity">expand_more</span>
+                                                    </div>
+                                                )}
+                                            </div>
                                         </div>
                                         <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">{item.subtitle}</p>
                                     </div>
