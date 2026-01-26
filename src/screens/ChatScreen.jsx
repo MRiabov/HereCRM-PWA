@@ -13,6 +13,7 @@ const ChatScreen = () => {
     const [loading, setLoading] = useState(!!id);
     const [isThinking, setIsThinking] = useState(false);
     const scrollRef = useRef(null);
+    const fileInputRef = useRef(null);
 
     // Initial load: either fetch customer history or set default AI mock
     useEffect(() => {
@@ -251,6 +252,40 @@ const ChatScreen = () => {
                 }
             ]);
         } catch (err) {
+            // Handle "no pending tool" error by re-requesting the draft
+            if (err.message && err.message.toLowerCase().includes("no pending tool")) {
+                console.log(`[ChatScreen] Tool execution failed (no pending). Attempting to re-propose ${toolName}...`);
+                try {
+                     const prompt = `Prepare a draft for tool "${toolName}" with these precise arguments: ${JSON.stringify(data)}. Do not ask for more info, just create the draft.`;
+                     const draftResponse = await api.sendAssistantMessage({ message: prompt });
+                     
+                     const parsedDraft = parseResponse(draftResponse);
+                     
+                     if (parsedDraft.isCard && (parsedDraft.tool === toolName || parsedDraft.tool === 'AddJobTool')) { // Fallback for default tool
+                         console.log(`[ChatScreen] Re-proposal successful. Retrying execution...`);
+                         const retryResponse = await api.executeToolCall(toolName, data);
+                         setIsThinking(false);
+                         
+                         const parsedRetry = parseResponse(retryResponse);
+                         setChatHistory(prev => [
+                            ...prev,
+                            {
+                                type: 'received',
+                                text: parsedRetry.text,
+                                time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                                status: 'sent',
+                                isCard: parsedRetry.isCard,
+                                tool: parsedRetry.tool,
+                                cardData: parsedRetry.cardData
+                            }
+                        ]);
+                        return;
+                     }
+                } catch (retryErr) {
+                    console.error("Retry failed:", retryErr);
+                }
+            }
+
             console.error("Failed to execute tool:", err);
             setIsThinking(false);
             setChatHistory(prev => [
@@ -274,10 +309,10 @@ const ChatScreen = () => {
         let template = "";
         switch (action) {
             case 'Add Job':
-                template = "Add job for: \nLocation: \nPhone number: ";
+                template = "add job for: \nin location: \nphone number: ";
                 break;
             case 'Add Lead':
-                template = "Add lead for: \nLocation: \nPhone number: ";
+                template = "add lead with name: \nin location: \nphone number: ";
                 break;
             case 'Show Schedule':
                 template = "Show my schedule for today";
