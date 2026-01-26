@@ -10,13 +10,17 @@ import { SettingsProvider } from '../context/SettingsContext';
 vi.mock('../services/api', () => ({
     api: {
         getDashboardStats: vi.fn(),
-        getRecentActivity: vi.fn()
-    }
+        getRecentActivity: vi.fn(),
+        updateBusinessSettings: vi.fn()
+    },
+    setTokenProvider: vi.fn()
 }));
 
 const mockUseUser = vi.fn();
+const mockUseAuth = vi.fn();
 vi.mock('@clerk/clerk-react', () => ({
     useUser: () => mockUseUser(),
+    useAuth: () => mockUseAuth(),
     SignedIn: ({ children }) => <div>{children}</div>,
     SignedOut: ({ children }) => null,
 }));
@@ -76,13 +80,18 @@ describe('DashboardScreen', () => {
                 publicMetadata: { role: 'owner' }
             }
         });
+        mockUseAuth.mockReturnValue({
+            getToken: vi.fn().mockResolvedValue('token'),
+            isSignedIn: true,
+            isLoaded: true
+        });
         api.getDashboardStats.mockResolvedValue(mockStats);
         api.getRecentActivity.mockResolvedValue(mockActivity);
     });
 
     it('renders loading state initially', () => {
-        renderWithProviders(<DashboardScreen />);
-        expect(screen.getByRole('status', { hidden: true }) || document.querySelector('.animate-spin')).toBeInTheDocument();
+        const { container } = renderWithProviders(<DashboardScreen />);
+        expect(container.querySelector('.animate-spin')).toBeInTheDocument();
     });
 
     it('renders stats and activity after loading', async () => {

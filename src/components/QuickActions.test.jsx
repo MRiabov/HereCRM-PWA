@@ -6,8 +6,10 @@ import QuickActions from './QuickActions';
 import { SettingsProvider } from '../context/SettingsContext';
 
 const mockUseUser = vi.fn();
+const mockUseAuth = vi.fn();
 vi.mock('@clerk/clerk-react', () => ({
     useUser: () => mockUseUser(),
+    useAuth: () => mockUseAuth(),
 }));
 
 const renderWithProviders = (ui) => {
@@ -27,6 +29,11 @@ describe('QuickActions', () => {
             user: {
                 publicMetadata: { role: 'owner' }
             }
+        });
+        mockUseAuth.mockReturnValue({
+            getToken: vi.fn().mockResolvedValue('token'),
+            isSignedIn: true,
+            isLoaded: true
         });
     });
 

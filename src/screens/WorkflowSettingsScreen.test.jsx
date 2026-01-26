@@ -223,4 +223,17 @@ describe('WorkflowSettingsScreen', () => {
         
         window.location = originalLocation;
     });
+
+    it('renders updated Payment Timing labels', () => {
+        render(
+            <BrowserRouter>
+                <WorkflowSettingsScreen />
+            </BrowserRouter>
+        );
+
+        const paymentSection = screen.getByText('Payment Timing').closest('section');
+        expect(within(paymentSection).getAllByText('Manual tracking, default paid')[0]).toBeInTheDocument();
+        expect(within(paymentSection).getByText('Always paid on spot')).toBeInTheDocument();
+        expect(within(paymentSection).getByText('Paid later')).toBeInTheDocument();
+    });
 });

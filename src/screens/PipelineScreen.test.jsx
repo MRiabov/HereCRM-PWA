@@ -12,12 +12,15 @@ vi.mock('../services/api', () => ({
         listCustomers: vi.fn(),
         getDashboardStats: vi.fn(),
         updateCustomer: vi.fn()
-    }
+    },
+    setTokenProvider: vi.fn()
 }));
 
 const mockUseUser = vi.fn();
+const mockUseAuth = vi.fn();
 vi.mock('@clerk/clerk-react', () => ({
     useUser: () => mockUseUser(),
+    useAuth: () => mockUseAuth(),
 }));
 
 const renderWithProviders = (ui) => {
@@ -48,6 +51,11 @@ describe('PipelineScreen', () => {
         mockUseUser.mockReturnValue({
             user: { publicMetadata: { role: 'owner' } }
         });
+        mockUseAuth.mockReturnValue({
+            getToken: vi.fn().mockResolvedValue('token'),
+            isSignedIn: true,
+            isLoaded: true
+        });
         api.listCustomers.mockResolvedValue(mockCustomers);
         api.getDashboardStats.mockResolvedValue(mockStats);
     });
@@ -65,8 +73,8 @@ describe('PipelineScreen', () => {
             expect(screen.getByText('Bob Jones')).toBeInTheDocument();
         });
 
-        expect(screen.getByText('Lead')).toBeInTheDocument();
-        expect(screen.getByText('Not Contacted')).toBeInTheDocument();
+        expect(screen.getAllByText('Lead')[0]).toBeInTheDocument();
+        expect(screen.getAllByText('Not Contacted')[0]).toBeInTheDocument();
     });
 
     it('filters customers when a stage is clicked', async () => {
@@ -76,7 +84,7 @@ describe('PipelineScreen', () => {
             expect(screen.getByText('Alice Smith')).toBeInTheDocument();
         });
 
-        const leadStage = screen.getByText('Lead');
+        const leadStage = screen.getAllByText('Lead')[0];
         fireEvent.click(leadStage);
 
         await waitFor(() => {

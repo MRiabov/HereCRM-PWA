@@ -14,7 +14,7 @@ test.describe('Integration Test', () => {
       page,
       signInParams: {
         strategy: 'email_code',
-        identifier: 'debug@example.com',
+        identifier: 'test+clerk_test@example.com',
       },
     });
 
