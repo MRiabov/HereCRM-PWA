@@ -209,11 +209,19 @@ const ScheduleScreen = () => {
                 )}
                 
                 {!loading && jobs.length === 0 && (
-                    <div className="text-center text-gray-500 dark:text-gray-400 py-10 relative z-10">
-                        {employees.length <= 1 
-                            ? 'Not scheduled' 
-                            : (selectedEmployeeId ? 'No jobs scheduled for this employee' : 'No jobs scheduled for the team')
-                        }
+                    <div className="text-center py-16 px-4 relative z-10">
+                        <div className="w-20 h-20 bg-gray-50 dark:bg-gray-800/50 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <span className="material-icons-round text-4xl text-gray-300 dark:text-gray-600">calendar_today</span>
+                        </div>
+                        <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-1">
+                            {employees.length <= 1 ? 'Schedule is clear' : 'No jobs found'}
+                        </h3>
+                        <p className="text-sm text-gray-500 dark:text-gray-400 max-w-[200px] mx-auto">
+                            {employees.length <= 1 
+                                ? 'No jobs scheduled for this day' 
+                                : (selectedEmployeeId ? 'No jobs scheduled for this technician' : 'No jobs scheduled for the team')
+                            }
+                        </p>
                     </div>
                 )}
 
