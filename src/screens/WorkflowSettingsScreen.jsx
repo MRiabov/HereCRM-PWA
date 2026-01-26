@@ -26,9 +26,14 @@ const WorkflowSettingsScreen = () => {
         workflow_enable_reminders: false,
         workflow_show_whatsapp_button: false,
         workflow_job_creation_default: 'unscheduled',
+        workflow_auto_quote_followup: false,
+        workflow_quote_followup_delay_hrs: 48,
+        workflow_auto_review_requests: false,
+        workflow_review_request_delay_hrs: 2,
+        workflow_review_link: '',
         default_city: '',
         default_country: '',
-        invoice_payment_link: ''
+        payment_link: ''
     });
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState(null);
@@ -40,7 +45,9 @@ const WorkflowSettingsScreen = () => {
         if (params.get('qb_success') || params.get('qb_error')) {
             navigate(`/settings/quickbooks${window.location.search}`, { replace: true });
         }
-    }, [navigate]);
+        // Ensure latest settings are fetched
+        if (fetchSettings) fetchSettings();
+    }, [navigate, fetchSettings]);
 
     useEffect(() => {
         if (contextSettings) {
@@ -165,12 +172,11 @@ const WorkflowSettingsScreen = () => {
                                     Invoice Payment Link
                                 </label>
                                 <p className="text-xs text-gray-500 dark:text-gray-400">
-                                    Supply a link (e.g. Stripe, PayPal) for your customers to pay invoices.
-                                </p>
+                                    Enter a payment link (e.g., Stripe or PayPal). It will appear on all invoice documents and messages.                                </p>
                                 <input 
                                     type="url"
-                                    value={settings.invoice_payment_link || ''}
-                                    onChange={(e) => handleChange('invoice_payment_link', e.target.value)}
+                                    value={settings.payment_link || ''}
+                                    onChange={(e) => handleChange('payment_link', e.target.value)}
                                     placeholder="https://link.to/your-payment-provider"
                                     className="w-full p-3 rounded-xl border border-gray-100 dark:border-gray-800 bg-gray-50 dark:bg-background-dark/50 text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
                                 />
@@ -240,6 +246,82 @@ const WorkflowSettingsScreen = () => {
                         </div>
                     </section>
 
+                    {/* Automatic Automations Section */}
+                    <section className="space-y-4">
+                        <div className="flex items-center gap-2 text-gray-900 dark:text-white">
+                            <span className="material-icons-round text-primary">bolt</span>
+                            <h2 className="text-lg font-bold">Automatic Automations</h2>
+                        </div>
+                        
+                        <div className="space-y-4">
+                            {/* Quote Follow-up */}
+                            <div className="p-4 bg-white dark:bg-surface-dark rounded-2xl border border-gray-100 dark:border-gray-800 space-y-4">
+                                <div className="flex items-center justify-between">
+                                    <div>
+                                        <div className="font-bold text-sm text-gray-900 dark:text-white">Smart Quote Follow-up</div>
+                                        <p className="text-xs text-gray-500 dark:text-gray-400">LLM drafts follow-ups for pending quotes</p>
+                                    </div>
+                                    <button 
+                                        onClick={() => handleChange('workflow_auto_quote_followup', !settings.workflow_auto_quote_followup)}
+                                        className={`w-12 h-6 rounded-full transition-colors relative ${settings.workflow_auto_quote_followup ? 'bg-primary' : 'bg-gray-200 dark:bg-gray-700'}`}
+                                    >
+                                        <div className={`absolute top-1 w-4 h-4 bg-white rounded-full transition-all ${settings.workflow_auto_quote_followup ? 'left-7' : 'left-1'}`}></div>
+                                    </button>
+                                </div>
+                                {settings.workflow_auto_quote_followup && (
+                                    <div className="pt-2 space-y-2">
+                                        <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider">Delay (Hours)</label>
+                                        <input 
+                                            type="number"
+                                            value={settings.workflow_quote_followup_delay_hrs}
+                                            onChange={(e) => handleChange('workflow_quote_followup_delay_hrs', parseInt(e.target.value) || 0)}
+                                            className="w-full p-3 rounded-xl border border-gray-100 dark:border-gray-800 bg-gray-50 dark:bg-background-dark/50 text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+                                        />
+                                    </div>
+                                )}
+                            </div>
+
+                            {/* Review Requests */}
+                            <div className="p-4 bg-white dark:bg-surface-dark rounded-2xl border border-gray-100 dark:border-gray-800 space-y-4">
+                                <div className="flex items-center justify-between">
+                                    <div>
+                                        <div className="font-bold text-sm text-gray-900 dark:text-white">Review Requests</div>
+                                        <p className="text-xs text-gray-500 dark:text-gray-400">Auto-send review links after payment</p>
+                                    </div>
+                                    <button 
+                                        onClick={() => handleChange('workflow_auto_review_requests', !settings.workflow_auto_review_requests)}
+                                        className={`w-12 h-6 rounded-full transition-colors relative ${settings.workflow_auto_review_requests ? 'bg-primary' : 'bg-gray-200 dark:bg-gray-700'}`}
+                                    >
+                                        <div className={`absolute top-1 w-4 h-4 bg-white rounded-full transition-all ${settings.workflow_auto_review_requests ? 'left-7' : 'left-1'}`}></div>
+                                    </button>
+                                </div>
+                                {settings.workflow_auto_review_requests && (
+                                    <div className="pt-2 space-y-4">
+                                        <div className="space-y-2">
+                                            <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider">Delay (Hours)</label>
+                                            <input 
+                                                type="number"
+                                                value={settings.workflow_review_request_delay_hrs}
+                                                onChange={(e) => handleChange('workflow_review_request_delay_hrs', parseInt(e.target.value) || 0)}
+                                                className="w-full p-3 rounded-xl border border-gray-100 dark:border-gray-800 bg-gray-50 dark:bg-background-dark/50 text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+                                            />
+                                        </div>
+                                        <div className="space-y-2">
+                                            <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider">Review Link (Google/Yelp)</label>
+                                            <input 
+                                                type="url"
+                                                value={settings.workflow_review_link || ''}
+                                                onChange={(e) => handleChange('workflow_review_link', e.target.value)}
+                                                placeholder="https://g.page/r/your-review-id"
+                                                className="w-full p-3 rounded-xl border border-gray-100 dark:border-gray-800 bg-gray-50 dark:bg-background-dark/50 text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+                                            />
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    </section>
+
                     {/* Payment Timing Section */}
                     <section className="space-y-4">
                         <div className="flex items-center gap-2 text-gray-900 dark:text-white">
@@ -248,7 +330,7 @@ const WorkflowSettingsScreen = () => {
                         </div>
                         <div className="grid grid-cols-1 gap-3">
                             {[{"id": 'always_paid_on_spot', "label": 'Always paid on spot', "desc": 'Auto-mark as paid, hide tracking'},
-                                {"id": 'usually_paid_on_spot', "label": 'Usually paid on spot', "desc": 'Manual tracking, default unpaid'},
+                                {"id": 'usually_paid_on_spot', "label": 'Manual tracking, default paid', "desc": 'Manual tracking, default paid'},
                                 {"id": 'paid_later', "label": 'Paid later', "desc": 'Invoice based with terms'}
                             ].map(option => (
                                 <button 

@@ -47,7 +47,7 @@ describe('WorkflowSettingsScreen', () => {
         workflow_job_creation_default: 'unscheduled',
         default_city: 'Dublin',
         default_country: 'Ireland',
-        invoice_payment_link: 'https://stripe.com/pay'
+        payment_link: 'https://stripe.com/pay'
     };
 
     const mockUpdateSettings = vi.fn();
