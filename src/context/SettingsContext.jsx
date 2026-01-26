@@ -29,6 +29,9 @@ export const SettingsProvider = ({ children }) => {
         invite_code: ''
     });
     const [loading, setLoading] = useState(true);
+    const [integrations, setIntegrations] = useState({
+        google_calendar: { connected: false, email: null }
+    });
     const [error, setError] = useState(null);
 
     const fetchSettings = async () => {
@@ -55,12 +58,22 @@ export const SettingsProvider = ({ children }) => {
         }
     };
 
+    const fetchIntegrations = async () => {
+        try {
+            const data = await api.getIntegrationsStatus();
+            setIntegrations(data);
+        } catch (err) {
+            console.warn("Failed to fetch integrations status:", err);
+        }
+    };
+
     useEffect(() => {
         if (isLoaded) {
             setTokenProvider(getToken);
             // Only fetch if we have a business_id, otherwise we're in onboarding
             if (isSignedIn && user?.publicMetadata?.business_id) {
                 fetchSettings();
+                fetchIntegrations();
             } else {
                 setLoading(false);
             }
@@ -83,10 +96,12 @@ export const SettingsProvider = ({ children }) => {
 
     const value = {
         settings,
+        integrations,
         loading,
         error,
         updateSettings,
-        fetchSettings
+        fetchSettings,
+        fetchIntegrations
     };
 
     return (

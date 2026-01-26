@@ -57,6 +57,7 @@ export const api = {
     if (params.date_from) queryParams.append('date_from', params.date_from);
     if (params.date_to) queryParams.append('date_to', params.date_to);
     if (params.employee_id) queryParams.append('employee_id', params.employee_id);
+    if (params.customer_id) queryParams.append('customer_id', params.customer_id);
 
     const response = await fetch(`${BASE_URL}/jobs/?${queryParams.toString()}`, {
       method: 'GET',
@@ -97,6 +98,7 @@ export const api = {
     if (params.search) queryParams.append('search', params.search);
     if (params.page) queryParams.append('page', params.page);
     if (params.limit) queryParams.append('limit', params.limit);
+    if (params.pipeline_stage) queryParams.append('pipeline_stage', params.pipeline_stage);
 
     const response = await fetch(`${BASE_URL}/customers/?${queryParams.toString()}`, {
       method: 'GET',
@@ -182,6 +184,17 @@ export const api = {
     return handleResponse(response);
   },
 
+  listExpenses: async (params = {}) => {
+    const queryParams = new URLSearchParams();
+    if (params.search) queryParams.append('search', params.search);
+
+    const response = await fetch(`${BASE_URL}/expenses/?${queryParams.toString()}`, {
+      method: 'GET',
+      headers: await getHeaders(),
+    });
+    return handleResponse(response);
+  },
+
   getInvoice: async (invoiceId) => {
     const response = await fetch(`${BASE_URL}/invoices/${invoiceId}`, {
       method: 'GET',
@@ -224,6 +237,14 @@ export const api = {
     return handleResponse(response);
   },
 
+  listEmployees: async () => {
+    const response = await fetch(`${BASE_URL}/business/employees`, {
+      method: 'GET',
+      headers: await getHeaders(),
+    });
+    return handleResponse(response);
+  },
+
   // Business Registration
   createBusiness: async (data) => {
     const response = await fetch(`${BASE_URL}/business/register`, {
@@ -252,12 +273,95 @@ export const api = {
     return handleResponse(response);
   },
 
+  // Employees
+  listEmployees: async () => {
+    const response = await fetch(`${BASE_URL}/business/employees`, {
+      method: 'GET',
+      headers: await getHeaders(),
+    });
+    return handleResponse(response);
+  },
+
   // Billing
   createCheckoutSession: async (data) => {
     const response = await fetch(`${BASE_URL}/billing/checkout`, {
       method: 'POST',
       headers: await getHeaders(),
       body: JSON.stringify(data),
+    });
+    return handleResponse(response);
+  },
+
+  // User Integrations
+  getIntegrationsStatus: async () => {
+    const response = await fetch(`${BASE_URL}/user/integrations`, {
+      method: 'GET',
+      headers: await getHeaders(),
+    });
+    return handleResponse(response);
+  },
+
+  getGoogleCalendarAuthUrl: async () => {
+    const response = await fetch(`${BASE_URL}/user/integrations/google-calendar/auth-url`, {
+      method: 'GET',
+      headers: await getHeaders(),
+    });
+    return handleResponse(response);
+  },
+
+  disconnectGoogleCalendar: async () => {
+    const response = await fetch(`${BASE_URL}/user/integrations/google-calendar`, {
+      method: 'DELETE',
+      headers: await getHeaders(),
+    });
+    return handleResponse(response);
+  },
+
+  // QuickBooks Integration
+  getQBConnectUrl: async () => {
+    const response = await fetch(`${BASE_URL}/quickbooks/connect`, {
+      method: 'GET',
+      headers: await getHeaders(),
+    });
+    return handleResponse(response);
+  },
+
+  disconnectQB: async () => {
+    const response = await fetch(`${BASE_URL}/quickbooks/disconnect`, {
+      method: 'POST',
+      headers: await getHeaders(),
+    });
+    return handleResponse(response);
+  },
+
+  triggerQBSync: async () => {
+    const response = await fetch(`${BASE_URL}/quickbooks/sync`, {
+      method: 'POST',
+      headers: await getHeaders(),
+    });
+    return handleResponse(response);
+  },
+
+  // Routing
+  getAutoroutePreview: async (date = null) => {
+    const queryParams = new URLSearchParams();
+    if (date) queryParams.append('date', date);
+    
+    const response = await fetch(`${BASE_URL}/routing/?${queryParams.toString()}`, {
+      method: 'GET',
+      headers: await getHeaders(),
+    });
+    return handleResponse(response);
+  },
+
+  applyAutoroute: async (date = null, notify = true) => {
+    const queryParams = new URLSearchParams();
+    if (date) queryParams.append('date', date);
+    queryParams.append('notify', notify);
+
+    const response = await fetch(`${BASE_URL}/routing/apply?${queryParams.toString()}`, {
+      method: 'POST',
+      headers: await getHeaders(),
     });
     return handleResponse(response);
   },
