@@ -215,7 +215,7 @@ const TechnicianTrackingScreen = () => {
                             <span className="material-symbols-outlined text-primary">group</span>
                         </div>
                         <select 
-                            className="w-full pl-11 pr-10 py-3 bg-white/90 dark:bg-surface-dark/90 backdrop-blur-xl border-none rounded-2xl shadow-lg focus:ring-2 focus:ring-primary text-sm font-bold transition-all appearance-none" 
+                            className="w-full pl-11 pr-10 py-3 bg-white/90 dark:bg-surface-dark/90 backdrop-blur-xl border-none rounded-2xl shadow-lg focus:ring-2 focus:ring-primary text-base md:text-sm font-bold transition-all appearance-none" 
                             value={selectedEmployeeId}
                             onChange={(e) => {
                                 const val = e.target.value;

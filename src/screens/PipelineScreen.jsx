@@ -196,24 +196,23 @@ const PipelineScreen = () => {
                                                 <div className="w-10 h-10 rounded-full bg-blue-50 dark:bg-blue-900/20 flex items-center justify-center text-primary font-bold">
                                                     {customer.name.substring(0, 2).toUpperCase()}
                                                 </div>
-                                                <div className="flex flex-col">
-                                                    <h3 className="font-bold text-gray-900 dark:text-white">{customer.name}</h3>
-                                                    <div className="relative inline-flex items-center group mt-0.5">
-                                                        <select 
-                                                            value={customer.pipeline_stage}
-                                                            onChange={(e) => handleStatusChange(customer.id, e.target.value)}
-                                                            className={`appearance-none bg-transparent text-[10px] font-bold pl-0 pr-4 py-0 rounded-[2px] uppercase cursor-pointer focus:outline-none transition-all border border-transparent hover:border-gray-200 dark:hover:border-gray-700 ${getStatusColor(customer.pipeline_stage)}`}
-                                                        >
-                                                            <option value="not_contacted">Not Contacted</option>
-                                                            <option value="contacted">Lead</option>
-                                                            <option value="converted_once">Converted</option>
-                                                            <option value="converted_recurrent">Returning</option>
-                                                            <option value="not_interested">Not Interested</option>
-                                                            <option value="lost">Lost</option>
-                                                        </select>
-                                                        <span className="material-symbols-outlined absolute right-0 top-1/2 -translate-y-1/2 text-[10px] pointer-events-none opacity-30 group-hover:opacity-60 transition-opacity">expand_more</span>
-                                                    </div>
-                                                </div>
+                                                <h3 className="font-bold text-gray-900 dark:text-white">{customer.name}</h3>
+                                            </div>
+                                            <div className="relative group/status flex items-center">
+                                                <select 
+                                                    value={customer.pipeline_stage}
+                                                    onChange={(e) => handleStatusChange(customer.id, e.target.value)}
+                                                    className={`appearance-none bg-none bg-transparent text-base md:text-[10px] font-bold pl-0 pr-4 py-0 rounded-[2px] uppercase cursor-pointer focus:outline-none transition-all border border-transparent hover:border-gray-200 dark:hover:border-gray-700 ${getStatusColor(customer.pipeline_stage)}`}
+                                                    style={{ backgroundImage: 'none' }}
+                                                >
+                                                    <option value="not_contacted">Not Contacted</option>
+                                                    <option value="contacted">Lead</option>
+                                                    <option value="converted_once">Converted</option>
+                                                    <option value="converted_recurrent">Returning</option>
+                                                    <option value="not_interested">Not Interested</option>
+                                                    <option value="lost">Lost</option>
+                                                </select>
+                                                <span className="material-symbols-outlined absolute right-0 top-1/2 -translate-y-1/2 text-[10px] pointer-events-none opacity-30 group-hover/status:opacity-60 transition-opacity">expand_more</span>
                                             </div>
                                         </div>
                                         <div className="flex gap-2">

@@ -300,14 +300,15 @@ const SearchScreen = () => {
                                         <span className="material-symbols-outlined text-3xl">{item.icon}</span>
                                     </div>
                                     <div className="flex-1 min-w-0">
-                                        <div className="flex items-center justify-between gap-2 mb-1">
+                                        <div className="flex items-start justify-between gap-2 mb-1">
                                             <h3 className="text-lg font-extrabold text-slate-800 dark:text-white leading-tight truncate">{item.title}</h3>
                                             {item.type === 'customer' && (
                                                 <div className="relative group/status" onClick={(e) => e.stopPropagation()}>
                                                     <select 
                                                         value={item.data.pipeline_stage}
                                                         onChange={(e) => handleStatusChange(e, e.target.value)}
-                                                        className={`appearance-none bg-transparent text-[10px] font-bold pl-0 pr-4 py-0 rounded-[2px] uppercase cursor-pointer focus:outline-none transition-all border border-transparent hover:border-gray-200 dark:hover:border-gray-700 ${getBadgeStyle(item.data.pipeline_stage)}`}
+                                                        className={`appearance-none bg-none bg-transparent text-base md:text-[10px] font-bold pl-0 pr-4 py-0 rounded-[2px] uppercase cursor-pointer focus:outline-none transition-all border border-transparent hover:border-gray-200 dark:hover:border-gray-700 ${getBadgeStyle(item.data.pipeline_stage)}`}
+                                                        style={{ backgroundImage: 'none' }}
                                                     >
                                                         <option value="not_contacted">Not Contacted</option>
                                                         <option value="contacted">Lead</option>
