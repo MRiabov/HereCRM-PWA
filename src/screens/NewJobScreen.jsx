@@ -495,8 +495,9 @@ const NewJobScreen = () => {
                                  </datalist>
                                  <div className="flex gap-3">
                                      <div className="w-20">
-                                         <label className="text-[10px] text-gray-500 uppercase font-bold mb-1 block">Qty</label>
+                                         <label htmlFor={`qty-${item.id}`} className="text-[10px] text-gray-500 uppercase font-bold mb-1 block">Qty</label>
                                          <input
+                                            id={`qty-${item.id}`}
                                             type="number"
                                             value={item.quantity}
                                             onChange={(e) => updateLineItem(item.id, 'quantity', parseFloat(e.target.value) || 0)}
@@ -504,10 +505,11 @@ const NewJobScreen = () => {
                                          />
                                      </div>
                                      <div className="flex-1">
-                                         <label className="text-[10px] text-gray-500 uppercase font-bold mb-1 block">Unit Price</label>
+                                         <label htmlFor={`price-${item.id}`} className="text-[10px] text-gray-500 uppercase font-bold mb-1 block">Unit Price</label>
                                          <div className="relative">
                                              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">$</span>
                                              <input
+                                                id={`price-${item.id}`}
                                                 type="number"
                                                 value={item.unitPrice}
                                                 onChange={(e) => updateLineItem(item.id, 'unitPrice', parseFloat(e.target.value) || 0)}

@@ -131,8 +131,9 @@ const OnboardingScreen = () => {
                 {step === 'create' && (
                     <form onSubmit={handleCreateBusiness} className="space-y-6 animate-in fade-in slide-in-from-bottom-4">
                         <div>
-                            <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Business Name</label>
+                            <label htmlFor="businessName" className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Business Name</label>
                             <input 
+                                id="businessName"
                                 type="text"
                                 value={businessName}
                                 onChange={(e) => setBusinessName(e.target.value)}
@@ -165,8 +166,9 @@ const OnboardingScreen = () => {
                 {step === 'join' && (
                     <form onSubmit={handleJoinBusiness} className="space-y-6 animate-in fade-in slide-in-from-bottom-4">
                         <div>
-                            <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Invitation Code</label>
+                            <label htmlFor="inviteCode" className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Invitation Code</label>
                             <input 
+                                id="inviteCode"
                                 type="text"
                                 value={inviteCode}
                                 onChange={(e) => setInviteCode(e.target.value)}
