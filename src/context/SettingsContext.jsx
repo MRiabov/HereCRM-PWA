@@ -2,7 +2,7 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import { useAuth, useUser } from '@clerk/clerk-react';
 import { api, setTokenProvider } from '../services/api';
 
-const SettingsContext = createContext();
+export const SettingsContext = createContext();
 
 export const useSettings = () => {
     const context = useContext(SettingsContext);

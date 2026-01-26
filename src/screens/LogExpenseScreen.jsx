@@ -1,20 +1,43 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { api } from '../services/api';
 
 const LogExpenseScreen = () => {
     const navigate = useNavigate();
+    const [loading, setLoading] = useState(false);
+    const [jobsLoading, setJobsLoading] = useState(false);
+    const [error, setError] = useState(null);
+    const [jobs, setJobs] = useState([]);
     const [formData, setFormData] = useState({
         vendor: '',
-        date: '',
+        date: new Date().toISOString().split('T')[0],
         amount: '',
         category: 'Materials',
         notes: '',
+        jobId: '',
         receipt: null,
         receiptPreview: null
     });
     const fileInputRef = useRef(null);
 
     const categories = ['Materials', 'Fuel', 'Tools', 'Travel', 'Other'];
+
+    useEffect(() => {
+        const fetchJobs = async () => {
+            setJobsLoading(true);
+            try {
+                const data = await api.listJobs();
+                // flatten jobs from different dates
+                const allJobs = data.flatMap(d => d.jobs);
+                setJobs(allJobs);
+            } catch (err) {
+                console.error("Failed to fetch jobs:", err);
+            } finally {
+                setJobsLoading(false);
+            }
+        };
+        fetchJobs();
+    }, []);
 
     const handleInputChange = (e) => {
         const { name, value } = e.target;
@@ -25,11 +48,33 @@ const LogExpenseScreen = () => {
         setFormData(prev => ({ ...prev, category }));
     };
 
-    const handleSubmit = (e) => {
-        e.preventDefault();
-        console.log('Logging expense:', formData);
-        // TODO: Integrate with backend API
-        navigate(-1);
+    const handleSubmit = async (e) => {
+        if (e) e.preventDefault();
+        
+        if (!formData.amount || isNaN(parseFloat(formData.amount))) {
+            setError('Please enter a valid amount');
+            return;
+        }
+
+        setLoading(true);
+        setError(null);
+        
+        try {
+            await api.createExpense({
+                amount: parseFloat(formData.amount),
+                category: formData.category,
+                description: formData.notes,
+                vendor: formData.vendor,
+                job_id: formData.jobId ? parseInt(formData.jobId) : null,
+                date: formData.date ? new Date(formData.date).toISOString() : null
+            });
+            navigate(-1);
+        } catch (err) {
+            console.error('Error saving expense:', err);
+            setError(err.message || 'Failed to save expense');
+        } finally {
+            setLoading(false);
+        }
     };
 
     const handleCancel = () => {
@@ -77,6 +122,11 @@ const LogExpenseScreen = () => {
             </header>
 
             <main className="form-main no-scrollbar">
+                {error && (
+                    <div className="mx-6 mb-4 p-3 bg-red-100 border border-red-200 text-red-700 rounded-xl text-sm">
+                        {error}
+                    </div>
+                )}
                 <form onSubmit={handleSubmit} className="space-y-8">
                     <section>
                         <label className="form-section-title">Expense Details</label>
@@ -108,9 +158,7 @@ const LogExpenseScreen = () => {
                                         onChange={handleInputChange}
                                         className="form-input pl-12" 
                                         style={{ paddingLeft: '3rem' }}
-                                        placeholder="Jan 19, 2024" 
-                                        type="text"
-                                        autoComplete="off"
+                                        type="date"
                                     />
                                 </div>
                                 <div className="relative">
@@ -128,6 +176,27 @@ const LogExpenseScreen = () => {
                                         type="number"
                                     />
                                 </div>
+                            </div>
+
+                            <div className="relative">
+                                <div className="absolute inset-y-0 left-4 flex items-center pointer-events-none text-gray-400">
+                                    <span className="material-icons-round text-xl">construction</span>
+                                </div>
+                                <select 
+                                    name="jobId"
+                                    value={formData.jobId}
+                                    onChange={handleInputChange}
+                                    className="form-input pl-12" 
+                                    style={{ paddingLeft: '3rem' }}
+                                    disabled={jobsLoading}
+                                >
+                                    <option value="">General Expense (No Job)</option>
+                                    {jobs.map(job => (
+                                        <option key={job.id} value={job.id}>
+                                            Job #{job.id} - {job.customer?.name || 'Unknown'} ({job.description || 'No description'})
+                                        </option>
+                                    ))}
+                                </select>
                             </div>
                         </div>
                     </section>
@@ -173,10 +242,12 @@ const LogExpenseScreen = () => {
                             capture="environment"
                             className="hidden"
                         />
-                        <button 
-                            type="button"
+                        <div 
                             onClick={handleCameraClick}
-                            className="w-full py-8 border-2 border-dashed border-gray-200 dark:border-gray-700 rounded-3xl flex flex-col items-center justify-center gap-2 hover:bg-gray-50 dark:hover:bg-gray-800/30 transition-colors group relative overflow-hidden"
+                            role="button"
+                            tabIndex={0}
+                            onKeyDown={(e) => e.key === 'Enter' && handleCameraClick()}
+                            className="w-full py-8 border-2 border-dashed border-gray-200 dark:border-gray-700 rounded-3xl flex flex-col items-center justify-center gap-2 hover:bg-gray-50 dark:hover:bg-gray-800/30 transition-colors group relative overflow-hidden cursor-pointer"
                         >
                             {formData.receiptPreview ? (
                                 <div className="absolute inset-0 w-full h-full">
@@ -208,7 +279,7 @@ const LogExpenseScreen = () => {
                                     <span className="text-xs text-gray-400">Capture photo for your records</span>
                                 </>
                             )}
-                        </button>
+                        </div>
                     </section>
                 </form>
             </main>
@@ -216,10 +287,11 @@ const LogExpenseScreen = () => {
             <div className="form-footer">
                 <button 
                     onClick={handleSubmit}
-                    className="form-button-primary"
+                    disabled={loading}
+                    className={`form-button-primary ${loading ? 'opacity-70 cursor-not-allowed' : ''}`}
                 >
-                    <span className="material-icons-round">save</span>
-                    Save Expense
+                    <span className="material-icons-round">{loading ? 'sync' : 'save'}</span>
+                    {loading ? 'Saving...' : 'Save Expense'}
                 </button>
             </div>
         </div>

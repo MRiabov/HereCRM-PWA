@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../services/api';
 import { useUser } from '@clerk/clerk-react';
+import Header from '../components/Header';
 
 const LedgerScreen = () => {
     const navigate = useNavigate();
@@ -51,10 +52,6 @@ const LedgerScreen = () => {
     const totalPayroll = 4820.50; // Mock total
     const totalExpenses = expenses.reduce((sum, exp) => sum + exp.amount, 0);
 
-    const handleBack = () => {
-        navigate(-1);
-    };
-
     const handleMarkAsPaid = (employeeName) => {
         alert(`Marked payroll as paid for ${employeeName}`);
     };
@@ -62,36 +59,33 @@ const LedgerScreen = () => {
     return (
         <div className="flex flex-col h-full bg-background-light dark:bg-background-dark overflow-hidden">
             {/* Header */}
-            <header className="pt-12 pb-4 px-6 flex items-center justify-between bg-surface-light/80 dark:bg-surface-dark/80 backdrop-blur-md sticky top-0 z-20 border-b border-gray-200 dark:border-gray-800">
-                <div className="flex items-center gap-3">
-                    <button onClick={handleBack} className="w-10 h-10 bg-primary rounded-xl flex items-center justify-center text-white font-bold shadow-lg shadow-primary/30 active:scale-95 transition-transform">
-                        <span className="material-symbols-outlined">account_balance_wallet</span>
-                    </button>
-                    <div>
-                        <h1 className="text-lg font-bold text-gray-900 dark:text-white leading-tight">Ledger</h1>
-                        <p className="text-xs text-gray-500 dark:text-gray-400 font-medium">Payroll & Expenses</p>
+            <Header 
+                title="Ledger" 
+                subtitle="Payroll & Expenses" 
+                backButton={true}
+                icon="account_balance_wallet"
+                rightAction={
+                    <div className="relative" ref={menuRef}>
+                        <button 
+                            onClick={() => setIsMenuOpen(!isMenuOpen)}
+                            className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors text-gray-600 dark:text-gray-300 active:scale-95"
+                        >
+                            <span className="material-symbols-outlined">more_horiz</span>
+                        </button>
+                        {isMenuOpen && (
+                            <div className="absolute right-0 mt-2 w-48 bg-white dark:bg-surface-dark rounded-2xl shadow-xl border border-gray-100 dark:border-gray-800 py-2 z-50 animate-dropdown origin-top-right">
+                                <button 
+                                    onClick={() => navigate('/settings/quickbooks')}
+                                    className="w-full px-4 py-2.5 text-sm text-left flex items-center gap-3 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors"
+                                >
+                                    <span className="material-symbols-outlined text-lg text-gray-400">account_balance</span>
+                                    QuickBooks Settings
+                                </button>
+                            </div>
+                        )}
                     </div>
-                </div>
-                <div className="relative" ref={menuRef}>
-                    <button 
-                        onClick={() => setIsMenuOpen(!isMenuOpen)}
-                        className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors text-gray-600 dark:text-gray-300 active:scale-95"
-                    >
-                        <span className="material-symbols-outlined">more_horiz</span>
-                    </button>
-                    {isMenuOpen && (
-                        <div className="absolute right-0 mt-2 w-48 bg-white dark:bg-surface-dark rounded-2xl shadow-xl border border-gray-100 dark:border-gray-800 py-2 z-50 animate-dropdown origin-top-right">
-                            <button 
-                                onClick={() => navigate('/settings/quickbooks')}
-                                className="w-full px-4 py-2.5 text-sm text-left flex items-center gap-3 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors"
-                            >
-                                <span className="material-symbols-outlined text-lg text-gray-400">account_balance</span>
-                                QuickBooks Settings
-                            </button>
-                        </div>
-                    )}
-                </div>
-            </header>
+                }
+            />
 
             {/* Summary Cards */}
             <section className="px-6 py-6 bg-surface-light dark:bg-surface-dark border-b border-gray-100 dark:border-gray-800">

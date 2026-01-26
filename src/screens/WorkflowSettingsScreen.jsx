@@ -270,8 +270,9 @@ const WorkflowSettingsScreen = () => {
                                 </div>
                                 {settings.workflow_auto_quote_followup && (
                                     <div className="pt-2 space-y-2">
-                                        <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider">Delay (Hours)</label>
+                                        <label htmlFor="quote_followup_delay" className="block text-xs font-bold text-gray-400 uppercase tracking-wider">Delay (Hours)</label>
                                         <input 
+                                            id="quote_followup_delay"
                                             type="number"
                                             value={settings.workflow_quote_followup_delay_hrs}
                                             onChange={(e) => handleChange('workflow_quote_followup_delay_hrs', parseInt(e.target.value) || 0)}
@@ -298,8 +299,9 @@ const WorkflowSettingsScreen = () => {
                                 {settings.workflow_auto_review_requests && (
                                     <div className="pt-2 space-y-4">
                                         <div className="space-y-2">
-                                            <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider">Delay (Hours)</label>
+                                            <label htmlFor="review_request_delay" className="block text-xs font-bold text-gray-400 uppercase tracking-wider">Delay (Hours)</label>
                                             <input 
+                                                id="review_request_delay"
                                                 type="number"
                                                 value={settings.workflow_review_request_delay_hrs}
                                                 onChange={(e) => handleChange('workflow_review_request_delay_hrs', parseInt(e.target.value) || 0)}
@@ -307,8 +309,9 @@ const WorkflowSettingsScreen = () => {
                                             />
                                         </div>
                                         <div className="space-y-2">
-                                            <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider">Review Link (Google/Yelp)</label>
+                                            <label htmlFor="review_link" className="block text-xs font-bold text-gray-400 uppercase tracking-wider">Review Link (Google/Yelp)</label>
                                             <input 
+                                                id="review_link"
                                                 type="url"
                                                 value={settings.workflow_review_link || ''}
                                                 onChange={(e) => handleChange('workflow_review_link', e.target.value)}

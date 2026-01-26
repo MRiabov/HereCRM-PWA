@@ -57,6 +57,7 @@ export const api = {
     if (params.date_from) queryParams.append('date_from', params.date_from);
     if (params.date_to) queryParams.append('date_to', params.date_to);
     if (params.employee_id) queryParams.append('employee_id', params.employee_id);
+    if (params.customer_id) queryParams.append('customer_id', params.customer_id);
     if (params.search !== undefined) queryParams.append('search', params.search);
 
     const response = await fetch(`${BASE_URL}/jobs/?${queryParams.toString()}`, {
@@ -207,6 +208,15 @@ export const api = {
     const response = await fetch(`${BASE_URL}/expenses/?${queryParams.toString()}`, {
       method: 'GET',
       headers: await getHeaders(),
+    });
+    return handleResponse(response);
+  },
+
+  createExpense: async (data) => {
+    const response = await fetch(`${BASE_URL}/expenses/`, {
+      method: 'POST',
+      headers: await getHeaders(),
+      body: JSON.stringify(data),
     });
     return handleResponse(response);
   },
