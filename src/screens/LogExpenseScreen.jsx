@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 const LogExpenseScreen = () => {
@@ -9,8 +9,10 @@ const LogExpenseScreen = () => {
         amount: '',
         category: 'Materials',
         notes: '',
-        receipt: null
+        receipt: null,
+        receiptPreview: null
     });
+    const fileInputRef = useRef(null);
 
     const categories = ['Materials', 'Fuel', 'Tools', 'Travel', 'Other'];
 
@@ -35,8 +37,32 @@ const LogExpenseScreen = () => {
     };
 
     const handleCameraClick = () => {
-        // TODO: Implement camera/file upload functionality
-        console.log('Open camera for receipt');
+        fileInputRef.current?.click();
+    };
+
+    const handleFileChange = (e) => {
+        const file = e.target.files?.[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onloadend = () => {
+                setFormData(prev => ({
+                    ...prev,
+                    receipt: file,
+                    receiptPreview: reader.result
+                }));
+            };
+            reader.readAsDataURL(file);
+        }
+    };
+
+    const removeReceipt = (e) => {
+        e.stopPropagation();
+        setFormData(prev => ({
+            ...prev,
+            receipt: null,
+            receiptPreview: null
+        }));
+        if (fileInputRef.current) fileInputRef.current.value = '';
     };
 
     return (
@@ -57,30 +83,34 @@ const LogExpenseScreen = () => {
                         <div className="space-y-4">
                             <div className="relative">
                                 <div className="absolute inset-y-0 left-4 flex items-center pointer-events-none text-gray-400">
-                                    <span className="material-symbols-outlined text-xl">store</span>
+                                    <span className="material-icons-round text-xl">store</span>
                                 </div>
                                 <input 
                                     name="vendor"
                                     value={formData.vendor}
                                     onChange={handleInputChange}
                                     className="form-input pl-12" 
+                                    style={{ paddingLeft: '3rem' }}
                                     placeholder="Vendor Name" 
                                     type="text"
+                                    autoComplete="off"
                                 />
                             </div>
 
                             <div className="grid grid-cols-2 gap-4">
                                 <div className="relative">
                                     <div className="absolute inset-y-0 left-4 flex items-center pointer-events-none text-gray-400">
-                                        <span className="material-symbols-outlined text-xl">calendar_today</span>
+                                        <span className="material-icons-round text-xl">calendar_today</span>
                                     </div>
                                     <input 
                                         name="date"
                                         value={formData.date}
                                         onChange={handleInputChange}
                                         className="form-input pl-12" 
+                                        style={{ paddingLeft: '3rem' }}
                                         placeholder="Jan 19, 2024" 
                                         type="text"
+                                        autoComplete="off"
                                     />
                                 </div>
                                 <div className="relative">
@@ -92,6 +122,7 @@ const LogExpenseScreen = () => {
                                         value={formData.amount}
                                         onChange={handleInputChange}
                                         className="form-input pl-10" 
+                                        style={{ paddingLeft: '2.5rem' }}
                                         placeholder="0.00" 
                                         step="0.01" 
                                         type="number"
@@ -134,16 +165,49 @@ const LogExpenseScreen = () => {
                     </section>
 
                     <section>
+                        <input 
+                            type="file"
+                            ref={fileInputRef}
+                            onChange={handleFileChange}
+                            accept="image/*"
+                            capture="environment"
+                            className="hidden"
+                        />
                         <button 
                             type="button"
                             onClick={handleCameraClick}
-                            className="w-full py-8 border-2 border-dashed border-gray-200 dark:border-gray-700 rounded-3xl flex flex-col items-center justify-center gap-2 hover:bg-gray-50 dark:hover:bg-gray-800/30 transition-colors group"
+                            className="w-full py-8 border-2 border-dashed border-gray-200 dark:border-gray-700 rounded-3xl flex flex-col items-center justify-center gap-2 hover:bg-gray-50 dark:hover:bg-gray-800/30 transition-colors group relative overflow-hidden"
                         >
-                            <div className="w-12 h-12 rounded-full bg-blue-50 dark:bg-blue-900/20 flex items-center justify-center text-primary mb-1 group-active:scale-90 transition-transform">
-                                <span className="material-symbols-outlined text-3xl">photo_camera</span>
-                            </div>
-                            <span className="text-sm font-bold text-gray-700 dark:text-gray-200">Snap Receipt</span>
-                            <span className="text-xs text-gray-400">Capture photo for your records</span>
+                            {formData.receiptPreview ? (
+                                <div className="absolute inset-0 w-full h-full">
+                                    <img 
+                                        src={formData.receiptPreview} 
+                                        alt="Receipt Preview" 
+                                        className="w-full h-full object-cover"
+                                    />
+                                    <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                        <div className="flex flex-col items-center gap-2 text-white">
+                                            <span className="material-icons-round text-3xl">photo_camera</span>
+                                            <span className="text-sm font-bold">Change Receipt</span>
+                                        </div>
+                                    </div>
+                                    <button 
+                                        type="button"
+                                        onClick={removeReceipt}
+                                        className="absolute top-2 right-2 w-8 h-8 rounded-full bg-black/50 text-white flex items-center justify-center hover:bg-black/70 transition-colors z-10"
+                                    >
+                                        <span className="material-icons-round text-sm">close</span>
+                                    </button>
+                                </div>
+                            ) : (
+                                <>
+                                    <div className="w-12 h-12 rounded-full bg-blue-50 dark:bg-blue-900/20 flex items-center justify-center text-primary mb-1 group-active:scale-90 transition-transform">
+                                        <span className="material-icons-round text-3xl">photo_camera</span>
+                                    </div>
+                                    <span className="text-sm font-bold text-gray-700 dark:text-gray-200">Snap Receipt</span>
+                                    <span className="text-xs text-gray-400">Capture photo for your records</span>
+                                </>
+                            )}
                         </button>
                     </section>
                 </form>
@@ -154,7 +218,7 @@ const LogExpenseScreen = () => {
                     onClick={handleSubmit}
                     className="form-button-primary"
                 >
-                    <span className="material-symbols-outlined">save</span>
+                    <span className="material-icons-round">save</span>
                     Save Expense
                 </button>
             </div>
