@@ -61,6 +61,7 @@ const ChatScreen = () => {
                         isCard: parsed.isCard,
                         tool: parsed.tool,
                         cardData: parsed.cardData,
+                        isExecuted: msg.is_executed,
                         status: 'sent'
                     };
                 });
