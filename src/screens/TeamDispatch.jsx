@@ -24,10 +24,17 @@ const TeamDispatch = () => {
         const data = await api.listJobs({ date_from: today, date_to: today });
         
         // Handle different possible response formats
-        if (data && Array.isArray(data.jobs)) {
+        if (data && Array.isArray(data)) {
+          // It's List[JobListResponse], so we flatten all jobs from all dates
+          const allJobs = data.reduce((acc, response) => {
+            if (response && Array.isArray(response.jobs)) {
+              return acc.concat(response.jobs);
+            }
+            return acc;
+          }, []);
+          setJobs(allJobs);
+        } else if (data && Array.isArray(data.jobs)) {
           setJobs(data.jobs);
-        } else if (Array.isArray(data)) {
-          setJobs(data);
         } else {
           setJobs([]);
         }
