@@ -30,46 +30,54 @@ const ClientProfileScreen = () => {
     const [error, setError] = useState(null);
 
     useEffect(() => {
+        console.log('[DEBUG] ClientProfileScreen useEffect Triggered for ID:', id);
         const fetchCustomer = async () => {
             if (!id) {
-                // Handle case where no ID is provided (maybe demo mode or redirect)
+                console.log('[DEBUG] No ID provided in params');
                 setLoading(false);
                 return;
             }
 
             try {
+                console.log('[DEBUG] Calling api.getCustomer(', id, ')');
                 const data = await api.getCustomer(id);
-                console.log('[DEBUG] Customer Data:', data);
+                console.log('[DEBUG] api.getCustomer result:', data);
+                
+                if (!data) {
+                    console.error('[DEBUG] api.getCustomer returned null/undefined');
+                    throw new Error("Customer data is empty");
+                }
+
                 setCustomer(data);
                 
                 // Fetch jobs
                 try {
+                    console.log('[DEBUG] Calling api.listJobs for customer_id:', id);
                     const jobsData = await api.listJobs({ customer_id: id });
-                    console.log('[DEBUG] Jobs Data:', jobsData);
+                    console.log('[DEBUG] api.listJobs result:', jobsData);
                     
-                    if (jobsData && !Array.isArray(jobsData) && jobsData.jobs) {
-                        // Single JobListResponse object
-                        setJobs([jobsData]);
-                    } else if (Array.isArray(jobsData)) {
-                        if (jobsData.length > 0 && !jobsData[0].jobs) {
-                            // Flat list of jobs, group them by date for the UI
-                            const grouped = jobsData.reduce((acc, job) => {
-                                const date = job.scheduled_at ? job.scheduled_at.split('T')[0] : 'No Date';
-                                let group = acc.find(g => g.date === date);
-                                if (!group) {
-                                    group = { date, jobs: [] };
-                                    acc.push(group);
-                                }
-                                group.jobs.push(job);
-                                return acc;
-                            }, []);
-                            // Sort groups by date descending
-                            grouped.sort((a, b) => new Date(b.date) - new Date(a.date));
-                            setJobs(grouped);
-                        } else {
-                            // Already grouped or empty
-                            setJobs(jobsData);
-                        }
+                    let jobsList = [];
+                    if (Array.isArray(jobsData)) {
+                        jobsList = jobsData;
+                    } else if (jobsData && Array.isArray(jobsData.jobs)) {
+                        jobsList = jobsData.jobs;
+                    }
+
+                    if (jobsList.length > 0) {
+                        // Flat list of jobs, group them by date for the UI
+                        const grouped = jobsList.reduce((acc, job) => {
+                            const date = job.scheduled_at ? job.scheduled_at.split('T')[0] : 'No Date';
+                            let group = acc.find(g => g.date === date);
+                            if (!group) {
+                                group = { date, jobs: [] };
+                                acc.push(group);
+                            }
+                            group.jobs.push(job);
+                            return acc;
+                        }, []);
+                        // Sort groups by date descending
+                        grouped.sort((a, b) => new Date(b.date) - new Date(a.date));
+                        setJobs(grouped);
                     } else {
                         setJobs([]);
                     }
@@ -153,7 +161,7 @@ const ClientProfileScreen = () => {
                     </button>
                 }
             />
-            <main className="flex-1 px-4 py-6 max-w-md mx-auto w-full overflow-y-auto no-scrollbar pb-40">
+            <main className="flex-1 px-4 py-6 max-w-md mx-auto w-full overflow-y-auto no-scrollbar pb-64">
                 <div className="bg-surface-light dark:bg-surface-dark rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-gray-800 flex flex-col items-center mb-6">
 
                 <h2 className="text-xl font-bold mb-1 mt-4">{displayName}</h2>
@@ -189,44 +197,77 @@ const ClientProfileScreen = () => {
                         />
                     </div>
                 </div>
-                <div className="grid grid-cols-2 gap-4 mb-6">
-                    <div className="bg-surface-light dark:bg-surface-dark rounded-xl p-4 shadow-sm border border-gray-100 dark:border-gray-800">
-                        <div className="text-xs text-gray-500 dark:text-gray-400 mb-1 font-medium">Pipeline Stage</div>
-                        <div className="text-sm font-bold text-gray-900 dark:text-white uppercase leading-tight break-words">
-                            {customer.pipeline_stage?.replace(/_/g, ' ')}
-                        </div>
-                    </div>
-                    <div className="bg-surface-light dark:bg-surface-dark rounded-xl p-4 shadow-sm border border-gray-100 dark:border-gray-800">
-                        <div className="text-xs text-gray-500 dark:text-gray-400 mb-2 font-medium">Details</div>
-                        <div className="space-y-2">
-                            <div>
-                                <div className="text-[10px] text-gray-400 uppercase tracking-wider">Email</div>
-                                <div className="text-sm font-medium text-gray-900 dark:text-white truncate" title={customer.email}>
-                                    {customer.email || 'No Email'}
+                                <div className="grid grid-cols-2 gap-4 mb-6">
+                                    <div className="bg-surface-light dark:bg-surface-dark rounded-xl p-4 shadow-sm border border-gray-100 dark:border-gray-800">
+                                        <div className="text-xs text-gray-500 dark:text-gray-400 mb-1 font-medium">Pipeline Stage</div>
+                                        <div className="text-sm font-bold text-gray-900 dark:text-white uppercase leading-tight break-words">
+                                            {customer.pipeline_stage?.replace(/_/g, ' ')}
+                                        </div>
+                                    </div>
+                                    <div className="bg-surface-light dark:bg-surface-dark rounded-xl p-4 shadow-sm border border-gray-100 dark:border-gray-800">
+                                        <div className="text-xs text-gray-500 dark:text-gray-400 mb-2 font-medium">Details</div>
+                                                                <div className="space-y-3">
+                                                                    <div>
+                                                                        <div className="text-[10px] text-gray-400 uppercase tracking-wider">Location</div>
+                                                                        <div className="text-sm font-medium text-gray-900 dark:text-white truncate" title={displayAddress}>
+                                                                            {displayAddress || 'Not Set'}
+                                                                        </div>
+                                                                    </div>
+                                                                    <div>
+                                                                        <div className="text-[10px] text-gray-400 uppercase tracking-wider">Email</div>                                                <div className="text-sm font-medium text-gray-900 dark:text-white truncate" title={customer.email}>
+                                                    {customer.email || 'No Email'}
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <div className="text-[10px] text-gray-400 uppercase tracking-wider">Phone</div>
+                                                <div className="text-sm font-medium text-gray-900 dark:text-white truncate" title={customer.phone}>
+                                                    {customer.phone || 'No Phone'}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
-                            </div>
-                            <div>
-                                <div className="text-[10px] text-gray-400 uppercase tracking-wider">Phone</div>
-                                <div className="text-sm font-medium text-gray-900 dark:text-white truncate" title={customer.phone}>
-                                    {customer.phone || 'No Phone'}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
                 
-                <div className="mb-4 flex items-center justify-between">
-                    <h3 className="text-base font-semibold">Job History</h3>
-                    <button 
-                        onClick={() => {
-                            console.log('[DEBUG] + New Job button clicked. id:', id);
-                            navigate(`/jobs/new?customerId=${id}`);
-                        }}
-                        className="text-xs font-medium text-primary bg-blue-50 dark:bg-blue-900/20 px-3 py-1.5 rounded-full hover:bg-blue-100 transition-colors"
-                    >
-                        + New Job
-                    </button>
-                </div>
+                                {/* Map Preview Section */}
+                                {hasMapAddress && (
+                                    <div className="mb-8 rounded-2xl overflow-hidden border border-gray-100 dark:border-gray-800 shadow-sm bg-white dark:bg-surface-dark">
+                                        <div className="p-3 border-b border-gray-50 dark:border-gray-800 flex justify-between items-center">
+                                            <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Property Map</span>
+                                            <button 
+                                                onClick={() => window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(displayAddress)}`, '_blank')}
+                                                className="text-[10px] font-bold text-primary hover:underline"
+                                            >
+                                                OPEN GOOGLE MAPS
+                                            </button>
+                                        </div>
+                                        <div className="h-32 w-full relative group">
+                                            <img 
+                                                src={customer.latitude && customer.longitude 
+                                                    ? `https://static-maps.yandex.ru/1.x/?ll=${customer.longitude},${customer.latitude}&size=450,150&z=14&l=map&pt=${customer.longitude},${customer.latitude},pm2rdm`
+                                                    : `https://static-maps.yandex.ru/1.x/?text=${encodeURIComponent(displayAddress)}&size=450,150&z=14&l=map`
+                                                }
+                                                alt="Location Preview"
+                                                className="w-full h-full object-cover"
+                                                onError={(e) => {
+                                                    e.target.src = 'https://via.placeholder.com/450x150?text=Map+Preview+Unavailable';
+                                                }}
+                                            />
+                                        </div>
+                                    </div>
+                                )}
+                                
+                                <div className="mb-4 flex items-center justify-between">
+                                    <h3 className="text-base font-semibold text-gray-900 dark:text-white">Job History</h3>
+                                    <button 
+                                        onClick={() => {
+                                            console.log('[DEBUG] + New Job button clicked. id:', id);
+                                            navigate(`/jobs/new?customerId=${id}`);
+                                        }}
+                                        className="text-xs font-medium text-primary bg-blue-50 dark:bg-blue-900/20 px-3 py-1.5 rounded-full hover:bg-blue-100 transition-colors"
+                                    >
+                                        + New Job
+                                    </button>
+                                </div>
                 
                 {jobsLoading ? (
                     <div className="flex justify-center py-4">

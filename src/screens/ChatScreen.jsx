@@ -265,9 +265,33 @@ const ChatScreen = () => {
         }
     };
 
-    const fileInputRef = useRef(null);
+    const textInputRef = useRef(null);
     const handleAttach = () => {
         fileInputRef.current?.click();
+    };
+
+    const handleSuggestionClick = (action) => {
+        let template = "";
+        switch (action) {
+            case 'Add Job':
+                template = "Add job for: \nLocation: \nPhone number: ";
+                break;
+            case 'Add Lead':
+                template = "Add lead for: \nLocation: \nPhone number: ";
+                break;
+            case 'Show Schedule':
+                template = "Show my schedule for today";
+                break;
+            default:
+                return;
+        }
+        setMessage(template);
+        // Focus the input after a short delay to ensure value is set
+        setTimeout(() => {
+            textInputRef.current?.focus();
+            // Move cursor to end
+            textInputRef.current?.setSelectionRange(template.length, template.length);
+        }, 0);
     };
 
     const handleFileChange = (e) => {
@@ -388,8 +412,12 @@ const ChatScreen = () => {
 
             <footer className="bg-surface-light dark:bg-surface-dark border-t border-border-light dark:border-border-dark px-4 py-3 shrink-0 pb-safe z-20">
                 <div className="flex gap-2 overflow-x-auto no-scrollbar mb-3 pb-1">
-                    {['Change Price', 'Add Note', 'Schedule Later'].map(t => (
-                        <button key={t} className="whitespace-nowrap px-3 py-1.5 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-medium rounded-full border border-transparent hover:border-slate-300 dark:hover:border-slate-600 transition-all">
+                    {['Add Job', 'Add Lead', 'Show Schedule'].map(t => (
+                        <button 
+                            key={t} 
+                            onClick={() => handleSuggestionClick(t)}
+                            className="whitespace-nowrap px-3 py-1.5 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-medium rounded-full border border-transparent hover:border-slate-300 dark:hover:border-slate-600 transition-all"
+                        >
                             {t}
                         </button>
                     ))}
@@ -408,14 +436,19 @@ const ChatScreen = () => {
                         <span className="material-icons-round text-2xl">attach_file</span>
                     </button>
                     <div className="flex-1 bg-slate-100 dark:bg-slate-800 rounded-[20px] px-4 py-2.5 flex items-center gap-2 focus-within:ring-2 focus-within:ring-primary/20 transition-all">
-                        <input 
+                        <textarea
+                            ref={textInputRef}
                             value={message}
                             onChange={(e) => setMessage(e.target.value)}
-                            onKeyDown={(e) => e.key === 'Enter' && handleSend()}
-                            className="bg-transparent border-none focus:ring-0 p-0 w-full text-[15px] text-slate-800 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 resize-none" 
+                            onKeyDown={(e) => {
+                                if (e.key === 'Enter' && !e.shiftKey) {
+                                    e.preventDefault();
+                                    handleSend();
+                                }
+                            }}
+                            className="bg-transparent border-none focus:ring-0 p-0 w-full text-[15px] text-slate-800 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 resize-none no-scrollbar" 
                             placeholder="Type a message..." 
-                            type="text"
-                            disabled={loading}
+                            rows={message.split('\n').length > 1 ? Math.min(message.split('\n').length, 4) : 1}
                         />
                     </div>
                     {message.trim().length > 0 ? (
