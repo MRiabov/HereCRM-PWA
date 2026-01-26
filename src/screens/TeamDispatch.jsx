@@ -290,6 +290,7 @@ const TeamDispatch = () => {
                             ? 'bg-status-travel' 
                             : 'bg-status-idle'
                       }`}
+                      data-testid={seg.type === 'job' ? "job-segment" : undefined}
                     ></div>
                   ))}
                 </div>

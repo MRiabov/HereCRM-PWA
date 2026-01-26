@@ -115,8 +115,8 @@ const NewCustomerScreen = () => {
     };
 
     return (
-        <div className="absolute inset-0 bg-background-light dark:bg-background-dark flex flex-col">
-            <header className="pt-12 pb-4 px-6 flex items-center justify-between bg-surface-light/80 dark:bg-surface-dark/80 backdrop-blur-md sticky top-0 z-20 border-b border-gray-100 dark:border-gray-800">
+        <div className="form-screen">
+            <header className="form-header">
                 <button onClick={handleCancel} className="text-primary font-medium flex items-center gap-1 hover:opacity-70 transition-opacity">
                     <span className="material-symbols-outlined text-xl">close</span>
                     <span>Cancel</span>
@@ -125,30 +125,30 @@ const NewCustomerScreen = () => {
                 <div className="w-[70px]"></div>
             </header>
 
-            <main className="flex-1 overflow-y-auto px-6 pt-6 pb-32">
+            <main className="form-main">
                 <div className="space-y-6">
                     <div className="grid grid-cols-2 gap-4">
                         <div>
-                            <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5 ml-1" htmlFor="first_name">First Name</label>
+                            <label className="form-label" htmlFor="first_name">First Name</label>
                             <input 
                                 name="firstName"
                                 value={formData.firstName}
                                 onChange={handleInputChange}
                                 autoComplete="off"
-                                className="w-full px-4 py-3.5 bg-white dark:bg-surface-dark border border-gray-200 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white placeholder:text-gray-400 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all duration-200" 
+                                className="form-input" 
                                 id="first_name" 
                                 placeholder="e.g. John" 
                                 type="text"
                             />
                         </div>
                         <div>
-                            <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5 ml-1" htmlFor="last_name">Last Name</label>
+                            <label className="form-label" htmlFor="last_name">Last Name</label>
                             <input 
                                 name="lastName"
                                 value={formData.lastName}
                                 onChange={handleInputChange}
                                 autoComplete="off"
-                                className="w-full px-4 py-3.5 bg-white dark:bg-surface-dark border border-gray-200 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white placeholder:text-gray-400 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all duration-200" 
+                                className="form-input" 
                                 id="last_name" 
                                 placeholder="e.g. Doe" 
                                 type="text"
@@ -157,7 +157,7 @@ const NewCustomerScreen = () => {
                     </div>
 
                     <div>
-                        <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5 ml-1" htmlFor="company">Company <span className="text-gray-400 font-normal">(Optional)</span></label>
+                        <label className="form-label" htmlFor="company">Company <span className="text-gray-400 font-normal">(Optional)</span></label>
                         <div className="relative">
                             <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">business</span>
                             <input 
@@ -165,7 +165,7 @@ const NewCustomerScreen = () => {
                                 value={formData.company}
                                 onChange={handleInputChange}
                                 autoComplete="off"
-                                className="w-full px-4 py-3.5 pl-11 bg-white dark:bg-surface-dark border border-gray-200 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white placeholder:text-gray-400 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all duration-200" 
+                                className="form-input pl-11" 
                                 id="company" 
                                 placeholder="Company Name" 
                                 type="text"
@@ -175,7 +175,7 @@ const NewCustomerScreen = () => {
 
                     <div className="space-y-4">
                         <div>
-                            <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5 ml-1" htmlFor="mobile_phone">Mobile Phone</label>
+                            <label className="form-label" htmlFor="mobile_phone">Mobile Phone</label>
                             <div className="relative">
                                 <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">smartphone</span>
                                 <input 
@@ -183,7 +183,7 @@ const NewCustomerScreen = () => {
                                     value={formData.mobilePhone}
                                     onChange={handleInputChange}
                                     autoComplete="off"
-                                    className="w-full px-4 py-3.5 pl-11 bg-white dark:bg-surface-dark border border-gray-200 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white placeholder:text-gray-400 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all duration-200" 
+                                    className="form-input pl-11" 
                                     id="mobile_phone" 
                                     placeholder="(555) 000-0000" 
                                     type="tel"
@@ -192,7 +192,7 @@ const NewCustomerScreen = () => {
                         </div>
 
                         <div>
-                            <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5 ml-1" htmlFor="home_phone">Home Phone</label>
+                            <label className="form-label" htmlFor="home_phone">Home Phone</label>
                             <div className="relative">
                                 <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">phone</span>
                                 <input 
@@ -200,7 +200,7 @@ const NewCustomerScreen = () => {
                                     value={formData.homePhone}
                                     onChange={handleInputChange}
                                     autoComplete="off"
-                                    className="w-full px-4 py-3.5 pl-11 bg-white dark:bg-surface-dark border border-gray-200 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white placeholder:text-gray-400 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all duration-200" 
+                                    className="form-input pl-11" 
                                     id="home_phone" 
                                     placeholder="(555) 000-0000" 
                                     type="tel"
@@ -209,7 +209,7 @@ const NewCustomerScreen = () => {
                         </div>
 
                         <div>
-                            <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5 ml-1" htmlFor="email">Email Address</label>
+                            <label className="form-label" htmlFor="email">Email Address</label>
                             <div className="relative">
                                 <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">mail</span>
                                 <input 
@@ -217,7 +217,7 @@ const NewCustomerScreen = () => {
                                     value={formData.email}
                                     onChange={handleInputChange}
                                     autoComplete="off"
-                                    className="w-full px-4 py-3.5 pl-11 bg-white dark:bg-surface-dark border border-gray-200 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white placeholder:text-gray-400 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all duration-200" 
+                                    className="form-input pl-11" 
                                     id="email" 
                                     placeholder="john.doe@example.com" 
                                     type="email"
@@ -227,7 +227,7 @@ const NewCustomerScreen = () => {
                     </div>
 
                     <div>
-                        <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5 ml-1" htmlFor="address">Physical Address</label>
+                        <label className="form-label" htmlFor="address">Physical Address</label>
                         <div className="relative">
                             <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">location_on</span>
                             <AddressAutocomplete 
@@ -271,10 +271,10 @@ const NewCustomerScreen = () => {
                 </div>
             </main>
 
-            <div className="absolute bottom-0 w-full bg-surface-light/90 dark:bg-surface-dark/90 backdrop-blur-lg border-t border-gray-100 dark:border-gray-800 p-6 pb-10">
+            <div className="form-footer">
                 <button 
                     onClick={handleSubmit}
-                    className="w-full bg-primary hover:bg-primary-dark text-white font-bold py-4 px-6 rounded-2xl shadow-xl shadow-blue-500/25 flex items-center justify-center gap-2 transition-all active:scale-[0.98]"
+                    className="form-button-primary"
                 >
                     <span className="material-symbols-outlined">{isEditing ? 'save' : 'person_add'}</span>
                     {loading ? 'Saving...' : (isEditing ? 'Save Changes' : 'Save Customer')}

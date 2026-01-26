@@ -18,7 +18,8 @@ const ProximitySearchScreen = () => {
                     api.listCustomers({ limit: 5 })
                 ]);
                 
-                setJobs(jobsData.jobs || []);
+                const flatJobs = Array.isArray(jobsData) ? jobsData.flatMap(group => group.jobs || []) : (jobsData.jobs || []);
+                setJobs(flatJobs);
                 setCustomers(customersData || []);
             } catch (error) {
                 console.error("Error fetching proximity data:", error);

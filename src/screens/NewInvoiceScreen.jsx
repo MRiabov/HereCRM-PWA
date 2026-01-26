@@ -38,7 +38,8 @@ const NewInvoiceScreen = () => {
                 try {
                     // In a real app, filter for jobs that are "completed" and "not invoiced"
                     const data = await api.listJobs(); 
-                    setJobs(Array.isArray(data) ? data : []); 
+                    const flatJobs = Array.isArray(data) ? data.flatMap(group => group.jobs || []) : [];
+                    setJobs(flatJobs); 
                 } catch (err) {
                     console.error("Failed to load jobs", err);
                     // Mock data for prototype
@@ -130,8 +131,8 @@ const NewInvoiceScreen = () => {
 
     if (step === 'select-job') {
         return (
-            <div className="w-full h-full bg-white dark:bg-background-dark flex flex-col">
-                <header className="pt-12 pb-4 px-6 sticky top-0 z-20 bg-white/95 dark:bg-surface-dark/95 backdrop-blur-sm border-b border-gray-100 dark:border-gray-800">
+            <div className="form-screen">
+                <header className="form-header flex-col items-stretch">
                     <div className="flex items-center gap-4 mb-4">
                         <button onClick={handleBack} className="p-1 -ml-1 text-gray-900 dark:text-white">
                             <span className="material-symbols-outlined text-2xl font-light">close</span>
@@ -151,7 +152,7 @@ const NewInvoiceScreen = () => {
                         />
                     </div>
                 </header>
-                <main className="flex-1 px-4 py-6 overflow-y-auto no-scrollbar">
+                <main className="form-main no-scrollbar py-6 overflow-y-auto">
                     {loadingJobs ? (
                          <div className="flex justify-center mt-10"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div></div>
                     ) : (
@@ -192,8 +193,8 @@ const NewInvoiceScreen = () => {
     }
 
     return (
-        <div className="w-full h-full bg-white dark:bg-background-dark flex flex-col">
-            <header className="pt-12 pb-4 px-6 flex items-center justify-between sticky top-0 z-20 bg-white/95 dark:bg-surface-dark/95 backdrop-blur-sm border-b border-gray-100 dark:border-gray-800">
+        <div className="form-screen">
+            <header className="form-header">
                 <div className="flex items-center gap-4">
                     <button onClick={handleBack} className="p-1 -ml-1 text-gray-900 dark:text-white">
                         <span className="material-symbols-outlined text-2xl font-light">arrow_back</span>
@@ -205,7 +206,7 @@ const NewInvoiceScreen = () => {
                 </div>
             </header>
 
-            <main className="flex-1 px-6 pt-6 pb-32 overflow-y-auto no-scrollbar">
+            <main className="form-main no-scrollbar">
                 
                 {/* Customer Summary */}
                 <div className="mb-8 p-4 bg-gray-50 dark:bg-gray-800/50 rounded-xl flex justify-between items-center">
@@ -222,7 +223,7 @@ const NewInvoiceScreen = () => {
                 <div className="h-1 bg-gray-50 dark:bg-gray-900 -mx-6 mb-8"></div>
 
                 <div className="mb-8">
-                    <h2 className="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-4">Invoice Details</h2>
+                    <h2 className="form-section-title">Invoice Details</h2>
                     <div className="grid grid-cols-2 gap-4">
                         <div>
                             <label className="text-xs font-bold text-gray-500 mb-1 block">Invoice #</label>
@@ -231,7 +232,7 @@ const NewInvoiceScreen = () => {
                                 value={invoiceData.invoiceNumber}
                                 onChange={handleInputChange}
                                 autoComplete="off"
-                                className="w-full px-3 py-2 rounded-lg border border-input-border dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary outline-none text-gray-900 dark:text-white"
+                                className="form-input"
                             />
                         </div>
                          <div>
@@ -241,7 +242,7 @@ const NewInvoiceScreen = () => {
                                 name="issuedAt"
                                 value={invoiceData.issuedAt}
                                 onChange={handleInputChange}
-                                className="w-full px-3 py-2 rounded-lg border border-input-border dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary outline-none text-gray-900 dark:text-white"
+                                className="form-input"
                             />
                         </div>
                         <div className="col-span-2">
@@ -251,7 +252,7 @@ const NewInvoiceScreen = () => {
                                 name="dueDate"
                                 value={invoiceData.dueDate}
                                 onChange={handleInputChange}
-                                className="w-full px-3 py-2 rounded-lg border border-input-border dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary outline-none text-gray-900 dark:text-white"
+                                className="form-input"
                             />
                         </div>
                     </div>
@@ -264,7 +265,7 @@ const NewInvoiceScreen = () => {
                     Usually this implies taking the job items. I'll make them read-only for simplicity but show them clearly.
                 */}
                 <div className="mb-8">
-                    <h2 className="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-4">Line Items (From Job)</h2>
+                    <h2 className="form-section-title">Line Items (From Job)</h2>
                     <div className="space-y-4">
                         {lineItems.map((item, idx) => (
                             <div key={idx} className="flex justify-between items-center py-2 border-b border-gray-100 dark:border-gray-800 last:border-0">
@@ -285,12 +286,12 @@ const NewInvoiceScreen = () => {
                 </div>
 
                  <div className="mb-8">
-                    <h2 className="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-4">Notes</h2>
+                    <h2 className="form-section-title">Notes</h2>
                     <textarea 
                         name="notes"
                         value={invoiceData.notes}
                         onChange={handleInputChange}
-                        className="w-full px-4 py-3.5 rounded-xl border border-input-border dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none resize-none text-gray-900 dark:text-white" 
+                        className="form-textarea" 
                         placeholder="Add notes for the customer..." 
                         rows="3"
                     ></textarea>
@@ -298,10 +299,10 @@ const NewInvoiceScreen = () => {
 
             </main>
 
-            <div className="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-white via-white dark:from-background-dark dark:via-background-dark to-transparent pt-10">
+            <div className="form-footer">
                 <button 
                     onClick={handleSubmit}
-                    className="w-full bg-primary hover:bg-primary-dark text-white font-bold py-4 rounded-xl shadow-lg shadow-blue-500/20 transition-all active:scale-[0.98] flex items-center justify-center gap-2"
+                    className="form-button-primary"
                 >
                     <span className="material-symbols-outlined">send</span>
                     Generate & Send Invoice

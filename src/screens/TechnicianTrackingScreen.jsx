@@ -132,9 +132,8 @@ const TechnicianTrackingScreen = () => {
         const fetchJobs = async () => {
             try {
                 const response = await api.listJobs();
-                // Assuming response has { jobs: [...] } based on schema
-                // If it's a direct array, handle that too
-                let jobList = response.jobs || response || []; 
+                // Backend returns List[JobListResponse], flatten it
+                let jobList = Array.isArray(response) ? response.flatMap(group => group.jobs || []) : (response.jobs || []);
                 
                 // If the user is an employee, only show jobs assigned to them
                 if (!isAtLeastManager && user?.id) {

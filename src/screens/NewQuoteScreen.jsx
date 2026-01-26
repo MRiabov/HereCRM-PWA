@@ -194,8 +194,8 @@ const NewQuoteScreen = () => {
     };
 
     return (
-        <div className="w-full h-full bg-white dark:bg-background-dark flex flex-col">
-            <header className="pt-12 pb-4 px-6 flex items-center justify-between sticky top-0 z-20 bg-white/95 dark:bg-surface-dark/95 backdrop-blur-sm border-b border-gray-100 dark:border-gray-800">
+        <div className="form-screen">
+            <header className="form-header">
                 <div className="flex items-center gap-4">
                     <button onClick={handleClose} className="p-1 -ml-1 text-gray-900 dark:text-white">
                         <span className="material-symbols-outlined text-2xl font-light">close</span>
@@ -204,16 +204,16 @@ const NewQuoteScreen = () => {
                 </div>
             </header>
 
-            <main className="flex-1 px-6 pt-6 pb-32 overflow-y-auto no-scrollbar">
+            <main className="form-main no-scrollbar">
                 <div className="mb-8">
-                    <h2 className="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-4">Client info</h2>
+                    <h2 className="form-section-title">Client info</h2>
                     <div className="space-y-4">
                         <button 
                             onClick={() => navigate(`/search?selectMode=customer&returnTo=${encodeURIComponent(location.pathname + location.search)}`)}
-                            className="w-full flex items-center justify-center gap-2 py-3.5 px-4 rounded-xl border border-input-border dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
+                            className="form-button-secondary"
                         >
-                            <span className="material-symbols-outlined text-success-green">search</span>
-                            <span className="text-success-green font-medium">Select Existing Client</span>
+                            <span className="material-symbols-outlined text-primary">search</span>
+                            <span>Select Existing Client</span>
                         </button>
                         
                         <div className="flex gap-4 items-start pt-2">
@@ -226,7 +226,7 @@ const NewQuoteScreen = () => {
                                     value={formData.firstName}
                                     onChange={handleInputChange}
                                     autoComplete="off"
-                                    className={`w-full px-4 py-3.5 rounded-xl border ${errors.firstName ? 'border-red-500 ring-1 ring-red-500' : 'border-input-border dark:border-gray-700'} bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-gray-900 dark:text-white`} 
+                                    className={`form-input ${errors.firstName ? 'border-red-500 ring-1 ring-red-500' : ''}`} 
                                     placeholder={errors.firstName || "First name"} 
                                     type="text"
                                 />
@@ -235,7 +235,7 @@ const NewQuoteScreen = () => {
                                     value={formData.lastName}
                                     onChange={handleInputChange}
                                     autoComplete="off"
-                                    className={`w-full px-4 py-3.5 rounded-xl border ${errors.lastName ? 'border-red-500 ring-1 ring-red-500' : 'border-input-border dark:border-gray-700'} bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-gray-900 dark:text-white`} 
+                                    className={`form-input ${errors.lastName ? 'border-red-500 ring-1 ring-red-500' : ''}`} 
                                     placeholder={errors.lastName || "Last name"} 
                                     type="text"
                                 />
@@ -252,7 +252,7 @@ const NewQuoteScreen = () => {
                                     value={formData.propertyAddress}
                                     onChange={handleInputChange}
                                     autoComplete="off"
-                                    className={`w-full px-4 py-3.5 rounded-xl border ${errors.propertyAddress ? 'border-red-500 ring-1 ring-red-500' : 'border-input-border dark:border-gray-700'} bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-gray-900 dark:text-white`} 
+                                    className={`form-input ${errors.propertyAddress ? 'border-red-500 ring-1 ring-red-500' : ''}`} 
                                     placeholder={errors.propertyAddress || "Property address"} 
                                     type="text"
                                 />
@@ -270,7 +270,7 @@ const NewQuoteScreen = () => {
                                         value={formData.phone}
                                         onChange={handleInputChange}
                                         autoComplete="off"
-                                        className="w-full px-4 py-3.5 rounded-xl border border-input-border dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-gray-900 dark:text-white" 
+                                        className="form-input" 
                                         placeholder="Phone number" 
                                         type="tel"
                                         autoFocus
@@ -298,7 +298,7 @@ const NewQuoteScreen = () => {
                                         value={formData.email}
                                         onChange={handleInputChange}
                                         autoComplete="off"
-                                        className="w-full px-4 py-3.5 rounded-xl border border-input-border dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-gray-900 dark:text-white" 
+                                        className="form-input" 
                                         placeholder="Email address" 
                                         type="email"
                                         autoFocus
@@ -311,23 +311,23 @@ const NewQuoteScreen = () => {
                                 className="flex items-center gap-4 py-2 hover:opacity-80 transition-opacity w-full text-left"
                             >
                                 <span className="material-symbols-outlined text-gray-400">mail</span>
-                                <span className="text-success-green font-medium">Add Email</span>
+                                <span className="text-primary font-medium">Add Email</span>
                             </button>
                         )}
                     </div>
                 </div>
 
-                <div className="h-1 bg-gray-50 dark:bg-gray-900 -mx-6 mb-8"></div>
+                <div className="form-divider"></div>
 
                 <div className="mb-8">
-                    <h2 className="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-4">Overview</h2>
+                    <h2 className="form-section-title">Overview</h2>
                     <div className="space-y-4">
                         <input 
                             name="quoteTitle"
                             value={formData.quoteTitle}
                             onChange={handleInputChange}
                             autoComplete="off"
-                            className="w-full px-4 py-3.5 rounded-xl border border-input-border dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-gray-900 dark:text-white" 
+                            className="form-input" 
                             placeholder="Quote title" 
                             type="text"
                         />
@@ -335,17 +335,17 @@ const NewQuoteScreen = () => {
                             name="notes"
                             value={formData.notes}
                             onChange={handleInputChange}
-                            className="w-full px-4 py-3.5 rounded-xl border border-input-border dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none resize-none text-gray-900 dark:text-white" 
+                            className="form-textarea" 
                             placeholder="Notes" 
                             rows="3"
                         ></textarea>
                     </div>
                 </div>
 
-                <div className="h-1 bg-gray-50 dark:bg-gray-900 -mx-6 mb-8"></div>
+                <div className="form-divider"></div>
 
                 <div className="mb-8">
-                    <h2 className="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-4">Line Items</h2>
+                    <h2 className="form-section-title">Line Items</h2>
                     <div className="space-y-4">
                         {lineItems.map((item) => (
                             <div key={item.id} className="p-4 bg-gray-50 dark:bg-gray-800/50 rounded-xl space-y-3">
@@ -412,10 +412,10 @@ const NewQuoteScreen = () => {
                 </div>
             </main>
 
-            <div className="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-white via-white dark:from-background-dark dark:via-background-dark to-transparent pt-10">
+            <div className="form-footer">
                 <button 
                     onClick={handleSubmit}
-                    className="w-full bg-primary hover:bg-primary-dark text-white font-bold py-4 rounded-xl shadow-lg shadow-blue-500/20 transition-all active:scale-[0.98]"
+                    className="form-button-primary"
                 >
                     Create Quote
                 </button>

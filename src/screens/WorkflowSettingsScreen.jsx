@@ -217,7 +217,8 @@ const WorkflowSettingsScreen = () => {
                         <div className="grid grid-cols-1 gap-3">
                             {[{"id": 'mark_done', "label": 'Mark as Done', "desc": 'Auto-sets status to done'},
                                 {"id": 'unscheduled', "label": 'Unscheduled', "desc": 'Sets status to pending'},
-                                {"id": 'auto_schedule', "label": 'Auto Schedule', "desc": 'Sets pending (auto-schedule hook)'}
+                                {"id": 'auto_schedule', "label": 'Auto Schedule', "desc": 'Sets pending (auto-schedule hook)'},
+                                {"id": 'scheduled_today', "label": 'Scheduled for Today', "desc": 'Sets status to scheduled for today'}
                             ].map(option => (
                                 <button 
                                     key={option.id}

@@ -44,3 +44,63 @@ body {
 .status-dot {
   @apply w-2.5 h-2.5 rounded-full;
 }
+
+/* Shared Form Styles */
+.form-screen {
+  @apply w-full h-full bg-white dark:bg-background-dark flex flex-col;
+}
+
+.form-header {
+  @apply pt-12 pb-4 px-6 flex items-center justify-between sticky top-0 z-20 bg-white/95 dark:bg-surface-dark/95 backdrop-blur-sm border-b border-gray-100 dark:border-gray-800;
+}
+
+.form-main {
+  @apply flex-1 px-6 pt-6 pb-32 overflow-y-auto;
+}
+
+.form-section-title {
+  @apply text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-4;
+}
+
+.form-label {
+  @apply block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5 ml-1;
+}
+
+.form-input {
+  @apply w-full px-4 py-3.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-gray-900 dark:text-white transition-all;
+}
+
+.form-textarea {
+  @apply w-full px-4 py-3.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none resize-none text-gray-900 dark:text-white transition-all;
+}
+
+.form-divider {
+  @apply h-1 bg-gray-50 dark:bg-gray-900 -mx-6 mb-8;
+}
+
+.form-footer {
+  @apply absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-white via-white dark:from-background-dark dark:via-background-dark to-transparent pt-10 z-30;
+}
+
+.form-button-primary {
+  @apply w-full bg-primary hover:bg-primary-dark text-white font-bold py-4 rounded-xl shadow-lg shadow-blue-500/20 transition-all active:scale-[0.98] flex items-center justify-center gap-2;
+}
+
+.form-button-secondary {
+  @apply w-full flex items-center justify-center gap-2 py-3.5 px-4 rounded-xl border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors text-primary font-medium;
+}
+
+@keyframes dropdown-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-dropdown {
+  animation: dropdown-fade-in 0.15s ease-out forwards;
+}

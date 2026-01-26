@@ -56,30 +56,35 @@ const ClientProfileScreen = () => {
                     const jobsData = await api.listJobs({ customer_id: id });
                     console.log('[DEBUG] api.listJobs result:', jobsData);
                     
-                    let jobsList = [];
-                    if (Array.isArray(jobsData)) {
-                        jobsList = jobsData;
-                    } else if (jobsData && Array.isArray(jobsData.jobs)) {
-                        jobsList = jobsData.jobs;
-                    }
-
-                    if (jobsList.length > 0) {
-                        // Flat list of jobs, group them by date for the UI
-                        const grouped = jobsList.reduce((acc, job) => {
-                            const date = job.scheduled_at ? job.scheduled_at.split('T')[0] : 'No Date';
-                            let group = acc.find(g => g.date === date);
-                            if (!group) {
-                                group = { date, jobs: [] };
-                                acc.push(group);
-                            }
-                            group.jobs.push(job);
-                            return acc;
-                        }, []);
-                        // Sort groups by date descending
-                        grouped.sort((a, b) => new Date(b.date) - new Date(a.date));
-                        setJobs(grouped);
+                    if (Array.isArray(jobsData) && jobsData.length > 0 && jobsData[0].date !== undefined) {
+                        // Already grouped by date from backend
+                        setJobs(jobsData);
                     } else {
-                        setJobs([]);
+                        let jobsList = [];
+                        if (Array.isArray(jobsData)) {
+                            jobsList = jobsData;
+                        } else if (jobsData && Array.isArray(jobsData.jobs)) {
+                            jobsList = jobsData.jobs;
+                        }
+
+                        if (jobsList.length > 0) {
+                            // Flat list of jobs, group them by date for the UI
+                            const grouped = jobsList.reduce((acc, job) => {
+                                const date = job.scheduled_at ? job.scheduled_at.split('T')[0] : 'No Date';
+                                let group = acc.find(g => g.date === date);
+                                if (!group) {
+                                    group = { date, jobs: [] };
+                                    acc.push(group);
+                                }
+                                group.jobs.push(job);
+                                return acc;
+                            }, []);
+                            // Sort groups by date descending
+                            grouped.sort((a, b) => new Date(b.date) - new Date(a.date));
+                            setJobs(grouped);
+                        } else {
+                            setJobs([]);
+                        }
                     }
                 } catch (jobErr) {
                     console.error("Failed to fetch jobs:", jobErr);
@@ -102,7 +107,7 @@ const ClientProfileScreen = () => {
     if (loading) {
         return (
             <div className="flex flex-col h-full bg-background-light dark:bg-background-dark items-center justify-center">
-                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+                <div data-testid="loading-spinner" className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
             </div>
         );
     }

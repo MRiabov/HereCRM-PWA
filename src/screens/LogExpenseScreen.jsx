@@ -40,8 +40,8 @@ const LogExpenseScreen = () => {
     };
 
     return (
-        <div className="absolute inset-0 bg-white dark:bg-background-dark flex flex-col">
-            <header className="pt-12 pb-4 px-6 flex items-center justify-between bg-white/95 dark:bg-surface-dark/95 backdrop-blur-md sticky top-0 z-20 border-b border-gray-100 dark:border-gray-800">
+        <div className="form-screen">
+            <header className="form-header">
                 <div className="flex items-center gap-4">
                     <button onClick={handleCancel} className="p-1 -ml-1 text-gray-400 hover:text-gray-600 dark:hover:text-white transition-colors">
                         <span className="material-symbols-outlined text-2xl">close</span>
@@ -50,10 +50,10 @@ const LogExpenseScreen = () => {
                 </div>
             </header>
 
-            <main className="flex-1 overflow-y-auto no-scrollbar pb-32">
-                <form onSubmit={handleSubmit} className="p-6 space-y-8">
+            <main className="form-main no-scrollbar">
+                <form onSubmit={handleSubmit} className="space-y-8">
                     <section>
-                        <label className="block text-xs font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-4">Expense Details</label>
+                        <label className="form-section-title">Expense Details</label>
                         <div className="space-y-4">
                             <div className="relative">
                                 <div className="absolute inset-y-0 left-4 flex items-center pointer-events-none text-gray-400">
@@ -63,7 +63,7 @@ const LogExpenseScreen = () => {
                                     name="vendor"
                                     value={formData.vendor}
                                     onChange={handleInputChange}
-                                    className="w-full pl-12 pr-4 py-4 bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 rounded-2xl focus:ring-primary focus:border-primary dark:text-white placeholder:text-gray-400 outline-none" 
+                                    className="form-input pl-12" 
                                     placeholder="Vendor Name" 
                                     type="text"
                                 />
@@ -78,7 +78,7 @@ const LogExpenseScreen = () => {
                                         name="date"
                                         value={formData.date}
                                         onChange={handleInputChange}
-                                        className="w-full pl-12 pr-4 py-4 bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 rounded-2xl focus:ring-primary focus:border-primary dark:text-white placeholder:text-gray-400 outline-none" 
+                                        className="form-input pl-12" 
                                         placeholder="Jan 19, 2024" 
                                         type="text"
                                     />
@@ -91,7 +91,7 @@ const LogExpenseScreen = () => {
                                         name="amount"
                                         value={formData.amount}
                                         onChange={handleInputChange}
-                                        className="w-full pl-10 pr-4 py-4 bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 rounded-2xl focus:ring-primary focus:border-primary dark:text-white placeholder:text-gray-400 outline-none" 
+                                        className="form-input pl-10" 
                                         placeholder="0.00" 
                                         step="0.01" 
                                         type="number"
@@ -102,7 +102,7 @@ const LogExpenseScreen = () => {
                     </section>
 
                     <section>
-                        <label className="block text-xs font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-4">Category</label>
+                        <label className="form-section-title">Category</label>
                         <div className="flex flex-wrap gap-2">
                             {categories.map(category => (
                                 <button 
@@ -122,12 +122,12 @@ const LogExpenseScreen = () => {
                     </section>
 
                     <section>
-                        <label className="block text-xs font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-4">Notes</label>
+                        <label className="form-section-title">Notes</label>
                         <textarea 
                             name="notes"
                             value={formData.notes}
                             onChange={handleInputChange}
-                            className="w-full p-4 bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 rounded-2xl focus:ring-primary focus:border-primary dark:text-white placeholder:text-gray-400 resize-none outline-none" 
+                            className="form-textarea" 
                             placeholder="Add any additional details here..." 
                             rows="4"
                         ></textarea>
@@ -149,10 +149,10 @@ const LogExpenseScreen = () => {
                 </form>
             </main>
 
-            <div className="absolute bottom-0 w-full bg-white/95 dark:bg-surface-dark/95 backdrop-blur-md border-t border-gray-100 dark:border-gray-800 p-6 z-30">
+            <div className="form-footer">
                 <button 
                     onClick={handleSubmit}
-                    className="w-full bg-primary hover:bg-primary-dark text-white font-bold py-4 rounded-2xl shadow-lg shadow-blue-500/30 flex items-center justify-center gap-2 transition-all transform active:scale-[0.98]"
+                    className="form-button-primary"
                 >
                     <span className="material-symbols-outlined">save</span>
                     Save Expense

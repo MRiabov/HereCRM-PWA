@@ -47,7 +47,8 @@ const SettingsScreen = () => {
             }
         } else {
             try {
-                const { auth_url } = await api.getGoogleCalendarAuthUrl();
+                const successUrl = window.location.href;
+                const { auth_url } = await api.getGoogleCalendarAuthUrl(successUrl);
                 window.location.href = auth_url;
             } catch (err) {
                 console.error("Failed to get Google Auth URL:", err);

@@ -20,37 +20,29 @@ const SearchScreen = () => {
     const userRole = user?.publicMetadata?.role?.toUpperCase() || 'EMPLOYEE';
     const isAtLeastManager = userRole === 'OWNER' || userRole === 'MANAGER';
 
-    // Mock data for things we can't search easily via API yet
-    const mockQuotes = [
-        { id: '11537', number: '11537', customer: 'Bob McInnis', amount: 4299.00, status: 'Pending' },
-        { id: '11538', number: '11538', customer: 'Alice Smith', amount: 150.00, status: 'Approved' },
-    ];
-    
-    const mockAddresses = [
-        { id: 1, address: '100 Queen Street West', customer: 'Bob McInnis' },
-        { id: 2, address: '500 W 23rd St', customer: 'Bob Jones' },
-    ];
-
     const allFilters = ['All', 'Customers', 'Jobs', 'Invoices', 'Quotes', 'Addresses', 'Expenses'];
     const filters = allFilters.filter(f => {
-        if ((f === 'Invoices' || f === 'Quotes') && !isAtLeastManager) return false;
+        if (['Invoices', 'Quotes', 'Expenses'].includes(f) && !isAtLeastManager) return false;
         return true;
     });
 
     useEffect(() => {
         const fetchResults = async () => {
+            if (!searchQuery && activeFilter === 'All') {
+                setResults([]);
+                return;
+            }
+
             setLoading(true);
             try {
-                // In a real app, we'd have a unified search endpoint.
-                // Here we'll fire multiple requests based on the filter and aggregate.
-                
                 let combinedResults = [];
-                const q = searchQuery.toLowerCase();
+                
+                const searchParams = { search: searchQuery };
 
-                // 1. Customers (Real API)
+                // 1. Customers
                 if (activeFilter === 'All' || activeFilter === 'Customers') {
                     try {
-                        const customerRes = await api.listCustomers({ search: searchQuery, limit: 5 });
+                        const customerRes = await api.listCustomers(searchParams);
                         const customerData = Array.isArray(customerRes) ? customerRes : (customerRes.customers || []);
                         const customerItems = customerData.map(c => ({
                             type: 'customer',
@@ -68,47 +60,36 @@ const SearchScreen = () => {
                     }
                 }
 
-                // 2. Jobs (Real API - fetch recent and filter client side)
-                if (activeFilter === 'All' || activeFilter === 'Jobs') {
-                    try {
-                        const jobRes = await api.listJobs({ limit: 10 });
-                        const jobData = jobRes.jobs || [];
-                        const filteredJobs = jobData.filter(j => 
-                            j.description?.toLowerCase().includes(q) || 
-                            j.customer?.name?.toLowerCase().includes(q) ||
-                            j.id.toString().includes(q)
-                        );
-                        const jobItems = filteredJobs.map(j => ({
-                            type: 'job',
-                            id: j.id,
-                            title: `Job #${j.id}`,
-                            subtitle: j.customer?.name || 'Unknown Customer',
-                            icon: 'construction',
-                            iconBg: 'bg-green-50 dark:bg-green-900/20',
-                            iconColor: 'text-green-700 dark:text-green-400',
-                            data: j
-                        }));
-                        combinedResults = [...combinedResults, ...jobItems];
-                    } catch (e) {
-                        console.error("Error fetching jobs", e);
-                    }
-                }
-
-                // 3. Invoices (Real API - fetch recent and filter client side)
+                                // 2. Jobs (Real API)
+                                if (activeFilter === 'All' || activeFilter === 'Jobs') {
+                                    try {
+                                        const jobRes = await api.listJobs({ search: searchQuery });
+                                        const jobData = Array.isArray(jobRes) ? jobRes.flatMap(group => group.jobs || []) : [];
+                                        const jobItems = jobData.map(j => ({
+                                            type: 'job',
+                                            id: j.id,
+                                            title: j.description || `Job #${j.id}`,
+                                            subtitle: j.customer?.name || 'Unknown Customer',
+                                            icon: 'construction',
+                                            iconBg: 'bg-green-50 dark:bg-green-900/20',
+                                            iconColor: 'text-green-700 dark:text-green-400',
+                                            data: j
+                                        }));
+                                        combinedResults = [...combinedResults, ...jobItems];
+                                    } catch (e) {
+                                        console.error("Error fetching jobs", e);
+                                    }
+                                }
+                // 3. Invoices
                 if (isAtLeastManager && (activeFilter === 'All' || activeFilter === 'Invoices')) {
                     try {
-                        const invoiceRes = await api.listInvoices();
+                        const invoiceRes = await api.listInvoices(searchParams);
                         const invoiceData = Array.isArray(invoiceRes) ? invoiceRes : (invoiceRes.invoices || []);
-                        const filteredInvoices = invoiceData.filter(i => 
-                            i.number?.toLowerCase().includes(q) || 
-                            i.customer?.name?.toLowerCase().includes(q) ||
-                            i.id.toString().includes(q)
-                        );
-                        const invoiceItems = filteredInvoices.map(i => ({
+                        const invoiceItems = invoiceData.map(i => ({
                             type: 'invoice',
                             id: i.id,
-                            title: `Invoice #${i.number || i.id}`,
-                            subtitle: i.customer?.name || 'Unknown Customer',
+                            title: `Invoice #${i.id}`,
+                            subtitle: i.customer_name || 'Unknown Customer',
                             icon: 'description',
                             iconBg: 'bg-blue-50 dark:bg-blue-900/20',
                             iconColor: 'text-blue-700 dark:text-blue-400',
@@ -120,48 +101,51 @@ const SearchScreen = () => {
                     }
                 }
 
-                // 4. Quotes (Mock)
+                // 4. Quotes
                 if (isAtLeastManager && (activeFilter === 'All' || activeFilter === 'Quotes')) {
-                    const filteredQuotes = mockQuotes.filter(quote => 
-                        quote.number.includes(q) || 
-                        quote.customer.toLowerCase().includes(q)
-                    );
-                    const quoteItems = filteredQuotes.map(q => ({
-                        type: 'quote',
-                        id: q.id,
-                        title: `Quote #${q.number}`,
-                        subtitle: q.customer,
-                        icon: 'square_foot',
-                        iconBg: 'bg-red-100 dark:bg-red-900/30',
-                        iconColor: 'text-red-700 dark:text-red-400',
-                        data: q
-                    }));
-                    combinedResults = [...combinedResults, ...quoteItems];
+                    try {
+                        const quoteRes = await api.listQuotes(searchParams);
+                        const quoteData = Array.isArray(quoteRes) ? quoteRes : (quoteRes.quotes || []);
+                        const quoteItems = quoteData.map(q => ({
+                            type: 'quote',
+                            id: q.id,
+                            title: `Quote #${q.id}`,
+                            subtitle: q.customer?.name || 'Unknown Customer',
+                            icon: 'square_foot',
+                            iconBg: 'bg-red-100 dark:bg-red-900/30',
+                            iconColor: 'text-red-700 dark:text-red-400',
+                            data: q
+                        }));
+                        combinedResults = [...combinedResults, ...quoteItems];
+                    } catch (e) {
+                        console.error("Error fetching quotes", e);
+                    }
                 }
 
-                // 5. Addresses (Mock)
+                // 5. Addresses
                 if (activeFilter === 'All' || activeFilter === 'Addresses') {
-                    const filteredAddresses = mockAddresses.filter(addr => 
-                        addr.address.toLowerCase().includes(q) || 
-                        addr.customer.toLowerCase().includes(q)
-                    );
-                    const addressItems = filteredAddresses.map(a => ({
-                        type: 'address',
-                        id: a.id,
-                        title: a.address,
-                        subtitle: a.customer,
-                        icon: 'home',
-                        iconBg: 'bg-slate-100 dark:bg-slate-800',
-                        iconColor: 'text-slate-700 dark:text-slate-300',
-                        data: a
-                    }));
-                    combinedResults = [...combinedResults, ...addressItems];
+                    try {
+                        const addressRes = await api.listAddresses(searchParams);
+                        const addressItems = addressRes.map(a => ({
+                            type: 'address',
+                            id: a.id,
+                            title: a.address,
+                            subtitle: a.customer,
+                            icon: 'home',
+                            iconBg: 'bg-slate-100 dark:bg-slate-800',
+                            iconColor: 'text-slate-700 dark:text-slate-300',
+                            data: a
+                        }));
+                        combinedResults = [...combinedResults, ...addressItems];
+                    } catch (e) {
+                        console.error("Error fetching addresses", e);
+                    }
                 }
 
-                // 6. Expenses (Real API)
+                // 6. Expenses
                 if (isAtLeastManager && (activeFilter === 'All' || activeFilter === 'Expenses')) {
                     try {
-                        const expenseRes = await api.listExpenses({ search: searchQuery });
+                        const expenseRes = await api.listExpenses(searchParams);
                         const expenseData = Array.isArray(expenseRes) ? expenseRes : (expenseRes.expenses || []);
                         const expenseItems = expenseData.map(e => ({
                             type: 'expense',
