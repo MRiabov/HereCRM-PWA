@@ -273,15 +273,6 @@ export const api = {
     return handleResponse(response);
   },
 
-  // Employees
-  listEmployees: async () => {
-    const response = await fetch(`${BASE_URL}/business/employees`, {
-      method: 'GET',
-      headers: await getHeaders(),
-    });
-    return handleResponse(response);
-  },
-
   // Billing
   createCheckoutSession: async (data) => {
     const response = await fetch(`${BASE_URL}/billing/checkout`, {
@@ -361,6 +352,18 @@ export const api = {
 
     const response = await fetch(`${BASE_URL}/routing/apply?${queryParams.toString()}`, {
       method: 'POST',
+      headers: await getHeaders(),
+    });
+    return handleResponse(response);
+  },
+  geocode: async (params) => {
+    const queryParams = new URLSearchParams();
+    queryParams.append("address", params.address);
+    if (params.city) queryParams.append("city", params.city);
+    if (params.country) queryParams.append("country", params.country);
+
+    const response = await fetch(`${BASE_URL}/routing/geocode?${queryParams.toString()}`, {
+      method: "GET",
       headers: await getHeaders(),
     });
     return handleResponse(response);

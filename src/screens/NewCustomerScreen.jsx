@@ -17,6 +17,8 @@ const NewCustomerScreen = () => {
         email: '',
         address: ''
     });
+    const [geocodedData, setGeocodedData] = useState(null);
+    const [geocoding, setGeocoding] = useState(false);
 
     useEffect(() => {
         if (id) {
@@ -45,6 +47,22 @@ const NewCustomerScreen = () => {
             fetchCustomer();
         }
     }, [id]);
+
+    const handlePreviewAddress = async () => {
+        if (!formData.address.trim()) return;
+        setGeocoding(true);
+        try {
+            const data = await api.geocode({ address: formData.address });
+            setGeocodedData(data);
+            if (data.full_address) {
+                setFormData(prev => ({ ...prev, address: data.full_address }));
+            }
+        } catch (err) {
+            console.error("Geocoding failed:", err);
+        } finally {
+            setGeocoding(false);
+        }
+    };
 
     const handleInputChange = (e) => {
         const { name, value } = e.target;
@@ -203,9 +221,39 @@ const NewCustomerScreen = () => {
                                 autoComplete="off"
                                 className="w-full px-4 py-3.5 pl-11 bg-white dark:bg-surface-dark border border-gray-200 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white placeholder:text-gray-400 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all duration-200 resize-none" 
                                 id="address" 
-                                placeholder="Street, City, State, Zip" 
-                                rows="3"
-                            ></textarea>
+                                placeholder="Street, City, State, Zip" rows="3" >
+                            </textarea>
+                            <div className="mt-2 flex justify-between items-center">
+                                <button 
+                                    type="button"
+                                    onClick={handlePreviewAddress}
+                                    disabled={geocoding || !formData.address.trim()}
+                                    className="text-xs font-bold text-primary hover:text-primary-dark disabled:opacity-50 flex items-center gap-1"
+                                >
+                                    {geocoding ? "Checking..." : <><span className="material-symbols-outlined text-sm">map</span> Preview on Map</>}
+                                </button>
+                            </div>
+                            {geocodedData && geocodedData.latitude && (
+                                <div className="mt-3 rounded-xl overflow-hidden border border-gray-100 dark:border-gray-800 shadow-sm">
+                                    <a 
+                                        href={`https://www.google.com/maps?q=${geocodedData.latitude},${geocodedData.longitude}`} 
+                                        target="_blank" 
+                                        rel="noopener noreferrer"
+                                        className="block relative group"
+                                    >
+                                        <img 
+                                            src={`https://static-maps.yandex.ru/1.x/?ll=${geocodedData.longitude},${geocodedData.latitude}&size=450,150&z=14&l=map&pt=${geocodedData.longitude},${geocodedData.latitude},pm2rdm`}
+                                            alt="Location Preview"
+                                            className="w-full h-[120px] object-cover"
+                                        />
+                                        <div className="absolute inset-0 bg-black/0 group-hover:bg-black/5 transition-colors flex items-center justify-center">
+                                            <span className="bg-white/90 dark:bg-gray-800/90 px-3 py-1.5 rounded-lg text-[10px] font-bold text-gray-600 dark:text-gray-300 opacity-0 group-hover:opacity-100 transition-opacity shadow-md">
+                                                OPEN IN GOOGLE MAPS
+                                            </span>
+                                        </div>
+                                    </a>
+                                </div>
+                            )}
                         </div>
                     </div>
                 </div>

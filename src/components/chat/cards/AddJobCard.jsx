@@ -184,6 +184,27 @@ const AddJobCard = ({ tool = 'AddJobTool', data, onExecute }) => {
                             onChange={(val) => handleFieldChange('location', val)}
                             className="text-sm font-medium text-slate-800 dark:text-white"
                         />
+                        {(data?.latitude && data?.longitude) && (
+                            <div className="mt-2 rounded-lg overflow-hidden border border-slate-200 dark:border-slate-700">
+                                <a 
+                                    href={`https://www.google.com/maps?q=${data.latitude},${data.longitude}`} 
+                                    target="_blank" 
+                                    rel="noopener noreferrer"
+                                    className="block relative group"
+                                >
+                                    <img 
+                                        src={`https://static-maps.yandex.ru/1.x/?ll=${data.longitude},${data.latitude}&size=450,150&z=14&l=map&pt=${data.longitude},${data.latitude},pm2rdm`}
+                                        alt="Location Map"
+                                        className="w-full h-[100px] object-cover"
+                                    />
+                                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors flex items-center justify-center">
+                                        <span className="bg-white/90 dark:bg-slate-800/90 px-2 py-1 rounded text-[10px] font-bold text-slate-600 dark:text-slate-300 opacity-0 group-hover:opacity-100 transition-opacity shadow-sm">
+                                            VIEW ON GOOGLE MAPS
+                                        </span>
+                                    </div>
+                                </a>
+                            </div>
+                        )}
                     </div>
                 </div>
 
