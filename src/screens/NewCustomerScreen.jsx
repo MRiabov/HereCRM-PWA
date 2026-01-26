@@ -26,16 +26,27 @@ const NewCustomerScreen = () => {
                 setLoading(true);
                 try {
                     const data = await api.getCustomer(id);
+                    
+                    // Robust name handling: split full name if separate fields are missing
+                    let fName = data.first_name || '';
+                    let lName = data.last_name || '';
+                    if (!fName && !lName && data.name) {
+                        const nameParts = data.name.trim().split(' ');
+                        fName = nameParts[0];
+                        if (nameParts.length > 1) {
+                            lName = nameParts.slice(1).join(' ');
+                        }
+                    }
+
                     // Map API response to form data
-                    // Assuming API returns snake_case or specific fields
                     setFormData({
-                        firstName: data.first_name || '',
-                        lastName: data.last_name || '',
+                        firstName: fName,
+                        lastName: lName,
                         company: data.company_name || data.company || '',
                         mobilePhone: data.phone || data.mobile_phone || '',
                         homePhone: data.home_phone || '',
                         email: data.email || '',
-                        address: data.street || data.address || '' // Simplistic address mapping
+                        address: data.street || data.address || data.full_address || ''
                     });
                 } catch (err) {
                     console.error("Failed to load customer:", err);
