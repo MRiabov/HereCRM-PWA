@@ -127,10 +127,18 @@ const ClientProfileScreen = () => {
     }
 
     const displayName = customer.name || [customer.first_name, customer.last_name].filter(Boolean).join(' ') || 'Unknown Client';
-    const displayAddress = customer.street || customer.address || [customer.city, customer.state || customer.postal_code].filter(Boolean).join(', ') || customer.city || customer.postal_code;
-    const hasMapAddress = !!(customer.street || customer.address || customer.city || customer.postal_code);
+    
+    // Improved address logic to catch all common fields
+    const displayAddress = customer.street || 
+                           customer.address || 
+                           customer.full_address ||
+                           [customer.city, customer.state, customer.postal_code].filter(Boolean).join(', ') || 
+                           customer.city || 
+                           customer.postal_code;
+                           
+    const hasMapAddress = !!(customer.street || customer.address || customer.full_address || customer.city || customer.postal_code || (customer.latitude && customer.longitude));
 
-    console.log('[DEBUG] Rendering ClientProfileScreen for ID:', id);
+    console.log('[DEBUG] Rendering ClientProfileScreen for ID:', id, 'Address:', displayAddress);
 
     return (
         <div className="flex flex-col h-full bg-background-light dark:bg-background-dark">
@@ -145,8 +153,9 @@ const ClientProfileScreen = () => {
                     </button>
                 }
             />
-            <main className="flex-1 px-4 py-6 max-w-md mx-auto w-full overflow-y-auto no-scrollbar">
+            <main className="flex-1 px-4 py-6 max-w-md mx-auto w-full overflow-y-auto no-scrollbar pb-40">
                 <div className="bg-surface-light dark:bg-surface-dark rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-gray-800 flex flex-col items-center mb-6">
+
                 <h2 className="text-xl font-bold mb-1 mt-4">{displayName}</h2>
                     <p className="text-sm text-gray-500 dark:text-gray-400 mb-6 text-center px-4">
                         {displayAddress || 'No address provided'}

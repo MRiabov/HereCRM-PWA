@@ -24,6 +24,7 @@ const NewJobScreen = () => {
     const [geocodedData, setGeocodedData] = useState(null);
     const [geocoding, setGeocoding] = useState(false);
 
+    const [selectedCustomerId, setSelectedCustomerId] = useState(null);
     const [showPhoneInput, setShowPhoneInput] = useState(false);
     const [showEmailInput, setShowEmailInput] = useState(false);
     const [catalog, setCatalog] = useState([]);
@@ -50,6 +51,7 @@ const NewJobScreen = () => {
                         instructions: data.notes || data.instructions || ''
                     });
                     
+                    if (data.customer?.id) setSelectedCustomerId(data.customer.id);
                     if (data.customer?.phone) setShowPhoneInput(true);
                     if (data.customer?.email) setShowEmailInput(true);
                     
@@ -70,6 +72,7 @@ const NewJobScreen = () => {
             };
             fetchJob();
         } else if (customerIdParam) {
+            setSelectedCustomerId(customerIdParam);
             const fetchCustomer = async () => {
                 setLoading(true);
                 try {
@@ -77,7 +80,7 @@ const NewJobScreen = () => {
                     setFormData(prev => ({
                         ...prev,
                         firstName: data.first_name || '',
-                        lastName: data.last_name || '',
+                        lastName: data.last_name || data.name || '',
                         propertyAddress: data.street || data.address || '',
                         phone: data.phone || '',
                         email: data.email || ''
@@ -182,6 +185,7 @@ const NewJobScreen = () => {
         if (!formData.firstName.trim()) newErrors.firstName = 'First name is required';
         if (!formData.lastName.trim()) newErrors.lastName = 'Last name is required';
         if (!formData.propertyAddress.trim()) newErrors.propertyAddress = 'Property address is required';
+        if (!formData.jobTitle.trim()) newErrors.jobTitle = 'Job title is required';
         
         setErrors(newErrors);
         return Object.keys(newErrors).length === 0;
@@ -194,30 +198,43 @@ const NewJobScreen = () => {
             if (!formData.firstName.trim()) missing.push("First Name");
             if (!formData.lastName.trim()) missing.push("Last Name");
             if (!formData.propertyAddress.trim()) missing.push("Address");
+            if (!formData.jobTitle.trim()) missing.push("Job Title");
             alert(`Please fill in required fields: ${missing.join(', ')}`);
             return;
         }
         setLoading(true);
 
-        const jobPayload = {
-            description: formData.jobTitle,
-            location: formData.propertyAddress,
-            notes: formData.instructions,
-            customer: {
-                first_name: formData.firstName,
-                last_name: formData.lastName,
-                phone: formData.phone,
-                email: formData.email
-            },
-            items: lineItems.map(item => ({
-                description: item.description,
-                quantity: item.quantity,
-                unit_price: item.unitPrice
-            })),
-            total: calculateTotal()
-        };
-
         try {
+            let customerId = selectedCustomerId;
+
+            // If no customer is selected, create a new one first
+            if (!customerId) {
+                console.log('[DEBUG] Creating new customer first...');
+                const newCustomer = await api.createCustomer({
+                    name: `${formData.firstName} ${formData.lastName}`.trim(),
+                    phone: formData.phone,
+                    email: formData.email,
+                    street: formData.propertyAddress,
+                    pipeline_stage: 'new_lead'
+                });
+                customerId = newCustomer.id;
+                setSelectedCustomerId(customerId);
+                console.log('[DEBUG] New customer created with ID:', customerId);
+            }
+
+            const jobPayload = {
+                customer_id: parseInt(customerId),
+                description: formData.jobTitle,
+                location: formData.propertyAddress,
+                notes: formData.instructions,
+                items: lineItems.map(item => ({
+                    description: item.description,
+                    quantity: item.quantity,
+                    unit_price: item.unitPrice
+                })),
+                total: calculateTotal()
+            };
+
             if (isEditing) {
                 await api.updateJob(id, jobPayload);
             } else {
