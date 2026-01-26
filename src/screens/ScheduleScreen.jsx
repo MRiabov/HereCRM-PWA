@@ -210,7 +210,10 @@ const ScheduleScreen = () => {
                 
                 {!loading && jobs.length === 0 && (
                     <div className="text-center text-gray-500 dark:text-gray-400 py-10 relative z-10">
-                        No jobs scheduled {selectedEmployeeId ? 'for this employee' : ''} on this day.
+                        {employees.length <= 1 
+                            ? 'Not scheduled' 
+                            : (selectedEmployeeId ? 'No jobs scheduled for this employee' : 'No jobs scheduled for the team')
+                        }
                     </div>
                 )}
 
