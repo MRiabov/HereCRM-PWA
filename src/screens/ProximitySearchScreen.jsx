@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../services/api';
+import AddressAutocomplete from '../components/AddressAutocomplete';
 
 const ProximitySearchScreen = () => {
     const navigate = useNavigate();
@@ -32,12 +33,16 @@ const ProximitySearchScreen = () => {
         <div className="flex flex-col h-full bg-background-light dark:bg-background-dark overflow-hidden">
             <header className="pt-12 pb-4 px-4 bg-surface-light/95 dark:bg-surface-dark/95 backdrop-blur-md sticky top-0 z-30 border-b border-gray-200 dark:border-gray-800 shrink-0">
                 <div className="flex items-center gap-3">
-                    <div className="flex-1 relative">
-                        <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">search</span>
-                        <input className="w-full pl-10 pr-10 py-2.5 bg-gray-100 dark:bg-gray-800 border-none rounded-2xl text-sm focus:ring-2 focus:ring-primary text-gray-900 dark:text-white font-medium" type="text" placeholder="Jobs near me..." defaultValue="Jobs near 42 Wallaby Way"/>
-                        <button className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400">
-                            <span className="material-symbols-outlined text-xl">cancel</span>
-                        </button>
+                    <div className="flex-1">
+                        <AddressAutocomplete 
+                            placeholder="Jobs near me..."
+                            className="text-sm font-medium"
+                            onSelect={(location) => {
+                                // Handle proximity search logic here if needed
+                                console.log("Searching near:", location);
+                            }}
+                            hasIcon={false}
+                        />
                     </div>
                     <button className="w-10 h-10 flex items-center justify-center rounded-xl bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 transition-colors hover:bg-gray-200 dark:hover:bg-gray-700">
                         <span className="material-symbols-outlined">tune</span>

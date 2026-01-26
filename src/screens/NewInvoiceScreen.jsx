@@ -13,10 +13,12 @@ const NewInvoiceScreen = () => {
     const [loadingJobs, setLoadingJobs] = useState(false);
     const [searchTerm, setSearchTerm] = useState('');
 
-    const filteredJobs = jobs.filter(job => 
-        job.title.toLowerCase().includes(searchTerm.toLowerCase()) || 
-        job.customer?.name.toLowerCase().includes(searchTerm.toLowerCase())
-    );
+    const filteredJobs = jobs.filter(job => {
+        const search = searchTerm.toLowerCase();
+        const titleMatch = (job.title || job.description || '').toLowerCase().includes(search);
+        const customerMatch = job.customer?.name?.toLowerCase().includes(search);
+        return titleMatch || customerMatch;
+    });
     
     // Invoice Form Data
     const [invoiceData, setInvoiceData] = useState({
@@ -144,6 +146,7 @@ const NewInvoiceScreen = () => {
                             placeholder="Search jobs or customers..."
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
+                            autoComplete="off"
                             className="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all placeholder:text-gray-400"
                         />
                     </div>
@@ -167,7 +170,7 @@ const NewInvoiceScreen = () => {
                                         className="w-full text-left bg-white dark:bg-surface-dark p-4 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 hover:border-primary dark:hover:border-primary transition-colors group"
                                     >
                                         <div className="flex justify-between items-start mb-2">
-                                            <h3 className="font-bold text-gray-900 dark:text-white group-hover:text-primary transition-colors">{job.title}</h3>
+                                            <h3 className="font-bold text-gray-900 dark:text-white group-hover:text-primary transition-colors">{job.title || job.description}</h3>
                                             <span className="text-xs font-bold px-2 py-1 rounded bg-green-100 text-green-700 uppercase tracking-wide">{job.status}</span>
                                         </div>
                                         <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400 mb-3">
@@ -197,7 +200,7 @@ const NewInvoiceScreen = () => {
                     </button>
                     <div>
                         <h1 className="text-xl font-bold text-gray-900 dark:text-white">New Invoice</h1>
-                        <p className="text-xs text-gray-500">For: {selectedJob?.title}</p>
+                        <p className="text-xs text-gray-500">For: {selectedJob?.title || selectedJob?.description}</p>
                     </div>
                 </div>
             </header>
@@ -227,6 +230,7 @@ const NewInvoiceScreen = () => {
                                 name="invoiceNumber"
                                 value={invoiceData.invoiceNumber}
                                 onChange={handleInputChange}
+                                autoComplete="off"
                                 className="w-full px-3 py-2 rounded-lg border border-input-border dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary outline-none text-gray-900 dark:text-white"
                             />
                         </div>

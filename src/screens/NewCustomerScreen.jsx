@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { api } from '../services/api';
+import AddressAutocomplete from '../components/AddressAutocomplete';
 
 const NewCustomerScreen = () => {
     const navigate = useNavigate();
@@ -163,6 +164,7 @@ const NewCustomerScreen = () => {
                                 name="company"
                                 value={formData.company}
                                 onChange={handleInputChange}
+                                autoComplete="off"
                                 className="w-full px-4 py-3.5 pl-11 bg-white dark:bg-surface-dark border border-gray-200 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white placeholder:text-gray-400 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all duration-200" 
                                 id="company" 
                                 placeholder="Company Name" 
@@ -180,6 +182,7 @@ const NewCustomerScreen = () => {
                                     name="mobilePhone"
                                     value={formData.mobilePhone}
                                     onChange={handleInputChange}
+                                    autoComplete="off"
                                     className="w-full px-4 py-3.5 pl-11 bg-white dark:bg-surface-dark border border-gray-200 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white placeholder:text-gray-400 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all duration-200" 
                                     id="mobile_phone" 
                                     placeholder="(555) 000-0000" 
@@ -196,6 +199,7 @@ const NewCustomerScreen = () => {
                                     name="homePhone"
                                     value={formData.homePhone}
                                     onChange={handleInputChange}
+                                    autoComplete="off"
                                     className="w-full px-4 py-3.5 pl-11 bg-white dark:bg-surface-dark border border-gray-200 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white placeholder:text-gray-400 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all duration-200" 
                                     id="home_phone" 
                                     placeholder="(555) 000-0000" 
@@ -212,6 +216,7 @@ const NewCustomerScreen = () => {
                                     name="email"
                                     value={formData.email}
                                     onChange={handleInputChange}
+                                    autoComplete="off"
                                     className="w-full px-4 py-3.5 pl-11 bg-white dark:bg-surface-dark border border-gray-200 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white placeholder:text-gray-400 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all duration-200" 
                                     id="email" 
                                     placeholder="john.doe@example.com" 
@@ -224,16 +229,12 @@ const NewCustomerScreen = () => {
                     <div>
                         <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5 ml-1" htmlFor="address">Physical Address</label>
                         <div className="relative">
-                            <span className="material-symbols-outlined absolute left-4 top-4 text-gray-400">location_on</span>
-                            <textarea 
-                                name="address"
+                            <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">location_on</span>
+                            <AddressAutocomplete 
                                 value={formData.address}
-                                onChange={handleInputChange}
-                                autoComplete="off"
-                                className="w-full px-4 py-3.5 pl-11 bg-white dark:bg-surface-dark border border-gray-200 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white placeholder:text-gray-400 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all duration-200 resize-none" 
-                                id="address" 
-                                placeholder="Street, City, State, Zip" rows="3" >
-                            </textarea>
+                                onChange={(val) => setFormData(prev => ({ ...prev, address: val }))}
+                                className="w-full"
+                            />
                             <div className="mt-2 flex justify-between items-center">
                                 <button 
                                     type="button"

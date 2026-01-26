@@ -1,15 +1,16 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams, useLocation } from 'react-router-dom';
 import { api } from '../services/api';
+import AddressAutocomplete from '../components/AddressAutocomplete';
 
 const NewJobScreen = () => {
     const navigate = useNavigate();
     const { id } = useParams();
+    const location = useLocation();
     const [searchParams] = useSearchParams();
     const customerIdParam = searchParams.get('customerId');
     const isEditing = !!id;
     
-    console.log('[DEBUG] NewJobScreen mount. id:', id, 'customerIdParam:', customerIdParam);
     
     const [loading, setLoading] = useState(false);
     const [formData, setFormData] = useState({
@@ -19,7 +20,10 @@ const NewJobScreen = () => {
         phone: '',
         email: '',
         jobTitle: '',
-        instructions: ''
+        instructions: '',
+        scheduledDate: '',
+        scheduledTime: '',
+        estimatedDuration: 60
     });
     const [geocodedData, setGeocodedData] = useState(null);
     const [geocoding, setGeocoding] = useState(false);
@@ -60,7 +64,10 @@ const NewJobScreen = () => {
                         phone: data.customer?.phone || '',
                         email: data.customer?.email || '',
                         jobTitle: data.description || '',
-                        instructions: data.notes || data.instructions || ''
+                        instructions: data.notes || data.instructions || '',
+                        scheduledDate: data.scheduled_at ? data.scheduled_at.split('T')[0] : '',
+                        scheduledTime: data.scheduled_at ? data.scheduled_at.split('T')[1].substring(0, 5) : '',
+                        estimatedDuration: data.estimated_duration || 60
                     });
                     
                     if (data.customer?.id) setSelectedCustomerId(data.customer.id);
@@ -209,7 +216,6 @@ const NewJobScreen = () => {
         if (!formData.firstName.trim()) newErrors.firstName = 'First name is required';
         if (!formData.lastName.trim()) newErrors.lastName = 'Last name is required';
         if (!formData.propertyAddress.trim()) newErrors.propertyAddress = 'Property address is required';
-        if (!formData.jobTitle.trim()) newErrors.jobTitle = 'Job title is required';
         
         setErrors(newErrors);
         return Object.keys(newErrors).length === 0;
@@ -222,7 +228,6 @@ const NewJobScreen = () => {
             if (!formData.firstName.trim()) missing.push("First Name");
             if (!formData.lastName.trim()) missing.push("Last Name");
             if (!formData.propertyAddress.trim()) missing.push("Address");
-            if (!formData.jobTitle.trim()) missing.push("Job Title");
             alert(`Please fill in required fields: ${missing.join(', ')}`);
             return;
         }
@@ -233,7 +238,6 @@ const NewJobScreen = () => {
 
             // If no customer is selected, create a new one first
             if (!customerId) {
-                console.log('[DEBUG] Creating new customer first...');
                 const newCustomer = await api.createCustomer({
                     name: `${formData.firstName} ${formData.lastName}`.trim(),
                     phone: formData.phone,
@@ -243,7 +247,6 @@ const NewJobScreen = () => {
                 });
                 customerId = newCustomer.id;
                 setSelectedCustomerId(customerId);
-                console.log('[DEBUG] New customer created with ID:', customerId);
             }
 
             const jobPayload = {
@@ -256,8 +259,14 @@ const NewJobScreen = () => {
                     quantity: item.quantity,
                     unit_price: item.unitPrice
                 })),
-                total: calculateTotal()
+                total: calculateTotal(),
+                estimated_duration: parseInt(formData.estimatedDuration) || 60
             };
+
+            if (formData.scheduledDate && formData.scheduledTime) {
+                jobPayload.scheduled_at = `${formData.scheduledDate}T${formData.scheduledTime}:00`;
+                jobPayload.status = "scheduled";
+            }
 
             if (isEditing) {
                 await api.updateJob(id, jobPayload);
@@ -292,7 +301,10 @@ const NewJobScreen = () => {
                 <div className="mb-8">
                     <h2 className="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-4">Client info</h2>
                     <div className="space-y-4">
-                        <button className="w-full flex items-center justify-center gap-2 py-3.5 px-4 rounded-xl border border-input-border dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
+                        <button 
+                            onClick={() => navigate(`/search?selectMode=customer&returnTo=${encodeURIComponent(location.pathname + location.search)}`)}
+                            className="w-full flex items-center justify-center gap-2 py-3.5 px-4 rounded-xl border border-input-border dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
+                        >
                             <span className="material-symbols-outlined text-success-green">search</span>
                             <span className="text-success-green font-medium">Select Existing Client</span>
                         </button>
@@ -321,14 +333,12 @@ const NewJobScreen = () => {
                                     type="text"
                                 />
                                 <div className="space-y-2">
-                                    <input 
-                                        name="propertyAddress"
+                                    <AddressAutocomplete
                                         value={formData.propertyAddress}
-                                        onChange={handleInputChange}
-                                        autoComplete="off"
-                                        className={`w-full px-4 py-3.5 rounded-xl border ${errors.propertyAddress ? 'border-red-500 ring-1 ring-red-500' : 'border-input-border dark:border-gray-700'} bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-gray-900 dark:text-white`} 
-                                        placeholder={errors.propertyAddress || "Property address"} 
-                                        type="text"
+                                        onChange={(val) => setFormData(prev => ({ ...prev, propertyAddress: val }))}
+                                        className="w-full"
+                                        placeholder={errors.propertyAddress || "Property address"}
+                                        hasIcon={false}
                                     />
                                     <button 
                                         type="button"
@@ -373,6 +383,7 @@ const NewJobScreen = () => {
                                         name="phone"
                                         value={formData.phone}
                                         onChange={handleInputChange}
+                                        autoComplete="off"
                                         className="w-full px-4 py-3.5 rounded-xl border border-input-border dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-gray-900 dark:text-white" 
                                         placeholder="Phone number" 
                                         type="tel"
@@ -400,6 +411,7 @@ const NewJobScreen = () => {
                                         name="email"
                                         value={formData.email}
                                         onChange={handleInputChange}
+                                        autoComplete="off"
                                         className="w-full px-4 py-3.5 rounded-xl border border-input-border dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-gray-900 dark:text-white" 
                                         placeholder="Email address" 
                                         type="email"
@@ -431,8 +443,9 @@ const NewJobScreen = () => {
                                     list="service-catalog"
                                     value={item.description}
                                     onChange={(e) => updateLineItem(item.id, 'description', e.target.value)}
-                                    className="w-full px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-gray-900 dark:text-white"
-                                 />
+                                     autoComplete="off"
+                                     className="w-full px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-gray-900 dark:text-white"
+                                  />
                                  <datalist id="service-catalog">
                                      {catalog.map((catItem, idx) => (
                                          <option key={idx} value={catItem.name} />
@@ -496,6 +509,7 @@ const NewJobScreen = () => {
                             name="jobTitle"
                             value={formData.jobTitle}
                             onChange={handleInputChange}
+                            autoComplete="off"
                             className="w-full px-4 py-3.5 rounded-xl border border-input-border dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-gray-900 dark:text-white" 
                             placeholder="Job title" 
                             type="text"
@@ -508,6 +522,78 @@ const NewJobScreen = () => {
                             placeholder="Instructions" 
                             rows="3"
                         ></textarea>
+                    </div>
+                </div>
+
+                <div className="h-1 bg-gray-50 dark:bg-gray-900 -mx-6 mb-8"></div>
+
+                <div className="mb-8">
+                    <h2 className="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-4">Scheduling</h2>
+                    <div className="space-y-6">
+                        <div className="grid grid-cols-2 gap-4">
+                            <div className="space-y-2">
+                                <label className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase ml-1">Date</label>
+                                <div className="relative">
+                                    <span className="absolute left-4 top-1/2 -translate-y-1/2 material-symbols-outlined text-gray-400">calendar_today</span>
+                                    <input 
+                                        name="scheduledDate"
+                                        type="date"
+                                        value={formData.scheduledDate}
+                                        onChange={handleInputChange}
+                                        className="w-full pl-12 pr-4 py-3.5 rounded-xl border border-input-border dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-gray-900 dark:text-white" 
+                                    />
+                                </div>
+                            </div>
+                            <div className="space-y-2">
+                                <label className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase ml-1">Time</label>
+                                <div className="relative">
+                                    <span className="absolute left-4 top-1/2 -translate-y-1/2 material-symbols-outlined text-gray-400">schedule</span>
+                                    <input 
+                                        name="scheduledTime"
+                                        type="time"
+                                        value={formData.scheduledTime}
+                                        onChange={handleInputChange}
+                                        className="w-full pl-12 pr-4 py-3.5 rounded-xl border border-input-border dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-gray-900 dark:text-white" 
+                                    />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="space-y-2">
+                            <label className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase ml-1">Estimated Duration (minutes)</label>
+                            <div className="relative">
+                                <span className="absolute left-4 top-1/2 -translate-y-1/2 material-symbols-outlined text-gray-400">timer</span>
+                                <input 
+                                    name="estimatedDuration"
+                                    type="number"
+                                    min="1"
+                                    step="15"
+                                    value={formData.estimatedDuration}
+                                    onChange={handleInputChange}
+                                    className="w-full pl-12 pr-4 py-3.5 rounded-xl border border-input-border dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-gray-900 dark:text-white" 
+                                    placeholder="60"
+                                />
+                                <div className="absolute right-4 top-1/2 -translate-y-1/2 flex items-center gap-1.5 pointer-events-none">
+                                    <span className="text-sm font-medium text-gray-400">mins</span>
+                                </div>
+                            </div>
+                            <div className="flex gap-2 mt-2">
+                                {[30, 60, 90, 120, 180].map(mins => (
+                                    <button
+                                        key={mins}
+                                        type="button"
+                                        onClick={() => setFormData(prev => ({ ...prev, estimatedDuration: mins }))}
+                                        className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                                            formData.estimatedDuration === mins 
+                                                ? 'bg-primary text-white' 
+                                                : 'bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700'
+                                        }`}
+                                    >
+                                        {mins >= 60 ? `${mins/60}h` : `${mins}m`}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
                     </div>
                 </div>
             </main>

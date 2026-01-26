@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useUser } from '@clerk/clerk-react';
 import { api } from '../services/api';
 
@@ -8,8 +8,12 @@ import ProfileButton from '../components/ProfileButton';
 const SearchScreen = () => {
     const navigate = useNavigate();
     const { user } = useUser();
+    const [searchParams] = useSearchParams();
+    const selectMode = searchParams.get('selectMode'); // e.g., 'customer'
+    const returnTo = searchParams.get('returnTo');
+
     const [searchQuery, setSearchQuery] = useState('');
-    const [activeFilter, setActiveFilter] = useState('All');
+    const [activeFilter, setActiveFilter] = useState(selectMode === 'customer' ? 'Customers' : 'All');
     const [results, setResults] = useState([]);
     const [loading, setLoading] = useState(false);
 
@@ -193,6 +197,12 @@ const SearchScreen = () => {
     }, [searchQuery, activeFilter]);
 
     const handleItemClick = (item) => {
+        if (selectMode === 'customer' && item.type === 'customer') {
+            const separator = returnTo.includes('?') ? '&' : '?';
+            navigate(`${returnTo}${separator}customerId=${item.id}`);
+            return;
+        }
+
         switch(item.type) {
             case 'customer':
                 navigate(`/clients/${item.id}`);
@@ -225,6 +235,7 @@ const SearchScreen = () => {
                     <div className="relative flex-1">
                         <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-gray-600 dark:text-gray-400 text-2xl">search</span>
                         <input 
+                            autoComplete="off"
                             className="w-full bg-search-bg dark:bg-gray-800 border-2 border-slate-400 dark:border-gray-600 rounded-2xl py-3.5 pl-12 pr-4 text-xl font-medium text-slate-800 dark:text-white focus:outline-none focus:border-primary transition-colors" 
                             type="text" 
                             value={searchQuery}

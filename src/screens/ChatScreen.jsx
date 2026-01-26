@@ -14,6 +14,31 @@ const ChatScreen = () => {
     const [isThinking, setIsThinking] = useState(false);
     const scrollRef = useRef(null);
     const fileInputRef = useRef(null);
+    const textInputRef = useRef(null);
+    const handleAttach = () => {
+        fileInputRef.current?.click();
+    };
+    const handleSuggestionClick = (action) => {
+        let template = "";
+        switch (action) {
+            case "Add Job":
+                template = "add job for: \nin location: \nphone number: ";
+                break;
+            case "Add Lead":
+                template = "add lead with name: \nin location: \nphone number: ";
+                break;
+            case "Show Schedule":
+                template = "Show my schedule for today";
+                break;
+            default:
+                return;
+        }
+        setMessage(template);
+        setTimeout(() => {
+            textInputRef.current?.focus();
+            textInputRef.current?.setSelectionRange(template.length, template.length);
+        }, 0);
+    };
 
     // Initial load: either fetch customer history or set default AI mock
     useEffect(() => {
@@ -300,34 +325,7 @@ const ChatScreen = () => {
         }
     };
 
-    const textInputRef = useRef(null);
-    const handleAttach = () => {
-        fileInputRef.current?.click();
-    };
 
-    const handleSuggestionClick = (action) => {
-        let template = "";
-        switch (action) {
-            case 'Add Job':
-                template = "add job for: \nin location: \nphone number: ";
-                break;
-            case 'Add Lead':
-                template = "add lead with name: \nin location: \nphone number: ";
-                break;
-            case 'Show Schedule':
-                template = "Show my schedule for today";
-                break;
-            default:
-                return;
-        }
-        setMessage(template);
-        // Focus the input after a short delay to ensure value is set
-        setTimeout(() => {
-            textInputRef.current?.focus();
-            // Move cursor to end
-            textInputRef.current?.setSelectionRange(template.length, template.length);
-        }, 0);
-    };
 
     const handleFileChange = (e) => {
         const file = e.target.files?.[0];

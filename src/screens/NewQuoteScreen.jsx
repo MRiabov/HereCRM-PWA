@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import { api } from '../services/api';
 
 const NewQuoteScreen = () => {
@@ -14,6 +14,12 @@ const NewQuoteScreen = () => {
         notes: ''
     });
 
+    const [searchParams] = useSearchParams();
+    const location = useLocation();
+    const customerIdParam = searchParams.get('customerId');
+    const [selectedCustomerId, setSelectedCustomerId] = useState(null);
+    const [loading, setLoading] = useState(false);
+
     const [showPhoneInput, setShowPhoneInput] = useState(false);
     const [showEmailInput, setShowEmailInput] = useState(false);
     const [catalog, setCatalog] = useState([]);
@@ -22,6 +28,45 @@ const NewQuoteScreen = () => {
     const [lineItems, setLineItems] = useState([
         { id: Date.now(), description: '', quantity: 1, unitPrice: 0 }
     ]);
+
+    useEffect(() => {
+        if (customerIdParam) {
+            setSelectedCustomerId(customerIdParam);
+            const fetchCustomer = async () => {
+                setLoading(true);
+                try {
+                    const data = await api.getCustomer(customerIdParam);
+                    
+                    // Robust name handling
+                    let fName = data.first_name || '';
+                    let lName = data.last_name || '';
+                    if (!fName && !lName && data.name) {
+                        const parts = data.name.trim().split(' ');
+                        fName = parts[0];
+                        if (parts.length > 1) {
+                            lName = parts.slice(1).join(' ');
+                        }
+                    }
+
+                    setFormData(prev => ({
+                        ...prev,
+                        firstName: fName,
+                        lastName: lName,
+                        propertyAddress: data.street || data.address || data.full_address || '',
+                        phone: data.phone || '',
+                        email: data.email || ''
+                    }));
+                    if (data.phone) setShowPhoneInput(true);
+                    if (data.email) setShowEmailInput(true);
+                } catch (err) {
+                    console.error("Failed to load customer for pre-fill:", err);
+                } finally {
+                    setLoading(false);
+                }
+            };
+            fetchCustomer();
+        }
+    }, [customerIdParam]);
 
     useEffect(() => {
         const fetchCatalog = async () => {
@@ -99,17 +144,49 @@ const NewQuoteScreen = () => {
         return Object.keys(newErrors).length === 0;
     };
 
-    const handleSubmit = () => {
+    const handleSubmit = async () => {
         if (!validateForm()) return;
+        setLoading(true);
 
-        const quoteData = {
-            ...formData,
-            items: lineItems,
-            total: calculateTotal()
-        };
-        console.log('Creating quote:', quoteData);
-        // TODO: Integrate with backend API
-        navigate(-1);
+        try {
+            let customerId = selectedCustomerId;
+
+            // If no customer is selected, create a new one first (similar to NewJobScreen)
+            if (!customerId) {
+                const newCustomer = await api.createCustomer({
+                    name: `${formData.firstName} ${formData.lastName}`.trim(),
+                    phone: formData.phone,
+                    email: formData.email,
+                    street: formData.propertyAddress,
+                    pipeline_stage: 'new_lead'
+                });
+                customerId = newCustomer.id;
+                setSelectedCustomerId(customerId);
+            }
+
+            const quoteData = {
+                customer_id: parseInt(customerId),
+                title: formData.quoteTitle,
+                location: formData.propertyAddress,
+                notes: formData.notes,
+                items: lineItems.map(item => ({
+                    description: item.description,
+                    quantity: item.quantity,
+                    unit_price: item.unitPrice
+                })),
+                total: calculateTotal()
+            };
+            
+            console.log('Creating quote:', quoteData);
+            // TODO: Actually call api.createQuote(quoteData) once endpoint is ready
+            // For now, follow the pattern in NewQuoteScreen.jsx which just navigates back
+            navigate(-1);
+        } catch (err) {
+            console.error("Failed to save quote:", err);
+            alert("Failed to create quote: " + err.message);
+        } finally {
+            setLoading(false);
+        }
     };
 
     const handleClose = () => {
@@ -131,7 +208,10 @@ const NewQuoteScreen = () => {
                 <div className="mb-8">
                     <h2 className="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-4">Client info</h2>
                     <div className="space-y-4">
-                        <button className="w-full flex items-center justify-center gap-2 py-3.5 px-4 rounded-xl border border-input-border dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
+                        <button 
+                            onClick={() => navigate(`/search?selectMode=customer&returnTo=${encodeURIComponent(location.pathname + location.search)}`)}
+                            className="w-full flex items-center justify-center gap-2 py-3.5 px-4 rounded-xl border border-input-border dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
+                        >
                             <span className="material-symbols-outlined text-success-green">search</span>
                             <span className="text-success-green font-medium">Select Existing Client</span>
                         </button>
@@ -189,6 +269,7 @@ const NewQuoteScreen = () => {
                                         name="phone"
                                         value={formData.phone}
                                         onChange={handleInputChange}
+                                        autoComplete="off"
                                         className="w-full px-4 py-3.5 rounded-xl border border-input-border dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-gray-900 dark:text-white" 
                                         placeholder="Phone number" 
                                         type="tel"
@@ -216,6 +297,7 @@ const NewQuoteScreen = () => {
                                         name="email"
                                         value={formData.email}
                                         onChange={handleInputChange}
+                                        autoComplete="off"
                                         className="w-full px-4 py-3.5 rounded-xl border border-input-border dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-gray-900 dark:text-white" 
                                         placeholder="Email address" 
                                         type="email"
@@ -244,6 +326,7 @@ const NewQuoteScreen = () => {
                             name="quoteTitle"
                             value={formData.quoteTitle}
                             onChange={handleInputChange}
+                            autoComplete="off"
                             className="w-full px-4 py-3.5 rounded-xl border border-input-border dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-gray-900 dark:text-white" 
                             placeholder="Quote title" 
                             type="text"
@@ -271,6 +354,7 @@ const NewQuoteScreen = () => {
                                     list="service-catalog"
                                     value={item.description}
                                     onChange={(e) => updateLineItem(item.id, 'description', e.target.value)}
+                                    autoComplete="off"
                                     className="w-full px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-gray-900 dark:text-white"
                                  />
                                  <datalist id="service-catalog">
