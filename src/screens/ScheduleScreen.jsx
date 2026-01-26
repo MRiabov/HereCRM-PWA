@@ -140,12 +140,12 @@ const ScheduleScreen = () => {
                 title="Schedule" 
                 subtitle="HereCRM" 
                 icon="calendar_today"
-                rightAction={isManager && (
+                rightAction={isManager && employees.length > 1 && (
                     <div className="flex items-center">
                         <select 
                             value={selectedEmployeeId}
                             onChange={handleEmployeeChange}
-                            className="bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 text-xs font-bold py-1.5 px-3 rounded-xl border-none focus:ring-2 focus:ring-primary outline-none transition-all"
+                            className="bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 text-base md:text-xs font-bold py-1.5 px-3 rounded-xl border-none focus:ring-2 focus:ring-primary outline-none transition-all"
                         >
                             <option value="">All Team</option>
                             {employees.map(emp => (
