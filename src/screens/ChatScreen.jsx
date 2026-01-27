@@ -360,6 +360,104 @@ const ChatScreen = () => {
     };
 
 
+    const handleRetry = async (msg, index) => {
+        // Optimistically update status to 'sending' and clear error
+        setChatHistory(prev => {
+            const newHistory = [...prev];
+            if (newHistory[index]) {
+                newHistory[index] = { ...newHistory[index], status: 'sending', error: false };
+            }
+            return newHistory;
+        });
+
+        const retryId = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : Date.now().toString();
+
+        if (id) {
+            // Send to Real Customer Chat API
+            try {
+                const response = await api.sendMessage({
+                    customer_id: parseInt(id),
+                    message: msg.text,
+                    retry_id: retryId
+                });
+                
+                // Update message with real one
+                setChatHistory(prev => {
+                    const newHistory = [...prev];
+                    if (newHistory[index]) {
+                         const parsed = parseResponse(response);
+                         newHistory[index] = {
+                            type: response.is_outbound ? 'sent' : 'received',
+                            text: parsed.text,
+                            time: new Date(response.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                            status: 'sent',
+                            isCard: parsed.isCard,
+                            tool: parsed.tool,
+                            cardData: parsed.cardData
+                         };
+                    }
+                    return newHistory;
+                });
+            } catch (err) {
+                 console.error("Retry failed:", err);
+                 setChatHistory(prev => {
+                    const newHistory = [...prev];
+                    if (newHistory[index]) {
+                        newHistory[index] = { ...newHistory[index], status: 'error', error: true };
+                    }
+                    return newHistory;
+                 });
+            }
+        } else {
+            // Send to General AI Agent API
+            setIsThinking(true);
+            try {
+                const response = await api.sendAssistantMessage({
+                    message: msg.text,
+                    retry_id: retryId
+                });
+                
+                setIsThinking(false);
+                
+                // Handle success
+                setChatHistory(prev => {
+                    const newHistory = [...prev];
+                    // Update user message status
+                    if (newHistory[index]) {
+                        newHistory[index] = { ...newHistory[index], status: 'sent' };
+                    }
+                    
+                    const parsed = parseResponse(response);
+                    
+                    return [
+                        ...newHistory,
+                        {
+                            type: 'received',
+                            text: parsed.text,
+                            time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                            status: 'sent',
+                            isCard: parsed.isCard,
+                            tool: parsed.tool,
+                            cardData: parsed.cardData
+                        }
+                    ];
+                });
+
+            } catch (err) {
+                console.error("Failed to retry AI message:", err);
+                setIsThinking(false);
+                setChatHistory(prev => {
+                    const newHistory = [...prev];
+                    if (newHistory[index]) {
+                        newHistory[index] = { ...newHistory[index], status: 'error', error: true };
+                    }
+                    return newHistory;
+                 });
+            }
+        }
+    };
+
+
 
     const handleFileChange = (e) => {
         const file = e.target.files?.[0];
@@ -484,7 +582,9 @@ const ChatScreen = () => {
                                             )}
                                         </>
                                     )}
-                                    {msg.error && <p className="text-xs text-red-200 mt-1">Failed to send</p>}
+                                    {msg.error && (
+                                        <div className="hidden"></div> // Hidden but keeping logic if needed, error shown outside
+                                    )}
                                 </div>
                             )}
                             <div className={`flex items-center gap-1 text-[10px] text-slate-400 ${msg.type === 'sent' ? 'mr-1' : 'ml-1'}`}>
@@ -492,6 +592,16 @@ const ChatScreen = () => {
                                 {msg.status === 'sending' && <span className="material-icons-round text-[10px] animate-spin">sync</span>}
                                 {msg.status === 'sent' && msg.type === 'sent' && <span className="material-icons-round text-[10px]">done</span>}
                             </div>
+                            {msg.status === 'error' && msg.type === 'sent' && (
+                                <button 
+                                    onClick={() => handleRetry(msg, idx)}
+                                    className="text-xs text-red-500 hover:text-red-700 dark:hover:text-red-400 flex items-center gap-1 mt-1 bg-red-50 dark:bg-red-900/20 px-2.5 py-1 rounded-full self-end border border-red-100 dark:border-red-900/30 transition-colors"
+                                >
+                                    <span className="material-icons-round text-[14px]">refresh</span>
+                                    Retry
+                                </button>
+                            )}
+
                         </div>
                     </div>
                 ))}
