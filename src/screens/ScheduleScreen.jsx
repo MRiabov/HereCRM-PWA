@@ -140,18 +140,27 @@ const ScheduleScreen = () => {
                 title="Schedule" 
                 subtitle="HereCRM" 
                 icon="calendar_today"
-                rightAction={isManager && employees.length > 1 && (
-                    <div className="flex items-center">
-                        <select 
-                            value={selectedEmployeeId}
-                            onChange={handleEmployeeChange}
-                            className="bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 text-base md:text-xs font-bold py-1.5 px-3 rounded-xl border-none focus:ring-2 focus:ring-primary outline-none transition-all"
+                rightAction={isManager && (
+                    <div className="flex items-center gap-2">
+                        <button 
+                            onClick={() => navigate('/route-preview')}
+                            className="p-2 rounded-xl bg-blue-50 dark:bg-primary/20 text-primary hover:bg-blue-100 transition-colors flex items-center justify-center font-bold"
+                            title="Optimize Routes"
                         >
-                            <option value="">All Team</option>
-                            {employees.map(emp => (
-                                <option key={emp.id} value={emp.id}>{emp.name || emp.email}</option>
-                            ))}
-                        </select>
+                            <span className="material-symbols-outlined text-[20px]">auto_fix_high</span>
+                        </button>
+                        {employees.length > 1 && (
+                            <select 
+                                value={selectedEmployeeId}
+                                onChange={handleEmployeeChange}
+                                className="bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 text-base md:text-xs font-bold py-1.5 px-3 rounded-xl border-none focus:ring-2 focus:ring-primary outline-none transition-all"
+                            >
+                                <option value="">All Team</option>
+                                {employees.map(emp => (
+                                    <option key={emp.id} value={emp.id}>{emp.name || emp.email}</option>
+                                ))}
+                            </select>
+                        )}
                     </div>
                 )}
             />
