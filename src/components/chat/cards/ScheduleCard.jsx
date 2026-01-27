@@ -1,11 +1,14 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 
 const ScheduleCard = ({ data, onExecute }) => {
+    const navigate = useNavigate();
     const { date, jobs = [] } = data || {};
     
     // Fallback jobs if none provided (for demo/dev)
     const displayJobs = jobs.length > 0 ? jobs : [
         { 
+            id: 'demo-1',
             time: '9:00 AM', 
             title: 'AC Maintenance', 
             employee: 'Alice Smith', 
@@ -13,6 +16,7 @@ const ScheduleCard = ({ data, onExecute }) => {
             status: 'scheduled'
         },
         { 
+            id: 'demo-2',
             time: '10:30 AM', 
             title: 'Furnace Repair', 
             employee: 'Bob Jones', 
@@ -20,6 +24,7 @@ const ScheduleCard = ({ data, onExecute }) => {
             status: 'scheduled'
         },
         { 
+            id: 'demo-3',
             time: '12:00 PM', 
             title: 'Thermostat Install', 
             employee: 'Charlie Brown', 
@@ -64,7 +69,10 @@ const ScheduleCard = ({ data, onExecute }) => {
                                 </div>
                             </div>
 
-                            <button className="bg-blue-50 dark:bg-blue-900/40 text-primary text-[11px] font-black px-4 py-1.5 rounded-full hover:bg-primary hover:text-white transition-all active:scale-95 self-center">
+                            <button 
+                                onClick={() => job.id && navigate(`/jobs/${job.id}/edit`)}
+                                className="bg-blue-50 dark:bg-blue-900/40 text-primary text-[11px] font-black px-4 py-1.5 rounded-full hover:bg-primary hover:text-white transition-all active:scale-95 self-center"
+                            >
                                 View
                             </button>
                         </div>

@@ -1,6 +1,6 @@
 import React from 'react';
 
-const AccessRestrictedCard = ({ data }) => {
+const AccessRestrictedCard = ({ tool = 'AccessRestricted', data, onExecute }) => {
     const {
         role = "Business Owner",
         message = "Only the Business Owner can modify subscription plans. Please contact your administrator."
@@ -19,10 +19,16 @@ const AccessRestrictedCard = ({ data }) => {
                     Only the <span className="font-bold text-gray-900 dark:text-white">{role}</span> can perform this action. Please contact your administrator.
                 </p>
                 <div className="space-y-2">
-                    <button className="w-full bg-primary text-white py-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 active:scale-[0.98] transition-all shadow-md">
+                    <button 
+                        onClick={() => onExecute && onExecute('ContactOwnerTool', { role, message })}
+                        className="w-full bg-primary text-white py-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 active:scale-[0.98] transition-all shadow-md"
+                    >
                         <span className="material-icons-round text-lg">person</span> Contact Owner
                     </button>
-                    <button className="w-full bg-gray-50 dark:bg-gray-800 text-gray-500 dark:text-gray-400 py-2.5 rounded-xl text-xs font-semibold active:scale-[0.98] transition-all">
+                    <button 
+                        onClick={() => onExecute && onExecute('RequestAccessTool', { role, message })}
+                        className="w-full bg-gray-50 dark:bg-gray-800 text-gray-500 dark:text-gray-400 py-2.5 rounded-xl text-xs font-semibold active:scale-[0.98] transition-all"
+                    >
                         Request Access Permissions
                     </button>
                 </div>

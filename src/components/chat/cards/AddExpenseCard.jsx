@@ -46,7 +46,7 @@ const AddExpenseCard = ({ tool = 'AddExpenseTool', data, onExecute, isExecuted =
                         <div className="flex items-baseline gap-0.5">
                             <span className="text-2xl font-bold text-gray-900 dark:text-white">$</span>
                             <EditableField 
-                                value={editableData.amount.toFixed(2)}
+                                value={typeof editableData.amount === 'number' ? editableData.amount.toFixed(2) : editableData.amount}
                                 onChange={(val) => handleFieldChange('amount', val)}
                                 type="number"
                                 className="text-2xl font-bold text-gray-900 dark:text-white"
@@ -59,6 +59,7 @@ const AddExpenseCard = ({ tool = 'AddExpenseTool', data, onExecute, isExecuted =
             <div className="space-y-3">
                 <button 
                     disabled={isExecuted}
+                    onClick={() => onExecute && onExecute('AttachReceiptTool', editableData)}
                     className={`w-full py-4 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-all ${
                         isExecuted 
                         ? 'bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500' 
@@ -71,6 +72,7 @@ const AddExpenseCard = ({ tool = 'AddExpenseTool', data, onExecute, isExecuted =
                 {!isExecuted && (
                     <div className="grid grid-cols-2 gap-3">
                         <button 
+                            id="save-expense-btn"
                             onClick={() => onExecute(tool, editableData)}
                             className="bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 py-2.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1 active:bg-gray-200 transition-colors"
                         >
@@ -78,6 +80,7 @@ const AddExpenseCard = ({ tool = 'AddExpenseTool', data, onExecute, isExecuted =
                             Save
                         </button>
                         <button 
+                            id="undo-expense-btn"
                             onClick={() => onExecute('UndoTool', { tool: tool, data: data })}
                             className="bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 py-2.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1 active:bg-gray-200 transition-colors"
                         >
