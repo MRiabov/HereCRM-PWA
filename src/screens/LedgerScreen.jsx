@@ -224,6 +224,15 @@ const LedgerScreen = () => {
                     </>
                 ) : null}
             </main>
+
+            {activeTab === 'expenses' && (
+                <button 
+                    onClick={() => navigate('/expenses/new')}
+                    className="fixed bottom-24 right-6 w-14 h-14 bg-primary text-white rounded-full shadow-lg shadow-primary/30 flex items-center justify-center active:scale-95 transition-all z-40 hover:bg-primary-dark"
+                >
+                    <span className="material-symbols-outlined text-3xl">add</span>
+                </button>
+            )}
         </div>
     );
 };

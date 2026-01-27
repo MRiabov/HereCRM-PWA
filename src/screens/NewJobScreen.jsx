@@ -294,7 +294,12 @@ const NewJobScreen = () => {
 
     const validateForm = () => {
         const newErrors = {};
-        // Note: Address is now optional as per user feedback
+        if (!selectedCustomerId && !formData.firstName?.trim() && !formData.lastName?.trim()) {
+            newErrors.firstName = "Client name required";
+        }
+        if (!formData.jobTitle?.trim()) {
+            newErrors.jobTitle = "Job title required";
+        }
         
         setErrors(newErrors);
         return Object.keys(newErrors).length === 0;
