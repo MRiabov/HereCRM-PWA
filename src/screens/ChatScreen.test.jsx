@@ -100,7 +100,7 @@ describe('ChatScreen', () => {
         );
 
         await waitFor(() => {
-            expect(screen.getByText("Welcome to HereCRM! I me ready to manage your day. Just text me the details when you finish a job or need to schedule one.")).toBeInTheDocument();
+            expect(screen.getByText("Welcome to HereCRM! I am ready to manage your day. Just text me the details when you finish a job or need to schedule one.")).toBeInTheDocument();
         });
     });
 

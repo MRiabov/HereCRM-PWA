@@ -91,3 +91,8 @@ ENV/
 .cursorignore
 .cursorindexingignore
 data/crm.db
+
+# Test coverage
+coverage/
+coverage_output.txt
+html/

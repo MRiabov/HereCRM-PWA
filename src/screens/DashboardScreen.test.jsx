@@ -135,7 +135,7 @@ describe('DashboardScreen', () => {
         renderWithProviders(<DashboardScreen />);
 
         await waitFor(() => {
-            expect(screen.getByText('Error loading dashboard')).toBeInTheDocument();
+            expect(screen.getByText('Something went wrong')).toBeInTheDocument();
         });
         expect(screen.getByText('API Error')).toBeInTheDocument();
     });

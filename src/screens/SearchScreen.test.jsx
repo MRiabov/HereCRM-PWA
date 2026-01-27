@@ -16,6 +16,7 @@ vi.mock('../services/api', () => ({
         listInvoices: vi.fn(),
         listQuotes: vi.fn(),
         listExpenses: vi.fn(),
+        listRequests: vi.fn(),
         updateCustomer: vi.fn()
     }
 }));
@@ -65,6 +66,7 @@ describe('SearchScreen', () => {
         api.listInvoices.mockResolvedValue([]);
         api.listQuotes.mockResolvedValue([]);
         api.listExpenses.mockResolvedValue([]);
+        api.listRequests.mockResolvedValue([]);
     });
 
     it('renders search input and filters for Manager/Owner', () => {
