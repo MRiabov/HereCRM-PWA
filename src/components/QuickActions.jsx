@@ -21,6 +21,16 @@ const QuickActions = () => {
         return () => window.removeEventListener('toggle-quick-actions', handleToggle);
     }, []);
 
+    useEffect(() => {
+        const handleEscape = (e) => {
+            if (isOpen && e.key === 'Escape') {
+                setIsOpen(false);
+            }
+        };
+        window.addEventListener('keydown', handleEscape);
+        return () => window.removeEventListener('keydown', handleEscape);
+    }, [isOpen]);
+
     const userRole = user?.publicMetadata?.role?.toUpperCase() || 'EMPLOYEE';
     const isAtLeastManager = userRole === 'OWNER' || userRole === 'MANAGER';
 
@@ -61,10 +71,16 @@ const QuickActions = () => {
             )}
 
             {/* Actions Menu */}
-            <div className={`flex flex-col-reverse items-end gap-4 mb-5 transition-all duration-400 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${isOpen ? 'opacity-100 translate-y-0 scale-100 pointer-events-auto' : 'opacity-0 translate-y-8 scale-75 pointer-events-none'}`}>
+            <div
+                id="quick-actions-menu"
+                role="menu"
+                aria-orientation="vertical"
+                className={`flex flex-col-reverse items-end gap-4 mb-5 transition-all duration-400 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${isOpen ? 'opacity-100 translate-y-0 scale-100 pointer-events-auto' : 'opacity-0 translate-y-8 scale-75 pointer-events-none'}`}
+            >
                 {actions.map((action, index) => (
                     <button
                         key={action.label}
+                        role="menuitem"
                         onClick={() => handleAction(action.path)}
                         className="flex flex-row-reverse items-center gap-4 group"
                         style={{ 
@@ -85,6 +101,9 @@ const QuickActions = () => {
             {!isChatScreen && (
                 <button
                     onClick={toggleMenu}
+                    aria-expanded={isOpen}
+                    aria-controls="quick-actions-menu"
+                    aria-label={isOpen ? "Close actions menu" : "Open actions menu"}
                     className={`w-14 h-14 rounded-full flex items-center justify-center shadow-2xl transition-all duration-500 cubic-bezier(0.34,1.56,0.64,1) active:scale-90 pointer-events-auto ${
                         isOpen 
                             ? 'bg-slate-800 dark:bg-slate-700 text-white rotate-[135deg] shadow-slate-900/30' 
