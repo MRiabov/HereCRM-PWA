@@ -486,4 +486,49 @@ export const api = {
     });
     return handleResponse(response);
   },
+
+  // Marketing
+  listCampaigns: async () => {
+    const response = await fetch(`${BASE_URL}/marketing/`, {
+      method: 'GET',
+      headers: await getHeaders(),
+    });
+    return handleResponse(response);
+  },
+
+  createCampaign: async (data) => {
+    const response = await fetch(`${BASE_URL}/marketing/`, {
+      method: 'POST',
+      headers: await getHeaders(),
+      body: JSON.stringify(data),
+    });
+    return handleResponse(response);
+  },
+
+  getCampaign: async (campaignId) => {
+    const response = await fetch(`${BASE_URL}/marketing/${campaignId}`, {
+      method: 'GET',
+      headers: await getHeaders(),
+    });
+    return handleResponse(response);
+  },
+
+  executeCampaign: async (campaignId) => {
+    const response = await fetch(`${BASE_URL}/marketing/${campaignId}/execute`, {
+      method: 'POST',
+      headers: await getHeaders(),
+    });
+    return handleResponse(response);
+  },
+
+  previewAudience: async (query, channel) => {
+    const queryParams = new URLSearchParams();
+    queryParams.append('query', query);
+    queryParams.append('channel', channel);
+    const response = await fetch(`${BASE_URL}/marketing/preview?${queryParams.toString()}`, {
+      method: 'POST',
+      headers: await getHeaders(),
+    });
+    return handleResponse(response);
+  },
 };

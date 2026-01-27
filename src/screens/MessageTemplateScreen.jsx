@@ -4,15 +4,77 @@ import { useNavigate } from 'react-router-dom';
 const MessageTemplateScreen = () => {
     const navigate = useNavigate();
     const [templateName, setTemplateName] = useState('Service Appointment Reminder');
+    const [messageText, setMessageText] = useState('Hi {{customer_name}}, this is a reminder for your {{job_type}} scheduled on {{job_date}} at {{job_time}}. \n\nSee you soon!');
+    const [status, setStatus] = useState('DRAFT'); // Back to draft for modal testing
+    const [isSaving, setIsSaving] = useState(false);
+    const [showVariables, setShowVariables] = useState(false);
 
-    // Mock toggle theme for this screen specifically or global?
-    // Using local logic as per designer file for now.
-    const toggleTheme = () => {
-        document.documentElement.classList.toggle('dark');
+    const variableGroups = [
+        {
+            title: 'Customer',
+            icon: 'person',
+            variables: [
+                { name: 'customer.name', label: 'Full Name' },
+                { name: 'customer.first_name', label: 'First Name' },
+                { name: 'customer.phone', label: 'Phone Number' },
+                { name: 'customer.address', label: 'Address' },
+            ]
+        },
+        {
+            title: 'Job',
+            icon: 'work',
+            variables: [
+                { name: 'job.type', label: 'Job Title/Type' },
+                { name: 'job.date', label: 'Scheduled Date' },
+                { name: 'job.time', label: 'Scheduled Time' },
+                { name: 'job.total', label: 'Total Amount' },
+            ]
+        },
+        {
+            title: 'Business',
+            icon: 'store',
+            variables: [
+                { name: 'business.name', label: 'Company Name' },
+                { name: 'business.phone', label: 'Company Phone' },
+            ]
+        }
+    ];
+
+    const handleSave = async () => {
+        setIsSaving(true);
+        // Simulate API call
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        setIsSaving(false);
+    };
+
+    const handleSubmitForVerification = async () => {
+        if (status === 'APPROVED') return;
+        setIsSaving(true);
+        // Simulate API call
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        setStatus('PENDING');
+        setIsSaving(false);
+    };
+
+    const renderPreviewText = (text) => {
+        if (!text) return null;
+        
+        // Updated regex to support dot notation {{variable.field}}
+        const parts = text.split(/(\{\{[a-zA-Z0-9._-]+\}\})/g);
+        return parts.map((part, index) => {
+            if (part.startsWith('{{') && part.endsWith('}}')) {
+                return (
+                    <span key={index} className="text-primary font-bold bg-blue-50 dark:bg-blue-900/40 px-1 rounded mx-0.5 whitespace-nowrap">
+                        {part}
+                    </span>
+                );
+            }
+            return <span key={index}>{part}</span>;
+        });
     };
 
     return (
-        <div className="flex flex-col h-full bg-background-light dark:bg-background-dark">
+        <div className="flex flex-col h-screen bg-background-light dark:bg-background-dark overflow-hidden">
             <header className="pt-12 pb-4 px-6 flex items-center justify-between bg-surface-light/80 dark:bg-surface-dark/80 backdrop-blur-md sticky top-0 z-20 border-b border-gray-200 dark:border-gray-800">
                 <div className="flex items-center gap-3">
                     <button onClick={() => navigate(-1)} className="p-1 -ml-1 text-primary">
@@ -23,9 +85,6 @@ const MessageTemplateScreen = () => {
                         <p className="text-xs text-gray-500 dark:text-gray-400 font-medium">WhatsApp Broadcast</p>
                     </div>
                 </div>
-                <button onClick={toggleTheme} className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors text-gray-600 dark:text-gray-300" id="theme-toggle">
-                    <span className="material-symbols-outlined text-2xl">contrast</span>
-                </button>
             </header>
 
             <main className="flex-1 px-6 py-6 overflow-y-auto no-scrollbar pb-32">
@@ -41,10 +100,29 @@ const MessageTemplateScreen = () => {
                     </div>
                     <div>
                         <label className="block text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5 ml-1">Channel</label>
-                        <div className="flex items-center gap-2 cursor-default opacity-80 w-full bg-white dark:bg-surface-dark border-gray-200 dark:border-gray-700 rounded-xl px-4 py-3 text-base">
+                        <div className="flex items-center gap-2 cursor-default opacity-80 w-full bg-white dark:bg-surface-dark border-gray-200 dark:border-gray-700 rounded-xl px-4 py-3 text-base outline-none">
                             <span className="material-symbols-outlined text-green-500 filled text-xl">chat</span>
                             <span className="font-medium text-gray-900 dark:text-white">WhatsApp Business</span>
                         </div>
+                    </div>
+                    <div>
+                        <div className="flex items-center justify-between mb-1.5 ml-1">
+                            <label className="block text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Message Text</label>
+                            <button 
+                                onClick={() => setShowVariables(true)}
+                                className="flex items-center gap-1 text-[10px] font-bold text-primary hover:bg-blue-50 dark:hover:bg-blue-900/20 px-2 py-1 rounded-lg transition-colors"
+                            >
+                                <span className="material-symbols-outlined text-sm">data_object</span>
+                                Available Variables
+                            </button>
+                        </div>
+
+                        <textarea 
+                            className="ios-input font-medium w-full bg-white dark:bg-surface-dark border-gray-200 dark:border-gray-700 rounded-xl px-4 py-3 text-base min-h-[120px] focus:ring-2 focus:ring-primary focus:border-transparent transition-all" 
+                            value={messageText}
+                            onChange={(e) => setMessageText(e.target.value)}
+                            placeholder="Enter your message template here..."
+                        />
                     </div>
                 </div>
 
@@ -53,21 +131,12 @@ const MessageTemplateScreen = () => {
                         <label className="block text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Message Preview</label>
                         <span className="text-[10px] bg-gray-200 dark:bg-gray-700 px-2 py-0.5 rounded-full text-gray-600 dark:text-gray-300">Live</span>
                     </div>
-                    {/* Note: The background image URL from designer file is used here. Ensure it's valid or replace. */}
                     <div className="bg-[url('https://user-images.githubusercontent.com/15075759/28719144-86dc0f70-73b1-11e7-911d-60d70fcded21.png')] bg-repeat rounded-2xl p-6 shadow-inner border border-gray-200 dark:border-gray-800 min-h-[200px] flex flex-col justify-end">
-                        <div className="self-start rounded-2xl rounded-tl-none p-3 shadow-sm max-w-[85%] relative" style={{ backgroundColor: document.documentElement.classList.contains('dark') ? '#054740' : '#E7FEDF' }}>
-                             {/* Note: In React, handling dark mode specific inline styles for the bubble background might be cleaner with Tailwind classes like dark:bg-[#054740] bg-[#E7FEDF] */}
-                             {/* Using classes instead of style for better dark mode support */}
-                             <div className="absolute inset-0 rounded-2xl rounded-tl-none bg-[#E7FEDF] dark:bg-[#054740] -z-10"></div>
-                             
-                            <p className="text-[15px] leading-relaxed text-gray-800 dark:text-gray-100 relative z-10">
-                                Hi <span className="text-primary font-bold bg-blue-50 dark:bg-blue-900/40 px-1 rounded">{'{{customer_name}}'}</span>, this is a reminder for your <span className="text-primary font-bold bg-blue-50 dark:bg-blue-900/40 px-1 rounded">{'{{job_type}}'}</span> scheduled on <span className="text-primary font-bold bg-blue-50 dark:bg-blue-900/40 px-1 rounded">{'{{job_date}}'}</span> at <span className="text-primary font-bold bg-blue-50 dark:bg-blue-900/40 px-1 rounded">{'{{job_time}}'}</span>. 
-                                <br/><br/>
-                                See you soon!
+                        <div className="self-start rounded-2xl rounded-tl-none p-3 shadow-sm max-w-[85%] relative bg-[#E7FEDF] dark:bg-[#054740]">
+                            <p className="text-[15px] whitespace-pre-wrap leading-relaxed text-gray-800 dark:text-gray-100 relative z-10">
+                                {renderPreviewText(messageText)}
                             </p>
                             <span className="text-[10px] text-gray-500 dark:text-gray-400 float-right mt-1 relative z-10">10:42 AM</span>
-                            
-                            {/* Triangle tail */}
                              <div className="absolute -left-2 top-0 w-3 h-4 bg-[#E7FEDF] dark:bg-[#054740]" style={{ clipPath: 'polygon(100% 0, 100% 100%, 0 0)' }}></div>
                         </div>
                     </div>
@@ -77,22 +146,98 @@ const MessageTemplateScreen = () => {
                     <h3 className="font-bold text-sm mb-4 text-gray-900 dark:text-white">Meta Verification Status</h3>
                     <div className="flex items-center justify-between mb-6">
                         <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center text-green-600">
-                                <span className="material-symbols-outlined filled">check_circle</span>
+                            <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
+                                status === 'APPROVED' ? 'bg-green-100 dark:bg-green-900/30 text-green-600' : 
+                                status === 'PENDING' ? 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-600' :
+                                'bg-gray-100 dark:bg-gray-900/30 text-gray-600'
+                            }`}>
+                                <span className="material-symbols-outlined filled">
+                                    {status === 'APPROVED' ? 'check_circle' : status === 'PENDING' ? 'schedule' : 'history_edu'}
+                                </span>
                             </div>
                             <div>
-                                <p className="font-bold text-gray-900 dark:text-white">Approved</p>
-                                <p className="text-xs text-gray-500 dark:text-gray-400">Ready for broadcast</p>
+                                <p className="font-bold text-gray-900 dark:text-white capitalize">{status.toLowerCase()}</p>
+                                <p className="text-xs text-gray-500 dark:text-gray-400 whitespace-nowrap">
+                                    {status === 'APPROVED' ? 'Ready for broadcast' : 
+                                     status === 'PENDING' ? 'Waiting for Meta review' : 
+                                     'Draft template'}
+                                </p>
                             </div>
                         </div>
                         <button className="text-primary text-sm font-semibold">View Logs</button>
                     </div>
-                    <button className="w-full bg-primary hover:bg-primary-dark text-white font-bold py-4 rounded-xl shadow-lg shadow-blue-500/30 flex items-center justify-center gap-2 transition-all transform active:scale-[0.98]">
-                        <span className="material-symbols-outlined text-xl">send</span>
-                        Submit for Verification
-                    </button>
+                    
+                    <div className="grid grid-cols-2 gap-3">
+                        <button 
+                            onClick={handleSave}
+                            disabled={isSaving}
+                            className="bg-surface-light dark:bg-surface-dark hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300 font-bold py-4 rounded-xl border border-gray-200 dark:border-gray-700 transition-all transform active:scale-[0.98] disabled:opacity-50"
+                        >
+                            Save Draft
+                        </button>
+                        <button 
+                            onClick={handleSubmitForVerification}
+                            disabled={isSaving || status === 'APPROVED'}
+                            className={`flex items-center justify-center gap-2 font-bold py-4 rounded-xl shadow-lg transition-all transform active:scale-[0.98] disabled:opacity-50 disabled:shadow-none ${
+                                status === 'APPROVED' ? 'bg-gray-200 dark:bg-gray-700 text-gray-500' : 'bg-primary text-white shadow-blue-500/30 hover:bg-primary-dark'
+                            }`}
+                        >
+                            <span className="material-symbols-outlined text-xl">
+                                {status === 'APPROVED' ? 'verified' : 'send'}
+                            </span>
+                            {status === 'APPROVED' ? 'Verified' : 'Submit'}
+                        </button>
+                    </div>
                 </div>
             </main>
+
+            {/* Variables Modal */}
+            {showVariables && (
+                <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+                    <div 
+                        className="absolute inset-0 bg-black/40 backdrop-blur-sm transition-opacity"
+                        onClick={() => setShowVariables(false)}
+                    />
+                    <div className="relative w-full max-w-lg bg-background-light dark:bg-background-dark rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden animate-in slide-in-from-bottom duration-300">
+                        <div className="p-6 border-b border-gray-100 dark:border-gray-800 flex items-center justify-between">
+                            <h2 className="text-lg font-bold text-gray-900 dark:text-white">Insert Variable</h2>
+                            <button 
+                                onClick={() => setShowVariables(false)}
+                                className="w-8 h-8 flex items-center justify-center rounded-full bg-gray-100 dark:bg-gray-800 text-gray-500"
+                            >
+                                <span className="material-symbols-outlined">close</span>
+                            </button>
+                        </div>
+                        <div className="p-6 max-h-[60vh] overflow-y-auto no-scrollbar space-y-8">
+                            {variableGroups.map((group) => (
+                                <div key={group.title}>
+                                    <div className="flex items-center gap-2 mb-4">
+                                        <span className="material-symbols-outlined text-primary text-xl filled">{group.icon}</span>
+                                        <h3 className="text-xs font-bold text-gray-400 uppercase tracking-widest">{group.title}</h3>
+                                    </div>
+                                    <div className="grid grid-cols-2 gap-3">
+                                        {group.variables.map((variable) => (
+                                            <button 
+                                                key={variable.name}
+                                                onClick={() => {
+                                                    setMessageText(prev => prev + ` {{${variable.name}}}`);
+                                                    setShowVariables(false);
+                                                }}
+                                                className="text-left p-4 rounded-2xl bg-white dark:bg-surface-dark border border-gray-100 dark:border-gray-800 hover:border-primary dark:hover:border-primary hover:shadow-md transition-all group"
+                                            >
+                                                <p className="text-sm font-bold text-gray-900 dark:text-white group-hover:text-primary transition-colors">
+                                                    {`{{${variable.name}}}`}
+                                                </p>
+                                                <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{variable.label}</p>
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 };

@@ -1,16 +1,33 @@
-import React from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useSettings } from '../context/SettingsContext';
+import LoadingState from '../components/LoadingState';
+import ErrorState from '../components/ErrorState';
+import { api } from '../services/api';
 
 const MarketingCampaignsScreen = () => {
     const navigate = useNavigate();
     const { settings } = useSettings();
+    const [campaigns, setCampaigns] = React.useState([]);
+    const [loading, setLoading] = React.useState(true);
+    const [error, setError] = React.useState(null);
 
-    // Mock data for now
-    const campaigns = [
-        { id: 1, name: 'Service Reminder', status: 'Completed', sent: 42, date: '2023-10-25' },
-        { id: 2, name: 'Holiday Promo', status: 'Draft', sent: 0, date: '2023-10-26' },
-    ];
+    React.useEffect(() => {
+        const fetchCampaigns = async () => {
+            try {
+                setLoading(true);
+                const data = await api.listCampaigns();
+                setCampaigns(data);
+                setError(null);
+            } catch (err) {
+                console.error('Error fetching campaigns:', err);
+                setError(err.message);
+            } finally {
+                setLoading(false);
+            }
+        };
+        fetchCampaigns();
+    }, []);
+
+    if (loading) return <LoadingState />;
+    if (error) return <ErrorState message={error} onRetry={() => window.location.reload()} />;
 
     return (
         <div className="flex flex-col h-full bg-background-light dark:bg-background-dark">
@@ -29,16 +46,20 @@ const MarketingCampaignsScreen = () => {
             <main className="flex-1 overflow-y-auto no-scrollbar p-6 pb-32">
                 <div className="space-y-4">
                     {campaigns.map((campaign) => (
-                        <div key={campaign.id} onClick={() => navigate(`/marketing/${campaign.id}`)} className="bg-white dark:bg-surface-dark p-4 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm flex items-center justify-between">
+                        <div key={campaign.id} onClick={() => navigate(`/marketing/${campaign.id}`)} className="bg-white dark:bg-surface-dark p-4 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm flex items-center justify-between active:scale-95 transition-transform cursor-pointer">
                             <div>
-                                <h3 className="font-bold text-gray-900 dark:text-white">{campaign.name}</h3>
-                                <p className="text-xs text-gray-500 dark:text-gray-400">{campaign.date}</p>
+                                <h3 className="font-bold text-gray-900 dark:text-white capitalize">{campaign.name}</h3>
+                                <p className="text-xs text-gray-500 dark:text-gray-400">
+                                    {new Date(campaign.created_at).toLocaleDateString()}
+                                </p>
                             </div>
                             <div className="flex items-center gap-2">
                                 <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
-                                    campaign.status === 'Completed' ? 'bg-green-100 dark:bg-green-900/30 text-green-600' : 'bg-gray-100 dark:bg-gray-700 text-gray-500'
+                                    campaign.status === 'completed' ? 'bg-green-100 dark:bg-green-900/30 text-green-600' : 
+                                    campaign.status === 'sending' ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-600' :
+                                    'bg-gray-100 dark:bg-gray-700 text-gray-500'
                                 }`}>
-                                    {campaign.status}
+                                    {campaign.status.toUpperCase()}
                                 </span>
                                 <span className="material-symbols-outlined text-gray-400">chevron_right</span>
                             </div>

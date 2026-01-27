@@ -1,11 +1,48 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { api } from '../services/api';
 
 const NewCampaignScreen = () => {
     const navigate = useNavigate();
     const [selectedChannel, setSelectedChannel] = useState('whatsapp');
     const [selectedTemplate, setSelectedTemplate] = useState('service_reminder');
     const [confirmationText, setConfirmationText] = useState('');
+    const [recipientQuery, setRecipientQuery] = useState('all');
+    const [audience, setAudience] = useState({ count: 0, samples: [] });
+    const [loading, setLoading] = useState(false);
+    const [sending, setSending] = useState(false);
+
+    React.useEffect(() => {
+        const fetchPreview = async () => {
+            try {
+                const data = await api.previewAudience(recipientQuery, selectedChannel);
+                setAudience(data);
+            } catch (err) {
+                console.error('Error fetching preview:', err);
+            }
+        };
+        fetchPreview();
+    }, [recipientQuery, selectedChannel]);
+
+    const handleSend = async () => {
+        if (confirmationText !== 'EXECUTE') return;
+        
+        try {
+            setSending(true);
+            const campaign = await api.createCampaign({
+                name: `Campaign: ${selectedTemplate}`,
+                channel: selectedChannel,
+                body: "Template body would go here", // In real app, fetch template content
+                subject: "Notification",
+                recipient_query: recipientQuery
+            });
+            
+            await api.executeCampaign(campaign.id);
+            navigate('/marketing');
+        } catch (err) {
+            alert('Failed to send campaign: ' + err.message);
+        } finally {
+            setSending(false);
+        }
+    };
 
     return (
         <div className="flex flex-col h-full bg-background-light dark:bg-background-dark">
@@ -31,16 +68,31 @@ const NewCampaignScreen = () => {
                 <section className="p-6">
                     <h2 className="text-sm font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-4">1. Recipients</h2>
                     <div className="bg-gray-200/50 dark:bg-gray-800 p-1 rounded-xl flex items-center">
-                        <button className="flex-1 py-2 px-3 bg-white dark:bg-surface-dark shadow-sm rounded-lg text-xs font-bold text-primary">All Leads</button>
-                        <button className="flex-1 py-2 px-3 text-xs font-semibold text-gray-500 dark:text-gray-400">Converted</button>
-                        <button className="flex-1 py-2 px-3 text-xs font-semibold text-gray-500 dark:text-gray-400">Custom</button>
+                        <button 
+                            onClick={() => setRecipientQuery('all')}
+                            className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold transition-all ${recipientQuery === 'all' ? 'bg-white dark:bg-surface-dark shadow-sm text-primary' : 'text-gray-500 dark:text-gray-400'}`}
+                        >
+                            All Leads
+                        </button>
+                        <button 
+                            onClick={() => setRecipientQuery('converted')}
+                            className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold transition-all ${recipientQuery === 'converted' ? 'bg-white dark:bg-surface-dark shadow-sm text-primary' : 'text-gray-500 dark:text-gray-400'}`}
+                        >
+                            Converted
+                        </button>
+                        <button 
+                            onClick={() => setRecipientQuery('custom')}
+                            className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold transition-all ${recipientQuery === 'custom' ? 'bg-white dark:bg-surface-dark shadow-sm text-primary' : 'text-gray-500 dark:text-gray-400'}`}
+                        >
+                            Custom
+                        </button>
                     </div>
                     <div className="mt-4 flex items-center gap-2 bg-blue-50 dark:bg-primary/10 p-3 rounded-xl border border-primary/20">
                         <span className="material-symbols-outlined text-primary text-xl">groups</span>
-                        <span className="text-sm font-medium text-primary">Targeting 428 active leads</span>
+                        <span className="text-sm font-medium text-primary">Targeting {audience.count} active leads</span>
                     </div>
                     <p className="text-xs text-gray-400 mt-2 px-1">
-                        Including: <span className="font-medium text-gray-600 dark:text-gray-300">John Doe, Jane Smith, Robert Johnson</span> and 425 others
+                        Including: <span className="font-medium text-gray-600 dark:text-gray-300">{audience.samples.join(', ')}</span> {audience.count > 3 && `and ${audience.count - 3} others`}
                     </p>
                 </section>
 
@@ -162,15 +214,25 @@ const NewCampaignScreen = () => {
                     />
                 </div>
                 <button 
-                    disabled={confirmationText !== 'EXECUTE'}
+                    disabled={confirmationText !== 'EXECUTE' || sending}
+                    onClick={handleSend}
                     className={`w-full font-bold py-4 px-6 rounded-2xl shadow-lg flex items-center justify-center gap-3 transition-all transform active:scale-[0.98] ${
-                        confirmationText === 'EXECUTE' 
+                        confirmationText === 'EXECUTE' && !sending
                         ? 'bg-primary hover:bg-primary-dark text-white shadow-blue-500/30' 
                         : 'bg-gray-300 dark:bg-gray-700 text-gray-500 cursor-not-allowed shadow-none'
                     }`}
                 >
-                    <span className="material-symbols-outlined filled">send</span>
-                    Send Broadcast
+                    {sending ? (
+                        <>
+                            <span className="material-symbols-outlined animate-spin">refresh</span>
+                            Starting Blast...
+                        </>
+                    ) : (
+                        <>
+                            <span className="material-symbols-outlined filled">send</span>
+                            Send Broadcast
+                        </>
+                    )}
                 </button>
                 <p className="text-center text-[10px] text-gray-400 mt-4">Scheduled for immediate delivery via WhatsApp Business API</p>
             </div>
