@@ -4,6 +4,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
 import EmployeeSettingsScreen from './EmployeeSettingsScreen';
 import { api } from '../services/api';
+import { useSettings } from '../context/SettingsContext';
 
 // Mock dependencies
 vi.mock('../services/api', () => ({
@@ -12,6 +13,10 @@ vi.mock('../services/api', () => ({
         getBusinessInfo: vi.fn(),
         updateEmployeeWageConfig: vi.fn()
     }
+}));
+
+vi.mock('../context/SettingsContext', () => ({
+    useSettings: vi.fn()
 }));
 
 // Mock Header
@@ -53,6 +58,7 @@ describe('EmployeeSettingsScreen', () => {
         vi.clearAllMocks();
         api.listEmployees.mockResolvedValue(mockEmployees);
         api.getBusinessInfo.mockResolvedValue(mockBusinessInfo);
+        useSettings.mockReturnValue({ isSingleUserBusiness: false });
         
         // Mock window.alert
         vi.stubGlobal('alert', vi.fn());
@@ -156,6 +162,7 @@ describe('EmployeeSettingsScreen', () => {
             seat_count: 1,
             employee_count: 1
         });
+        useSettings.mockReturnValue({ isSingleUserBusiness: true });
 
         render(
             <MemoryRouter>

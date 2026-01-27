@@ -47,6 +47,12 @@ const AddressAutocomplete = ({
             }
         });
 
+        // Force autoComplete="off" on the generated input
+        const inputElement = containerRef.current.querySelector('input');
+        if (inputElement) {
+            inputElement.setAttribute('autocomplete', 'off');
+        }
+
         return () => {
             if (containerRef.current) {
                 containerRef.current.innerHTML = '';
