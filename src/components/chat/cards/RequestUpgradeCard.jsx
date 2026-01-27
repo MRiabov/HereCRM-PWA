@@ -1,6 +1,8 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 
 const RequestUpgradeCard = ({ data }) => {
+    const navigate = useNavigate();
     const {
         featureName = "Broadcasts",
         price = 10,
@@ -19,11 +21,17 @@ const RequestUpgradeCard = ({ data }) => {
                 {description}
             </p>
             <div className="space-y-3">
-                <button className="w-full bg-primary text-white py-3 rounded-xl text-sm font-bold shadow-glow flex items-center justify-center gap-2 active:scale-[0.98] transition-all">
+                <button 
+                    onClick={() => navigate('/settings/subscription')}
+                    className="w-full bg-primary text-white py-3 rounded-xl text-sm font-bold shadow-glow flex items-center justify-center gap-2 active:scale-[0.98] transition-all"
+                >
                     <span className="material-symbols-outlined text-sm">shopping_cart</span>
                     Buy Addon (${price}/{period})
                 </button>
-                <button className="w-full bg-gray-50 dark:bg-gray-800 text-primary py-3 rounded-xl text-sm font-semibold flex items-center justify-center gap-1 active:bg-gray-100 transition-colors">
+                <button 
+                    onClick={() => navigate('/settings/subscription')}
+                    className="w-full bg-gray-50 dark:bg-gray-800 text-primary py-3 rounded-xl text-sm font-semibold flex items-center justify-center gap-1 active:bg-gray-100 transition-colors"
+                >
                     Learn More
                     <span className="material-symbols-outlined text-sm">arrow_forward</span>
                 </button>
