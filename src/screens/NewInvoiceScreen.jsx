@@ -120,13 +120,16 @@ const NewInvoiceScreen = () => {
     };
 
     const handleSubmit = async () => {
-        console.log('Creating invoice for job:', selectedJob.id, {
-            ...invoiceData,
-            items: lineItems,
-            total: calculateTotal()
-        });
-        // TODO: Call API
-        navigate('/invoices'); // Or wherever appropriate
+        try {
+            await api.createInvoice({
+                job_id: selectedJob.id,
+                force_regenerate: true // Always regenerate if manual action taken
+            });
+            navigate('/invoices'); 
+        } catch (err) {
+            console.error("Failed to create invoice:", err);
+            alert("Error creating invoice: " + err.message);
+        }
     };
 
     if (step === 'select-job') {
