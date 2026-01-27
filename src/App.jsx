@@ -20,11 +20,13 @@ import InvoiceScreen from './screens/InvoiceScreen';
 import BillingScreen from './screens/BillingScreen';
 import MessageTriggersScreen from './screens/MessageTriggersScreen';
 import QuotesScreen from './screens/QuotesScreen';
+import RequestsScreen from './screens/RequestsScreen';
 import LoginScreen from './screens/LoginScreen';
 import WorkflowSettingsScreen from './screens/WorkflowSettingsScreen';
 import SettingsScreen from './screens/SettingsScreen';
 import EmployeeSettingsScreen from './screens/EmployeeSettingsScreen';
 import QuickBooksSettingsScreen from './screens/QuickBooksSettingsScreen';
+import AccountingSettingsScreen from './screens/AccountingSettingsScreen';
 import LedgerScreen from './screens/LedgerScreen';
 import InviteEmployeeScreen from './screens/InviteEmployeeScreen';
 import NewJobScreen from './screens/NewJobScreen';
@@ -38,6 +40,9 @@ import LogExpenseScreen from './screens/LogExpenseScreen';
 import OnboardingScreen from './screens/OnboardingScreen';
 import DataManagementScreen from './screens/DataManagementScreen';
 import ImportMappingScreen from './screens/ImportMappingScreen';
+import MarketingCampaignsScreen from './screens/MarketingCampaignsScreen';
+import NewCampaignScreen from './screens/NewCampaignScreen';
+import MessageTemplateScreen from './screens/MessageTemplateScreen';
 import QuickActions from './components/QuickActions';
 
 const PostHogPageView = () => {
@@ -136,6 +141,7 @@ const AppContent = () => {
                                                     </>
                                                 )}
                                                 
+                                                <Route path="/requests" element={isAtLeastManager ? <RequestsScreen /> : <DashboardScreen />} />
                                                 <Route path="/dispatch/map" element={<TechnicianTrackingScreen />} />
                                                 <Route path="/jobs/new" element={<NewJobScreen />} />
                                                 <Route path="/jobs/:id/edit" element={<NewJobScreen />} />
@@ -147,7 +153,12 @@ const AppContent = () => {
                                                 <Route path="/settings/automatic-messaging" element={isAtLeastManager ? <MessageTriggersScreen /> : <SettingsScreen />} />
                                                 <Route path="/settings/workflow" element={isOwner ? <WorkflowSettingsScreen /> : <SettingsScreen />} />
                                                 <Route path="/settings/quickbooks" element={isOwner ? <QuickBooksSettingsScreen /> : <SettingsScreen />} />
+                                                <Route path="/settings/accounting" element={isAtLeastManager ? <AccountingSettingsScreen /> : <SettingsScreen />} />
                                                 <Route path="/ledger" element={isAtLeastManager ? <LedgerScreen /> : <DashboardScreen />} />
+                                                <Route path="/marketing" element={isAtLeastManager ? <MarketingCampaignsScreen /> : <DashboardScreen />} />
+                                                <Route path="/marketing/new" element={isAtLeastManager ? <NewCampaignScreen /> : <DashboardScreen />} />
+                                                <Route path="/marketing/templates/new" element={isAtLeastManager ? <MessageTemplateScreen /> : <DashboardScreen />} />
+                                                <Route path="/marketing/:id" element={isAtLeastManager ? <MarketingCampaignsScreen /> : <DashboardScreen />} />
                                                 <Route path="/settings/invite" element={isAtLeastManager ? <InviteEmployeeScreen /> : <SettingsScreen />} />
                                                 <Route path="/settings/employees" element={isAtLeastManager ? <EmployeeSettingsScreen /> : <SettingsScreen />} />
                                                 <Route path="/settings/data-management" element={isAtLeastManager ? <DataManagementScreen /> : <DashboardScreen />} />

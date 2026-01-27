@@ -1,43 +1,76 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 const ScheduleCard = ({ data, onExecute }) => {
     const navigate = useNavigate();
-    const { date, jobs = [] } = data || {};
+    const { date, jobs = [], employees = [], unscheduled = [] } = data || {};
     
-    // Fallback jobs if none provided (for demo/dev)
-    const displayJobs = jobs.length > 0 ? jobs : [
-        { 
-            id: 'demo-1',
-            time: '9:00 AM', 
-            title: 'AC Maintenance', 
-            employee: 'Alice Smith', 
-            address: '129 W 81st St, NY',
-            status: 'scheduled'
-        },
-        { 
-            id: 'demo-2',
-            time: '10:30 AM', 
-            title: 'Furnace Repair', 
-            employee: 'Bob Jones', 
-            address: '500 W 23rd St, NY',
-            status: 'scheduled'
-        },
-        { 
-            id: 'demo-3',
-            time: '12:00 PM', 
-            title: 'Thermostat Install', 
-            employee: 'Charlie Brown', 
-            address: '250 E 42nd St, NY',
-            status: 'scheduled'
+    // Process and flatten jobs from different potential data sources
+    const displayJobs = useMemo(() => {
+        let allJobs = [];
+
+        // 1. If we have the direct 'jobs' array (standard format)
+        if (jobs && jobs.length > 0) {
+            allJobs = [...jobs];
+        } 
+        // 2. If we have the 'employees' grouped format from ShowScheduleTool
+        else if (employees && employees.length > 0) {
+            employees.forEach(emp => {
+                if (emp.jobs && emp.jobs.length > 0) {
+                    emp.jobs.forEach(job => {
+                        allJobs.push({
+                            ...job,
+                            employee: emp.name // Inject employee name if not in job
+                        });
+                    });
+                }
+            });
         }
-    ];
+
+        // Add unscheduled jobs if present
+        if (unscheduled && unscheduled.length > 0) {
+            unscheduled.forEach(job => {
+                allJobs.push({
+                    ...job,
+                    employee: 'Unassigned'
+                });
+            });
+        }
+
+        // Format and sort jobs
+        return allJobs.map(job => {
+            let timeStr = 'TBD';
+            let sortTime = Infinity;
+
+            if (job.time) {
+                timeStr = job.time;
+            } else if (job.scheduled_at) {
+                const dateObj = new Date(job.scheduled_at);
+                timeStr = dateObj.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+                sortTime = dateObj.getTime();
+            }
+
+            return {
+                id: job.id,
+                time: timeStr,
+                title: job.title || job.description || 'Untitled Job',
+                employee: job.employee || job.assigned_to || 'Unassigned',
+                address: job.location || job.address || 'Location not set',
+                status: job.status || 'pending',
+                sortTime
+            };
+        }).sort((a, b) => a.sortTime - b.sortTime);
+    }, [jobs, employees, unscheduled]);
 
     const formattedDate = date ? new Date(date).toLocaleDateString(undefined, { 
         weekday: 'long', 
         month: 'short', 
         day: 'numeric' 
-    }) : 'Tuesday, Jan 19';
+    }) : new Date().toLocaleDateString(undefined, { 
+        weekday: 'long', 
+        month: 'short', 
+        day: 'numeric' 
+    });
 
     return (
         <div className="bg-background-light dark:bg-background-dark/50 rounded-[2.5rem] shadow-card border border-border-light dark:border-border-dark overflow-hidden transition-all duration-300 w-full mt-2 relative">
@@ -53,30 +86,42 @@ const ScheduleCard = ({ data, onExecute }) => {
                 </div>
 
                 <div className="space-y-1 bg-white dark:bg-surface-dark rounded-3xl border border-slate-100 dark:border-slate-800 shadow-soft overflow-hidden">
-                    {displayJobs.map((job, idx) => (
-                        <div key={idx} className={`p-4 flex items-start gap-4 ${idx < displayJobs.length - 1 ? 'border-b border-slate-50 dark:border-slate-800/50' : ''}`}>
-                            <div className="flex flex-col items-center min-w-[50px] pt-1">
-                                <p className="text-[13px] font-black text-slate-900 dark:text-white leading-none">{job.time.split(' ')[0]}</p>
-                                <p className="text-[9px] font-bold text-slate-400 uppercase tracking-tighter">{job.time.split(' ')[1]}</p>
-                            </div>
-                            
-                            <div className="flex-1 space-y-1">
-                                <h3 className="text-[15px] font-extrabold text-slate-900 dark:text-white leading-tight">{job.title || job.description}</h3>
-                                <p className="text-xs font-medium text-slate-500 dark:text-slate-400">{job.employee || job.assigned_to}</p>
-                                <div className="flex items-center gap-1 text-slate-400 pt-0.5">
-                                    <span className="material-symbols-outlined text-[14px]">location_on</span>
-                                    <span className="text-[11px] font-medium truncate max-w-[150px]">{job.address || job.location || 'Location not set'}</span>
-                                </div>
-                            </div>
+                    {displayJobs.length > 0 ? (
+                        displayJobs.map((job, idx) => {
+                            const timeParts = job.time.split(' ');
+                            const timeVal = timeParts[0];
+                            const ampm = timeParts[1] || '';
 
-                            <button 
-                                onClick={() => job.id && navigate(`/jobs/${job.id}/edit`)}
-                                className="bg-blue-50 dark:bg-blue-900/40 text-primary text-[11px] font-black px-4 py-1.5 rounded-full hover:bg-primary hover:text-white transition-all active:scale-95 self-center"
-                            >
-                                View
-                            </button>
+                            return (
+                                <div key={job.id || idx} className={`p-4 flex items-start gap-4 ${idx < displayJobs.length - 1 ? 'border-b border-slate-50 dark:border-slate-800/50' : ''}`}>
+                                    <div className="flex flex-col items-center min-w-[50px] pt-1">
+                                        <p className="text-[13px] font-black text-slate-900 dark:text-white leading-none">{timeVal}</p>
+                                        <p className="text-[9px] font-bold text-slate-400 uppercase tracking-tighter">{ampm}</p>
+                                    </div>
+                                    
+                                    <div className="flex-1 space-y-1">
+                                        <h3 className="text-[15px] font-extrabold text-slate-900 dark:text-white leading-tight">{job.title}</h3>
+                                        <p className="text-xs font-medium text-slate-500 dark:text-slate-400">{job.employee}</p>
+                                        <div className="flex items-center gap-1 text-slate-400 pt-0.5">
+                                            <span className="material-symbols-outlined text-[14px]">location_on</span>
+                                            <span className="text-[11px] font-medium truncate max-w-[150px]">{job.address}</span>
+                                        </div>
+                                    </div>
+
+                                    <button 
+                                        onClick={() => job.id && navigate(`/jobs/${job.id}/edit`)}
+                                        className="bg-blue-50 dark:bg-blue-900/40 text-primary text-[11px] font-black px-4 py-1.5 rounded-full hover:bg-primary hover:text-white transition-all active:scale-95 self-center"
+                                    >
+                                        View
+                                    </button>
+                                </div>
+                            );
+                        })
+                    ) : (
+                        <div className="p-8 text-center">
+                            <p className="text-sm font-medium text-slate-400 dark:text-slate-500">No jobs scheduled for this date.</p>
                         </div>
-                    ))}
+                    )}
                 </div>
             </div>
 

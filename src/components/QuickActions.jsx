@@ -31,6 +31,7 @@ const QuickActions = () => {
         { label: 'Request', icon: 'assignment', color: 'text-amber-500', bgColor: 'bg-amber-50 dark:bg-amber-900/20', path: '/requests/new' },
         { label: 'Client', icon: 'person_add', color: 'text-slate-500', bgColor: 'bg-slate-50 dark:bg-slate-900/20', path: '/customers/new' },
         { label: 'Expense', icon: 'receipt', color: 'text-purple-500', bgColor: 'bg-purple-50 dark:bg-purple-900/20', path: '/expenses/new' },
+        { label: 'Broadcast', icon: 'campaign', color: 'text-pink-500', bgColor: 'bg-pink-50 dark:bg-pink-900/20', path: '/marketing/new', restricted: true },
     ];
 
     const actions = allActions.filter(action => {
@@ -65,7 +66,7 @@ const QuickActions = () => {
             <div className={`flex flex-col-reverse items-end gap-4 mb-5 transition-all duration-400 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${isOpen ? 'opacity-100 translate-y-0 scale-100 pointer-events-auto' : 'opacity-0 translate-y-8 scale-75 pointer-events-none'}`}>
                 {actions.map((action, index) => (
                     <button
-                        key={action.label}
+                        key={action.path}
                         onClick={() => handleAction(action.path)}
                         className="flex flex-row-reverse items-center gap-4 group"
                         style={{ 

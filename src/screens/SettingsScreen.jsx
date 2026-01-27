@@ -129,8 +129,31 @@ const SettingsScreen = () => {
                     color: "text-blue-600",
                     bgColor: "bg-blue-50 dark:bg-blue-900/20",
                     onClick: () => navigate("/settings/data-management")
+                },
+                {
+                    id: "marketing",
+                    title: "Marketing",
+                    subtitle: "Campaigns & Broadcasts",
+                    icon: "campaign",
+                    color: "text-pink-600",
+                    bgColor: "bg-pink-50 dark:bg-pink-900/20",
+                    onClick: () => navigate("/marketing")
                 }
             ].filter(Boolean)
+        },
+        isAtLeastManager && {
+            title: "Accounting",
+            items: [
+                {
+                    id: "accounting",
+                    title: "Accounting Settings",
+                    subtitle: "Manage taxes and integrations",
+                    icon: "euro",
+                    color: "text-emerald-600",
+                    bgColor: "bg-emerald-50 dark:bg-emerald-900/20",
+                    onClick: () => navigate("/settings/accounting")
+                }
+            ]
         },
         isAtLeastManager && {
             title: "Automatic Followups",
@@ -159,15 +182,6 @@ const SettingsScreen = () => {
                     color: isGoogleConnected ? "text-green-600" : "text-blue-500",
                     bgColor: isGoogleConnected ? "bg-green-50 dark:bg-green-900/20" : "bg-blue-50 dark:bg-blue-900/20",
                     onClick: handleGoogleCalendarAction
-                },
-                isOwner && {
-                    id: "quickbooks",
-                    title: "QuickBooks",
-                    subtitle: settings?.quickbooks_connected ? "Connected" : "Connect your accounting software",
-                    icon: "account_balance",
-                    color: settings?.quickbooks_connected ? "text-green-600" : "text-gray-500",
-                    bgColor: settings?.quickbooks_connected ? "bg-green-50 dark:bg-green-900/20" : "bg-gray-50 dark:bg-gray-900/20",
-                    onClick: () => navigate("/settings/quickbooks")
                 }
             ].filter(Boolean)
         },

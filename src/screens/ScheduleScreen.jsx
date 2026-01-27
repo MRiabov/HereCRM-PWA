@@ -5,6 +5,7 @@ import { api } from '../services/api';
 import Header from '../components/Header';
 import LoadingState from '../components/LoadingState';
 import ErrorState from '../components/ErrorState';
+import UnscheduledJobs from '../components/UnscheduledJobs';
 
 const ScheduleScreen = () => {
     const navigate = useNavigate();
@@ -21,6 +22,7 @@ const ScheduleScreen = () => {
     const [employees, setEmployees] = useState([]);
     
     const [jobs, setJobs] = useState([]);
+    const [unscheduledJobs, setUnscheduledJobs] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
 
@@ -95,6 +97,17 @@ const ScheduleScreen = () => {
             setError(err.message);
         } finally {
             setLoading(false);
+        }
+
+        // Fetch unscheduled jobs regardless of selected date (only hide if it's too many or filter by employee)
+        // Usually unscheduled backlog is shown to everyone or just managers.
+        if (isManager) {
+            try {
+                const data = await api.listJobs({ unscheduled: true });
+                setUnscheduledJobs(data && data.length > 0 ? data[0].jobs : []);
+            } catch (err) {
+                console.error("Failed to fetch unscheduled jobs:", err);
+            }
         }
     };
 
@@ -325,6 +338,8 @@ const ScheduleScreen = () => {
                         </div>
                     );
                 })}
+
+                {isManager && <UnscheduledJobs jobs={unscheduledJobs} />}
             </main>
         </div>
     );
