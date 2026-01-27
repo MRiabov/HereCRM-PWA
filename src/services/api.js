@@ -61,6 +61,7 @@ export const api = {
     if (params.employee_id) queryParams.append('employee_id', params.employee_id);
     if (params.customer_id) queryParams.append('customer_id', params.customer_id);
     if (params.search !== undefined) queryParams.append('search', params.search);
+    if (params.unscheduled) queryParams.append('unscheduled', 'true');
 
     const response = await fetch(`${BASE_URL}/jobs/?${queryParams.toString()}`, {
       method: 'GET',
