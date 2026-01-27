@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useMemo, useCallback } from 'react';
 import { useAuth, useUser } from '@clerk/clerk-react';
 import { api, setTokenProvider } from '../services/api';
 
@@ -37,7 +37,9 @@ export const SettingsProvider = ({ children }) => {
     });
     const [error, setError] = useState(null);
 
-    const fetchSettings = async () => {
+    // Memoize fetchSettings to prevent recreating it on every render.
+    // This allows it to be a stable dependency for updateSettings and useEffect.
+    const fetchSettings = useCallback(async () => {
         try {
             setLoading(true);
             const [settingsData, infoData] = await Promise.all([
@@ -59,16 +61,17 @@ export const SettingsProvider = ({ children }) => {
         } finally {
             setLoading(false);
         }
-    };
+    }, []);
 
-    const fetchIntegrations = async () => {
+    // Memoize fetchIntegrations to maintain stable reference.
+    const fetchIntegrations = useCallback(async () => {
         try {
             const data = await api.getIntegrationsStatus();
             setIntegrations(data);
         } catch (err) {
             console.warn("Failed to fetch integrations status:", err);
         }
-    };
+    }, []);
 
     useEffect(() => {
         if (isLoaded) {
@@ -81,9 +84,10 @@ export const SettingsProvider = ({ children }) => {
                 setLoading(false);
             }
         }
-    }, [isLoaded, isSignedIn, getToken, user?.publicMetadata?.business_id]);
+    }, [isLoaded, isSignedIn, getToken, user?.publicMetadata?.business_id, fetchSettings, fetchIntegrations]);
 
-    const updateSettings = async (newSettings) => {
+    // Memoize updateSettings to prevent unnecessary re-renders in consumers that use this function.
+    const updateSettings = useCallback(async (newSettings) => {
         try {
             // Optimistic update
             setSettings(prev => ({ ...prev, ...newSettings }));
@@ -95,9 +99,11 @@ export const SettingsProvider = ({ children }) => {
             fetchSettings();
             throw err;
         }
-    };
+    }, [fetchSettings]);
 
-    const value = {
+    // Memoize context value to prevent unnecessary re-renders of all consumers
+    // whenever SettingsProvider re-renders (e.g. due to auth hooks updates).
+    const value = useMemo(() => ({
         settings,
         integrations,
         loading,
@@ -105,7 +111,7 @@ export const SettingsProvider = ({ children }) => {
         updateSettings,
         fetchSettings,
         fetchIntegrations
-    };
+    }), [settings, integrations, loading, error, updateSettings, fetchSettings, fetchIntegrations]);
 
     return (
         <SettingsContext.Provider value={value}>

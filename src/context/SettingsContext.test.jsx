@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { render, screen, waitFor, act, fireEvent } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { SettingsProvider, useSettings } from './SettingsContext';
@@ -30,6 +30,25 @@ const TestComponent = () => {
             <div data-testid="city">{settings.default_city}</div>
             <button onClick={() => updateSettings({ default_city: 'London' }).catch(() => {})}>Update</button>
         </div>
+    );
+};
+
+// Component for performance testing
+const PerformanceConsumer = ({ onRender }) => {
+    const context = useSettings();
+    onRender(context);
+    return <div>PerformanceConsumer: {context.loading ? 'Loading' : 'Loaded'}</div>;
+};
+
+const PerformanceWrapper = ({ onRender }) => {
+    const [count, setCount] = useState(0);
+    return (
+        <>
+            <button data-testid="rerender" onClick={() => setCount(c => c + 1)}>Re-render {count}</button>
+            <SettingsProvider>
+                <PerformanceConsumer onRender={onRender} />
+            </SettingsProvider>
+        </>
     );
 };
 
@@ -122,5 +141,36 @@ describe('SettingsContext', () => {
             expect(api.getBusinessSettings).toHaveBeenCalledTimes(2);
             expect(screen.getByTestId('city')).toHaveTextContent('Berlin');
         });
+    });
+
+    it('maintains referential stability of context value across parent re-renders', async () => {
+        // Setup for fast loading
+        useUser.mockReturnValue({
+            user: { publicMetadata: {} } // No business_id, skips fetch, loading false immediately
+        });
+
+        const renders = [];
+        const onRender = (ctx) => renders.push(ctx);
+
+        render(<PerformanceWrapper onRender={onRender} />);
+
+        // Wait until context is loaded
+        await waitFor(() => {
+             const lastCtx = renders[renders.length - 1];
+             if (lastCtx && lastCtx.loading === false) return;
+             throw new Error('Still loading');
+        });
+
+        const firstRenderValue = renders[renders.length - 1];
+
+        // Trigger re-render of the wrapper (parent)
+        await act(async () => {
+            screen.getByTestId('rerender').click();
+        });
+
+        const secondRenderValue = renders[renders.length - 1];
+
+        // Ensure the value object is the same reference
+        expect(secondRenderValue).toBe(firstRenderValue);
     });
 });
