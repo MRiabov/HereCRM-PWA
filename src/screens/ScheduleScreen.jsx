@@ -23,6 +23,7 @@ const ScheduleScreen = () => {
     
     const [jobs, setJobs] = useState([]);
     const [unscheduledJobs, setUnscheduledJobs] = useState([]);
+    const [unscheduledError, setUnscheduledError] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
 
@@ -103,10 +104,12 @@ const ScheduleScreen = () => {
         // Usually unscheduled backlog is shown to everyone or just managers.
         if (isManager) {
             try {
+                setUnscheduledError(null);
                 const data = await api.listJobs({ unscheduled: true });
                 setUnscheduledJobs(data && data.length > 0 ? data[0].jobs : []);
             } catch (err) {
                 console.error("Failed to fetch unscheduled jobs:", err);
+                setUnscheduledError("Failed to fetch backlog jobs");
             }
         }
     };
@@ -232,8 +235,6 @@ const ScheduleScreen = () => {
             </section>
 
             <main className="flex-1 px-6 pb-24 overflow-y-auto relative">
-                <div className="absolute left-[3.25rem] top-0 bottom-0 w-0.5 bg-gray-200 dark:bg-gray-700 z-0 hidden sm:block"></div>
-                
                 {loading && <LoadingState message="Fetching your schedule..." />}
                 
                 {error && !loading && (
@@ -260,7 +261,12 @@ const ScheduleScreen = () => {
                     </div>
                 )}
 
-                {!loading && jobs.map(job => {
+                {!loading && jobs.length > 0 && (
+                    <div className="relative">
+                        {/* Timeline vertical line - scoped to container */}
+                        <div className="absolute left-[3.25rem] top-0 bottom-0 w-0.5 bg-gray-200 dark:bg-gray-700 z-0"></div>
+                        
+                        {jobs.map(job => {
                     const isUpcoming = job.status === 'pending'; // Simplification
                     const isActive = job.status === 'in_progress';
                     const isCompleted = job.status === 'completed';
@@ -278,7 +284,10 @@ const ScheduleScreen = () => {
                                 <span className={`text-xs ${isActive ? 'text-primary' : 'text-gray-400'}`}>{jobTime ? ampm : ''}</span>
                             </div>
                             
-                            <div className={`flex-1 bg-white dark:bg-surface-dark rounded-2xl p-5 shadow-sm border ${isActive ? 'shadow-soft dark:shadow-none border-l-4 border-l-primary dark:border-l-primary border-t border-r border-b border-gray-100 dark:border-gray-700 ring-2 ring-primary/5 dark:ring-primary/20' : 'border-gray-100 dark:border-gray-700'}`}>
+                            <div 
+                                onClick={() => navigate(`/jobs/${job.id}/edit`)}
+                                className={`flex-1 bg-white dark:bg-surface-dark rounded-2xl p-5 shadow-sm border ${isActive ? 'shadow-soft dark:shadow-none border-l-4 border-l-primary dark:border-l-primary border-t border-r border-b border-gray-100 dark:border-gray-700 ring-2 ring-primary/5 dark:ring-primary/20' : 'border-gray-100 dark:border-gray-700'} cursor-pointer hover:border-primary/30 transition-all`}
+                            >
                                 {isActive && (
                                     <div className="flex justify-between items-start mb-2">
                                         <span className="inline-block px-2 py-1 rounded bg-blue-50 dark:bg-blue-900/30 text-primary text-xs font-bold uppercase tracking-wide">In Progress</span>
@@ -308,7 +317,10 @@ const ScheduleScreen = () => {
                                 
                                 {isActive && (
                                     <div className="flex gap-2">
-                                        <button className="flex-1 bg-primary hover:bg-primary-dark text-white font-semibold py-3 px-4 rounded-xl shadow-lg shadow-green-500/30 flex items-center justify-center gap-2 transition-all transform active:scale-95">
+                                        <button 
+                                            onClick={(e) => { e.stopPropagation(); /* Start logic could go here if needed, but the button has its own handler maybe? */ }}
+                                            className="flex-1 bg-primary hover:bg-primary-dark text-white font-semibold py-3 px-4 rounded-xl shadow-lg shadow-green-500/30 flex items-center justify-center gap-2 transition-all transform active:scale-95"
+                                        >
                                             <span className="material-icons-round">play_arrow</span>
                                             Continue
                                         </button>
@@ -323,7 +335,10 @@ const ScheduleScreen = () => {
                                 
                                 {!isActive && !isCompleted && (
                                      <div className="flex gap-2 mt-2">
-                                        <button onClick={() => handleStartJob(job.id)} className="flex-1 bg-primary hover:bg-primary-dark text-white font-semibold py-2 px-4 rounded-xl shadow-md flex items-center justify-center gap-2 transition-all transform active:scale-95">
+                                        <button 
+                                            onClick={(e) => { e.stopPropagation(); handleStartJob(job.id); }} 
+                                            className="flex-1 bg-primary hover:bg-primary-dark text-white font-semibold py-2 px-4 rounded-xl shadow-md flex items-center justify-center gap-2 transition-all transform active:scale-95"
+                                        >
                                             Start Job
                                         </button>
                                         <button 
@@ -338,8 +353,10 @@ const ScheduleScreen = () => {
                         </div>
                     );
                 })}
+                </div>
+                )}
 
-                {isManager && <UnscheduledJobs jobs={unscheduledJobs} />}
+                {isManager && <UnscheduledJobs jobs={unscheduledJobs} error={unscheduledError} />}
             </main>
         </div>
     );

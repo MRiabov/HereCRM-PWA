@@ -47,12 +47,16 @@ const NewJobScreen = () => {
             try {
                 const data = await api.listEmployees();
                 setEmployees(data);
+                // If only one employee and it's a new job, auto-select
+                if (data.length === 1 && !id && !selectedEmployeeId) {
+                    setSelectedEmployeeId(data[0].id);
+                }
             } catch (err) {
                 console.error("Failed to fetch employees:", err);
             }
         };
         fetchEmployees();
-    }, []);
+    }, [id, selectedEmployeeId]);
 
     useEffect(() => {
         if (id) {
@@ -81,8 +85,14 @@ const NewJobScreen = () => {
                         email: data.customer?.email || '',
                         jobTitle: data.description || '',
                         instructions: data.notes || data.instructions || '',
-                        scheduledDate: data.scheduled_at ? data.scheduled_at.split('T')[0] : '',
-                        scheduledTime: data.scheduled_at ? data.scheduled_at.split('T')[1].substring(0, 5) : '',
+                        scheduledDate: data.scheduled_at ? data.scheduled_at.split('T')[0] : new Date().toISOString().split('T')[0],
+                        scheduledTime: data.scheduled_at ? data.scheduled_at.split('T')[1].substring(0, 5) : (() => {
+                            const now = new Date();
+                            const mins = now.getMinutes();
+                            const roundedMins = Math.round(mins / 30) * 30;
+                            now.setMinutes(roundedMins);
+                            return now.toTimeString().substring(0, 5);
+                        })(),
                         estimatedDuration: data.estimated_duration || 60
                     });
                     
@@ -144,6 +154,18 @@ const NewJobScreen = () => {
             fetchCustomer();
         }
     }, [id, customerIdParam]);
+
+    useEffect(() => {
+        const scrollTo = searchParams.get('scrollTo');
+        if (scrollTo && !loading) {
+            setTimeout(() => {
+                const element = document.getElementById(scrollTo);
+                if (element) {
+                    element.scrollIntoView({ behavior: 'smooth' });
+                }
+            }, 500);
+        }
+    }, [searchParams, loading]);
 
     useEffect(() => {
         if (!isEditing && !id && !customerIdParam) {
@@ -569,61 +591,62 @@ const NewJobScreen = () => {
                     </div>
                 </div>
 
-                <div className="form-divider"></div>
-
-                <div className="mb-8">
-                    <h2 className="form-section-title">Assignment</h2>
-                    <div className="space-y-4">
-                        <div className="flex gap-4 items-start">
-                            <div className="pt-3.5">
-                                <span className="material-symbols-outlined text-gray-400">person</span>
-                            </div>
-                            <div className="flex-1">
-                                <select 
-                                    value={selectedEmployeeId}
-                                    onChange={(e) => setSelectedEmployeeId(e.target.value)}
-                                    className="form-input"
-                                >
-                                    <option value="">Unassigned</option>
-                                    {employees.map(emp => (
-                                        <option key={emp.id} value={emp.id}>{emp.name || emp.email}</option>
-                                    ))}
-                                </select>
-                                <p className="text-[10px] text-gray-500 mt-1 ml-1 uppercase font-bold tracking-wider">Assigned Technician</p>
+                {employees.length > 1 && (
+                    <>
+                        <div className="form-divider"></div>
+                        <div className="mb-8">
+                            <h2 className="form-section-title">Assignment</h2>
+                            <div className="space-y-4">
+                                <div className="flex gap-4 items-start">
+                                    <div className="pt-3.5">
+                                        <span className="material-symbols-outlined text-gray-400">person</span>
+                                    </div>
+                                    <div className="flex-1">
+                                        <select 
+                                            value={selectedEmployeeId}
+                                            onChange={(e) => setSelectedEmployeeId(e.target.value)}
+                                            className="form-input"
+                                        >
+                                            <option value="">Unassigned</option>
+                                            {employees.map(emp => (
+                                                <option key={emp.id} value={emp.id}>{emp.name || emp.email}</option>
+                                            ))}
+                                        </select>
+                                        <p className="text-[10px] text-gray-500 mt-1 ml-1 uppercase font-bold tracking-wider">Assigned Technician</p>
+                                    </div>
+                                </div>
                             </div>
                         </div>
-                    </div>
-                </div>
+                    </>
+                )}
 
                 <div className="form-divider"></div>
 
-                <div className="mb-8">
+                <div id="booking" className="mb-8">
                     <h2 className="form-section-title">Scheduling</h2>
                     <div className="space-y-6">
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
                                 <label className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase ml-1">Date</label>
                                 <div className="relative">
-                                    <span className="absolute left-4 top-1/2 -translate-y-1/2 material-symbols-outlined text-gray-400">calendar_today</span>
                                     <input 
                                         name="scheduledDate"
                                         type="date"
                                         value={formData.scheduledDate}
                                         onChange={handleInputChange}
-                                        className="form-input pl-12" 
+                                        className="form-input" 
                                     />
                                 </div>
                             </div>
                             <div className="space-y-2">
                                 <label className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase ml-1">Time</label>
                                 <div className="relative">
-                                    <span className="absolute left-4 top-1/2 -translate-y-1/2 material-symbols-outlined text-gray-400">schedule</span>
                                     <input 
                                         name="scheduledTime"
                                         type="time"
                                         value={formData.scheduledTime}
                                         onChange={handleInputChange}
-                                        className="form-input pl-12" 
+                                        className="form-input" 
                                     />
                                 </div>
                             </div>
@@ -632,7 +655,6 @@ const NewJobScreen = () => {
                         <div className="space-y-2">
                             <label className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase ml-1">Estimated Duration (minutes)</label>
                             <div className="relative">
-                                <span className="absolute left-4 top-1/2 -translate-y-1/2 material-symbols-outlined text-gray-400">timer</span>
                                 <input 
                                     name="estimatedDuration"
                                     type="number"
@@ -640,7 +662,7 @@ const NewJobScreen = () => {
                                     step="15"
                                     value={formData.estimatedDuration}
                                     onChange={handleInputChange}
-                                    className="form-input pl-12" 
+                                    className="form-input" 
                                     placeholder="60"
                                 />
                                 <div className="absolute right-4 top-1/2 -translate-y-1/2 flex items-center gap-1.5 pointer-events-none">

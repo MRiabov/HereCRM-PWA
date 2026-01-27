@@ -1,8 +1,22 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 
-const UnscheduledJobs = ({ jobs }) => {
+const UnscheduledJobs = ({ jobs, error }) => {
     const navigate = useNavigate();
+
+    if (error) {
+        return (
+            <div className="mt-8 mb-12 px-2">
+                <div className="flex items-center gap-2 mb-4 text-red-500">
+                    <span className="material-icons-round">error_outline</span>
+                    <h2 className="text-xl font-bold">Unscheduled Jobs</h2>
+                </div>
+                <div className="bg-red-50 dark:bg-red-900/10 border border-red-100 dark:border-red-900/20 rounded-2xl p-4 text-center">
+                    <p className="text-sm text-red-600 dark:text-red-400 font-medium">{error}</p>
+                </div>
+            </div>
+        );
+    }
 
     if (!jobs || jobs.length === 0) return null;
 
@@ -20,7 +34,8 @@ const UnscheduledJobs = ({ jobs }) => {
                 {jobs.map(job => (
                     <div 
                         key={job.id} 
-                        className="min-w-[240px] max-w-[280px] bg-white dark:bg-surface-dark p-4 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 flex flex-col gap-3 group hover:border-primary/30 transition-all active:scale-[0.98]"
+                        onClick={() => navigate(`/jobs/${job.id}/edit?scrollTo=booking`)}
+                        className="min-w-[240px] max-w-[280px] bg-white dark:bg-surface-dark p-4 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 flex flex-col gap-3 group hover:border-primary/30 transition-all active:scale-[0.98] cursor-pointer"
                     >
                         <div className="flex justify-between items-start">
                             <span className="text-[10px] font-bold text-primary uppercase tracking-wider">{job.status}</span>
@@ -42,8 +57,7 @@ const UnscheduledJobs = ({ jobs }) => {
                         </div>
 
                         <button 
-                            onClick={() => navigate(`/jobs/${job.id}/edit`)}
-                            className="w-full mt-2 py-2.5 rounded-xl bg-primary/10 text-primary hover:bg-primary hover:text-white font-bold text-xs transition-all flex items-center justify-center gap-2"
+                            className="w-full mt-2 py-2.5 rounded-xl bg-primary/10 text-primary group-hover:bg-primary group-hover:text-white font-bold text-xs transition-all flex items-center justify-center gap-2"
                         >
                             <span className="material-icons-round text-sm">calendar_today</span>
                             Schedule Job
