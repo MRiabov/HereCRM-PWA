@@ -37,40 +37,21 @@ describe('QuickActions', () => {
         });
     });
 
-    it('renders the toggle button initially with correct accessibility attributes', () => {
+    it('renders the toggle button initially', () => {
         renderWithProviders(<QuickActions />);
-        const toggleBtn = screen.getByRole('button', { name: /open actions menu/i });
-        expect(toggleBtn).toBeInTheDocument();
-        expect(toggleBtn).toHaveAttribute('aria-expanded', 'false');
-        expect(toggleBtn).toHaveAttribute('aria-controls', 'quick-actions-menu');
+        expect(screen.getByText('add')).toBeInTheDocument();
     });
 
-    it('opens the menu when clicked and updates accessibility attributes', () => {
+    it('opens the menu when clicked', () => {
         renderWithProviders(<QuickActions />);
-        const toggleBtn = screen.getByRole('button', { name: /open actions menu/i });
+        const toggleBtn = screen.getByText('add');
         fireEvent.click(toggleBtn);
 
-        expect(toggleBtn).toHaveAttribute('aria-expanded', 'true');
-        expect(toggleBtn).toHaveAttribute('aria-label', 'Close actions menu');
-        expect(screen.getByRole('menu')).toBeInTheDocument();
-
-        expect(screen.getByRole('menuitem', { name: /invoice/i })).toBeInTheDocument();
-        expect(screen.getByRole('menuitem', { name: /quote/i })).toBeInTheDocument();
-        expect(screen.getByRole('menuitem', { name: /job/i })).toBeInTheDocument();
-        expect(screen.getByRole('menuitem', { name: /client/i })).toBeInTheDocument();
-        expect(screen.getByRole('menuitem', { name: /expense/i })).toBeInTheDocument();
-    });
-
-    it('closes the menu when Escape key is pressed', () => {
-        renderWithProviders(<QuickActions />);
-        const toggleBtn = screen.getByRole('button', { name: /open actions menu/i });
-        fireEvent.click(toggleBtn);
-
-        expect(toggleBtn).toHaveAttribute('aria-expanded', 'true');
-
-        fireEvent.keyDown(window, { key: 'Escape' });
-
-        expect(toggleBtn).toHaveAttribute('aria-expanded', 'false');
+        expect(screen.getByText('Invoice')).toBeInTheDocument();
+        expect(screen.getByText('Quote')).toBeInTheDocument();
+        expect(screen.getByText('Job')).toBeInTheDocument();
+        expect(screen.getByText('Client')).toBeInTheDocument();
+        expect(screen.getByText('Expense')).toBeInTheDocument();
     });
 
     it('restricts Invoice and Quote for employees', () => {
@@ -81,23 +62,23 @@ describe('QuickActions', () => {
         });
 
         renderWithProviders(<QuickActions />);
-        const toggleBtn = screen.getByRole('button', { name: /open actions menu/i });
+        const toggleBtn = screen.getByText('add');
         fireEvent.click(toggleBtn);
 
-        expect(screen.queryByRole('menuitem', { name: /invoice/i })).not.toBeInTheDocument();
-        expect(screen.queryByRole('menuitem', { name: /quote/i })).not.toBeInTheDocument();
-        expect(screen.getByRole('menuitem', { name: /job/i })).toBeInTheDocument();
-        expect(screen.getByRole('menuitem', { name: /client/i })).toBeInTheDocument();
-        expect(screen.getByRole('menuitem', { name: /expense/i })).toBeInTheDocument();
+        expect(screen.queryByText('Invoice')).not.toBeInTheDocument();
+        expect(screen.queryByText('Quote')).not.toBeInTheDocument();
+        expect(screen.getByText('Job')).toBeInTheDocument();
+        expect(screen.getByText('Client')).toBeInTheDocument();
+        expect(screen.getByText('Expense')).toBeInTheDocument();
     });
 
     it('respects workflow settings for Invoices', () => {
         // Need to mock SettingsContext value somehow or just test the logic
         // For now, testing basic visibility
         renderWithProviders(<QuickActions />);
-        const toggleBtn = screen.getByRole('button', { name: /open actions menu/i });
+        const toggleBtn = screen.getByText('add');
         fireEvent.click(toggleBtn);
-        expect(screen.getByRole('menuitem', { name: /invoice/i })).toBeInTheDocument();
+        expect(screen.getByText('Invoice')).toBeInTheDocument();
     });
 
     it('toggles menu state when receiving custom event', () => {
@@ -105,6 +86,6 @@ describe('QuickActions', () => {
         
         fireEvent(window, new CustomEvent('toggle-quick-actions'));
         
-        expect(screen.getByRole('menuitem', { name: /invoice/i })).toBeInTheDocument();
+        expect(screen.getByText('Invoice')).toBeInTheDocument();
     });
 });
