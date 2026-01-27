@@ -8,7 +8,8 @@ import { api } from '../services/api';
 // Mock dependencies
 vi.mock('../services/api', () => ({
     api: {
-        listJobs: vi.fn()
+        listJobs: vi.fn(),
+        createInvoice: vi.fn()
     }
 }));
 
@@ -112,6 +113,8 @@ describe('NewInvoiceScreen', () => {
     });
 
     it('submits invoice successfully', async () => {
+        api.createInvoice.mockResolvedValue({ id: 123 });
+
         const mockJobs = [
             { 
                 group_name: 'Recent',
@@ -138,6 +141,22 @@ describe('NewInvoiceScreen', () => {
 
         const submitBtn = screen.getByText('Generate & Send Invoice');
         fireEvent.click(submitBtn);
+
+        await waitFor(() => {
+            expect(api.createInvoice).toHaveBeenCalledWith(expect.objectContaining({
+                job_id: 1,
+                invoice_number: expect.stringMatching(/^INV-\d+$/),
+                total_amount: 100,
+                items: expect.arrayContaining([
+                    expect.objectContaining({
+                        description: 'Labor',
+                        quantity: 1,
+                        unit_price: 100,
+                        total_price: 100
+                    })
+                ])
+            }));
+        });
 
         expect(screen.getByText('Invoices List')).toBeInTheDocument();
     });

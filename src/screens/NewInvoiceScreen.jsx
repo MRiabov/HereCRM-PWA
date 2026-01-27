@@ -39,7 +39,17 @@ const NewInvoiceScreen = () => {
                     // In a real app, filter for jobs that are "completed" and "not invoiced"
                     const data = await api.listJobs(); 
                     const flatJobs = Array.isArray(data) ? data.flatMap(group => group.jobs || []) : [];
-                    setJobs(flatJobs); 
+
+                    // Normalize jobs to handle items vs line_items and snake_case vs camelCase
+                    const normalizedJobs = flatJobs.map(job => ({
+                        ...job,
+                        items: (job.items || job.line_items || []).map(item => ({
+                            ...item,
+                            unitPrice: item.unitPrice || item.unit_price
+                        }))
+                    }));
+
+                    setJobs(normalizedJobs);
                 } catch (err) {
                     console.error("Failed to load jobs", err);
                     // Mock data for prototype
@@ -120,13 +130,29 @@ const NewInvoiceScreen = () => {
     };
 
     const handleSubmit = async () => {
-        console.log('Creating invoice for job:', selectedJob.id, {
-            ...invoiceData,
-            items: lineItems,
-            total: calculateTotal()
-        });
-        // TODO: Call API
-        navigate('/invoices'); // Or wherever appropriate
+        try {
+            const payload = {
+                job_id: selectedJob.id,
+                invoice_number: invoiceData.invoiceNumber,
+                issued_at: invoiceData.issuedAt,
+                due_date: invoiceData.dueDate,
+                notes: invoiceData.notes,
+                total_amount: calculateTotal(),
+                items: lineItems.map(item => ({
+                    description: item.description,
+                    quantity: item.quantity,
+                    unit_price: item.unitPrice,
+                    total_price: item.quantity * item.unitPrice
+                }))
+            };
+
+            console.log('Creating invoice:', payload);
+            await api.createInvoice(payload);
+            navigate('/invoices');
+        } catch (error) {
+            console.error('Failed to create invoice:', error);
+            alert('Failed to create invoice. Please try again.');
+        }
     };
 
     if (step === 'select-job') {
