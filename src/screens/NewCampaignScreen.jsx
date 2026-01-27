@@ -1,3 +1,5 @@
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { api } from '../services/api';
 
 const NewCampaignScreen = () => {
@@ -6,33 +8,47 @@ const NewCampaignScreen = () => {
     const [selectedTemplate, setSelectedTemplate] = useState('service_reminder');
     const [confirmationText, setConfirmationText] = useState('');
     const [recipientQuery, setRecipientQuery] = useState('all');
+    const [customQuery, setCustomQuery] = useState('');
     const [audience, setAudience] = useState({ count: 0, samples: [] });
     const [loading, setLoading] = useState(false);
     const [sending, setSending] = useState(false);
 
-    React.useEffect(() => {
+    useEffect(() => {
         const fetchPreview = async () => {
             try {
-                const data = await api.previewAudience(recipientQuery, selectedChannel);
+                const query = recipientQuery === 'custom' ? customQuery : recipientQuery;
+                if (recipientQuery === 'custom' && !customQuery) {
+                    setAudience({ count: 0, samples: [] });
+                    return;
+                }
+                const data = await api.previewAudience(query, selectedChannel);
                 setAudience(data);
             } catch (err) {
                 console.error('Error fetching preview:', err);
             }
         };
-        fetchPreview();
-    }, [recipientQuery, selectedChannel]);
+        
+        // Debounce for custom query
+        if (recipientQuery === 'custom') {
+            const timeoutId = setTimeout(fetchPreview, 300);
+            return () => clearTimeout(timeoutId);
+        } else {
+            fetchPreview();
+        }
+    }, [recipientQuery, customQuery, selectedChannel]);
 
     const handleSend = async () => {
         if (confirmationText !== 'EXECUTE') return;
         
         try {
             setSending(true);
+            const query = recipientQuery === 'custom' ? customQuery : recipientQuery;
             const campaign = await api.createCampaign({
                 name: `Campaign: ${selectedTemplate}`,
                 channel: selectedChannel,
                 body: "Template body would go here", // In real app, fetch template content
                 subject: "Notification",
-                recipient_query: recipientQuery
+                recipient_query: query
             });
             
             await api.executeCampaign(campaign.id);
@@ -87,6 +103,23 @@ const NewCampaignScreen = () => {
                             Custom
                         </button>
                     </div>
+
+                    {recipientQuery === 'custom' && (
+                        <div className="mt-4 animate-in fade-in slide-in-from-top-2 duration-300">
+                            <div className="relative">
+                                <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">search</span>
+                                <input 
+                                    type="text"
+                                    className="w-full bg-white dark:bg-gray-800 border-2 border-primary/20 rounded-xl py-2.5 pl-10 pr-4 text-sm font-medium text-gray-900 dark:text-white focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all"
+                                    placeholder="e.g. 'Customers in Dublin' or 'Lost leads'"
+                                    value={customQuery}
+                                    onChange={(e) => setCustomQuery(e.target.value)}
+                                    autoFocus
+                                />
+                            </div>
+                        </div>
+                    )}
+
                     <div className="mt-4 flex items-center gap-2 bg-blue-50 dark:bg-primary/10 p-3 rounded-xl border border-primary/20">
                         <span className="material-symbols-outlined text-primary text-xl">groups</span>
                         <span className="text-sm font-medium text-primary">Targeting {audience.count} active leads</span>

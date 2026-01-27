@@ -91,12 +91,13 @@ const NewJobScreen = () => {
                     if (data.customer?.phone) setShowPhoneInput(true);
                     if (data.customer?.email) setShowEmailInput(true);
                     
-                    if (data.items && data.items.length > 0) {
-                        setLineItems(data.items.map(item => ({
+                    if (data.line_items && data.line_items.length > 0) {
+                        setLineItems(data.line_items.map(item => ({
                             id: item.id || Date.now() + Math.random(),
                             description: item.description || item.name || '',
                             quantity: item.quantity || 1,
-                            unitPrice: item.unit_price || item.price || 0
+                            unit_price: item.unit_price || item.price || 0,
+                            serviceId: item.service_id
                         })));
                     }
                 } catch (err) {
@@ -184,21 +185,8 @@ const NewJobScreen = () => {
     useEffect(() => {
         const fetchCatalog = async () => {
             try {
-                // Attempt to fetch catalog from business settings
-                // Note: Assuming 'service_catalog' or similar exists in settings based on requirements
-                const settings = await api.getBusinessSettings();
-                if (settings && settings.service_catalog) {
-                    setCatalog(settings.service_catalog);
-                } else {
-                    // Fallback/Mock data if API doesn't return catalog yet, to demonstrate functionality
-                    setCatalog([
-                        { name: "Window Cleaning", price: 85.00 },
-                        { name: "Faucet Repair", price: 120.00 },
-                        { name: "AC Tune-up", price: 150.00 },
-                        { name: "Emergency Visit", price: 75.00 },
-                        { name: "Consultation", price: 50.00 }
-                    ]);
-                }
+                const services = await api.listServices();
+                setCatalog(services);
             } catch (err) {
                 console.error("Failed to fetch service catalog:", err);
             }
@@ -232,31 +220,67 @@ const NewJobScreen = () => {
     };
 
     const addLineItem = () => {
-        setLineItems([...lineItems, { id: Date.now(), description: '', quantity: 1, unitPrice: 0 }]);
+        setLineItems([...lineItems, { id: Date.now(), description: '', quantity: 1, unitPrice: 0, serviceId: null }]);
+    };
+
+    const calculateEstimatedDuration = (currentLineItems) => {
+        let totalDuration = 0;
+        currentLineItems.forEach(item => {
+            if (item.serviceId) {
+                const catalogItem = catalog.find(c => c.id === item.serviceId);
+                if (catalogItem && catalogItem.estimated_duration) {
+                    totalDuration += catalogItem.estimated_duration * item.quantity;
+                }
+            }
+        });
+        return totalDuration;
     };
 
     const updateLineItem = (id, field, value) => {
-        setLineItems(items => items.map(item => {
-            if (item.id === id) {
-                const updates = { [field]: value };
-                
-                // If description changes, check if it matches a catalog item to auto-fill price
-                if (field === 'description') {
-                    const catalogItem = catalog.find(c => c.name === value);
-                    if (catalogItem) {
-                        updates.unitPrice = catalogItem.price;
+        setLineItems(items => {
+            const newItems = items.map(item => {
+                if (item.id === id) {
+                    const updates = { [field]: value };
+                    
+                    // If description changes, check if it matches a catalog item to auto-fill price and service_id
+                    if (field === 'description') {
+                        const catalogItem = catalog.find(c => c.name === value);
+                        if (catalogItem) {
+                            updates.unitPrice = catalogItem.default_price;
+                            updates.serviceId = catalogItem.id;
+                        } else {
+                            // If user typed something else, clear serviceId
+                            updates.serviceId = null;
+                        }
                     }
+                    
+                    return { ...item, ...updates };
                 }
-                
-                return { ...item, ...updates };
+                return item;
+            });
+
+            // Auto-calculate duration if something affecting it changed
+            if (field === 'description' || field === 'quantity') {
+                const newDuration = calculateEstimatedDuration(newItems);
+                if (newDuration > 0) {
+                    setFormData(prev => ({ ...prev, estimatedDuration: newDuration }));
+                }
             }
-            return item;
-        }));
+
+            return newItems;
+        });
     };
     
     const removeLineItem = (id) => {
          if (lineItems.length > 1) {
-            setLineItems(items => items.filter(item => item.id !== id));
+            setLineItems(items => {
+                const newItems = items.filter(item => item.id !== id);
+                const newDuration = calculateEstimatedDuration(newItems);
+                if (newDuration > 0) {
+                    setFormData(prev => ({ ...prev, estimatedDuration: newDuration }));
+                }
+                return newItems;
+            });
          }
     };
 
@@ -307,7 +331,8 @@ const NewJobScreen = () => {
                 items: lineItems.map(item => ({
                     description: item.description,
                     quantity: item.quantity,
-                    unit_price: item.unitPrice
+                    unit_price: item.unitPrice,
+                    service_id: item.serviceId
                 })),
                 total: calculateTotal(),
                 estimated_duration: parseInt(formData.estimatedDuration) || 60

@@ -224,14 +224,6 @@ const LedgerScreen = () => {
                     </>
                 ) : null}
             </main>
-
-            {/* Floating Action Button */}
-            <button 
-                onClick={() => navigate(activeTab === 'expenses' ? '/expenses/new' : '/settings/invite')}
-                className="absolute bottom-28 right-6 w-14 h-14 bg-primary rounded-full shadow-lg shadow-blue-500/40 flex items-center justify-center text-white z-20 hover:bg-primary-dark transition-colors transform active:scale-95"
-            >
-                <span className="material-symbols-outlined text-3xl">add</span>
-            </button>
         </div>
     );
 };

@@ -155,8 +155,6 @@ const NewQuoteScreen = () => {
 
     const validateForm = () => {
         const newErrors = {};
-        if (!formData.firstName.trim()) newErrors.firstName = 'First name is required';
-        if (!formData.lastName.trim()) newErrors.lastName = 'Last name is required';
         if (!formData.propertyAddress.trim()) newErrors.propertyAddress = 'Property address is required';
         
         setErrors(newErrors);
@@ -245,7 +243,7 @@ const NewQuoteScreen = () => {
                                     onChange={handleInputChange}
                                     autoComplete="off"
                                     className={`form-input ${errors.firstName ? 'border-red-500 ring-1 ring-red-500' : ''}`} 
-                                    placeholder={errors.firstName || "First name"} 
+                                    placeholder={errors.firstName || "First name (Optional)"} 
                                     type="text"
                                 />
                                 <input 
@@ -254,7 +252,7 @@ const NewQuoteScreen = () => {
                                     onChange={handleInputChange}
                                     autoComplete="off"
                                     className={`form-input ${errors.lastName ? 'border-red-500 ring-1 ring-red-500' : ''}`} 
-                                    placeholder={errors.lastName || "Last name"} 
+                                    placeholder={errors.lastName || "Last name (Optional)"} 
                                     type="text"
                                 />
                             </div>
