@@ -152,4 +152,14 @@ describe('DashboardScreen', () => {
         
         // Navigation would happen here
     });
+
+    it('renders empty state when no activity', async () => {
+        api.getRecentActivity.mockResolvedValue([]);
+        renderWithProviders(<DashboardScreen />);
+
+        await waitFor(() => {
+            expect(screen.getByText('No recent activity')).toBeInTheDocument();
+            expect(screen.getByText('Your timeline is clear for now.')).toBeInTheDocument();
+        });
+    });
 });

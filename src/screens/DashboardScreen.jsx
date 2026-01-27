@@ -189,8 +189,14 @@ const DashboardScreen = () => {
                             </div>
                         ))}
                         {recentActivity.length === 0 && (
-                            <div className="text-center text-gray-500 dark:text-gray-400 py-8">
-                                No recent activity
+                            <div className="flex flex-col items-center justify-center py-12 px-4 text-center">
+                                <div className="w-16 h-16 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center mb-4">
+                                    <span className="material-icons-round text-3xl text-gray-400 dark:text-gray-500">history</span>
+                                </div>
+                                <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-1">No recent activity</h3>
+                                <p className="text-sm text-gray-500 dark:text-gray-400 max-w-[200px]">
+                                    Your timeline is clear for now.
+                                </p>
                             </div>
                         )}
                     </div>
