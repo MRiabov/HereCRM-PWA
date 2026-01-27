@@ -4,6 +4,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import NewCustomerScreen from './NewCustomerScreen';
 import { api } from '../services/api';
+import { useSettings } from '../context/SettingsContext';
 
 // Mock dependencies
 vi.mock('../services/api', () => ({
@@ -13,6 +14,10 @@ vi.mock('../services/api', () => ({
         updateCustomer: vi.fn(),
         geocode: vi.fn()
     }
+}));
+
+vi.mock('../context/SettingsContext', () => ({
+    useSettings: vi.fn()
 }));
 
 vi.mock('../components/AddressAutocomplete', () => ({
@@ -40,6 +45,7 @@ const renderWithRouter = (initialEntries = ['/customers/new']) => {
 describe('NewCustomerScreen', () => {
     beforeEach(() => {
         vi.clearAllMocks();
+        useSettings.mockReturnValue({ isSingleUserBusiness: false });
     });
 
     it('renders correctly for a new customer', () => {

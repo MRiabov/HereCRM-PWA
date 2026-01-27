@@ -15,7 +15,8 @@ vi.mock('../services/api', () => ({
         updateJob: vi.fn(),
         createCustomer: vi.fn(),
         geocode: vi.fn(),
-        listEmployees: vi.fn()
+        listEmployees: vi.fn(),
+        listServices: vi.fn()
     }
 }));
 
@@ -56,6 +57,8 @@ describe('NewJobScreen', () => {
         vi.clearAllMocks();
         api.getBusinessSettings.mockResolvedValue({ service_catalog: [] });
         api.listEmployees.mockResolvedValue([]);
+        api.listServices.mockResolvedValue([]);
+        api.createCustomer.mockResolvedValue({ id: 123 });
     });
 
     it('renders correctly for a new job', () => {
