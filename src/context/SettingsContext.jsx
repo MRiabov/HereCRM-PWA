@@ -27,6 +27,7 @@ export const SettingsProvider = ({ children }) => {
         payment_link: '',
         default_city: '',
         default_country: '',
+        default_tax_rate: 0.0,
         seat_count: 1,
         employee_count: 1,
         invite_code: ''
