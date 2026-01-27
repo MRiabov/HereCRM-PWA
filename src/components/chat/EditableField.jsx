@@ -14,6 +14,22 @@ const EditableField = ({ value, onChange, type = "text", className = "", formatD
         onChange(tempValue);
     };
 
+    const handleKeyDown = (e) => {
+        if (e.key === 'Enter') {
+            handleBlur();
+        } else if (e.key === 'Escape') {
+            setIsEditing(false);
+            setTempValue(value); // Revert to original prop value
+        }
+    };
+
+    const handleDivKeyDown = (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault(); // Prevent page scroll on Space
+            setIsEditing(true);
+        }
+    };
+
     if (isEditing) {
         return (
             <input
@@ -23,7 +39,7 @@ const EditableField = ({ value, onChange, type = "text", className = "", formatD
                 value={tempValue}
                 onChange={(e) => setTempValue(e.target.value)}
                 onBlur={handleBlur}
-                onKeyDown={(e) => e.key === 'Enter' && handleBlur()}
+                onKeyDown={handleKeyDown}
                 {...props}
             />
         );
@@ -31,8 +47,11 @@ const EditableField = ({ value, onChange, type = "text", className = "", formatD
 
     return (
         <div 
-            className={`cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50 rounded transition-colors whitespace-pre-wrap ${className}`}
+            role="button"
+            tabIndex={0}
+            className={`cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50 rounded transition-colors whitespace-pre-wrap focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none ${className}`}
             onClick={() => setIsEditing(true)}
+            onKeyDown={handleDivKeyDown}
         >
             {formatDisplay ? formatDisplay(value) : value}
         </div>
