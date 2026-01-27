@@ -70,7 +70,12 @@ const WorkflowSettingsScreen = () => {
         setError(null);
         setSuccess(false);
         try {
-            await updateSettings(settings);
+            const sanitizedSettings = {
+                ...settings,
+                workflow_quote_followup_delay_hrs: parseInt(settings.workflow_quote_followup_delay_hrs) || 0,
+                workflow_review_request_delay_hrs: parseInt(settings.workflow_review_request_delay_hrs) || 0
+            };
+            await updateSettings(sanitizedSettings);
             setSuccess(true);
             setTimeout(() => setSuccess(false), 3000);
         } catch (err) {
@@ -281,7 +286,7 @@ const WorkflowSettingsScreen = () => {
                                             id="quote_followup_delay"
                                             type="number"
                                             value={settings.workflow_quote_followup_delay_hrs}
-                                            onChange={(e) => handleChange('workflow_quote_followup_delay_hrs', parseInt(e.target.value) || 0)}
+                                            onChange={(e) => handleChange('workflow_quote_followup_delay_hrs', e.target.value)}
                                             className="w-full p-3 rounded-xl border border-gray-100 dark:border-gray-800 bg-gray-50 dark:bg-background-dark/50 text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
                                         />
                                     </div>
@@ -310,7 +315,7 @@ const WorkflowSettingsScreen = () => {
                                                 id="review_request_delay"
                                                 type="number"
                                                 value={settings.workflow_review_request_delay_hrs}
-                                                onChange={(e) => handleChange('workflow_review_request_delay_hrs', parseInt(e.target.value) || 0)}
+                                                onChange={(e) => handleChange('workflow_review_request_delay_hrs', e.target.value)}
                                                 className="w-full p-3 rounded-xl border border-gray-100 dark:border-gray-800 bg-gray-50 dark:bg-background-dark/50 text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
                                             />
                                         </div>
