@@ -150,6 +150,7 @@ const AppContent = () => {
                                                     <Route path="/marketing" element={isAtLeastManager ? <MarketingCampaignsScreen /> : <DashboardScreen />} />
                                                     <Route path="/marketing/new" element={isAtLeastManager ? <NewCampaignScreen /> : <DashboardScreen />} />
                                                     <Route path="/marketing/templates/new" element={isAtLeastManager ? <MessageTemplateScreen /> : <DashboardScreen />} />
+                                                    <Route path="/marketing/templates/:templateId" element={isAtLeastManager ? <MessageTemplateScreen /> : <DashboardScreen />} />
                                                     <Route path="/marketing/:id" element={isAtLeastManager ? <MarketingCampaignsScreen /> : <DashboardScreen />} />
                                                     <Route path="/settings/invite" element={isAtLeastManager ? <InviteEmployeeScreen /> : <SettingsScreen />} />
                                                     <Route path="/settings/employees" element={isAtLeastManager ? <EmployeeSettingsScreen /> : <SettingsScreen />} />

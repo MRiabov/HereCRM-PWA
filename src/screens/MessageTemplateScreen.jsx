@@ -1,14 +1,56 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { useSettings } from '../context/SettingsContext';
+
+const DEFAULT_TEMPLATES = {
+    jobBooked: {
+        name: 'Job Booked Confirmation',
+        text: 'Hi {{customer.first_name}}, your appointment is confirmed for {{job.date}} at {{job.time}}. Reply YES to confirm or RESCHEDULE if you need to make changes.'
+    },
+    onMyWay: {
+        name: 'Technician On My Way',
+        text: 'Hi {{customer.first_name}}, {{technician.name}} is on the way to your property! Expected arrival time: {{arrival.time}}.'
+    },
+    jobCompleted: {
+        name: 'Job Completed & Invoice',
+        text: 'Hi {{customer.first_name}}, thanks for choosing {{business.name}}! Your job has been completed. You can view and pay your invoice here: {{invoice.link}}'
+    },
+    reviewRequest: {
+        name: 'Review Request',
+        text: 'Hi {{customer.first_name}}, we hope you were happy with our service! Would you mind taking 30 seconds to leave us a review? It helps a lot! {{review.link}}'
+    }
+};
 
 const MessageTemplateScreen = () => {
     const navigate = useNavigate();
-    const [templateName, setTemplateName] = useState('Service Appointment Reminder');
-    const [messageText, setMessageText] = useState('Hi {{customer_name}}, this is a reminder for your {{job_type}} scheduled on {{job_date}} at {{job_time}}. \n\nSee you soon!');
+    const { templateId } = useParams();
+    const { settings, updateSettings } = useSettings();
+    
+    const [templateName, setTemplateName] = useState('New Template');
+    const [messageText, setMessageText] = useState('Hi {{customer.first_name}}, ...');
     const [status, setStatus] = useState('DRAFT'); // Back to draft for modal testing
     const [isSaving, setIsSaving] = useState(false);
     const [showVariables, setShowVariables] = useState(false);
 
+    useEffect(() => {
+        // Try to load from settings, fallback to defaults
+        const savedTemplates = settings?.marketing_settings?.templates || {};
+        
+        if (templateId) {
+            if (savedTemplates[templateId]) {
+                setTemplateName(savedTemplates[templateId].name);
+                setMessageText(savedTemplates[templateId].text);
+            } else if (DEFAULT_TEMPLATES[templateId]) {
+                setTemplateName(DEFAULT_TEMPLATES[templateId].name);
+                setMessageText(DEFAULT_TEMPLATES[templateId].text);
+            } else if (templateId === 'new') {
+                setTemplateName('Service Appointment Reminder');
+                setMessageText('Hi {{customer.first_name}}, this is a reminder for your {{job.type}} scheduled on {{job.date}} at {{job.time}}. \n\nSee you soon!');
+            }
+        }
+    }, [templateId, settings]);
+
+    // Variable groups defined here...
     const variableGroups = [
         {
             title: 'Customer',
@@ -40,20 +82,39 @@ const MessageTemplateScreen = () => {
         }
     ];
 
-    const handleSave = async () => {
+    const saveTemplate = async (newStatus) => {
         setIsSaving(true);
-        // Simulate API call
-        await new Promise(resolve => setTimeout(resolve, 1000));
-        setIsSaving(false);
+        try {
+            const currentMarketingSettings = settings?.marketing_settings || {};
+            const currentTemplates = currentMarketingSettings.templates || {};
+            
+            await updateSettings({
+                marketing_settings: {
+                    ...currentMarketingSettings,
+                    templates: {
+                        ...currentTemplates,
+                        [templateId]: {
+                            name: templateName,
+                            text: messageText,
+                            status: newStatus || status
+                        }
+                    }
+                }
+            });
+            if (newStatus) setStatus(newStatus);
+        } catch (error) {
+            console.error("Failed to save template:", error);
+            alert("Failed to save template.");
+        } finally {
+            setIsSaving(false);
+        }
     };
 
-    const handleSubmitForVerification = async () => {
+    const handleSave = () => saveTemplate();
+
+    const handleSubmitForVerification = () => {
         if (status === 'APPROVED') return;
-        setIsSaving(true);
-        // Simulate API call
-        await new Promise(resolve => setTimeout(resolve, 1000));
-        setStatus('PENDING');
-        setIsSaving(false);
+        saveTemplate('PENDING');
     };
 
     const renderPreviewText = (text) => {
