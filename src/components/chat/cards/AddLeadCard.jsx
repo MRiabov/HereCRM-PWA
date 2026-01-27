@@ -1,5 +1,6 @@
 import React from "react";
 import EditableField from "../EditableField";
+import AddressAutocomplete from '../../AddressAutocomplete';
 
 const AddLeadCard = ({ tool = "AddLeadTool", data, onExecute, isExecuted = false }) => {
     const [editableData, setEditableData] = React.useState({
@@ -10,6 +11,8 @@ const AddLeadCard = ({ tool = "AddLeadTool", data, onExecute, isExecuted = false
         country: data?.country || "",
         details: data?.details || ""
     });
+
+    const [isEditingLocation, setIsEditingLocation] = React.useState(false);
 
     const handleFieldChange = (field, value) => {
         setEditableData(prev => ({ 
@@ -67,13 +70,33 @@ const AddLeadCard = ({ tool = "AddLeadTool", data, onExecute, isExecuted = false
                     </div>
                     <div className="flex-1">
                         <p className="text-[11px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-0.5">Location</p>
-                        <EditableField 
-                            value={editableData.street} 
-                            onChange={(val) => handleFieldChange("street", val)}
-                            className="text-sm font-medium text-slate-800 dark:text-white"
-                            placeholder="Address / Location"
-                        />
-                        {editableData.city && (
+                        {isEditingLocation ? (
+                            <AddressAutocomplete 
+                                value={editableData.street}
+                                onChange={(val) => handleFieldChange("street", val)}
+                                onSelect={(val) => {
+                                    if (val) {
+                                        setEditableData(prev => ({
+                                            ...prev,
+                                            street: val.formatted || prev.street,
+                                            city: val.city || prev.city,
+                                            country: val.country || prev.country
+                                        }));
+                                    }
+                                    setIsEditingLocation(false);
+                                }}
+                                className="text-sm font-medium"
+                                placeholder="Start typing address..."
+                            />
+                        ) : (
+                            <div 
+                                onClick={() => !isExecuted && setIsEditingLocation(true)}
+                                className="text-sm font-medium text-slate-800 dark:text-white cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50 rounded p-1 transition-colors"
+                            >
+                                {editableData.street || "Address / Location"}
+                            </div>
+                        )}
+                        {editableData.city && !isEditingLocation && (
                             <div className="mt-1">
                                 <EditableField 
                                     value={editableData.city} 

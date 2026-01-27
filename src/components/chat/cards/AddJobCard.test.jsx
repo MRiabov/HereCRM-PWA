@@ -3,6 +3,18 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { vi, describe, it, expect } from 'vitest';
 import AddJobCard from './AddJobCard';
 
+// Mock AddressAutocomplete
+vi.mock('../../AddressAutocomplete', () => ({
+    default: ({ value, onChange, onSelect }) => (
+        <input 
+            data-testid="address-autocomplete"
+            value={value} 
+            onChange={(e) => onChange(e.target.value)}
+            onBlur={() => onSelect(value)}
+        />
+    )
+}));
+
 describe('AddJobCard', () => {
     const mockData = {
         customer_name: 'John Doe',
@@ -49,6 +61,7 @@ describe('AddJobCard', () => {
     it('formats ISO time for datetime-local input', () => {
         const mockData = {
             customer_name: 'John Doe',
+            location: '123 Main St',
             iso_time: '2023-10-27T10:00:00.000Z'
         };
         render(<AddJobCard data={mockData} onExecute={mockOnExecute} />);
@@ -70,7 +83,8 @@ describe('AddJobCard', () => {
 
     it('handles updates to scheduledStart', () => {
         const mockData = {
-            customer_name: 'John Doe'
+            customer_name: 'John Doe',
+            location: '123 Main St'
         };
         render(<AddJobCard data={mockData} onExecute={mockOnExecute} />);
 
@@ -91,5 +105,28 @@ describe('AddJobCard', () => {
         expect(mockOnExecute).toHaveBeenCalledWith('AddJobTool', expect.objectContaining({
             time: '2023-11-01T14:30'
         }));
+    });
+
+    it('disables confirm button and shows error when location is missing', () => {
+        const mockDataNoLoc = {
+            customer_name: 'John Doe',
+            description: 'Fix AC',
+            location: 'Address not specified',
+            price: 150
+        };
+        render(<AddJobCard data={mockDataNoLoc} onExecute={mockOnExecute} />);
+        
+        const confirmButton = screen.getByText('Confirm & Create Job').closest('button');
+        expect(confirmButton).toBeDisabled();
+        expect(screen.getByText(/Location is required/i)).toBeInTheDocument();
+    });
+
+    it('shows AddressAutocomplete when location is clicked', () => {
+        render(<AddJobCard data={mockData} onExecute={mockOnExecute} />);
+        
+        const locationDisplay = screen.getByText('123 Main St');
+        fireEvent.click(locationDisplay);
+        
+        expect(screen.getByTestId('address-autocomplete')).toBeInTheDocument();
     });
 });

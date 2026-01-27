@@ -1,5 +1,6 @@
 import React from 'react';
 import EditableField from '../EditableField';
+import AddressAutocomplete from '../../AddressAutocomplete';
 
 const AddJobCard = ({ tool = 'AddJobTool', data, onExecute, isExecuted = false }) => {
  
@@ -41,6 +42,12 @@ const AddJobCard = ({ tool = 'AddJobTool', data, onExecute, isExecuted = false }
         })(),
         estimatedDuration: data?.estimated_duration || 60 // Use provided duration or default 60 minutes
     });
+
+    const [isEditingLocation, setIsEditingLocation] = React.useState(false);
+
+    const isLocationMissing = !editableData.location || 
+                             editableData.location === "Address not specified" || 
+                             editableData.location.trim() === "";
 
     // Effect to recalculate total when line items change
     React.useEffect(() => {
@@ -197,11 +204,34 @@ const AddJobCard = ({ tool = 'AddJobTool', data, onExecute, isExecuted = false }
                     </div>
                     <div className="flex-1">
                         <p className="text-[11px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-0.5">Location</p>
-                        <EditableField 
-                            value={editableData.location} 
-                            onChange={(val) => handleFieldChange('location', val)}
-                            className="text-sm font-medium text-slate-800 dark:text-white"
-                        />
+                        {isEditingLocation ? (
+                            <AddressAutocomplete 
+                                value={editableData.location === "Address not specified" ? "" : editableData.location}
+                                onChange={(val) => handleFieldChange('location', val)}
+                                onSelect={(val) => {
+                                    // val is location.properties from GeoApify
+                                    if (val && val.formatted) {
+                                        handleFieldChange('location', val.formatted);
+                                    }
+                                    setIsEditingLocation(false);
+                                }}
+                                className="text-sm font-medium"
+                                placeholder="Start typing address..."
+                            />
+                        ) : (
+                            <div 
+                                onClick={() => !isExecuted && setIsEditingLocation(true)}
+                                className={`text-sm font-medium cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50 rounded p-1 transition-colors ${isLocationMissing ? 'text-red-500 italic' : 'text-slate-800 dark:text-white'}`}
+                            >
+                                {editableData.location}
+                            </div>
+                        )}
+                        {isLocationMissing && !isExecuted && (
+                            <p className="text-[10px] text-red-500 font-bold mt-1 flex items-center gap-1">
+                                <span className="material-icons-round text-[14px]">error_outline</span>
+                                Location is required to confirm job
+                            </p>
+                        )}
                         {(data?.latitude && data?.longitude) && (
                             <div className="mt-2 rounded-lg overflow-hidden border border-slate-200 dark:border-slate-700">
                                 <a 
@@ -289,7 +319,7 @@ const AddJobCard = ({ tool = 'AddJobTool', data, onExecute, isExecuted = false }
             </div>
             <div className="p-3 pt-0">
                 <button 
-                    disabled={isExecuted}
+                    disabled={isExecuted || isLocationMissing}
                     onClick={() => {
                         const payload = {
                             customer_name: editableData.customerName,
@@ -312,7 +342,7 @@ const AddJobCard = ({ tool = 'AddJobTool', data, onExecute, isExecuted = false }
                         onExecute(tool, payload);
                     }}
                     className={`w-full font-semibold py-3 px-4 rounded-lg shadow-md transition-all flex items-center justify-center gap-2 ${
-                        isExecuted 
+                        isExecuted || isLocationMissing
                         ? 'bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 cursor-default shadow-none' 
                         : 'bg-primary hover:bg-blue-600 text-white hover:shadow-lg active:scale-[0.98]'
                     }`}
