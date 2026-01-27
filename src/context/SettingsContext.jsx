@@ -24,6 +24,7 @@ export const SettingsProvider = ({ children }) => {
         workflow_enable_reminders: false,
         workflow_show_whatsapp_button: false,
         workflow_job_creation_default: 'unscheduled',
+        workflow_distance_unit: 'mi',
         payment_link: '',
         default_city: '',
         default_country: '',
@@ -39,11 +40,21 @@ export const SettingsProvider = ({ children }) => {
     const [employees, setEmployees] = useState([]);
     const [error, setError] = useState(null);
 
+    const isDevMode = import.meta.env.VITE_DEV_MODE === 'true';
+
     // Register Clerk's getToken function with the API service ASAP.
     // This happens during render to avoid race conditions on page reload.
     if (isLoaded) {
         setTokenProvider(getToken);
     }
+
+    const mockMultiUser = useCallback(() => {
+        if (!isDevMode) return;
+        setEmployees([
+            { id: 'dev-1', name: 'Marcus Chen', role: 'TECHNICIAN', email: 'marcus@dev.com', current_latitude: 53.3498, current_longitude: -6.2603 },
+            { id: 'dev-2', name: 'Sarah Miller', role: 'TECHNICIAN', email: 'sarah@dev.com', current_latitude: 53.3330, current_longitude: -6.2488 }
+        ]);
+    }, [isDevMode]);
 
     // Memoize fetchSettings to prevent recreating it on every render.
     // This allows it to be a stable dependency for updateSettings and useEffect.
@@ -124,12 +135,14 @@ export const SettingsProvider = ({ children }) => {
         integrations,
         employees,
         isSingleUserBusiness,
+        isDevMode,
         loading,
         error,
         updateSettings,
         fetchSettings,
-        fetchIntegrations
-    }), [settings, integrations, employees, isSingleUserBusiness, loading, error, updateSettings, fetchSettings, fetchIntegrations]);
+        fetchIntegrations,
+        mockMultiUser
+    }), [settings, integrations, employees, isSingleUserBusiness, isDevMode, loading, error, updateSettings, fetchSettings, fetchIntegrations, mockMultiUser]);
 
     return (
         <SettingsContext.Provider value={value}>

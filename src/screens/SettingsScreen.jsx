@@ -8,7 +8,7 @@ import Header from '../components/Header';
 const SettingsScreen = () => {
     const navigate = useNavigate();
     const { openUserProfile, signOut, user } = useClerk();
-    const { settings, integrations, fetchIntegrations } = useSettings();
+    const { settings, integrations, fetchIntegrations, isDevMode, mockMultiUser } = useSettings();
     const [isDark, setIsDark] = useState(false);
 
     const userRole = user?.publicMetadata?.role?.toUpperCase() || 'EMPLOYEE';
@@ -196,6 +196,23 @@ const SettingsScreen = () => {
                     color: "text-emerald-600",
                     bgColor: "bg-emerald-50 dark:bg-emerald-900/20",
                     onClick: () => navigate("/settings/billing")
+                }
+            ]
+        },
+        isDevMode && {
+            title: "Developer Settings",
+            items: [
+                {
+                    id: "mock-multi-user",
+                    title: "Mock Multi-User Business",
+                    subtitle: "Simulate employees for Dispatch/Ledger testing",
+                    icon: "terminal",
+                    color: "text-red-600",
+                    bgColor: "bg-red-50 dark:bg-red-900/20",
+                    onClick: () => {
+                        mockMultiUser();
+                        alert("Mock employees added. Tabs will now show Dispatch/Payroll.");
+                    }
                 }
             ]
         }
