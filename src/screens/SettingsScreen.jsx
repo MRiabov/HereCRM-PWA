@@ -57,6 +57,18 @@ const SettingsScreen = () => {
         }
     };
 
+    const handleResetDB = async () => {
+        if (!window.confirm("CRITICAL: This will DELETE all data and reset the database to demo state. Continue?")) return;
+        try {
+            const result = await api.resetDB();
+            alert(result.message || "Database reset successfully.");
+            window.location.reload(); // Reload to refresh all state
+        } catch (err) {
+            console.error("Database reset failed:", err);
+            alert("Database reset failed: " + err.message);
+        }
+    };
+
     const sections = [
         {
             title: "Profile",
@@ -202,6 +214,15 @@ const SettingsScreen = () => {
         isDevMode && {
             title: "Developer Settings",
             items: [
+                {
+                    id: "reset-db",
+                    title: "Reset Database",
+                    subtitle: "Delete all data and populate with demo set",
+                    icon: "restart_alt",
+                    color: "text-red-600",
+                    bgColor: "bg-red-50 dark:bg-red-900/20",
+                    onClick: handleResetDB
+                },
                 {
                     id: "mock-multi-user",
                     title: "Mock Multi-User Business",

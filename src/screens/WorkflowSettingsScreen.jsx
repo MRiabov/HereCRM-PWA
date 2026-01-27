@@ -27,11 +27,6 @@ const WorkflowSettingsScreen = () => {
         workflow_show_whatsapp_button: false,
         workflow_job_creation_default: 'unscheduled',
         workflow_distance_unit: 'mi',
-        workflow_auto_quote_followup: false,
-        workflow_quote_followup_delay_hrs: 48,
-        workflow_auto_review_requests: false,
-        workflow_review_request_delay_hrs: 2,
-        workflow_review_link: '',
         default_city: '',
         default_country: '',
         payment_link: ''
@@ -70,12 +65,7 @@ const WorkflowSettingsScreen = () => {
         setError(null);
         setSuccess(false);
         try {
-            const sanitizedSettings = {
-                ...settings,
-                workflow_quote_followup_delay_hrs: parseInt(settings.workflow_quote_followup_delay_hrs) || 0,
-                workflow_review_request_delay_hrs: parseInt(settings.workflow_review_request_delay_hrs) || 0
-            };
-            await updateSettings(sanitizedSettings);
+            await updateSettings(settings);
             setSuccess(true);
             setTimeout(() => setSuccess(false), 3000);
         } catch (err) {
@@ -254,85 +244,6 @@ const WorkflowSettingsScreen = () => {
                                     </div>
                                 </button>
                             ))}
-                        </div>
-                    </section>
-
-                    {/* Automatic Automations Section */}
-                    <section className="space-y-4">
-                        <div className="flex items-center gap-2 text-gray-900 dark:text-white">
-                            <span className="material-icons-round text-primary">bolt</span>
-                            <h2 className="text-lg font-bold">Automatic Automations</h2>
-                        </div>
-                        
-                        <div className="space-y-4">
-                            {/* Quote Follow-up */}
-                            <div className="p-4 bg-white dark:bg-surface-dark rounded-2xl border border-gray-100 dark:border-gray-800 space-y-4">
-                                <div className="flex items-center justify-between">
-                                    <div>
-                                        <div className="font-bold text-sm text-gray-900 dark:text-white">Smart Quote Follow-up</div>
-                                        <p className="text-xs text-gray-500 dark:text-gray-400">LLM drafts follow-ups for pending quotes</p>
-                                    </div>
-                                    <button 
-                                        onClick={() => handleChange('workflow_auto_quote_followup', !settings.workflow_auto_quote_followup)}
-                                        className={`w-12 h-6 rounded-full transition-colors relative ${settings.workflow_auto_quote_followup ? 'bg-primary' : 'bg-gray-200 dark:bg-gray-700'}`}
-                                    >
-                                        <div className={`absolute top-1 w-4 h-4 bg-white rounded-full transition-all ${settings.workflow_auto_quote_followup ? 'left-7' : 'left-1'}`}></div>
-                                    </button>
-                                </div>
-                                {settings.workflow_auto_quote_followup && (
-                                    <div className="pt-2 space-y-2">
-                                        <label htmlFor="quote_followup_delay" className="block text-xs font-bold text-gray-400 uppercase tracking-wider">Delay (Hours)</label>
-                                        <input 
-                                            id="quote_followup_delay"
-                                            type="number"
-                                            value={settings.workflow_quote_followup_delay_hrs}
-                                            onChange={(e) => handleChange('workflow_quote_followup_delay_hrs', e.target.value)}
-                                            className="w-full p-3 rounded-xl border border-gray-100 dark:border-gray-800 bg-gray-50 dark:bg-background-dark/50 text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
-                                        />
-                                    </div>
-                                )}
-                            </div>
-
-                            {/* Review Requests */}
-                            <div className="p-4 bg-white dark:bg-surface-dark rounded-2xl border border-gray-100 dark:border-gray-800 space-y-4">
-                                <div className="flex items-center justify-between">
-                                    <div>
-                                        <div className="font-bold text-sm text-gray-900 dark:text-white">Review Requests</div>
-                                        <p className="text-xs text-gray-500 dark:text-gray-400">Auto-send review links after payment</p>
-                                    </div>
-                                    <button 
-                                        onClick={() => handleChange('workflow_auto_review_requests', !settings.workflow_auto_review_requests)}
-                                        className={`w-12 h-6 rounded-full transition-colors relative ${settings.workflow_auto_review_requests ? 'bg-primary' : 'bg-gray-200 dark:bg-gray-700'}`}
-                                    >
-                                        <div className={`absolute top-1 w-4 h-4 bg-white rounded-full transition-all ${settings.workflow_auto_review_requests ? 'left-7' : 'left-1'}`}></div>
-                                    </button>
-                                </div>
-                                {settings.workflow_auto_review_requests && (
-                                    <div className="pt-2 space-y-4">
-                                        <div className="space-y-2">
-                                            <label htmlFor="review_request_delay" className="block text-xs font-bold text-gray-400 uppercase tracking-wider">Delay (Hours)</label>
-                                            <input 
-                                                id="review_request_delay"
-                                                type="number"
-                                                value={settings.workflow_review_request_delay_hrs}
-                                                onChange={(e) => handleChange('workflow_review_request_delay_hrs', e.target.value)}
-                                                className="w-full p-3 rounded-xl border border-gray-100 dark:border-gray-800 bg-gray-50 dark:bg-background-dark/50 text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
-                                            />
-                                        </div>
-                                        <div className="space-y-2">
-                                            <label htmlFor="review_link" className="block text-xs font-bold text-gray-400 uppercase tracking-wider">Review Link (Google/Yelp)</label>
-                                            <input 
-                                                id="review_link"
-                                                type="url"
-                                                value={settings.workflow_review_link || ''}
-                                                onChange={(e) => handleChange('workflow_review_link', e.target.value)}
-                                                placeholder="https://g.page/r/your-review-id"
-                                                className="w-full p-3 rounded-xl border border-gray-100 dark:border-gray-800 bg-gray-50 dark:bg-background-dark/50 text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
-                                            />
-                                        </div>
-                                    </div>
-                                )}
-                            </div>
                         </div>
                     </section>
 

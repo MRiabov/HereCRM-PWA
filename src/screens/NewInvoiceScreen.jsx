@@ -12,6 +12,7 @@ const NewInvoiceScreen = () => {
     const [jobs, setJobs] = useState([]);
     const [loadingJobs, setLoadingJobs] = useState(false);
     const [searchTerm, setSearchTerm] = useState('');
+    const [error, setError] = useState(null);
 
     const filteredJobs = jobs.filter(job => {
         const search = searchTerm.toLowerCase();
@@ -22,7 +23,7 @@ const NewInvoiceScreen = () => {
     
     // Invoice Form Data
     const [invoiceData, setInvoiceData] = useState({
-        invoiceNumber: `INV-${Math.floor(Math.random() * 10000)}`, // Mock generation
+        invoiceNumber: `INV-${Math.floor(Math.random() * 10000)}`,
         issuedAt: new Date().toISOString().split('T')[0],
         dueDate: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString().split('T')[0], // +14 days
         notes: ''
@@ -31,47 +32,32 @@ const NewInvoiceScreen = () => {
     const [lineItems, setLineItems] = useState([]);
 
     // Load jobs for selection
+    const fetchJobs = async () => {
+        setLoadingJobs(true);
+        setError(null);
+        try {
+            // Use empty search to fetch all jobs (bypassing "today only" default)
+            const data = await api.listJobs({ search: '' }); 
+            const flatJobs = Array.isArray(data) ? data.flatMap(group => group.jobs || []) : [];
+            
+            // Prioritize completed jobs for invoicing
+            const sortedJobs = [...flatJobs].sort((a, b) => {
+                if (a.status === 'completed' && b.status !== 'completed') return -1;
+                if (a.status !== 'completed' && b.status === 'completed') return 1;
+                return new Date(b.date || b.scheduled_at) - new Date(a.date || a.scheduled_at);
+            });
+            
+            setJobs(sortedJobs); 
+        } catch (err) {
+            console.error("Failed to load jobs:", err);
+            setError("Failed to load your jobs. Please check your connection and try again.");
+        } finally {
+            setLoadingJobs(false);
+        }
+    };
+
     useEffect(() => {
         if (step === 'select-job') {
-            const fetchJobs = async () => {
-                setLoadingJobs(true);
-                try {
-                    // In a real app, filter for jobs that are "completed" and "not invoiced"
-                    const data = await api.listJobs(); 
-                    const flatJobs = Array.isArray(data) ? data.flatMap(group => group.jobs || []) : [];
-                    setJobs(flatJobs); 
-                } catch (err) {
-                    console.error("Failed to load jobs", err);
-                    // Mock data for prototype
-                    setJobs([
-                        { 
-                            id: 1, 
-                            title: 'Furnace Repair', 
-                            customer: { name: 'Bob Jones', address: '500 W 23rd St' }, 
-                            date: '2024-01-20',
-                            status: 'Completed',
-                            total: 350.00,
-                            items: [
-                                { description: 'Service Call', quantity: 1, unitPrice: 100 },
-                                { description: 'Blower Motor', quantity: 1, unitPrice: 250 }
-                            ]
-                        },
-                        { 
-                            id: 2, 
-                            title: 'AC Tune-up', 
-                            customer: { name: 'Alice Smith', address: '123 Maple Ave' }, 
-                            date: '2024-01-22',
-                            status: 'Completed',
-                            total: 150.00,
-                            items: [
-                                { description: 'AC Tune-up Special', quantity: 1, unitPrice: 150 }
-                            ]
-                        }
-                    ]);
-                } finally {
-                    setLoadingJobs(false);
-                }
-            };
             fetchJobs();
         }
     }, [step]);
@@ -158,6 +144,19 @@ const NewInvoiceScreen = () => {
                 <main className="form-main no-scrollbar py-6 overflow-y-auto">
                     {loadingJobs ? (
                          <div className="flex justify-center mt-10"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div></div>
+                    ) : error ? (
+                        <div className="p-6 text-center">
+                            <div className="bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 p-4 rounded-2xl border border-red-100 dark:border-red-900/30 mb-4">
+                                <span className="material-symbols-outlined text-4xl mb-2">error</span>
+                                <p className="font-bold">{error}</p>
+                            </div>
+                            <button 
+                                onClick={fetchJobs}
+                                className="bg-primary text-white px-6 py-2 rounded-xl font-bold active:scale-95 transition-transform"
+                            >
+                                Retry
+                            </button>
+                        </div>
                     ) : (
                         <div className="space-y-4">
                             <p className="text-sm text-gray-500 mb-4 px-2">Choose a completed job to generate an invoice for.</p>

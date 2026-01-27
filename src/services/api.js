@@ -436,4 +436,11 @@ export const api = {
         method: 'POST'
     });
   },
+
+  // Dev Tools
+  resetDB: async () => {
+    return request(`${BASE_URL}/dev/reset-db`, {
+      method: 'POST'
+    });
+  },
 };
