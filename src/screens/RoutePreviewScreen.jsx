@@ -15,6 +15,8 @@ L.Icon.Default.mergeOptions({
     shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png',
 });
 
+const routeColors = ['#2563eb', '#dc2626', '#16a34a', '#d97706', '#ca8a04', '#7c3aed', '#4b5563', '#111827'];
+
 const empIcons = [
   'blue', 'red', 'green', 'orange', 'yellow', 'violet', 'grey', 'black'
 ].map(color => new L.Icon({
@@ -152,10 +154,12 @@ const RoutePreviewScreen = () => {
 
             return (
               <React.Fragment key={route.employee_id}>
-                <Polyline 
-                  positions={positions} 
-                  pathOptions={{ color: L.Icon.Default.prototype.options.color || 'blue', weight: 4, opacity: 0.6 }} 
-                />
+                {positions.length > 0 && (
+                  <Polyline 
+                    positions={positions} 
+                    pathOptions={{ color: routeColors[rIdx % routeColors.length], weight: 4, opacity: 0.6 }} 
+                  />
+                )}
                 {route.steps.map((step, sIdx) => (
                   step.job.latitude && (
                     <Marker 
