@@ -54,12 +54,13 @@ const PipelineScreen = () => {
     // Helper data for funnel top
     const { pipeline_breakdown = {} } = stats || {};
     const pipelineData = [
-        { key: 'not_contacted', label: 'Not Contacted', count: pipeline_breakdown['not_contacted']?.count || 0, value: pipeline_breakdown['not_contacted']?.value || 0, color: 'bg-blue-600' },
-        { key: 'contacted', label: 'Lead', count: pipeline_breakdown['contacted']?.count || 0, value: pipeline_breakdown['contacted']?.value || 0, color: 'bg-blue-500' },
+        { key: 'not_contacted', label: 'Not Contacted', count: pipeline_breakdown['not_contacted']?.count || 0, value: pipeline_breakdown['not_contacted']?.value || 0, color: 'bg-blue-600', hideValue: true },
+        { key: 'contacted', label: 'Lead', count: pipeline_breakdown['contacted']?.count || 0, value: pipeline_breakdown['contacted']?.value || 0, color: 'bg-blue-500', hideValue: true },
         { key: 'converted_once', label: 'Converted', count: pipeline_breakdown['converted_once']?.count || 0, value: pipeline_breakdown['converted_once']?.value || 0, color: 'bg-blue-400', textColor: 'text-blue-50' },
         { key: 'converted_recurrent', label: 'Returning', count: pipeline_breakdown['converted_recurrent']?.count || 0, value: pipeline_breakdown['converted_recurrent']?.value || 0, color: 'bg-blue-300', textColor: 'text-blue-900/60' },
-        { key: 'lost', label: 'Lost', count: pipeline_breakdown['lost']?.count || 0, value: 0, color: 'bg-gray-200 dark:bg-gray-700', isLost: true }
+        { key: 'lost', label: 'Lost', count: pipeline_breakdown['lost']?.count || 0, value: 0, color: 'bg-gray-200 dark:bg-gray-700', isLost: true, hideValue: true }
     ];
+
 
     const handleStageClick = (stageKey) => {
         if (selectedStage === stageKey) {
@@ -155,8 +156,11 @@ const PipelineScreen = () => {
                                     <span className={`text-xs font-bold uppercase tracking-wider ${stage.textColor || ''}`}>{stage.label}</span>
                                     <div className="text-right">
                                         <div className={`text-sm font-bold leading-none ${stage.textColor ? stage.textColor.replace('/60', '/80') : ''}`}>{stage.count}</div>
-                                        <div className={`text-[10px] ${stage.textColor || 'opacity-80'}`}>${(stage.value / 1000).toFixed(1)}k</div>
+                                        {!stage.hideValue && (
+                                            <div className={`text-[10px] ${stage.textColor || 'opacity-80'}`}>${(stage.value / 1000).toFixed(1)}k</div>
+                                        )}
                                     </div>
+
                                 </div>
                             );
                         })}
@@ -198,8 +202,16 @@ const PipelineScreen = () => {
                                                 <div className="w-10 h-10 rounded-full bg-blue-50 dark:bg-blue-900/20 flex items-center justify-center text-primary font-bold">
                                                     {customer.name.substring(0, 2).toUpperCase()}
                                                 </div>
-                                                <h3 className="font-bold text-gray-900 dark:text-white">{customer.name}</h3>
+                                                <div>
+                                                    <h3 className="font-bold text-gray-900 dark:text-white">{customer.name}</h3>
+                                                    {customer.job_count > 0 && (
+                                                        <p className="text-[10px] text-gray-500 font-medium">
+                                                            {customer.job_count} Jobs • ${customer.total_value?.toLocaleString()} total
+                                                        </p>
+                                                    )}
+                                                </div>
                                             </div>
+
                                             <div className="relative group/status flex items-center">
                                                 <select 
                                                     value={customer.pipeline_stage}
