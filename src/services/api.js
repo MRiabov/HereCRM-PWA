@@ -170,6 +170,15 @@ export const api = {
     return request(`${BASE_URL}/invoices/?${queryParams.toString()}`);
   },
 
+  createInvoice: async (data) => {
+    const response = await fetch(`${BASE_URL}/invoices/`, {
+      method: 'POST',
+      headers: await getHeaders(),
+      body: JSON.stringify(data),
+    });
+    return handleResponse(response);
+  },
+
   // Quotes
   listQuotes: async (params = {}) => {
     const queryParams = new URLSearchParams();
