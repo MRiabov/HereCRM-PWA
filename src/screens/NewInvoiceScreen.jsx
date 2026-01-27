@@ -245,6 +245,7 @@ const NewInvoiceScreen = () => {
                                 name="issuedAt"
                                 value={invoiceData.issuedAt}
                                 onChange={handleInputChange}
+                                autoComplete="off"
                                 className="form-input"
                             />
                         </div>
@@ -255,6 +256,7 @@ const NewInvoiceScreen = () => {
                                 name="dueDate"
                                 value={invoiceData.dueDate}
                                 onChange={handleInputChange}
+                                autoComplete="off"
                                 className="form-input"
                             />
                         </div>
@@ -294,6 +296,7 @@ const NewInvoiceScreen = () => {
                         name="notes"
                         value={invoiceData.notes}
                         onChange={handleInputChange}
+                        autoComplete="off"
                         className="form-textarea" 
                         placeholder="Add notes for the customer..." 
                         rows="3"

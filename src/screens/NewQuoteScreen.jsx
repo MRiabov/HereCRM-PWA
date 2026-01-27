@@ -389,6 +389,7 @@ const NewQuoteScreen = () => {
                             name="notes"
                             value={formData.notes}
                             onChange={handleInputChange}
+                            autoComplete="off"
                             className="form-textarea" 
                             placeholder="Notes" 
                             rows="3"

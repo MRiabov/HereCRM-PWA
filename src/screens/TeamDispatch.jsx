@@ -4,6 +4,7 @@ import { useAuth, useUser } from '@clerk/clerk-react';
 import { api } from '../services/api';
 import Header from '../components/Header';
 import UnscheduledJobs from '../components/UnscheduledJobs';
+import { useSettings } from '../context/SettingsContext';
 
 const TeamDispatch = () => {
   const navigate = useNavigate();

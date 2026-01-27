@@ -170,6 +170,7 @@ const LogExpenseScreen = () => {
                                         placeholder="0.00" 
                                         step="0.01" 
                                         type="number"
+                                        autoComplete="off"
                                     />
                                 </div>
                             </div>
@@ -223,6 +224,7 @@ const LogExpenseScreen = () => {
                             name="notes"
                             value={formData.notes}
                             onChange={handleInputChange}
+                            autoComplete="off"
                             className="form-textarea" 
                             placeholder="Add any additional details here..." 
                             rows="4"

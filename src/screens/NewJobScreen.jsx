@@ -624,7 +624,7 @@ const NewJobScreen = () => {
                                             className="form-input"
                                         >
                                             <option value="">Unassigned</option>
-                                            {employees.map(emp => (
+                                            {(employees || []).map(emp => (
                                                 <option key={emp.id} value={emp.id}>{emp.name || emp.email}</option>
                                             ))}
                                         </select>
