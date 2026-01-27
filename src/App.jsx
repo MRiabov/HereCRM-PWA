@@ -32,6 +32,8 @@ import NewServiceScreen from './screens/NewServiceScreen';
 import NewQuoteScreen from './screens/NewQuoteScreen';
 import NewInvoiceScreen from './screens/NewInvoiceScreen';
 import NewCustomerScreen from './screens/NewCustomerScreen';
+import RequestsScreen from './screens/RequestsScreen';
+import NewRequestScreen from './screens/NewRequestScreen';
 import LogExpenseScreen from './screens/LogExpenseScreen';
 import OnboardingScreen from './screens/OnboardingScreen';
 import DataManagementScreen from './screens/DataManagementScreen';
@@ -139,6 +141,8 @@ const AppContent = () => {
                                                 <Route path="/jobs/:id/edit" element={<NewJobScreen />} />
                                                 <Route path="/customers/new" element={<NewCustomerScreen />} />
                                                 <Route path="/customers/:id/edit" element={<NewCustomerScreen />} />
+                                                <Route path="/requests" element={<RequestsScreen />} />
+                                                <Route path="/requests/new" element={<NewRequestScreen />} />
                                                 <Route path="/expenses/new" element={<LogExpenseScreen />} />
                                                 <Route path="/settings/automatic-messaging" element={isAtLeastManager ? <MessageTriggersScreen /> : <SettingsScreen />} />
                                                 <Route path="/settings/workflow" element={isOwner ? <WorkflowSettingsScreen /> : <SettingsScreen />} />

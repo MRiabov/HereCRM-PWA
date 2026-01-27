@@ -200,6 +200,46 @@ export const api = {
     return handleResponse(response);
   },
 
+  // Requests
+  listRequests: async (params = {}) => {
+    const queryParams = new URLSearchParams();
+    if (params.search !== undefined) queryParams.append('search', params.search);
+    if (params.status) queryParams.append('status', params.status);
+    if (params.urgency) queryParams.append('urgency', params.urgency);
+
+    const response = await fetch(`${BASE_URL}/requests/?${queryParams.toString()}`, {
+      method: 'GET',
+      headers: await getHeaders(),
+    });
+    return handleResponse(response);
+  },
+
+  getRequest: async (requestId) => {
+    const response = await fetch(`${BASE_URL}/requests/${requestId}`, {
+      method: 'GET',
+      headers: await getHeaders(),
+    });
+    return handleResponse(response);
+  },
+
+  updateRequest: async (requestId, data) => {
+    const response = await fetch(`${BASE_URL}/requests/${requestId}`, {
+      method: 'PATCH',
+      headers: await getHeaders(),
+      body: JSON.stringify(data),
+    });
+    return handleResponse(response);
+  },
+
+  createRequest: async (data) => {
+    const response = await fetch(`${BASE_URL}/requests/`, {
+      method: 'POST',
+      headers: await getHeaders(),
+      body: JSON.stringify(data),
+    });
+    return handleResponse(response);
+  },
+
 
   listExpenses: async (params = {}) => {
     const queryParams = new URLSearchParams();
