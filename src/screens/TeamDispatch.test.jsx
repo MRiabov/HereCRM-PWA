@@ -5,11 +5,12 @@ import { MemoryRouter } from 'react-router-dom';
 import userEvent from '@testing-library/user-event';
 import TeamDispatch from './TeamDispatch';
 import { api } from '../services/api';
-import { useAuth } from '@clerk/clerk-react';
+import { useAuth, useUser } from '@clerk/clerk-react';
 
 // Mock Clerk
 vi.mock('@clerk/clerk-react', () => ({
   useAuth: vi.fn(),
+  useUser: vi.fn(),
 }));
 
 // Mock API
@@ -51,6 +52,11 @@ describe('TeamDispatch', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     useAuth.mockReturnValue({ isLoaded: true, isSignedIn: true });
+    useUser.mockReturnValue({ 
+      isLoaded: true, 
+      isSignedIn: true, 
+      user: { publicMetadata: { role: 'owner' } } 
+    });
   });
 
   it('renders loading state initially', async () => {
@@ -148,7 +154,7 @@ describe('TeamDispatch', () => {
     // Wait for the assigned employee to show up first
     await screen.findByText('Real Employee');
     
-    // Now Unassigned Jobs should be visible because assignedEmployees[0].employee.id !== 'mock-1'
+    // Now Unassigned Jobs should be visible
     expect(await screen.findByText('Unassigned Jobs')).toBeInTheDocument();
     expect(screen.getByText('Emergency Leak')).toBeInTheDocument();
   });

@@ -228,4 +228,86 @@ describe('ScheduleScreen', () => {
         
         expect(header).toBeInTheDocument();
     });
+
+    it('fetches and renders unscheduled jobs for owner', async () => {
+        mockUseUser.mockReturnValue({
+            user: {
+                publicMetadata: {
+                    role: 'owner'
+                }
+            }
+        });
+        
+        const mockUnscheduledJobs = [
+            {
+                id: 'un1',
+                description: 'Unscheduled Backlog Job',
+                status: 'pending',
+                customer: { name: 'Backlog Customer' }
+            }
+        ];
+        
+        // Mock listJobs to return different results based on arguments
+        api.listJobs.mockImplementation((params) => {
+            if (params?.unscheduled) {
+                return Promise.resolve([{ jobs: mockUnscheduledJobs }]);
+            }
+            return Promise.resolve([{ jobs: [] }]);
+        });
+
+        renderWithRouter();
+
+        await waitFor(() => {
+            expect(api.listJobs).toHaveBeenCalledWith(expect.objectContaining({ unscheduled: true }));
+        });
+
+        expect(screen.getByText('Unscheduled Jobs')).toBeInTheDocument();
+        expect(screen.getByText('Unscheduled Backlog Job')).toBeInTheDocument();
+        expect(screen.getByText('Backlog Customer')).toBeInTheDocument();
+    });
+
+    it('does NOT fetch unscheduled jobs for technician', async () => {
+        mockUseUser.mockReturnValue({
+            user: {
+                publicMetadata: {
+                    role: 'technician'
+                }
+            }
+        });
+
+        api.listJobs.mockResolvedValue([{ jobs: [] }]);
+
+        renderWithRouter();
+
+        await waitFor(() => {
+            expect(api.listJobs).toHaveBeenCalled();
+        });
+
+        // Should NOT call with unscheduled: true
+        expect(api.listJobs).not.toHaveBeenCalledWith(expect.objectContaining({ unscheduled: true }));
+        expect(screen.queryByText('Unscheduled Jobs')).not.toBeInTheDocument();
+    });
+
+    it('handles unscheduled jobs fetch error gracefully', async () => {
+        mockUseUser.mockReturnValue({
+            user: {
+                publicMetadata: {
+                    role: 'owner'
+                }
+            }
+        });
+
+        api.listJobs.mockImplementation((params) => {
+            if (params?.unscheduled) {
+                return Promise.reject(new Error('API Error'));
+            }
+            return Promise.resolve([{ jobs: [] }]);
+        });
+
+        renderWithRouter();
+
+        await waitFor(() => {
+            expect(screen.getByText('Failed to fetch backlog jobs')).toBeInTheDocument();
+        });
+    });
 });

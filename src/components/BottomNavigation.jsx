@@ -1,11 +1,13 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useUser } from '@clerk/clerk-react';
+import { useSettings } from '../context/SettingsContext';
 import NavLink from './NavLink';
 
 const BottomNavigation = () => {
     const location = useLocation();
     const { user } = useUser();
+    const { isSingleUserBusiness } = useSettings();
     const currentPath = location.pathname;
 
     const userRole = user?.publicMetadata?.role?.toUpperCase() || 'EMPLOYEE';
@@ -35,8 +37,8 @@ const BottomNavigation = () => {
                     <div className="w-14"></div> // Spacer to keep layout
                 )}
                 
-                {/* 4. Dispatch / Map - Visible to all, but label/path changes for Managers/Owners */}
-                {isAtLeastManager ? (
+                {/* 4. Dispatch / Map - Visible to all, but label/path changes for Managers/Owners of multi-user businesses */}
+                {isAtLeastManager && !isSingleUserBusiness ? (
                     <NavLink to="/dispatch" icon="group" label="Dispatch" active={currentPath === '/dispatch'} />
                 ) : (
                     <NavLink to="/dispatch/map" icon="map" label="Map" active={currentPath === '/dispatch/map'} />

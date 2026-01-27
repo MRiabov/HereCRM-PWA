@@ -1,16 +1,27 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from '@clerk/clerk-react';
+import { useAuth, useUser } from '@clerk/clerk-react';
 import { api } from '../services/api';
 import Header from '../components/Header';
+import UnscheduledJobs from '../components/UnscheduledJobs';
 
 const TeamDispatch = () => {
   const navigate = useNavigate();
   const { isLoaded, isSignedIn } = useAuth();
+  const { user } = useUser();
+  const { settings } = useSettings();
   const [selectedSegment, setSelectedSegment] = useState(null);
+
+  const unit = settings?.workflow_distance_unit || 'mi';
+
   const [jobs, setJobs] = useState([]);
+  const [unscheduledJobs, setUnscheduledJobs] = useState([]);
+  const [unscheduledError, setUnscheduledError] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+
+  const userRole = user?.publicMetadata?.role?.toLowerCase();
+  const isManager = userRole === 'owner' || userRole === 'manager';
 
   useEffect(() => {
     if (!isLoaded || !isSignedIn) return;
@@ -44,10 +55,22 @@ const TeamDispatch = () => {
       } finally {
         setLoading(false);
       }
+
+      // Fetch unscheduled jobs
+      if (isManager) {
+        try {
+          setUnscheduledError(null);
+          const data = await api.listJobs({ unscheduled: true });
+          setUnscheduledJobs(data && data.length > 0 ? data[0].jobs : []);
+        } catch (err) {
+          console.error("Failed to fetch unscheduled jobs:", err);
+          setUnscheduledError("Failed to fetch backlog jobs");
+        }
+      }
     };
 
     fetchJobs();
-  }, [isLoaded, isSignedIn]);
+  }, [isLoaded, isSignedIn, isManager]);
 
   // Group jobs by employee
   const groupedJobs = jobs.reduce((acc, job) => {
@@ -68,27 +91,32 @@ const TeamDispatch = () => {
 
   const unassignedJobs = groupedJobs['unassigned']?.jobs || [];
 
-  // Demo fallback: if no employees, mock Marcus Chen for testing
-  if (assignedEmployees.length === 0 && unassignedJobs.length > 0) {
-    assignedEmployees = [{
-      employee: {
-        id: 'mock-1',
-        name: 'Marcus Chen',
-        email: 'marcus@demo.com',
-        role: 'EMPLOYEE'
-      },
-      jobs: unassignedJobs.map((job, idx) => ({
-        ...job,
-        status: idx === 0 ? 'in_progress' : 'pending',
-        scheduled_at: new Date(new Date().setHours(8 + idx * 2, 0, 0)).toISOString()
-      }))
-    }];
-  }
-
   const formatTime = (dateStr) => {
     if (!dateStr) return '';
     const date = new Date(dateStr);
     return date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+  };
+
+  // Helper for distance calculation (Haversine formula with a 20% "road factor" buffer)
+  const calculateDistance = (lat1, lon1, lat2, lon2) => {
+    if (!lat1 || !lon1 || !lat2 || !lon2) return null;
+    const R = 6371; // Earth's radius in km
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLon = (lon2 - lon1) * Math.PI / 180;
+    const a = 
+        Math.sin(dLat/2) * Math.sin(dLat/2) +
+        Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * 
+        Math.sin(dLon/2) * Math.sin(dLon/2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    const distance = R * c;
+    
+    // 120% multiplier for road winding
+    const bufferedKm = distance * 1.2;
+
+    if (unit === 'mi') {
+        return bufferedKm * 0.621371;
+    }
+    return bufferedKm;
   };
 
   // Helper to calculate timeline segments for an 8-hour window (8 AM - 4 PM)
@@ -102,6 +130,7 @@ const TeamDispatch = () => {
     
     const segments = [];
     let currentPos = 0; // minutes from 8 AM
+    let prevJob = null;
 
     sortedJobs.forEach((job, index) => {
       const jobDate = new Date(job.scheduled_at);
@@ -123,10 +152,16 @@ const TeamDispatch = () => {
         }
         
         if (travelTime > 0) {
+          let distanceStr = '';
+          if (prevJob && prevJob.latitude && prevJob.longitude && job.latitude && job.longitude) {
+            const distValue = calculateDistance(prevJob.latitude, prevJob.longitude, job.latitude, job.longitude);
+            if (distValue) distanceStr = ` (${distValue.toFixed(1)} ${unit})`;
+          }
+
           segments.push({
             type: 'travel',
             width: (travelTime / totalMinutes) * 100,
-            label: 'Traveling'
+            label: `Traveling${distanceStr}`
           });
         }
       }
@@ -140,6 +175,7 @@ const TeamDispatch = () => {
       });
 
       currentPos = jobStartMinutes + duration;
+      prevJob = job;
     });
 
     // Add final idle segment if needed
@@ -275,19 +311,28 @@ const TeamDispatch = () => {
                   {calculateSegments(empJobs).map((seg, idx) => (
                     <div 
                       key={idx}
-                      onClick={() => seg.type === 'job' && setSelectedSegment({
-                        type: 'job',
-                        client: seg.job.customer?.name || 'Unknown',
-                        address: seg.job.location || 'No address',
-                        jobType: seg.job.description,
-                        time: `${formatTime(seg.job.scheduled_at)} (${seg.job.estimated_duration || 60}m)`
-                      })}
+                      onClick={() => setSelectedSegment(
+                        seg.type === 'job' 
+                        ? {
+                            type: 'job',
+                            client: seg.job.customer?.name || 'Unknown',
+                            address: seg.job.location || 'No address',
+                            jobType: seg.job.description,
+                            time: `${formatTime(seg.job.scheduled_at)} (${seg.job.estimated_duration || 60}m)`
+                          }
+                        : seg.type === 'travel'
+                        ? {
+                            type: 'travel',
+                            label: seg.label
+                          }
+                        : null
+                      )}
                       style={{ width: `${seg.width}%` }}
                       className={`h-full transition-opacity border-l border-white/20 first:border-l-0 ${
                         seg.type === 'job' 
                           ? 'bg-status-job cursor-pointer hover:opacity-80' 
                           : seg.type === 'travel' 
-                            ? 'bg-status-travel' 
+                            ? 'bg-status-travel cursor-pointer hover:opacity-80' 
                             : 'bg-status-idle'
                       }`}
                       data-testid={seg.type === 'job' ? "job-segment" : undefined}
@@ -304,7 +349,7 @@ const TeamDispatch = () => {
             ))}
 
             {/* Unassigned Jobs Section */}
-            {unassignedJobs.length > 0 && assignedEmployees[0]?.employee?.id !== 'mock-1' && (
+            {unassignedJobs.length > 0 && (
               <div className="bg-surface-light dark:bg-surface-dark rounded-2xl shadow-soft border border-gray-100 dark:border-gray-800 flex flex-col mt-6">
                 <div className="px-5 py-3 border-b border-gray-100 dark:border-gray-800 flex items-center justify-between bg-surface-light dark:bg-surface-dark rounded-t-2xl">
                   <div className="flex items-center gap-2">
@@ -368,6 +413,12 @@ const TeamDispatch = () => {
             )}
           </div>
         )}
+        
+        {isManager && (
+          <div className="px-4">
+            <UnscheduledJobs jobs={unscheduledJobs} error={unscheduledError} />
+          </div>
+        )}
       </main>
 
       {/* Modal for segment details */}
@@ -380,7 +431,7 @@ const TeamDispatch = () => {
             className="bg-black/85 backdrop-blur-md border border-white/10 rounded-2xl shadow-2xl max-w-xs w-full p-6 text-white transform transition-all scale-100"
             onClick={(e) => e.stopPropagation()}
           >
-            {selectedSegment.type === 'job' && (
+            {selectedSegment.type === 'job' ? (
               <div className="text-center">
                 <h3 className="text-xl font-bold mb-1">{selectedSegment.client}</h3>
                 <p className="text-gray-300 text-sm mb-2 font-medium">{selectedSegment.jobType}</p>
@@ -398,7 +449,19 @@ const TeamDispatch = () => {
                   View in Schedule
                 </button>
               </div>
-            )}
+            ) : selectedSegment.type === 'travel' ? (
+                <div className="text-center">
+                  <span className="material-symbols-outlined text-4xl text-status-travel mb-3">commute</span>
+                  <h3 className="text-xl font-bold mb-2">{selectedSegment.label}</h3>
+                  <p className="text-gray-400 text-xs mb-6">Estimated drive time based on straight-line distance with 20% road buffer.</p>
+                  <button 
+                    onClick={() => setSelectedSegment(null)}
+                    className="w-full bg-gray-700 hover:bg-gray-600 text-white font-bold py-2.5 px-4 rounded-xl transition-colors"
+                  >
+                    Close
+                  </button>
+                </div>
+            ) : null}
           </div>
         </div>
       )}
