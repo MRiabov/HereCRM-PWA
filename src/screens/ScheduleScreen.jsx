@@ -429,7 +429,7 @@ const ScheduleScreen = () => {
                                                     </button>
                                                     <button 
                                                         onClick={(e) => { e.stopPropagation(); handlePauseJob(job.id); }}
-                                                        className="flex-1 bg-amber-100 dark:bg-amber-900/30 hover:bg-amber-200 dark:hover:bg-amber-800/40 text-amber-700 dark:text-amber-300 rounded-xl flex items-center justify-center transition-colors font-semibold gap-2"
+                                                        className="flex-1 bg-amber-100 dark:bg-amber-900/30 hover:bg-amber-200 dark:hover:bg-amber-800/40 text-amber-700 dark:text-amber-300 rounded-xl flex items-center justify-center transition-colors font-semibold gap-2 py-3 px-4"
                                                     >
                                                         <span className="material-icons-round text-lg">pause</span>
                                                         Pause
@@ -448,7 +448,7 @@ const ScheduleScreen = () => {
                                                     </button>
                                                     <button 
                                                         onClick={(e) => { e.stopPropagation(); handleCompleteJob(job.id); }}
-                                                        className="flex-1 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 rounded-xl flex items-center justify-center transition-colors font-semibold gap-2"
+                                                        className="flex-1 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 rounded-xl flex items-center justify-center transition-colors font-semibold gap-2 py-3 px-4"
                                                     >
                                                         <span className="material-icons-round text-lg">check_circle</span>
                                                         Finish
