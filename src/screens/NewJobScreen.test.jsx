@@ -63,9 +63,9 @@ describe('NewJobScreen', () => {
 
     it('renders correctly for a new job', () => {
         renderWithRouter();
-        expect(screen.getByText('New job')).toBeInTheDocument();
-        expect(screen.getByPlaceholderText('First name')).toBeInTheDocument();
-        expect(screen.getByPlaceholderText('Last name')).toBeInTheDocument();
+        expect(screen.getByText(/New job/i)).toBeInTheDocument();
+        expect(screen.getByPlaceholderText(/First name/i)).toBeInTheDocument();
+        expect(screen.getByPlaceholderText(/Last name/i)).toBeInTheDocument();
     });
 
     it('pre-fills customer data when customerId is in URL', async () => {
@@ -109,10 +109,10 @@ describe('NewJobScreen', () => {
 
         renderWithRouter();
 
-        fireEvent.change(screen.getByPlaceholderText('First name'), { target: { value: 'Jane' } });
-        fireEvent.change(screen.getByPlaceholderText('Last name'), { target: { value: 'Smith' } });
+        fireEvent.change(screen.getByPlaceholderText(/First name/i), { target: { value: 'Jane' } });
+        fireEvent.change(screen.getByPlaceholderText(/Last name/i), { target: { value: 'Smith' } });
         fireEvent.change(screen.getByTestId('address-autocomplete'), { target: { value: '456 Oak St' } });
-        fireEvent.change(screen.getByPlaceholderText('Job title'), { target: { value: 'Plumbing Repair' } });
+        fireEvent.change(screen.getByPlaceholderText(/Job title/i), { target: { value: 'Plumbing Repair' } });
 
         const submitBtn = screen.getByText('Create Job');
         fireEvent.click(submitBtn);
@@ -136,7 +136,7 @@ describe('NewJobScreen', () => {
                 first_name: 'Alice',
                 last_name: 'Wonder'
             },
-            items: [{ description: 'Washers', quantity: 2, unit_price: 5 }]
+            line_items: [{ description: 'Washers', quantity: 2, unit_price: 5 }]
         };
         api.getJob.mockResolvedValue(mockJob);
 
@@ -144,12 +144,11 @@ describe('NewJobScreen', () => {
 
         await waitFor(() => {
             expect(api.getJob).toHaveBeenCalledWith('1');
+            expect(screen.getByText('Edit job')).toBeInTheDocument();
+            expect(screen.getByDisplayValue('Alice')).toBeInTheDocument();
+            expect(screen.getByDisplayValue('Fix leak')).toBeInTheDocument();
+            expect(screen.getByDisplayValue('Washers')).toBeInTheDocument();
         });
-
-        expect(screen.getByText('Edit job')).toBeInTheDocument();
-        expect(screen.getByDisplayValue('Alice')).toBeInTheDocument();
-        expect(screen.getByDisplayValue('Fix leak')).toBeInTheDocument();
-        expect(screen.getByDisplayValue('Washers')).toBeInTheDocument();
     });
 
     it('previews address using geocoding', async () => {
@@ -179,10 +178,10 @@ describe('NewJobScreen', () => {
 
         renderWithRouter();
 
-        fireEvent.change(screen.getByPlaceholderText('First name'), { target: { value: 'Jane' } });
-        fireEvent.change(screen.getByPlaceholderText('Last name'), { target: { value: 'Smith' } });
+        fireEvent.change(screen.getByPlaceholderText(/First name/i), { target: { value: 'Jane' } });
+        fireEvent.change(screen.getByPlaceholderText(/Last name/i), { target: { value: 'Smith' } });
         fireEvent.change(screen.getByTestId('address-autocomplete'), { target: { value: '456 Oak St' } });
-        fireEvent.change(screen.getByPlaceholderText('Job title'), { target: { value: 'Fix' } });
+        fireEvent.change(screen.getByPlaceholderText(/Job title/i), { target: { value: 'Fix' } });
 
         const submitBtn = screen.getByText('Create Job');
         fireEvent.click(submitBtn);

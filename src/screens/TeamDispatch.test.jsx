@@ -62,7 +62,11 @@ describe('TeamDispatch', () => {
       isSignedIn: true, 
       user: { publicMetadata: { role: 'owner' } } 
     });
-    useSettings.mockReturnValue({ settings: { workflow_distance_unit: 'mi' } });
+    useSettings.mockReturnValue({ 
+      employees: [], 
+      isSingleUserBusiness: false, 
+      settings: { workflow_distance_unit: 'mi' } 
+    });
   });
 
   it('renders loading state initially', async () => {

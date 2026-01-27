@@ -51,8 +51,8 @@ describe('NewCustomerScreen', () => {
     it('renders correctly for a new customer', () => {
         renderWithRouter();
         expect(screen.getByText('New Customer')).toBeInTheDocument();
-        expect(screen.getByLabelText('First Name')).toBeInTheDocument();
-        expect(screen.getByLabelText('Last Name')).toBeInTheDocument();
+        expect(screen.getByLabelText(/First Name/i)).toBeInTheDocument();
+        expect(screen.getByLabelText(/Last Name/i)).toBeInTheDocument();
     });
 
     it('creates a customer with valid data', async () => {
@@ -60,9 +60,9 @@ describe('NewCustomerScreen', () => {
 
         renderWithRouter();
 
-        fireEvent.change(screen.getByLabelText('First Name'), { target: { value: 'Alice' } });
-        fireEvent.change(screen.getByLabelText('Last Name'), { target: { value: 'Wonderland' } });
-        fireEvent.change(screen.getByLabelText('Mobile Phone'), { target: { value: '555-1234' } });
+        fireEvent.change(screen.getByLabelText(/First Name/i), { target: { value: 'Alice' } });
+        fireEvent.change(screen.getByLabelText(/Last Name/i), { target: { value: 'Wonderland' } });
+        fireEvent.change(screen.getByLabelText(/Mobile Phone/i), { target: { value: '555-1234' } });
         fireEvent.change(screen.getByTestId('address-autocomplete'), { target: { value: '123 Rabbit Hole' } });
 
         const submitBtn = screen.getByText('Save Customer');
@@ -144,8 +144,8 @@ describe('NewCustomerScreen', () => {
 
         renderWithRouter();
 
-        fireEvent.change(screen.getByLabelText('First Name'), { target: { value: 'Bad' } });
-        fireEvent.change(screen.getByLabelText('Last Name'), { target: { value: 'Customer' } });
+        fireEvent.change(screen.getByLabelText(/First Name/i), { target: { value: 'Bad' } });
+        fireEvent.change(screen.getByLabelText(/Last Name/i), { target: { value: 'Customer' } });
 
         const submitBtn = screen.getByText('Save Customer');
         fireEvent.click(submitBtn);

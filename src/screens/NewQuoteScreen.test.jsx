@@ -44,8 +44,8 @@ describe('NewQuoteScreen', () => {
         );
 
         // Fill form
-        fireEvent.change(screen.getByPlaceholderText('First name'), { target: { value: 'Jane' } });
-        fireEvent.change(screen.getByPlaceholderText('Last name'), { target: { value: 'Doe' } });
+        fireEvent.change(screen.getByPlaceholderText(/First name/i), { target: { value: 'Jane' } });
+        fireEvent.change(screen.getByPlaceholderText(/Last name/i), { target: { value: 'Doe' } });
         fireEvent.change(screen.getByTestId('address-input'), { target: { value: '456 Oak St' } });
         fireEvent.change(screen.getByPlaceholderText('Quote title'), { target: { value: 'New Roof' } });
 
@@ -67,7 +67,7 @@ describe('NewQuoteScreen', () => {
             expect(api.createQuote).toHaveBeenCalledWith(expect.objectContaining({
                 customer_id: 123,
                 title: 'New Roof',
-                total: 500, // 10 * 50
+                total_amount: 500, // 10 * 50
                 items: expect.arrayContaining([
                     expect.objectContaining({
                         description: 'Roofing',

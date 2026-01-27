@@ -192,10 +192,8 @@ describe('SettingsScreen', () => {
         fireEvent.click(screen.getByText('Automatic Messaging').closest('button'));
         expect(mockNavigate).toHaveBeenCalledWith('/settings/automatic-messaging');
 
-        // Scope to Integrations section for QuickBooks to avoid potential duplicates
-        const integrationsSection = screen.getByRole('heading', { name: /integrations/i }).closest('div');
-        fireEvent.click(within(integrationsSection).getByText('QuickBooks', { selector: 'h3' }).closest('button'));
-        expect(mockNavigate).toHaveBeenCalledWith('/settings/quickbooks');
+        fireEvent.click(screen.getByText('Accounting Settings').closest('button'));
+        expect(mockNavigate).toHaveBeenCalledWith('/settings/accounting');
 
         fireEvent.click(screen.getByText('Billing', { selector: 'h3' }).closest('button'));
         expect(mockNavigate).toHaveBeenCalledWith('/settings/billing');

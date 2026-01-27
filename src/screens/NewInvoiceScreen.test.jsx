@@ -28,6 +28,7 @@ describe('NewInvoiceScreen', () => {
     beforeEach(() => {
         vi.clearAllMocks();
         api.listJobs.mockResolvedValue([]);
+        api.createInvoice.mockResolvedValue({ id: 101, status: 'GENERATED' });
     });
 
     it('renders job selection step initially', async () => {
@@ -140,7 +141,9 @@ describe('NewInvoiceScreen', () => {
         const submitBtn = screen.getByText('Generate & Send Invoice');
         fireEvent.click(submitBtn);
 
-        expect(screen.getByText('Invoices List')).toBeInTheDocument();
+        await waitFor(() => {
+            expect(screen.getByText('Invoices List')).toBeInTheDocument();
+        });
     });
 
     it('goes back from details to selection', async () => {

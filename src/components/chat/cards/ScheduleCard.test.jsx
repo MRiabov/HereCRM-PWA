@@ -13,6 +13,10 @@ vi.mock('react-router-dom', async () => {
     };
 });
 
+vi.mock('../../../context/SettingsContext', () => ({
+    useSettings: vi.fn(() => ({ isSingleUserBusiness: false }))
+}));
+
 describe('ScheduleCard', () => {
     const mockDataStandard = {
         date: '2026-01-27',

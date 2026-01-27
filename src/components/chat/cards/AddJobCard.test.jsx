@@ -10,7 +10,7 @@ vi.mock('../../AddressAutocomplete', () => ({
             data-testid="address-autocomplete"
             value={value} 
             onChange={(e) => onChange(e.target.value)}
-            onBlur={() => onSelect(value)}
+            onBlur={() => onSelect({ formatted: value })}
         />
     )
 }));
@@ -121,12 +121,16 @@ describe('AddJobCard', () => {
         expect(screen.getByText(/Location is required/i)).toBeInTheDocument();
     });
 
-    it('shows AddressAutocomplete when location is clicked', () => {
+    it('updates location when AddressAutocomplete triggers onSelect', () => {
         render(<AddJobCard data={mockData} onExecute={mockOnExecute} />);
         
-        const locationDisplay = screen.getByText('123 Main St');
-        fireEvent.click(locationDisplay);
+        fireEvent.click(screen.getByText('123 Main St'));
+        const input = screen.getByTestId('address-autocomplete');
         
-        expect(screen.getByTestId('address-autocomplete')).toBeInTheDocument();
+        fireEvent.change(input, { target: { value: '456 New St' } });
+        fireEvent.blur(input); // Triggers onSelect in our mock
+        
+        expect(screen.getByText('456 New St')).toBeInTheDocument();
+        expect(screen.queryByTestId('address-autocomplete')).not.toBeInTheDocument();
     });
 });

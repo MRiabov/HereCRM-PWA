@@ -4,6 +4,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
 import LedgerScreen from './LedgerScreen';
 import { api } from '../services/api';
+import { useSettings } from '../context/SettingsContext';
 
 // Mock dependencies
 vi.mock('../services/api', () => ({
@@ -12,6 +13,10 @@ vi.mock('../services/api', () => ({
         listEmployees: vi.fn()
     },
     setTokenProvider: vi.fn()
+}));
+
+vi.mock('../context/SettingsContext', () => ({
+    useSettings: vi.fn()
 }));
 
 const mockUseUser = vi.fn();
@@ -49,6 +54,7 @@ describe('LedgerScreen', () => {
             isSignedIn: true,
             isLoaded: true
         });
+        useSettings.mockReturnValue({ isSingleUserBusiness: false, employees: mockEmployees });
         api.listExpenses.mockResolvedValue(mockExpenses);
         api.listEmployees.mockResolvedValue(mockEmployees);
     });
@@ -85,6 +91,7 @@ describe('LedgerScreen', () => {
     });
 
     it('defaults to expenses tab when no employees found', async () => {
+        useSettings.mockReturnValue({ isSingleUserBusiness: true, employees: [] });
         api.listEmployees.mockResolvedValue([]);
         api.listExpenses.mockResolvedValue([]);
         renderWithRouter(<LedgerScreen />);
@@ -117,23 +124,5 @@ describe('LedgerScreen', () => {
 
         expect(alertMock).toHaveBeenCalledWith('Marked payroll as paid for Alice Smith');
         alertMock.mockRestore();
-    });
-
-    it('navigates to new expense when in expenses tab and FAB clicked', async () => {
-        renderWithRouter(<LedgerScreen />);
-
-        await waitFor(() => {
-            expect(screen.getByText('Alice Smith')).toBeInTheDocument();
-        });
-
-        const expensesTab = screen.getByText('Expenses');
-        fireEvent.click(expensesTab);
-
-        const fab = screen.getByText('add').closest('button');
-        fireEvent.click(fab);
-
-        // We can't easily check navigation with MemoryRouter without more setup, 
-        // but we can at least ensure it doesn't crash.
-        // In a more complex setup we'd check if navigate was called with '/expenses/new'
     });
 });

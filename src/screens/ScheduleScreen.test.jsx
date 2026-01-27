@@ -4,6 +4,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
 import ScheduleScreen from './ScheduleScreen';
 import { api } from '../services/api';
+import { useSettings } from '../context/SettingsContext';
 
 // Mock dependencies
 vi.mock('../services/api', () => ({
@@ -17,6 +18,10 @@ vi.mock('../services/api', () => ({
 const mockUseUser = vi.fn();
 vi.mock('@clerk/clerk-react', () => ({
     useUser: () => mockUseUser()
+}));
+
+vi.mock('../context/SettingsContext', () => ({
+    useSettings: vi.fn()
 }));
 
 // Mock Material Icons since they might not be available in test environment
@@ -49,6 +54,11 @@ describe('ScheduleScreen', () => {
                 }
             }
         });
+        useSettings.mockReturnValue({ 
+            employees: [], 
+            isSingleUserBusiness: false, 
+            settings: { workflow_distance_unit: 'mi' } 
+        });
         api.listJobs.mockResolvedValue([{ jobs: [] }]);
     });
 
@@ -70,16 +80,17 @@ describe('ScheduleScreen', () => {
                 }
             }
         });
-        api.listEmployees.mockResolvedValue([
+        const mockEmployees = [
             { id: '1', name: 'John Doe' },
             { id: '2', name: 'Jane Smith' }
-        ]);
+        ];
+        useSettings.mockReturnValue({ 
+            employees: mockEmployees, 
+            isSingleUserBusiness: false, 
+            settings: { workflow_distance_unit: 'mi' } 
+        });
 
         renderWithRouter();
-
-        await waitFor(() => {
-            expect(api.listEmployees).toHaveBeenCalled();
-        });
 
         const select = screen.getByRole('combobox');
         expect(select).toBeInTheDocument();
@@ -96,20 +107,23 @@ describe('ScheduleScreen', () => {
                 }
             }
         });
-        api.listEmployees.mockResolvedValue([
-            { id: '1', name: 'Only Me' }
-        ]);
+        useSettings.mockReturnValue({ 
+            employees: [{ id: '1', name: 'Only Me' }], 
+            isSingleUserBusiness: true, 
+            settings: { workflow_distance_unit: 'mi' } 
+        });
 
         renderWithRouter();
-
-        await waitFor(() => {
-            expect(api.listEmployees).toHaveBeenCalled();
-        });
 
         expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
     });
 
     it('handles "No jobs found" state correctly', async () => {
+        useSettings.mockReturnValue({ 
+            employees: [], 
+            isSingleUserBusiness: true, 
+            settings: { workflow_distance_unit: 'mi' } 
+        });
         api.listJobs.mockResolvedValue([{ jobs: [] }]);
         renderWithRouter();
 
@@ -148,7 +162,8 @@ describe('ScheduleScreen', () => {
 
         expect(screen.getByText('In Progress')).toBeInTheDocument();
         expect(screen.getByText('Start Job')).toBeInTheDocument();
-        expect(screen.getByText('Continue')).toBeInTheDocument();
+        expect(screen.getByText('Finish Job')).toBeInTheDocument();
+        expect(screen.getByText('Pause')).toBeInTheDocument();
     });
 
     it('handles starting a job', async () => {
