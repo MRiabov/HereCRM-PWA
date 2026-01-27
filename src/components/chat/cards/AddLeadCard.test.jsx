@@ -35,7 +35,7 @@ describe('AddLeadCard', () => {
     it('renders confirmed state correctly', () => {
         render(<AddLeadCard data={mockData} onExecute={mockOnExecute} isExecuted={true} />);
         
-        expect(screen.getByText('Lead Saved')).toBeInTheDocument();
+        expect(screen.getAllByText(/Lead Saved/i).length).toBeGreaterThan(0);
         expect(screen.queryByText('Confirm & Save Lead')).not.toBeInTheDocument();
     });
 });

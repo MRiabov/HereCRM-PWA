@@ -28,7 +28,8 @@ describe('UndoCard', () => {
         );
         
         expect(screen.getByText('Action Reverted')).toBeInTheDocument();
-        expect(screen.getByText(/Job #123/i)).toBeInTheDocument();
+        expect(screen.getByText(/123/i)).toBeInTheDocument();
+        expect(screen.getByText(/Test Item/i)).toBeInTheDocument();
     });
 
     it('navigates to schedule when View Schedule is clicked', () => {

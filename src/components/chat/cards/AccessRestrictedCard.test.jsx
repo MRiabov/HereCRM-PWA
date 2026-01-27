@@ -15,7 +15,8 @@ describe('AccessRestrictedCard', () => {
         
         expect(screen.getByText('Access Restricted')).toBeInTheDocument();
         expect(screen.getByText('Manager')).toBeInTheDocument();
-        expect(screen.getByText(/You need manager permissions/i)).toBeInTheDocument();
+        expect(screen.getByText(/Only the/i)).toBeInTheDocument();
+        expect(screen.getByText(/can perform this action/i)).toBeInTheDocument();
     });
 
     it('calls onExecute with ContactOwnerTool when Contact Owner button is clicked', () => {

@@ -132,7 +132,6 @@ const TechnicianTrackingScreen = () => {
         fetchEmployees();
     }, [isAtLeastManager]);
 
-    useEffect(() => {
     const fetchJobs = async () => {
         setLoading(true);
         setError(null);

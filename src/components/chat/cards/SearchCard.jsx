@@ -1,6 +1,24 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 
 const SearchCard = ({ tool, data, onExecute }) => {
+    const navigate = useNavigate();
+
+    const handleItemClick = (item) => {
+        switch (item.type) {
+            case 'customer':
+                navigate(`/customers/${item.id}/edit`);
+                break;
+            case 'job':
+                navigate(`/jobs/${item.id}/edit`);
+                break;
+            case 'request':
+                navigate(`/requests/${item.id}/edit`);
+                break;
+            default:
+                break;
+        }
+    };
     // If it's a proposed tool call, show the search parameters and an execute button
     if (!data?.results) {
         return (
@@ -92,6 +110,7 @@ const SearchCard = ({ tool, data, onExecute }) => {
                 {results.map((item, idx) => (
                     <div 
                         key={idx}
+                        onClick={() => handleItemClick(item)}
                         className="flex items-center gap-4 p-4 bg-white dark:bg-surface-dark rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800 hover:border-primary/30 transition-all cursor-pointer group"
                     >
                         <div className={`flex items-center justify-center rounded-2xl w-12 h-12 shrink-0 ${getIconBg(item.type)}`}>

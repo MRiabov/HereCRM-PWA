@@ -10,7 +10,7 @@ const ChatScreen = () => {
     const [message, setMessage] = useState("");
     const [chatHistory, setChatHistory] = useState([]);
     const [customer, setCustomer] = useState(null);
-    const [loading, setLoading] = useState(!!id);
+    const [loading, setLoading] = useState(true);
     const [isThinking, setIsThinking] = useState(false);
     const scrollRef = useRef(null);
     const fileInputRef = useRef(null);
@@ -40,14 +40,14 @@ const ChatScreen = () => {
         }, 0);
     };
 
-    // Initial load: either fetch customer history or set default AI mock
+    // Initial load: either fetch customer history or fetch AI assistant history
     useEffect(() => {
         const loadChat = async () => {
-             const chatId = id || 0; // Use 0 for AI if no ID
              setLoading(true);
              try {
+                // Fetch history (with or without ID) and optionally customer info
                 const [historyData, customerData] = await Promise.all([
-                    api.getChatHistory(chatId),
+                    api.getChatHistory(id ? id : null),
                     id ? api.getCustomer(id) : Promise.resolve(null)
                 ]);
                 
@@ -70,12 +70,13 @@ const ChatScreen = () => {
                     setChatHistory(formattedHistory);
                 } else if (!id) {
                      // fall back to mock welcome message ONLY if history is empty and it's AI chat
-                     setChatHistory([{ type: 'received', text: "Welcome to HereCRM! I me ready to manage your day. Just text me the details when you finish a job or need to schedule one.", time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), status: 'sent' }]);
+                     setChatHistory([{ type: 'received', text: "Welcome to HereCRM! I am ready to manage your day. Just text me the details when you finish a job or need to schedule one.", time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), status: 'sent' }]);
                 }
                 setCustomer(customerData);
              } catch (err) {
                  console.error("Failed to load chat:", err);
-                 setChatHistory([{ type: 'received', text: "Error loading chat history.", time: 'Now', status: 'error' }]);
+                 // Don't show generic error if it's just a 401 we're about to retry (unlikely now with render-time registration)
+                 setChatHistory([{ type: 'received', text: "Error loading chat history. Please try again or refresh.", time: 'Now', status: 'error' }]);
              } finally {
                  setLoading(false);
              }

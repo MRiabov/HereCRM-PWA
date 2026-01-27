@@ -37,6 +37,12 @@ export const SettingsProvider = ({ children }) => {
     });
     const [error, setError] = useState(null);
 
+    // Register Clerk's getToken function with the API service ASAP.
+    // This happens during render to avoid race conditions on page reload.
+    if (isLoaded) {
+        setTokenProvider(getToken);
+    }
+
     // Memoize fetchSettings to prevent recreating it on every render.
     // This allows it to be a stable dependency for updateSettings and useEffect.
     const fetchSettings = useCallback(async () => {
@@ -75,16 +81,15 @@ export const SettingsProvider = ({ children }) => {
 
     useEffect(() => {
         if (isLoaded) {
-            setTokenProvider(getToken);
             // Only fetch if we have a business_id, otherwise we're in onboarding
             if (isSignedIn && user?.publicMetadata?.business_id) {
                 fetchSettings();
                 fetchIntegrations();
-            } else {
+            } else if (isLoaded) {
                 setLoading(false);
             }
         }
-    }, [isLoaded, isSignedIn, getToken, user?.publicMetadata?.business_id, fetchSettings, fetchIntegrations]);
+    }, [isLoaded, isSignedIn, user?.publicMetadata?.business_id, fetchSettings, fetchIntegrations]);
 
     // Memoize updateSettings to prevent unnecessary re-renders in consumers that use this function.
     const updateSettings = useCallback(async (newSettings) => {

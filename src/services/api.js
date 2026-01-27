@@ -137,8 +137,9 @@ export const api = {
   },
 
   // Chat
-  getChatHistory: async (userId) => {
-    const response = await fetch(`${BASE_URL}/chat/history/${userId}`, {
+  getChatHistory: async (customerId = null) => {
+    const url = customerId !== null ? `${BASE_URL}/chat/history/${customerId}` : `${BASE_URL}/chat/history`;
+    const response = await fetch(url, {
       method: 'GET',
       headers: await getHeaders(),
     });
