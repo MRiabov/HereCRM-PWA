@@ -176,7 +176,7 @@ const SettingsScreen = () => {
                     id: "google-calendar",
                     title: "Google Calendar",
                     subtitle: isGoogleConnected 
-                        ? `Connected (${integrations.google_calendar.email})` 
+                        ? (integrations.google_calendar.email ? `Connected (${integrations.google_calendar.email})` : "Connected") 
                         : "Sync your jobs with Google Calendar",
                     icon: "calendar_month",
                     color: isGoogleConnected ? "text-green-600" : "text-blue-500",
