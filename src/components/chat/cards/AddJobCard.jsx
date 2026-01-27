@@ -22,7 +22,23 @@ const AddJobCard = ({ tool = 'AddJobTool', data, onExecute, isExecuted = false }
         total: data?.price || data?.total || 0,
         lineItems: initialLineItems,
         // New fields
-        scheduledStart: data?.iso_time || data?.time || "",
+        scheduledStart: (() => {
+            const val = data?.iso_time || data?.time;
+            if (!val) return "";
+            try {
+                // If it is already in datetime-local format, return it
+                if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(val)) return val;
+
+                const d = new Date(val);
+                if (isNaN(d.getTime())) return val; // Return original if parsing fails (fallback to text behavior if possible, but type=datetime-local forces format)
+
+                // Convert to YYYY-MM-DDThh:mm for datetime-local
+                const offset = d.getTimezoneOffset() * 60000;
+                return (new Date(d.getTime() - offset)).toISOString().slice(0, 16);
+            } catch (e) {
+                return "";
+            }
+        })(),
         estimatedDuration: data?.estimated_duration || 60 // Use provided duration or default 60 minutes
     });
 
@@ -221,7 +237,23 @@ const AddJobCard = ({ tool = 'AddJobTool', data, onExecute, isExecuted = false }
                             <EditableField 
                                 value={editableData.scheduledStart} 
                                 onChange={(val) => handleFieldChange('scheduledStart', val)}
-                                type="datetime-local" /* Assuming native picker or custom input logic needed, let's stick to text for simplicity if raw ISO, or implement better picker later. Using text for now as existing usage seems string based */
+                                type="datetime-local"
+                                formatDisplay={(val) => {
+                                    if (!val) return "Schedule Time...";
+                                    try {
+                                        const date = new Date(val);
+                                        if (isNaN(date.getTime())) return val;
+                                        return date.toLocaleString([], {
+                                            year: 'numeric',
+                                            month: 'short',
+                                            day: 'numeric',
+                                            hour: '2-digit',
+                                            minute: '2-digit'
+                                        });
+                                    } catch (e) {
+                                        return val;
+                                    }
+                                }}
                                 placeholder="Schedule Time..."
                                 className="text-sm font-medium text-slate-800 dark:text-white"
                             />

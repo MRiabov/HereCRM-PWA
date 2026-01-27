@@ -45,4 +45,51 @@ describe('AddJobCard', () => {
             price: 150
         }));
     });
+
+    it('formats ISO time for datetime-local input', () => {
+        const mockData = {
+            customer_name: 'John Doe',
+            iso_time: '2023-10-27T10:00:00.000Z'
+        };
+        render(<AddJobCard data={mockData} onExecute={mockOnExecute} />);
+
+        // Note: The display format depends on locale, which might vary in test env.
+        // But usually "Oct 27, 2023" is standard for en-US.
+        const dateDisplay = screen.getByText(/Oct 27, 2023/i);
+        expect(dateDisplay).toBeInTheDocument();
+
+        fireEvent.click(dateDisplay);
+
+        const input = screen.getByPlaceholderText('Schedule Time...');
+        expect(input).toBeInTheDocument();
+        expect(input.type).toBe('datetime-local');
+
+        // Let's check if it contains 2023-10-27T
+        expect(input.value).toContain('2023-10-27T');
+    });
+
+    it('handles updates to scheduledStart', () => {
+        const mockData = {
+            customer_name: 'John Doe'
+        };
+        render(<AddJobCard data={mockData} onExecute={mockOnExecute} />);
+
+        const placeholder = screen.getByText('Schedule Time...');
+        fireEvent.click(placeholder);
+
+        const input = screen.getByPlaceholderText('Schedule Time...');
+        fireEvent.change(input, { target: { value: '2023-11-01T14:30' } });
+        fireEvent.blur(input);
+
+        // Display should update
+        expect(screen.getByText(/Nov 1, 2023/i)).toBeInTheDocument();
+
+        // Execute should send the value
+        const confirmButton = screen.getByText('Confirm & Create Job').closest('button');
+        fireEvent.click(confirmButton);
+
+        expect(mockOnExecute).toHaveBeenCalledWith('AddJobTool', expect.objectContaining({
+            time: '2023-11-01T14:30'
+        }));
+    });
 });

@@ -1,6 +1,6 @@
 import React from 'react';
 
-const EditableField = ({ value, onChange, type = "text", className = "" }) => {
+const EditableField = ({ value, onChange, type = "text", className = "", formatDisplay, ...props }) => {
     const [isEditing, setIsEditing] = React.useState(false);
     const [tempValue, setTempValue] = React.useState(value);
 
@@ -24,6 +24,7 @@ const EditableField = ({ value, onChange, type = "text", className = "" }) => {
                 onChange={(e) => setTempValue(e.target.value)}
                 onBlur={handleBlur}
                 onKeyDown={(e) => e.key === 'Enter' && handleBlur()}
+                {...props}
             />
         );
     }
@@ -33,7 +34,7 @@ const EditableField = ({ value, onChange, type = "text", className = "" }) => {
             className={`cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50 rounded transition-colors whitespace-pre-wrap ${className}`}
             onClick={() => setIsEditing(true)}
         >
-            {value}
+            {formatDisplay ? formatDisplay(value) : value}
         </div>
     );
 };
