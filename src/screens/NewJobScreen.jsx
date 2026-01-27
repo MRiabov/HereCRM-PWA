@@ -285,12 +285,16 @@ const NewJobScreen = () => {
     };
 
     const calculateTotal = () => {
-        return lineItems.reduce((sum, item) => sum + (item.quantity * item.unitPrice), 0);
+        return lineItems.reduce((sum, item) => {
+            const qty = parseFloat(item.quantity) || 0;
+            const price = parseFloat(item.unitPrice) || 0;
+            return sum + (qty * price);
+        }, 0);
     };
 
     const validateForm = () => {
         const newErrors = {};
-        if (!formData.propertyAddress.trim()) newErrors.propertyAddress = 'Property address is required';
+        // Note: Address is now optional as per user feedback
         
         setErrors(newErrors);
         return Object.keys(newErrors).length === 0;
@@ -299,9 +303,7 @@ const NewJobScreen = () => {
     const handleSubmit = async () => {
         if (!validateForm()) {
             // Show feedback to user
-            const missing = [];
-            if (!formData.propertyAddress.trim()) missing.push("Address");
-            alert(`Please fill in required fields: ${missing.join(', ')}`);
+            alert(`Please fill in required fields correctly.`);
             return;
         }
         setLoading(true);
@@ -316,7 +318,7 @@ const NewJobScreen = () => {
                     phone: formData.phone,
                     email: formData.email,
                     street: formData.propertyAddress,
-                    pipeline_stage: 'new_lead'
+                    pipeline_stage: 'not_contacted'
                 });
                 customerId = newCustomer.id;
                 setSelectedCustomerId(customerId);
@@ -330,8 +332,8 @@ const NewJobScreen = () => {
                 employee_id: selectedEmployeeId ? parseInt(selectedEmployeeId) : null,
                 items: lineItems.map(item => ({
                     description: item.description,
-                    quantity: item.quantity,
-                    unit_price: item.unitPrice,
+                    quantity: parseFloat(item.quantity) || 0,
+                    unit_price: parseFloat(item.unitPrice) || 0,
                     service_id: item.serviceId
                 })),
                 total: calculateTotal(),
@@ -533,7 +535,8 @@ const NewJobScreen = () => {
                                             id={`qty-${item.id}`}
                                             type="number"
                                             value={item.quantity}
-                                            onChange={(e) => updateLineItem(item.id, 'quantity', parseFloat(e.target.value) || 0)}
+                                            onChange={(e) => updateLineItem(item.id, 'quantity', e.target.value)}
+                                            autoComplete="off"
                                             className="w-full px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-gray-900 dark:text-white text-center"
                                          />
                                      </div>
@@ -545,7 +548,8 @@ const NewJobScreen = () => {
                                                 id={`price-${item.id}`}
                                                 type="number"
                                                 value={item.unitPrice}
-                                                onChange={(e) => updateLineItem(item.id, 'unitPrice', parseFloat(e.target.value) || 0)}
+                                                onChange={(e) => updateLineItem(item.id, 'unitPrice', e.target.value)}
+                                                autoComplete="off"
                                                 className="w-full pl-6 pr-3 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-gray-900 dark:text-white"
                                              />
                                          </div>
@@ -553,7 +557,7 @@ const NewJobScreen = () => {
                                      <div className="w-24 text-right">
                                          <label className="text-[10px] text-gray-500 uppercase font-bold mb-1 block">Total</label>
                                          <p className="py-2 font-bold text-gray-900 dark:text-white">
-                                             ${(item.quantity * item.unitPrice).toFixed(2)}
+                                             ${((parseFloat(item.quantity) || 0) * (parseFloat(item.unitPrice) || 0)).toFixed(2)}
                                          </p>
                                      </div>
                                  </div>
@@ -595,6 +599,7 @@ const NewJobScreen = () => {
                             name="instructions"
                             value={formData.instructions}
                             onChange={handleInputChange}
+                            autoComplete="off"
                             className="form-textarea" 
                             placeholder="Instructions" 
                             rows="3"
@@ -645,6 +650,7 @@ const NewJobScreen = () => {
                                         type="date"
                                         value={formData.scheduledDate}
                                         onChange={handleInputChange}
+                                        autoComplete="off"
                                         className="form-input" 
                                     />
                                 </div>
@@ -657,6 +663,7 @@ const NewJobScreen = () => {
                                         type="time"
                                         value={formData.scheduledTime}
                                         onChange={handleInputChange}
+                                        autoComplete="off"
                                         className="form-input" 
                                     />
                                 </div>
@@ -673,6 +680,7 @@ const NewJobScreen = () => {
                                     step="15"
                                     value={formData.estimatedDuration}
                                     onChange={handleInputChange}
+                                    autoComplete="off"
                                     className="form-input" 
                                     placeholder="60"
                                 />

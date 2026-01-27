@@ -65,6 +65,7 @@ const NewServiceScreen = () => {
                                     name="name"
                                     value={formData.name}
                                     onChange={handleInputChange}
+                                    autoComplete="off"
                                     className="form-input" 
                                     placeholder="e.g. Window Cleaning" 
                                     type="text"
@@ -79,6 +80,7 @@ const NewServiceScreen = () => {
                                         name="default_price"
                                         value={formData.default_price}
                                         onChange={handleInputChange}
+                                        autoComplete="off"
                                         className="form-input" 
                                         placeholder="0.00" 
                                         step="0.01" 
@@ -92,6 +94,7 @@ const NewServiceScreen = () => {
                                         name="estimated_duration"
                                         value={formData.estimated_duration}
                                         onChange={handleInputChange}
+                                        autoComplete="off"
                                         className="form-input" 
                                         placeholder="60" 
                                         type="number"

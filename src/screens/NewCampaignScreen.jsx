@@ -114,6 +114,7 @@ const NewCampaignScreen = () => {
                                     placeholder="e.g. 'Customers in Dublin' or 'Lost leads'"
                                     value={customQuery}
                                     onChange={(e) => setCustomQuery(e.target.value)}
+                                    autoComplete="off"
                                     autoFocus
                                 />
                             </div>
@@ -244,6 +245,7 @@ const NewCampaignScreen = () => {
                         placeholder="EXECUTE"
                         value={confirmationText}
                         onChange={(e) => setConfirmationText(e.target.value)}
+                        autoComplete="off"
                     />
                 </div>
                 <button 

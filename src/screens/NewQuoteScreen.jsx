@@ -29,7 +29,7 @@ const NewQuoteScreen = () => {
     const [errors, setErrors] = useState({});
     
     const [lineItems, setLineItems] = useState([
-        { id: Date.now(), description: '', quantity: 1, unitPrice: 0 }
+        { id: Date.now(), description: '', quantity: 1, unitPrice: 0, serviceId: null }
     ]);
 
     useEffect(() => {
@@ -121,7 +121,7 @@ const NewQuoteScreen = () => {
     };
 
     const addLineItem = () => {
-        setLineItems([...lineItems, { id: Date.now(), description: '', quantity: 1, unitPrice: 0 }]);
+        setLineItems([...lineItems, { id: Date.now(), description: '', quantity: 1, unitPrice: 0, serviceId: null }]);
     };
 
     const updateLineItem = (id, field, value) => {
@@ -133,7 +133,10 @@ const NewQuoteScreen = () => {
                 if (field === 'description') {
                     const catalogItem = catalog.find(c => c.name === value);
                     if (catalogItem) {
-                        updates.unitPrice = catalogItem.price;
+                        updates.unitPrice = catalogItem.default_price || catalogItem.price;
+                        updates.serviceId = catalogItem.id;
+                    } else {
+                        updates.serviceId = null;
                     }
                 }
                 
@@ -150,19 +153,26 @@ const NewQuoteScreen = () => {
     };
 
     const calculateTotal = () => {
-        return lineItems.reduce((sum, item) => sum + (item.quantity * item.unitPrice), 0);
+        return lineItems.reduce((sum, item) => {
+            const qty = parseFloat(item.quantity) || 0;
+            const price = parseFloat(item.unitPrice) || 0;
+            return sum + (qty * price);
+        }, 0);
     };
 
     const validateForm = () => {
         const newErrors = {};
-        if (!formData.propertyAddress.trim()) newErrors.propertyAddress = 'Property address is required';
+        // Note: Address is now optional as per user feedback
         
         setErrors(newErrors);
         return Object.keys(newErrors).length === 0;
     };
 
     const handleSubmit = async () => {
-        if (!validateForm()) return;
+        if (!validateForm()) {
+            alert("Please fill in required fields correctly.");
+            return;
+        }
         setLoading(true);
 
         try {
@@ -175,7 +185,7 @@ const NewQuoteScreen = () => {
                     phone: formData.phone,
                     email: formData.email,
                     street: formData.propertyAddress,
-                    pipeline_stage: 'new_lead'
+                    pipeline_stage: 'not_contacted'
                 });
                 customerId = newCustomer.id;
                 setSelectedCustomerId(customerId);
@@ -188,10 +198,11 @@ const NewQuoteScreen = () => {
                 notes: formData.notes,
                 items: lineItems.map(item => ({
                     description: item.description,
-                    quantity: item.quantity,
-                    unit_price: item.unitPrice
+                    quantity: parseFloat(item.quantity) || 0,
+                    unit_price: parseFloat(item.unitPrice) || 0,
+                    service_id: item.serviceId
                 })),
-                total: calculateTotal()
+                total_amount: calculateTotal()
             };
             
             console.log('Creating quote:', quoteData);
@@ -408,11 +419,12 @@ const NewQuoteScreen = () => {
                                  <div className="flex gap-3">
                                      <div className="w-20">
                                          <label htmlFor={`qty-${item.id}`} className="text-[10px] text-gray-500 uppercase font-bold mb-1 block">Qty</label>
-                                         <input
+                                          <input
                                             id={`qty-${item.id}`}
                                             type="number"
                                             value={item.quantity}
-                                            onChange={(e) => updateLineItem(item.id, 'quantity', parseFloat(e.target.value) || 0)}
+                                            onChange={(e) => updateLineItem(item.id, 'quantity', e.target.value)}
+                                            autoComplete="off"
                                             className="w-full px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-gray-900 dark:text-white text-center"
                                          />
                                      </div>
@@ -424,7 +436,8 @@ const NewQuoteScreen = () => {
                                                 id={`price-${item.id}`}
                                                 type="number"
                                                 value={item.unitPrice}
-                                                onChange={(e) => updateLineItem(item.id, 'unitPrice', parseFloat(e.target.value) || 0)}
+                                                onChange={(e) => updateLineItem(item.id, 'unitPrice', e.target.value)}
+                                                autoComplete="off"
                                                 className="w-full pl-6 pr-3 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-gray-900 dark:text-white"
                                              />
                                          </div>
@@ -432,7 +445,7 @@ const NewQuoteScreen = () => {
                                      <div className="w-24 text-right">
                                          <label className="text-[10px] text-gray-500 uppercase font-bold mb-1 block">Total</label>
                                          <p className="py-2 font-bold text-gray-900 dark:text-white">
-                                             ${(item.quantity * item.unitPrice).toFixed(2)}
+                                             ${((parseFloat(item.quantity) || 0) * (parseFloat(item.unitPrice) || 0)).toFixed(2)}
                                          </p>
                                      </div>
                                  </div>
@@ -461,8 +474,9 @@ const NewQuoteScreen = () => {
                 <button 
                     onClick={handleSubmit}
                     className="form-button-primary"
+                    disabled={loading}
                 >
-                    Create Quote
+                    {loading ? 'Creating...' : 'Create Quote'}
                 </button>
             </div>
         </div>

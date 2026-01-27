@@ -148,7 +148,7 @@ const NewRequestScreen = () => {
                     last_name: formData.lastName,
                     phone: formData.phone,
                     street: formData.address,
-                    pipeline_stage: 'new_lead'
+                    pipeline_stage: 'not_contacted'
                 });
                 customerId = newCustomer.id;
             }
@@ -222,6 +222,7 @@ const NewRequestScreen = () => {
                                     name="firstName"
                                     value={formData.firstName}
                                     onChange={handleInputChange}
+                                    autoComplete="off"
                                     className="w-full px-4 py-3.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-gray-900 dark:text-white" 
                                     placeholder="First Name" 
                                     type="text"
@@ -230,6 +231,7 @@ const NewRequestScreen = () => {
                                     name="lastName"
                                     value={formData.lastName}
                                     onChange={handleInputChange}
+                                    autoComplete="off"
                                     className="w-full px-4 py-3.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-gray-900 dark:text-white" 
                                     placeholder="Last Name" 
                                     type="text"
@@ -246,6 +248,7 @@ const NewRequestScreen = () => {
                                     name="phone"
                                     value={formData.phone}
                                     onChange={handleInputChange}
+                                    autoComplete="off"
                                     className="w-full px-4 py-3.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-gray-900 dark:text-white" 
                                     placeholder="Phone number" 
                                     type="tel"
@@ -311,6 +314,7 @@ const NewRequestScreen = () => {
                                 name="description"
                                 value={formData.description}
                                 onChange={handleInputChange}
+                                autoComplete="off"
                                 className="w-full px-4 py-3.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none resize-none text-gray-900 dark:text-white" 
                                 placeholder="Problem/Description" 
                                 rows="4"
@@ -351,6 +355,7 @@ const NewRequestScreen = () => {
                                         name="expectedValue"
                                         value={formData.expectedValue}
                                         onChange={handleInputChange}
+                                        autoComplete="off"
                                         className="w-full pl-8 pr-4 py-3.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-gray-900 dark:text-white" 
                                         placeholder="Expected Job Value" 
                                         type="number"
@@ -363,6 +368,7 @@ const NewRequestScreen = () => {
                                 name="expectedLineItems"
                                 value={formData.expectedLineItems}
                                 onChange={handleInputChange}
+                                autoComplete="off"
                                 className="w-full px-4 py-3.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-gray-900 dark:text-white" 
                                 placeholder="Expected Line Items (e.g., Gutter cleaning)" 
                                 type="text"
