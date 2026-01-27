@@ -38,7 +38,8 @@ paths:
       tags:
       - PWA - Onboarding
       summary: Process Onboarding Choice
-      description: Handle the user's choice to either create a new business or join an existing one via invite code.
+      description: Handle the user's choice to either keep their auto-created business
+        or join an existing one via invite code.
       operationId: process_onboarding_choice_api_v1_pwa_onboarding_choice_post
       requestBody:
         content:
@@ -66,7 +67,7 @@ paths:
       tags:
       - PWA - Jobs
       summary: List Jobs
-      description: List jobs with optional filtering by date range, customer, employee, or search.
+      description: List jobs with optional filtering by date range and employee.
       operationId: list_jobs_api_v1_pwa_jobs__get
       parameters:
       - name: date_from
@@ -102,6 +103,15 @@ paths:
           - type: string
           - type: 'null'
           title: Search
+      - name: date_to
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Date To
       responses:
         '200':
           description: Successful Response
@@ -111,6 +121,7 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/JobListResponse'
+                $ref: '#/components/schemas/JobListResponse'
         '422':
           description: Validation Error
           content:
@@ -206,7 +217,7 @@ paths:
       tags:
       - PWA - Customers
       summary: List Customers
-      description: List customers with optional search and pipeline stage filter.
+      description: List customers with optional search.
       operationId: list_customers_api_v1_pwa_customers__get
       parameters:
       - name: search
@@ -225,6 +236,29 @@ paths:
           - type: string
           - type: 'null'
           title: Pipeline Stage
+      - name: search
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            minLength: 1
+          - type: 'null'
+          title: Search
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          default: 1
+          title: Page
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          default: 20
+          title: Limit
       responses:
         '200':
           description: Successful Response
@@ -234,6 +268,7 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/CustomerSchema'
+                title: Response List Customers Api V1 Pwa Customers  Get
         '422':
           description: Validation Error
           content:
@@ -352,7 +387,7 @@ paths:
       tags:
       - PWA - Chat
       summary: Send Message
-      description: Send a message to a customer or the AI assistant.
+      description: Send a message to a customer.
       operationId: send_message_api_v1_pwa_chat_send_post
       requestBody:
         content:
@@ -363,6 +398,10 @@ paths:
       responses:
         '200':
           description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatMessage'
         '422':
           description: Validation Error
           content:
@@ -390,7 +429,7 @@ paths:
       tags:
       - PWA - Invoices
       summary: List Invoices
-      description: List invoices with optional search.
+      description: List all invoices.
       operationId: list_invoices_api_v1_pwa_invoices__get
       parameters:
       - name: search
@@ -410,6 +449,7 @@ paths:
                 items:
                   $ref: '#/components/schemas/InvoiceSchema'
                 type: array
+                title: Response List Invoices Api V1 Pwa Invoices  Get
   /api/v1/pwa/invoices/{invoice_id}:
     get:
       tags:
@@ -514,6 +554,43 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/RequestSchema'
+      parameters:
+      - name: search
+        in: query
+        required: false
+        schema:
+          type: string
+          title: Search
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+          title: Status
+      - name: urgency
+        in: query
+        required: false
+        schema:
+          type: string
+          title: Urgency
+    post:
+      tags:
+      - PWA - Requests
+      summary: Create Request
+      operationId: create_request_api_v1_pwa_requests_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RequestCreate'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RequestSchema'
   /api/v1/pwa/services/:
     get:
       tags:
@@ -899,6 +976,100 @@ paths:
       responses:
         '200':
           description: Successful Response
+  /api/v1/pwa/chat/history/{user_id}:
+    get:
+      tags:
+      - PWA - Chat
+      summary: Get Chat History
+      description: Get message history for a specific user/customer.
+      operationId: get_chat_history_api_v1_pwa_chat_history__user_id__get
+      parameters:
+      - name: user_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: User Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ChatMessage'
+                title: Response Get Chat History Api V1 Pwa Chat History  User Id  Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/pwa/requests/{request_id}:
+    get:
+      tags:
+      - PWA - Requests
+      summary: Get Request
+      operationId: get_request_api_v1_pwa_requests__request_id__get
+      parameters:
+      - name: request_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Request Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RequestSchema'
+    patch:
+      tags:
+      - PWA - Requests
+      summary: Update Request
+      operationId: update_request_api_v1_pwa_requests__request_id__patch
+      parameters:
+      - name: request_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Request Id
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RequestUpdate'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RequestSchema'
+    delete:
+      tags:
+      - PWA - Requests
+      summary: Delete Request
+      operationId: delete_request_api_v1_pwa_requests__request_id__delete
+      parameters:
+      - name: request_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Request Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
 components:
   schemas:
     ChatMessage:
@@ -1393,7 +1564,8 @@ components:
         msg:
           type: string
           title: Message
-        type:          type: string
+        type:
+          type: string
           title: Error Type
       type: object
       required:
@@ -1526,12 +1698,45 @@ components:
           - type: integer
           - type: 'null'
           title: Customer Id
+        description:
+          type: string
+          title: Description
+        urgency:
+          type: string
+          title: Urgency
+        expected_value:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Expected Value
+        expected_line_items:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Expected Line Items
+        follow_up_date:
+          anyOf:
+          - type: string
+          - type: 'null'
+          format: date-time
+          title: Follow Up Date
+        customer_details:
+          anyOf:
+          - type: object
+          - type: 'null'
+          title: Customer Details
+        customer:
+          anyOf:
+          - $ref: '#/components/schemas/CustomerSchema'
+          - type: 'null'
       type: object
       required:
       - id
       - content
       - status
       - created_at
+      - description
+      - urgency
       title: RequestSchema
     ServiceSchema:
       properties:
@@ -1551,6 +1756,7 @@ components:
           title: Default Price
         estimated_duration:
           type: integer
+          title: Estimated Duration
       type: object
       required:
       - id
@@ -1581,12 +1787,18 @@ components:
           - type: integer
           - type: 'null'
           title: Job Id
+        date:
+          type: string
+          format: date-time
+          title: Date
       type: object
       required:
       - id
       - category
       - amount
       - created_at
+      - description
+      - date
       title: ExpenseSchema
     LedgerEntrySchema:
       properties:
@@ -1966,3 +2178,82 @@ components:
       - metrics
       - routes
       - unassigned_jobs
+    RequestCreate:
+      properties:
+        customer_id:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Customer Id
+        description:
+          type: string
+          title: Description
+        urgency:
+          type: string
+          title: Urgency
+          default: Medium
+        expected_value:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Expected Value
+        expected_line_items:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Expected Line Items
+        follow_up_date:
+          anyOf:
+          - type: string
+          - type: 'null'
+          format: date-time
+          title: Follow Up Date
+        customer_details:
+          anyOf:
+          - type: object
+          - type: 'null'
+          title: Customer Details
+      type: object
+      required:
+      - description
+      title: RequestCreate
+    RequestUpdate:
+      properties:
+        description:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Description
+        status:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Status
+        urgency:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Urgency
+        expected_value:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Expected Value
+        expected_line_items:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Expected Line Items
+        follow_up_date:
+          anyOf:
+          - type: string
+          - type: 'null'
+          format: date-time
+          title: Follow Up Date
+        customer_id:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Customer Id
+      type: object
+      title: RequestUpdate
