@@ -197,8 +197,7 @@ const NewQuoteScreen = () => {
             };
             
             console.log('Creating quote:', quoteData);
-            // TODO: Actually call api.createQuote(quoteData) once endpoint is ready
-            // For now, follow the pattern in NewQuoteScreen.jsx which just navigates back
+            await api.createQuote(quoteData);
             navigate(-1);
         } catch (err) {
             console.error("Failed to save quote:", err);

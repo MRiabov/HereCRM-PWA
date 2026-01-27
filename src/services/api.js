@@ -203,6 +203,15 @@ export const api = {
     return handleResponse(response);
   },
 
+  createQuote: async (data) => {
+    const response = await fetch(`${BASE_URL}/quotes/`, {
+      method: 'POST',
+      headers: await getHeaders(),
+      body: JSON.stringify(data),
+    });
+    return handleResponse(response);
+  },
+
   // Requests
   listRequests: async (params = {}) => {
     const queryParams = new URLSearchParams();
