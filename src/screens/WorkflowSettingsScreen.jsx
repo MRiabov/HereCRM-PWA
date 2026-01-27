@@ -26,6 +26,7 @@ const WorkflowSettingsScreen = () => {
         workflow_enable_reminders: false,
         workflow_show_whatsapp_button: false,
         workflow_job_creation_default: 'unscheduled',
+        workflow_distance_unit: 'mi',
         workflow_auto_quote_followup: false,
         workflow_quote_followup_delay_hrs: 48,
         workflow_auto_review_requests: false,
@@ -51,7 +52,12 @@ const WorkflowSettingsScreen = () => {
 
     useEffect(() => {
         if (contextSettings) {
-            setSettings(prev => ({ ...prev, ...contextSettings }));
+            setSettings(prev => ({ 
+                ...prev, 
+                ...contextSettings,
+                default_city: contextSettings.default_city || '',
+                default_country: contextSettings.default_country || ''
+            }));
         }
     }, [contextSettings]);
 
@@ -413,6 +419,26 @@ const WorkflowSettingsScreen = () => {
                                 >
                                     <div className={`absolute top-1 w-4 h-4 bg-white rounded-full transition-all ${settings.workflow_show_whatsapp_button ? 'left-7' : 'left-1'}`}></div>
                                 </button>
+                            </div>
+
+                            <div className="space-y-2 p-4 bg-white dark:bg-surface-dark rounded-2xl border border-gray-100 dark:border-gray-800">
+                                <label className="block text-sm font-bold text-gray-900 dark:text-white">
+                                    Distance Unit
+                                </label>
+                                <div className="flex p-1 bg-gray-100 dark:bg-background-dark/50 rounded-xl">
+                                    <button 
+                                        onClick={() => handleChange('workflow_distance_unit', 'mi')}
+                                        className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all ${settings.workflow_distance_unit === 'mi' ? 'bg-white dark:bg-surface-dark shadow-sm text-primary' : 'text-gray-500'}`}
+                                    >
+                                        Miles (mi)
+                                    </button>
+                                    <button 
+                                        onClick={() => handleChange('workflow_distance_unit', 'km')}
+                                        className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all ${settings.workflow_distance_unit === 'km' ? 'bg-white dark:bg-surface-dark shadow-sm text-primary' : 'text-gray-500'}`}
+                                    >
+                                        Kilometers (km)
+                                    </button>
+                                </div>
                             </div>
                         </div>
                     </section>
