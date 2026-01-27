@@ -3,6 +3,8 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useUser } from '@clerk/clerk-react';
 import { api } from '../services/api';
 import Header from '../components/Header';
+import LoadingState from '../components/LoadingState';
+import ErrorState from '../components/ErrorState';
 
 const ScheduleScreen = () => {
     const navigate = useNavigate();
@@ -46,6 +48,13 @@ const ScheduleScreen = () => {
         }
     }, [initialEmployeeId]);
 
+    const formatDate = (date) => {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+    };
+
     // Generate next 5 days for the calendar strip based on viewDate
     const generateCalendarDays = () => {
         const days = [];
@@ -56,7 +65,7 @@ const ScheduleScreen = () => {
             days.push({
                 dayName: date.toLocaleDateString('en-US', { weekday: 'short' }),
                 dayNumber: date.getDate().toString(),
-                fullDate: date.toISOString().split('T')[0], // YYYY-MM-DD
+                fullDate: formatDate(date),
                 dateObj: date
             });
         }
@@ -64,31 +73,32 @@ const ScheduleScreen = () => {
     };
 
     const calendarDays = generateCalendarDays();
-    const currentFullDate = selectedDate.toISOString().split('T')[0];
+    const currentFullDate = formatDate(selectedDate);
+
+    const fetchJobs = async () => {
+        setLoading(true);
+        try {
+            // Fetch for the specific selected date and employee
+            const params = { 
+                date_from: currentFullDate,
+                date_to: currentFullDate 
+            };
+            setError(null);
+            if (selectedEmployeeId) {
+                params.employee_id = selectedEmployeeId;
+            }
+            const data = await api.listJobs(params);
+            // Backend returns List[JobListResponse], so we take the first one
+            setJobs(data && data.length > 0 ? data[0].jobs : []);
+        } catch (err) {
+            console.error("Failed to fetch jobs:", err);
+            setError(err.message);
+        } finally {
+            setLoading(false);
+        }
+    };
 
     useEffect(() => {
-        const fetchJobs = async () => {
-            setLoading(true);
-            try {
-                // Fetch for the specific selected date and employee
-                const params = { 
-                    date_from: currentFullDate,
-                    date_to: currentFullDate 
-                };
-                if (selectedEmployeeId) {
-                    params.employee_id = selectedEmployeeId;
-                }
-                const data = await api.listJobs(params);
-                // Backend returns List[JobListResponse], so we take the first one
-                setJobs(data && data.length > 0 ? data[0].jobs : []);
-            } catch (err) {
-                console.error("Failed to fetch jobs:", err);
-                setError(err.message);
-            } finally {
-                setLoading(false);
-            }
-        };
-
         fetchJobs();
     }, [currentFullDate, selectedEmployeeId]);
 
@@ -211,10 +221,13 @@ const ScheduleScreen = () => {
             <main className="flex-1 px-6 pb-24 overflow-y-auto relative">
                 <div className="absolute left-[3.25rem] top-0 bottom-0 w-0.5 bg-gray-200 dark:bg-gray-700 z-0 hidden sm:block"></div>
                 
-                {loading && (
-                     <div className="flex items-center justify-center py-10">
-                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-                    </div>
+                {loading && <LoadingState message="Fetching your schedule..." />}
+                
+                {error && !loading && (
+                    <ErrorState 
+                        message={error} 
+                        onRetry={() => fetchJobs()} 
+                    />
                 )}
                 
                 {!loading && jobs.length === 0 && (

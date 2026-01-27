@@ -4,6 +4,8 @@ import { useUser } from '@clerk/clerk-react';
 import { api } from '../services/api';
 import { useSettings } from '../context/SettingsContext';
 import Header from '../components/Header';
+import LoadingState from '../components/LoadingState';
+import ErrorState from '../components/ErrorState';
 
 const DashboardScreen = () => {
     const navigate = useNavigate();
@@ -19,43 +21,48 @@ const DashboardScreen = () => {
     const isManager = userRole === 'MANAGER';
     const isAtLeastManager = isOwner || isManager;
 
-    useEffect(() => {
-        const fetchData = async () => {
-            try {
-                const [statsData, activityData] = await Promise.all([
-                    api.getDashboardStats(),
-                    api.getRecentActivity()
-                ]);
-                setStats(statsData);
-                setRecentActivity(activityData);
-            } catch (err) {
-                console.error("Failed to fetch dashboard data:", err);
-                setError(err.message);
-            } finally {
-                setLoading(false);
-            }
-        };
+    const fetchData = async () => {
+        setLoading(true);
+        setError(null);
+        try {
+            const [statsData, activityData] = await Promise.all([
+                api.getDashboardStats(),
+                api.getRecentActivity()
+            ]);
+            setStats(statsData);
+            setRecentActivity(activityData);
+        } catch (err) {
+            console.error("Failed to fetch dashboard data:", err);
+            setError(err.message);
+        } finally {
+            setLoading(false);
+        }
+    };
 
+    useEffect(() => {
         fetchData();
     }, []);
 
-    if (loading) {
+    if (loading && !stats) {
         return (
-            <div className="bg-background-light dark:bg-background-dark h-full flex items-center justify-center">
-                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+            <div className="bg-background-light dark:bg-background-dark h-full flex flex-col">
+                <Header title="Sales Pipeline" subtitle="Loading..." icon="filter_alt" />
+                <div className="flex-1 flex items-center justify-center">
+                    <LoadingState message="Loading your dashboard..." />
+                </div>
             </div>
         );
     }
 
-    if (error) {
+    if (error && !stats) {
         return (
-            <div className="bg-background-light dark:bg-background-dark h-full flex items-center justify-center">
-                <div className="text-red-500 text-center">
-                    <p className="text-lg font-bold">Error loading dashboard</p>
-                    <p className="text-sm">{error}</p>
-                    <button onClick={() => window.location.reload()} className="mt-4 px-4 py-2 bg-primary text-white rounded-lg">
-                        Retry
-                    </button>
+            <div className="bg-background-light dark:bg-background-dark h-full flex flex-col">
+                <Header title="Sales Pipeline" subtitle="Overview" icon="filter_alt" />
+                <div className="flex-1 flex items-center justify-center">
+                    <ErrorState 
+                        message={error} 
+                        onRetry={fetchData} 
+                    />
                 </div>
             </div>
         );

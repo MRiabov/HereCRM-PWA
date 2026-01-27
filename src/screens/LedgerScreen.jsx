@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { api } from '../services/api';
 import { useUser } from '@clerk/clerk-react';
 import Header from '../components/Header';
+import LoadingState from '../components/LoadingState';
+import ErrorState from '../components/ErrorState';
 
 const LedgerScreen = () => {
     const navigate = useNavigate();
@@ -11,29 +13,32 @@ const LedgerScreen = () => {
     const [expenses, setExpenses] = useState([]);
     const [employees, setEmployees] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const menuRef = useRef(null);
 
-    useEffect(() => {
-        const fetchData = async () => {
-            setLoading(true);
-            try {
-                const [expensesData, employeesData] = await Promise.all([
-                    api.listExpenses(),
-                    api.listEmployees()
-                ]);
-                setExpenses(expensesData);
-                setEmployees(employeesData);
-                if (employeesData.length === 0) {
-                    setActiveTab('expenses');
-                }
-            } catch (error) {
-                console.error('Error fetching ledger data:', error);
-            } finally {
-                setLoading(false);
+    const fetchData = async () => {
+        setLoading(true);
+        setError(null);
+        try {
+            const [expensesData, employeesData] = await Promise.all([
+                api.listExpenses(),
+                api.listEmployees()
+            ]);
+            setExpenses(expensesData);
+            setEmployees(employeesData);
+            if (employeesData.length === 0) {
+                setActiveTab('expenses');
             }
-        };
+        } catch (err) {
+            console.error('Error fetching ledger data:', err);
+            setError(err.message || 'Failed to fetch ledger data');
+        } finally {
+            setLoading(false);
+        }
+    };
 
+    useEffect(() => {
         fetchData();
     }, []);
 
@@ -124,8 +129,17 @@ const LedgerScreen = () => {
             </div>
 
             {/* Main Content */}
-            <main className="flex-1 px-6 pb-32 overflow-y-auto no-scrollbar">
-                {activeTab === 'payroll' ? (
+            <main className="flex-1 px-6 pb-32 overflow-y-auto no-scrollbar relative">
+                {loading && <LoadingState message="Loading financial data..." />}
+                
+                {error && !loading && (
+                    <ErrorState 
+                        message={error} 
+                        onRetry={fetchData} 
+                    />
+                )}
+                
+                {!loading && !error && activeTab === 'payroll' ? (
                     <>
                         <div className="flex items-center justify-between mb-4">
                             <h3 className="text-sm font-bold text-gray-500 dark:text-gray-400 uppercase tracking-tight">Outstanding Balance</h3>
@@ -173,7 +187,7 @@ const LedgerScreen = () => {
                             )}
                         </div>
                     </>
-                ) : (
+                ) : !loading && !error ? (
                     <>
                         <div className="flex items-center justify-between mb-4">
                             <h3 className="text-sm font-bold text-gray-500 dark:text-gray-400 uppercase tracking-tight">Recent Expenses</h3>
@@ -207,7 +221,7 @@ const LedgerScreen = () => {
                             )}
                         </div>
                     </>
-                )}
+                ) : null}
             </main>
 
             {/* Floating Action Button */}

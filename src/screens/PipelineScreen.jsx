@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { api } from '../services/api';
 import { useSettings } from '../context/SettingsContext';
 import Header from '../components/Header';
+import LoadingState from '../components/LoadingState';
+import ErrorState from '../components/ErrorState';
 import { formatPipelineStage } from '../utils/formatters';
 
 
@@ -15,39 +17,41 @@ const PipelineScreen = () => {
     const [error, setError] = useState(null);
     const [selectedStage, setSelectedStage] = useState(null);
 
-    useEffect(() => {
-        const fetchData = async () => {
-            try {
-                // If we already have stats, don't block UI for them, but maybe refresh?
-                // For simplicity, fetch parallel.
-                const promises = [
-                    api.listCustomers({ 
-                        limit: 50, 
-                        pipeline_stage: selectedStage || undefined 
-                    })
-                ];
-                
-                if (!stats) {
-                    promises.push(api.getDashboardStats());
-                }
-
-                const results = await Promise.all(promises);
-                const customersData = results[0];
-                
-                // If we fetched stats (it was second promise)
-                if (results.length > 1) {
-                    setStats(results[1]);
-                }
-                
-                setCustomers(customersData);
-            } catch (err) {
-                console.error("Failed to fetch pipeline data:", err);
-                setError(err.message);
-            } finally {
-                setLoading(false);
+    const fetchData = async () => {
+        setLoading(true);
+        setError(null);
+        try {
+            // If we already have stats, don't block UI for them, but maybe refresh?
+            // For simplicity, fetch parallel.
+            const promises = [
+                api.listCustomers({ 
+                    limit: 50, 
+                    pipeline_stage: selectedStage || undefined 
+                })
+            ];
+            
+            if (!stats) {
+                promises.push(api.getDashboardStats());
             }
-        };
 
+            const results = await Promise.all(promises);
+            const customersData = results[0];
+            
+            // If we fetched stats (it was second promise)
+            if (results.length > 1) {
+                setStats(results[1]);
+            }
+            
+            setCustomers(customersData);
+        } catch (err) {
+            console.error("Failed to fetch pipeline data:", err);
+            setError(err.message);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => {
         fetchData();
     }, [selectedStage]);
 
@@ -97,18 +101,24 @@ const PipelineScreen = () => {
 
     if (loading && !stats) {
         return (
-            <div className="bg-background-light dark:bg-background-dark h-full flex items-center justify-center">
-                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+            <div className="bg-background-light dark:bg-background-dark h-full flex flex-col">
+                <Header title="Sales Pipeline" subtitle="Conversion Metrics" icon="filter_alt" />
+                <div className="flex-1 flex items-center justify-center">
+                    <LoadingState message="Analyzing your sales funnel..." />
+                </div>
             </div>
         );
     }
     
-    if (error) {
+    if (error && !stats) {
         return (
-             <div className="bg-background-light dark:bg-background-dark h-full flex items-center justify-center">
-                <div className="text-red-500 text-center">
-                     <p>Error loading pipeline</p>
-                     <button onClick={() => window.location.reload()} className="mt-2 text-primary">Retry</button>
+             <div className="bg-background-light dark:bg-background-dark h-full flex flex-col">
+                <Header title="Sales Pipeline" subtitle="Conversion Metrics" icon="filter_alt" />
+                <div className="flex-1 flex items-center justify-center">
+                    <ErrorState 
+                        message={error} 
+                        onRetry={() => fetchData()} 
+                    />
                 </div>
             </div>
         );
@@ -186,9 +196,7 @@ const PipelineScreen = () => {
                     
                     <div className="space-y-4">
                         {loading && customers.length === 0 ? (
-                             <div className="flex justify-center py-8">
-                                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-                             </div>
+                             <LoadingState message="Filtering customers..." />
                         ) : customers.length === 0 ? (
                             <div className="text-center py-8 text-gray-500">
                                 No customers found in this stage.

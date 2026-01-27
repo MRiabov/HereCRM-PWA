@@ -28,7 +28,9 @@ const handleResponse = async (response) => {
       const text = await response.text().catch(() => '');
       errorMessage = text.substring(0, 100) || response.statusText || errorMessage;
     }
-    throw new Error(errorMessage);
+    const error = new Error(errorMessage);
+    error.status = response.status;
+    throw error;
   }
   return response.json();
 };

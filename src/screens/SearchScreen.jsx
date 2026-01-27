@@ -5,6 +5,8 @@ import { api } from '../services/api';
 import { useSettings } from '../context/SettingsContext';
 
 import ProfileButton from '../components/ProfileButton';
+import LoadingState from '../components/LoadingState';
+import ErrorState from '../components/ErrorState';
 
 const SearchScreen = () => {
     const navigate = useNavigate();
@@ -281,9 +283,7 @@ const SearchScreen = () => {
             <main className="flex-1 px-4 py-4 overflow-y-auto no-scrollbar pb-32">
                 <div className="space-y-3">
                     {loading ? (
-                        <div className="flex flex-col items-center justify-center py-12">
-                             <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
-                        </div>
+                        <LoadingState message="Searching everything..." />
                     ) : results.length > 0 ? (
                         results.map((item, index) => {
                             const handleStatusChange = async (e, newStage) => {

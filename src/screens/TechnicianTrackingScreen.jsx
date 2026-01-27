@@ -5,6 +5,9 @@ import { MapContainer, TileLayer, Marker, Popup, useMap, Polyline } from 'react-
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 import { api } from '../services/api';
+import LoadingState from '../components/LoadingState';
+import ErrorState from '../components/ErrorState';
+import Header from '../components/Header';
 
 // Fix for default Leaflet icons in Vite/Webpack
 delete L.Icon.Default.prototype._getIconUrl;
@@ -50,6 +53,7 @@ const TechnicianTrackingScreen = () => {
     const { user } = useUser();
     const [jobs, setJobs] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
     const [locations, setLocations] = useState([]);
     
     const userRole = user?.publicMetadata?.role?.toUpperCase() || 'EMPLOYEE';
@@ -129,67 +133,64 @@ const TechnicianTrackingScreen = () => {
     }, [isAtLeastManager]);
 
     useEffect(() => {
-        const fetchJobs = async () => {
-            try {
-                const response = await api.listJobs();
-                // Backend returns List[JobListResponse], flatten it
-                let jobList = Array.isArray(response) ? response.flatMap(group => group.jobs || []) : (response.jobs || []);
-                
-                // If the user is an employee, only show jobs assigned to them
-                if (!isAtLeastManager && user?.id) {
-                    // Try to find the numeric or string ID in the user object that matches the backend's employee_id
-                    // Often it's stored in publicMetadata if Clerk is used this way, 
-                    // but for this PWA we'll assume job.employee.id matches user.id or some mapping.
-                    // Given the backend might use different IDs, we'll try to match by name or fallback if ID is not direct.
-                    // For now, let's assume Clerk user.id is what's used.
-                    jobList = jobList.filter(job => job.employee?.id === user.id || job.employee_id === user.id);
-                }
+    const fetchJobs = async () => {
+        setLoading(true);
+        setError(null);
+        try {
+            const response = await api.listJobs();
+            // Backend returns List[JobListResponse], flatten it
+            let jobList = Array.isArray(response) ? response.flatMap(group => group.jobs || []) : (response.jobs || []);
+            
+            // If the user is an employee, only show jobs assigned to them
+            if (!isAtLeastManager && user?.id) {
+                jobList = jobList.filter(job => job.employee?.id === user.id || job.employee_id === user.id);
+            }
 
-                // Sort jobs by scheduled_at
-                jobList.sort((a, b) => {
-                    const dateA = new Date(a.scheduled_at || 0);
-                    const dateB = new Date(b.scheduled_at || 0);
-                    return dateA - dateB;
-                });
+            // Sort jobs by scheduled_at
+            jobList.sort((a, b) => {
+                const dateA = new Date(a.scheduled_at || 0);
+                const dateB = new Date(b.scheduled_at || 0);
+                return dateA - dateB;
+            });
 
-                setJobs(jobList);
-                
-                // Extract valid locations
-                const processedJobs = jobList.map(job => {
-                    let lat = job.latitude;
-                    let lng = job.longitude;
+            // Extract valid locations
+            const processedJobs = jobList.map(job => {
+                let lat = job.latitude;
+                let lng = job.longitude;
 
-                    // Fallback to parsing location string if coords are missing
-                    if ((lat === undefined || lat === null || lng === undefined || lng === null) && job.location) {
-                        const parts = job.location.split(',');
-                        if (parts.length === 2) {
-                            const parsedLat = parseFloat(parts[0].trim());
-                            const parsedLng = parseFloat(parts[1].trim());
-                            if (!isNaN(parsedLat) && !isNaN(parsedLng)) {
-                                lat = parsedLat;
-                                lng = parsedLng;
-                            }
+                // Fallback to parsing location string if coords are missing
+                if ((lat === undefined || lat === null || lng === undefined || lng === null) && job.location) {
+                    const parts = job.location.split(',');
+                    if (parts.length === 2) {
+                        const parsedLat = parseFloat(parts[0].trim());
+                        const parsedLng = parseFloat(parts[1].trim());
+                        if (!isNaN(parsedLat) && !isNaN(parsedLng)) {
+                            lat = parsedLat;
+                            lng = parsedLng;
                         }
                     }
-                    return { ...job, lat, lng };
-                });
+                }
+                return { ...job, lat, lng };
+            });
 
-                setJobs(processedJobs);
-                
-                // For map centering/bounds, only use jobs with valid coordinates
-                const validLocations = processedJobs
-                    .filter(j => j.lat !== undefined && j.lat !== null && !isNaN(j.lat))
-                    .map(j => [j.lat, j.lng]);
-                
-                setLocations(validLocations);
+            setJobs(processedJobs);
+            
+            // For map centering/bounds, only use jobs with valid coordinates
+            const validLocations = processedJobs
+                .filter(j => j.lat !== undefined && j.lat !== null && !isNaN(j.lat))
+                .map(j => [j.lat, j.lng]);
+            
+            setLocations(validLocations);
 
-            } catch (error) {
-                console.error("Failed to fetch jobs:", error);
-            } finally {
-                setLoading(false);
-            }
-        };
+        } catch (err) {
+            console.error("Failed to fetch jobs:", err);
+            setError(err.message);
+        } finally {
+            setLoading(false);
+        }
+    };
 
+    useEffect(() => {
         fetchJobs();
     }, [user, isAtLeastManager]);
 
@@ -229,7 +230,21 @@ const TechnicianTrackingScreen = () => {
             )}
 
             {/* Map Area */}
-            <main className="flex-1 relative z-0 overflow-hidden">
+            <main className="flex-1 relative z-0 overflow-hidden bg-gray-100 dark:bg-gray-900">
+                {loading && (
+                    <div className="absolute inset-0 z-[2000] flex items-center justify-center bg-white/50 dark:bg-black/50 backdrop-blur-sm">
+                        <LoadingState message="Tracking team members..." />
+                    </div>
+                )}
+
+                {error && !loading && (
+                    <div className="absolute inset-0 z-[2000] flex items-center justify-center bg-white dark:bg-surface-dark">
+                        <ErrorState 
+                            message={error} 
+                            onRetry={fetchJobs} 
+                        />
+                    </div>
+                )}
                 <div 
                     className="w-full h-full transition-transform duration-500 ease-out will-change-transform"
                     style={{ 
