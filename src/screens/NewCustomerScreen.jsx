@@ -129,7 +129,7 @@ const NewCustomerScreen = () => {
                 <div className="space-y-6">
                     <div className="grid grid-cols-2 gap-4">
                         <div>
-                            <label className="form-label" htmlFor="first_name">First Name</label>
+                            <label className="form-label" htmlFor="first_name">First Name <span className="text-gray-400 font-normal">(Optional)</span></label>
                             <input 
                                 name="firstName"
                                 value={formData.firstName}
@@ -142,7 +142,7 @@ const NewCustomerScreen = () => {
                             />
                         </div>
                         <div>
-                            <label className="form-label" htmlFor="last_name">Last Name</label>
+                            <label className="form-label" htmlFor="last_name">Last Name <span className="text-gray-400 font-normal">(Optional)</span></label>
                             <input 
                                 name="lastName"
                                 value={formData.lastName}
