@@ -92,8 +92,10 @@ ENV/
 .cursorindexingignore
 data/crm.db
 
-# Test coverage
+# Test artifacts
 coverage/
 coverage_output.txt
 html/
+playwright-report/
+test-results/
 .vercel
