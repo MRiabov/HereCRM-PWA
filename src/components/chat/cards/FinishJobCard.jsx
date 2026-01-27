@@ -1,12 +1,36 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 
 const FinishJobCard = ({ data }) => {
+    const navigate = useNavigate();
     const {
         completedJobId = "101",
+        nextJobId,
         nextJobTitle = "AC Repair: Mrs. Gable",
         nextJobTime = "2:00 PM",
-        nextJobAddress = "124 Maplewood Drive, Springfield"
+        nextJobAddress = "124 Maplewood Drive, Springfield",
+        customerPhone = ""
     } = data || {};
+
+    const handleNavigation = () => {
+        if (nextJobAddress) {
+            window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(nextJobAddress)}`, '_blank');
+        }
+    };
+
+    const handleCall = () => {
+        if (customerPhone) {
+            window.location.href = `tel:${customerPhone}`;
+        }
+    };
+
+    const handleViewDetails = () => {
+        if (nextJobId) {
+            navigate(`/jobs/${nextJobId}/edit`);
+        } else {
+            navigate('/schedule');
+        }
+    };
 
     return (
         <div className="w-full flex flex-col gap-4 mt-2">
@@ -39,10 +63,16 @@ const FinishJobCard = ({ data }) => {
                         </div>
                     </div>
                     <div className="grid grid-cols-2 gap-3">
-                        <button className="flex items-center justify-center gap-2 bg-primary text-white py-3 rounded-xl text-sm font-bold active:scale-95 transition-transform shadow-md">
+                        <button 
+                            onClick={handleNavigation}
+                            className="flex items-center justify-center gap-2 bg-primary text-white py-3 rounded-xl text-sm font-bold active:scale-95 transition-transform shadow-md"
+                        >
                             <span className="material-symbols-outlined text-lg">near_me</span> Navigation
                         </button>
-                        <button className="flex items-center justify-center gap-2 bg-green-500 text-white py-3 rounded-xl text-sm font-bold active:scale-95 transition-transform shadow-md">
+                        <button 
+                            onClick={handleCall}
+                            className="flex items-center justify-center gap-2 bg-green-500 text-white py-3 rounded-xl text-sm font-bold active:scale-95 transition-transform shadow-md"
+                        >
                             <span className="material-symbols-outlined text-lg">call</span> Call
                         </button>
                     </div>
@@ -52,7 +82,10 @@ const FinishJobCard = ({ data }) => {
                         <div className="w-6 h-6 rounded-full border-2 border-white dark:border-gray-800 bg-gray-300"></div>
                         <div className="w-6 h-6 rounded-full border-2 border-white dark:border-gray-800 bg-blue-400"></div>
                     </div>
-                    <button className="text-xs font-bold text-primary flex items-center gap-1">
+                    <button 
+                        onClick={handleViewDetails}
+                        className="text-xs font-bold text-primary flex items-center gap-1"
+                    >
                         View Details <span className="material-symbols-outlined text-xs">arrow_forward_ios</span>
                     </button>
                 </div>

@@ -1,6 +1,6 @@
 import React from 'react';
 
-const HelpCard = ({ data }) => {
+const HelpCard = ({ data, onExecute }) => {
     const {
         originalPrompt = "Add job",
         failureReason = "was missing a customer name.",
@@ -24,7 +24,10 @@ const HelpCard = ({ data }) => {
                         {fixSuggestion}
                     </p>
                 </div>
-                <button className="w-full flex items-center justify-center gap-2 bg-primary text-white py-3 rounded-xl text-sm font-bold active:scale-95 transition-transform shadow-glow">
+                <button 
+                    onClick={() => onExecute && onExecute('RetryTool', { suggestion: fixSuggestion })}
+                    className="w-full flex items-center justify-center gap-2 bg-primary text-white py-3 rounded-xl text-sm font-bold active:scale-95 transition-transform shadow-glow"
+                >
                     <span className="material-symbols-outlined text-lg">refresh</span> Try Again
                 </button>
             </div>

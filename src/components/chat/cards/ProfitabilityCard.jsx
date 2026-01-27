@@ -1,6 +1,8 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 
 const ProfitabilityCard = ({ data }) => {
+    const navigate = useNavigate();
     const {
         jobId = "500",
         jobTitle = "Kitchen Renovation",
@@ -46,7 +48,10 @@ const ProfitabilityCard = ({ data }) => {
                     </div>
                 </div>
             </div>
-            <button className="w-full py-3 text-center border-t border-gray-100 dark:border-gray-700 text-sm font-bold text-primary hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
+            <button 
+                onClick={() => navigate('/ledger')}
+                className="w-full py-3 text-center border-t border-gray-100 dark:border-gray-700 text-sm font-bold text-primary hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
+            >
                 View Full Ledger
             </button>
         </div>
