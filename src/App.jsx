@@ -34,7 +34,6 @@ import NewServiceScreen from './screens/NewServiceScreen';
 import NewQuoteScreen from './screens/NewQuoteScreen';
 import NewInvoiceScreen from './screens/NewInvoiceScreen';
 import NewCustomerScreen from './screens/NewCustomerScreen';
-import RequestsScreen from './screens/RequestsScreen';
 import NewRequestScreen from './screens/NewRequestScreen';
 import LogExpenseScreen from './screens/LogExpenseScreen';
 import OnboardingScreen from './screens/OnboardingScreen';
@@ -69,17 +68,6 @@ const AppContent = () => {
     const isOwner = userRole === 'OWNER';
     const isManager = userRole === 'MANAGER';
     const isAtLeastManager = isOwner || isManager;
-
-    useEffect(() => {
-        if (user) {
-            console.log('[Auth Debug] Current User:', {
-                id: user.id,
-                fullName: user.fullName,
-                publicMetadata: user.publicMetadata,
-                detectedRole: userRole
-            });
-        }
-    }, [user, userRole]);
 
     useEffect(() => {
         if (user && posthog) {
@@ -147,7 +135,6 @@ const AppContent = () => {
                                                 <Route path="/jobs/:id/edit" element={<NewJobScreen />} />
                                                 <Route path="/customers/new" element={<NewCustomerScreen />} />
                                                 <Route path="/customers/:id/edit" element={<NewCustomerScreen />} />
-                                                <Route path="/requests" element={<RequestsScreen />} />
                                                 <Route path="/requests/new" element={<NewRequestScreen />} />
                                                 <Route path="/expenses/new" element={<LogExpenseScreen />} />
                                                 <Route path="/settings/automatic-messaging" element={isAtLeastManager ? <MessageTriggersScreen /> : <SettingsScreen />} />

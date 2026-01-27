@@ -295,7 +295,7 @@ const ChatScreen = () => {
         } catch (err) {
             // Handle "no pending tool" error by re-requesting the draft
             if (err.message && err.message.toLowerCase().includes("no pending tool")) {
-                console.log(`[ChatScreen] Tool execution failed (no pending). Attempting to re-propose ${toolName}...`);
+
                 try {
                      const prompt = `Prepare a draft for tool "${toolName}" with these precise arguments: ${JSON.stringify(data)}. Do not ask for more info, just create the draft.`;
                      const draftResponse = await api.sendAssistantMessage({ message: prompt });
@@ -303,7 +303,7 @@ const ChatScreen = () => {
                      const parsedDraft = parseResponse(draftResponse);
                      
                      if (parsedDraft.isCard && (parsedDraft.tool === toolName || parsedDraft.tool === 'AddJobTool')) { // Fallback for default tool
-                         console.log(`[ChatScreen] Re-proposal successful. Retrying execution...`);
+
                          const retryResponse = await api.executeToolCall(toolName, data);
                          setIsThinking(false);
                          
@@ -360,7 +360,7 @@ const ChatScreen = () => {
     const handleFileChange = (e) => {
         const file = e.target.files?.[0];
         if (file) {
-            console.log("Selected file:", file.name);
+
             // In a real app, you'd upload this file or add it to the chat
             // For now, we'll just show a local notification
             const optimisticMsg = {
@@ -391,11 +391,7 @@ const ChatScreen = () => {
                     </div>
                 }
                 backButton={true}
-                rightAction={
-                    <button className="p-2 -mr-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-primary">
-                        <span className="material-icons-round">more_vert</span>
-                    </button>
-                }
+
             />
 
             <main className="flex-1 overflow-y-auto p-4 space-y-6 no-scrollbar" ref={scrollRef}>
@@ -523,7 +519,7 @@ const ChatScreen = () => {
                         <button 
                             type="button"
                             onClick={() => {
-                                console.log('[ChatScreen] Dispatching toggle-quick-actions');
+
                                 window.dispatchEvent(new CustomEvent('toggle-quick-actions'));
                             }}
                             className="w-11 h-11 shrink-0 rounded-full bg-primary text-white shadow-md hover:shadow-lg transition-all active:scale-95 flex items-center justify-center p-0 overflow-hidden"

@@ -14,7 +14,7 @@ const QuickActions = () => {
 
     useEffect(() => {
         const handleToggle = () => {
-            console.log('[QuickActions] Toggle event received');
+
             setIsOpen(prev => !prev);
         };
         window.addEventListener('toggle-quick-actions', handleToggle);
@@ -47,7 +47,7 @@ const QuickActions = () => {
     const toggleMenu = () => setIsOpen(!isOpen);
 
     const handleAction = (path) => {
-        console.log('[DEBUG] QuickAction clicked, navigating to:', path);
+
         setIsOpen(false);
         navigate(path);
     };

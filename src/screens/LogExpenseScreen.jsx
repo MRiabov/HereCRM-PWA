@@ -149,15 +149,11 @@ const LogExpenseScreen = () => {
 
                             <div className="grid grid-cols-2 gap-4">
                                 <div className="relative">
-                                    <div className="absolute inset-y-0 left-4 flex items-center pointer-events-none text-gray-400">
-                                        <span className="material-icons-round text-xl">calendar_today</span>
-                                    </div>
                                     <input 
                                         name="date"
                                         value={formData.date}
                                         onChange={handleInputChange}
-                                        className="form-input pl-12" 
-                                        style={{ paddingLeft: '3rem' }}
+                                        className="form-input" 
                                         type="date"
                                     />
                                 </div>

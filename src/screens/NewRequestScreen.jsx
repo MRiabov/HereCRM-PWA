@@ -368,20 +368,15 @@ const NewRequestScreen = () => {
                                 type="text"
                             />
                         </div>
-                        <div className="flex gap-4 items-start">
-                            <div className="pt-3.5">
-                                <span className="material-symbols-outlined text-gray-400">calendar_today</span>
-                            </div>
-                            <div className="flex-1">
-                                <label className="block text-[10px] font-bold text-gray-400 uppercase mb-1 ml-1">Follow-up Date</label>
-                                <input 
-                                    name="followUpDate"
-                                    value={formData.followUpDate}
-                                    onChange={handleInputChange}
-                                    className="w-full px-4 py-3.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-gray-900 dark:text-white" 
-                                    type="date"
-                                />
-                            </div>
+                        <div className="flex-1">
+                            <label className="block text-[10px] font-bold text-gray-400 uppercase mb-1 ml-1">Follow-up Date</label>
+                            <input 
+                                name="followUpDate"
+                                value={formData.followUpDate}
+                                onChange={handleInputChange}
+                                className="w-full px-4 py-3.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-gray-900 dark:text-white" 
+                                type="date"
+                            />
                         </div>
                     </div>
                 </div>
