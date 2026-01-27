@@ -28,6 +28,7 @@ const QuickActions = () => {
         { label: 'Invoice', icon: 'receipt_long', color: 'text-blue-500', bgColor: 'bg-blue-50 dark:bg-blue-900/20', path: '/invoices/new', settingKey: 'workflow_invoicing', restricted: true },
         { label: 'Quote', icon: 'description', color: 'text-orange-500', bgColor: 'bg-orange-50 dark:bg-orange-900/20', path: '/quotes/new', settingKey: 'workflow_quoting', restricted: true },
         { label: 'Job', icon: 'construction', color: 'text-emerald-500', bgColor: 'bg-emerald-50 dark:bg-emerald-900/20', path: '/jobs/new' },
+        { label: 'Request', icon: 'assignment', color: 'text-amber-500', bgColor: 'bg-amber-50 dark:bg-amber-900/20', path: '/requests/new' },
         { label: 'Client', icon: 'person_add', color: 'text-slate-500', bgColor: 'bg-slate-50 dark:bg-slate-900/20', path: '/customers/new' },
         { label: 'Expense', icon: 'receipt', color: 'text-purple-500', bgColor: 'bg-purple-50 dark:bg-purple-900/20', path: '/expenses/new' },
     ];

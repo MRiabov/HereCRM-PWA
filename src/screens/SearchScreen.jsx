@@ -22,7 +22,7 @@ const SearchScreen = () => {
     const userRole = user?.publicMetadata?.role?.toUpperCase() || 'EMPLOYEE';
     const isAtLeastManager = userRole === 'OWNER' || userRole === 'MANAGER';
 
-    const allFilters = ['All', 'Customers', 'Jobs', 'Invoices', 'Quotes', 'Expenses'];
+    const allFilters = ['All', 'Customers', 'Jobs', 'Requests', 'Invoices', 'Quotes', 'Expenses'];
     const filters = allFilters.filter(f => {
         if (['Invoices', 'Quotes', 'Expenses'].includes(f) && !isAtLeastManager) return false;
         return true;
@@ -86,6 +86,29 @@ const SearchScreen = () => {
                         }).catch(e => {
                             console.error("Error fetching jobs", e);
                             return { type: 'job', data: [] };
+                        })
+                    );
+                }
+
+                // 2.5 Requests
+                if (activeFilter === 'All' || activeFilter === 'Requests') {
+                    promises.push(
+                        api.listRequests({ search: searchQuery }).then(res => {
+                            const data = Array.isArray(res) ? res : [];
+                            const mapped = data.map(r => ({
+                                type: 'request',
+                                id: r.id,
+                                title: r.description || `Request #${r.id}`,
+                                subtitle: r.customer?.name || r.customer_details?.name || 'Inquiry',
+                                icon: 'assignment',
+                                iconBg: 'bg-amber-50 dark:bg-amber-900/20',
+                                iconColor: 'text-amber-700 dark:text-amber-400',
+                                data: r
+                            }));
+                            return { type: 'request', data: activeFilter === 'Requests' ? mapped : mapped.slice(0, 5) };
+                        }).catch(e => {
+                            console.error("Error fetching requests", e);
+                            return { type: 'request', data: [] };
                         })
                     );
                 }
@@ -202,6 +225,9 @@ const SearchScreen = () => {
                 break;
             case 'job':
                 navigate(`/jobs/${item.id}/edit`);
+                break;
+            case 'request':
+                navigate(`/requests/new?requestId=${item.id}`);
                 break;
             case 'invoice':
                 if (isAtLeastManager) navigate(`/invoices/${item.id}`);

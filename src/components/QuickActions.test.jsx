@@ -3,47 +3,51 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
 import QuickActions from './QuickActions';
-import { SettingsProvider } from '../context/SettingsContext';
+import { useSettings } from '../context/SettingsContext';
 
 const mockUseUser = vi.fn();
-const mockUseAuth = vi.fn();
 vi.mock('@clerk/clerk-react', () => ({
     useUser: () => mockUseUser(),
-    useAuth: () => mockUseAuth(),
+    useAuth: vi.fn(),
 }));
 
-const renderWithProviders = (ui) => {
+vi.mock('../context/SettingsContext', () => ({
+    useSettings: vi.fn()
+}));
+
+const renderWithRouter = (ui) => {
     return render(
         <MemoryRouter>
-            <SettingsProvider>
-                {ui}
-            </SettingsProvider>
+            {ui}
         </MemoryRouter>
     );
 };
 
 describe('QuickActions', () => {
+    const mockSettings = {
+        workflow_invoicing: 'manual',
+        workflow_quoting: 'manual'
+    };
+
     beforeEach(() => {
         vi.clearAllMocks();
         mockUseUser.mockReturnValue({
             user: {
-                publicMetadata: { role: 'owner' }
+                publicMetadata: { role: 'OWNER' }
             }
         });
-        mockUseAuth.mockReturnValue({
-            getToken: vi.fn().mockResolvedValue('token'),
-            isSignedIn: true,
-            isLoaded: true
+        useSettings.mockReturnValue({
+            settings: mockSettings
         });
     });
 
     it('renders the toggle button initially', () => {
-        renderWithProviders(<QuickActions />);
+        renderWithRouter(<QuickActions />);
         expect(screen.getByText('add')).toBeInTheDocument();
     });
 
     it('opens the menu when clicked', () => {
-        renderWithProviders(<QuickActions />);
+        renderWithRouter(<QuickActions />);
         const toggleBtn = screen.getByText('add');
         fireEvent.click(toggleBtn);
 
@@ -57,11 +61,11 @@ describe('QuickActions', () => {
     it('restricts Invoice and Quote for employees', () => {
         mockUseUser.mockReturnValue({
             user: {
-                publicMetadata: { role: 'employee' }
+                publicMetadata: { role: 'EMPLOYEE' }
             }
         });
 
-        renderWithProviders(<QuickActions />);
+        renderWithRouter(<QuickActions />);
         const toggleBtn = screen.getByText('add');
         fireEvent.click(toggleBtn);
 
@@ -72,17 +76,21 @@ describe('QuickActions', () => {
         expect(screen.getByText('Expense')).toBeInTheDocument();
     });
 
-    it('respects workflow settings for Invoices', () => {
-        // Need to mock SettingsContext value somehow or just test the logic
-        // For now, testing basic visibility
-        renderWithProviders(<QuickActions />);
+    it('hides Invoices when workflow is set to never', () => {
+        useSettings.mockReturnValue({
+            settings: { ...mockSettings, workflow_invoicing: 'never' }
+        });
+
+        renderWithRouter(<QuickActions />);
         const toggleBtn = screen.getByText('add');
         fireEvent.click(toggleBtn);
-        expect(screen.getByText('Invoice')).toBeInTheDocument();
+        
+        expect(screen.queryByText('Invoice')).not.toBeInTheDocument();
+        expect(screen.getByText('Quote')).toBeInTheDocument();
     });
 
     it('toggles menu state when receiving custom event', () => {
-        renderWithProviders(<QuickActions />);
+        renderWithRouter(<QuickActions />);
         
         fireEvent(window, new CustomEvent('toggle-quick-actions'));
         

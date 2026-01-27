@@ -155,44 +155,33 @@ const TechnicianTrackingScreen = () => {
                 setJobs(jobList);
                 
                 // Extract valid locations
-                // Assuming location string is "lat,lng". If it's an address, we'd need geocoding.
-                // For now, we'll try to parse coordinate strings or use random offets around default if invalid for demo purposes
-                // Real implementation should use geocoded data from backend
-                const validLocations = [];
-                jobList.forEach(job => {
-                    if (job.location) {
+                const processedJobs = jobList.map(job => {
+                    let lat = job.latitude;
+                    let lng = job.longitude;
+
+                    // Fallback to parsing location string if coords are missing
+                    if ((lat === undefined || lat === null || lng === undefined || lng === null) && job.location) {
                         const parts = job.location.split(',');
                         if (parts.length === 2) {
-                            const lat = parseFloat(parts[0].trim());
-                            const lng = parseFloat(parts[1].trim());
-                            if (!isNaN(lat) && !isNaN(lng)) {
-                                validLocations.push({ ...job, lat, lng });
+                            const parsedLat = parseFloat(parts[0].trim());
+                            const parsedLng = parseFloat(parts[1].trim());
+                            if (!isNaN(parsedLat) && !isNaN(parsedLng)) {
+                                lat = parsedLat;
+                                lng = parsedLng;
                             }
                         }
                     }
+                    return { ...job, lat, lng };
                 });
+
+                setJobs(processedJobs);
                 
-                // If no valid locations found from backend, mock some for visualization as requested "actually responsive"
-                // This is afallback to ensure the user sees something if the backend relies on addresses
-                if (validLocations.length === 0 && jobList.length > 0) {
-                    // Mock locations around Dublin for demo if parsing fails
-                     const mocked = jobList.map((job, index) => ({
-                        ...job,
-                        lat: 53.3498 + (Math.random() - 0.5) * 0.1,
-                        lng: -6.2603 + (Math.random() - 0.5) * 0.1
-                    }));
-                     // Only set validLocations if we actually mocked them. 
-                     // Ideally we prefer real data.
-                     // setLocations(mocked.map(j => [j.lat, j.lng])); // For bounds
-                } else {
-                     setLocations(validLocations.map(j => [j.lat, j.lng]));
-                }
+                // For map centering/bounds, only use jobs with valid coordinates
+                const validLocations = processedJobs
+                    .filter(j => j.lat !== undefined && j.lat !== null && !isNaN(j.lat))
+                    .map(j => [j.lat, j.lng]);
                 
-                // Update state with processed jobs (using mocked coords if needed for demo, strictly real if available)
-                // For this implementation, I will only use valid parsed locations to be "correct".
-                // If the user's backend sends addresses, they won't show up on the map without geocoding.
-                 const processedJobs = validLocations.length > 0 ? validLocations : [];
-                 setJobs(processedJobs);
+                setLocations(validLocations);
 
             } catch (error) {
                 console.error("Failed to fetch jobs:", error);

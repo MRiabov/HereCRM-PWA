@@ -173,6 +173,11 @@ const DashboardScreen = () => {
                                             <span className="material-icons-round text-sm">receipt</span> View Invoice
                                         </button>
                                     )}
+                                    {activity.type === 'new_request' && (
+                                         <button onClick={() => navigate(`/requests/new?requestId=${activity.metadata?.request_id || ''}`)} className="flex-1 bg-amber-500 text-white py-2 rounded-xl text-sm font-bold flex items-center justify-center gap-2 active:scale-95 transition-transform">
+                                            <span className="material-symbols-outlined text-sm">assignment</span> View Request
+                                        </button>
+                                    )}
                                 </div>
                             </div>
                         ))}
