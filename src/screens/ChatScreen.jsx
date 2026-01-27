@@ -15,6 +15,8 @@ const ChatScreen = () => {
     const scrollRef = useRef(null);
     const fileInputRef = useRef(null);
     const textInputRef = useRef(null);
+    const [editingId, setEditingId] = useState(null);
+    const [editContent, setEditContent] = useState("");
     const handleAttach = () => {
         fileInputRef.current?.click();
     };
@@ -61,8 +63,10 @@ const ChatScreen = () => {
                         isCard: parsed.isCard,
                         tool: parsed.tool,
                         cardData: parsed.cardData,
-                        isExecuted: msg.is_executed,
-                        status: 'sent'
+                                                isExecuted: msg.is_executed,
+                                                status: 'sent'
+                        ,
+                        id: msg.id
                     };
                 });
                 
@@ -360,7 +364,7 @@ const ChatScreen = () => {
     const handleFileChange = (e) => {
         const file = e.target.files?.[0];
         if (file) {
-
+            console.log("Selected file:", file.name);
             // In a real app, you'd upload this file or add it to the chat
             // For now, we'll just show a local notification
             const optimisticMsg = {
@@ -440,8 +444,46 @@ const ChatScreen = () => {
                                     />
                                 </>
                             ) : (
-                                <div className={`${msg.type === 'sent' ? 'bg-primary text-white rounded-br-sm' : 'bg-white dark:bg-surface-dark text-slate-700 dark:text-slate-200 border border-slate-100 dark:border-slate-700/50 rounded-bl-sm'} p-3.5 rounded-2xl shadow-sm ${msg.status === 'sending' ? 'opacity-70' : ''}`}>
-                                    <p className="text-[15px] leading-relaxed whitespace-pre-wrap">{msg.text}</p>
+                                <div className={`relative group ${msg.type === 'sent' ? 'bg-primary text-white rounded-br-sm' : 'bg-white dark:bg-surface-dark text-slate-700 dark:text-slate-200 border border-slate-100 dark:border-slate-700/50 rounded-bl-sm'} p-3.5 rounded-2xl shadow-sm ${msg.status === 'sending' ? 'opacity-70' : ''}`}>
+                                    {editingId === msg.id ? (
+                                        <div className="min-w-[200px]">
+                                            <textarea 
+                                                value={editContent}
+                                                onChange={(e) => setEditContent(e.target.value)}
+                                                className="w-full bg-white/20 text-white placeholder-white/70 border border-white/30 rounded p-1 text-[15px] focus:outline-none resize-none mb-2"
+                                                rows={Math.max(2, editContent.split('\n').length)}
+                                                autoFocus
+                                            />
+                                            <div className="flex justify-end gap-2">
+                                                <button 
+                                                    onClick={cancelEdit}
+                                                    className="px-2 py-1 text-xs bg-black/20 hover:bg-black/30 rounded text-white transition-colors"
+                                                >
+                                                    Cancel
+                                                </button>
+                                                <button 
+                                                    onClick={saveEdit}
+                                                    className="px-2 py-1 text-xs bg-white text-primary font-bold rounded shadow-sm hover:bg-slate-100 transition-colors"
+                                                >
+                                                    Save
+                                                </button>
+                                            </div>
+                                        </div>
+                                    ) : (
+                                        <>
+                                            <p className="text-[15px] leading-relaxed whitespace-pre-wrap">{msg.text}</p>
+                                            
+                                            {msg.type === 'sent' && msg.status === 'sent' && msg.id && (
+                                                <button 
+                                                    onClick={() => startEdit(msg)}
+                                                    className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity p-1 text-white/70 hover:text-white rounded-full hover:bg-white/10"
+                                                    title="Edit message"
+                                                >
+                                                    <span className="material-icons-round text-[14px]">edit</span>
+                                                </button>
+                                            )}
+                                        </>
+                                    )}
                                     {msg.error && <p className="text-xs text-red-200 mt-1">Failed to send</p>}
                                 </div>
                             )}

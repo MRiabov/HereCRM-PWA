@@ -143,12 +143,20 @@ export const api = {
     });
   },
 
+  updateMessage: async (messageId, message) => {
+    return request(`${BASE_URL}/chat/message/${messageId}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ message }),
+    });
+  },
+
   sendAssistantMessage: async (data) => {
     return request(`${BASE_URL}/chat/send`, {
       method: 'POST',
       body: JSON.stringify({
         customer_id: 0, // Using 0 to signify System/AI chat
-        message: data.message
+        message: data.message,
+        retry_id: data.retry_id // Optional retry ID
       }),
     });
   },
