@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useSettings } from '../context/SettingsContext';
+import { api } from '../services/api';
 
 const DEFAULT_TEMPLATES = {
     jobBooked: {
@@ -21,6 +22,8 @@ const DEFAULT_TEMPLATES = {
     }
 };
 
+const toMetaName = (name) => name.toLowerCase().replace(/[^a-z0-9_]/g, '_').replace(/_+/g, '_');
+
 const MessageTemplateScreen = () => {
     const navigate = useNavigate();
     const { templateId } = useParams();
@@ -28,27 +31,91 @@ const MessageTemplateScreen = () => {
     
     const [templateName, setTemplateName] = useState('New Template');
     const [messageText, setMessageText] = useState('Hi {{customer.first_name}}, ...');
-    const [status, setStatus] = useState('DRAFT'); // Back to draft for modal testing
+    const [status, setStatus] = useState('DRAFT');
     const [isSaving, setIsSaving] = useState(false);
     const [showVariables, setShowVariables] = useState(false);
+    const [backendTemplates, setBackendTemplates] = useState([]);
+    const [rejectionReason, setRejectionReason] = useState(null);
+
+    // Fetch backend templates on mount
+    useEffect(() => {
+        const fetchTemplates = async () => {
+            try {
+                const data = await api.listTemplates();
+                setBackendTemplates(data);
+            } catch (err) {
+                console.error("Failed to fetch templates:", err);
+            }
+        };
+        fetchTemplates();
+        
+        // Refresh every 5s if pending
+        const interval = setInterval(async () => {
+             // Only if we found a pending template currentl vieiwing
+             // But simpler to just refresh list
+             await fetchTemplates();
+        }, 5000);
+        return () => clearInterval(interval);
+    }, []);
 
     useEffect(() => {
-        // Try to load from settings, fallback to defaults
-        const savedTemplates = settings?.marketing_settings?.templates || {};
+        // Determine which template source to use: Backend > Settings > Default
         
-        if (templateId) {
+        let loaded = false;
+        
+        // 1. Try to find in backend templates
+        // We need a way to link current view to backend template.
+        // We use name normalization.
+        
+        let targetName = null;
+        if (DEFAULT_TEMPLATES[templateId]) {
+            targetName = DEFAULT_TEMPLATES[templateId].name;
+        } else if (settings?.marketing_settings?.templates?.[templateId]) {
+             targetName = settings.marketing_settings.templates[templateId].name;
+        }
+
+        if (targetName) {
+            const metaName = toMetaName(targetName);
+            const found = backendTemplates.find(t => t.name === metaName || t.name === targetName);
+            
+            if (found) {
+                setTemplateName(found.name); // Keeps snake_case if from backend
+                // Backend stores components, we need to reconstruct text or use what we successfully saved locally?
+                // Reconstructing strict text from components is hard if we lost mapping.
+                // However, 'settings' should have the latest draft text.
+                // If backend status is APPROVED, we should probably lock editing or show backend content.
+                // For simplified flow: We trust 'settings' for the TEXT content (Draft), 
+                // and 'backend' for STATUS.
+                
+                setStatus(found.status);
+                setRejectionReason(found.rejection_reason);
+                loaded = true;
+                
+                // If text is empty in settings but exists in backend (edge case), we might want to use backend components
+                // But parsing back is complex. We'll rely on settings being up to date.
+            }
+        }
+        
+        if (!loaded) {
+            // 2. Try settings (Draft)
+            const savedTemplates = settings?.marketing_settings?.templates || {};
             if (savedTemplates[templateId]) {
                 setTemplateName(savedTemplates[templateId].name);
                 setMessageText(savedTemplates[templateId].text);
-            } else if (DEFAULT_TEMPLATES[templateId]) {
+                setStatus(savedTemplates[templateId].status || 'DRAFT');
+            } 
+            // 3. Fallback to defaults
+            else if (DEFAULT_TEMPLATES[templateId]) {
                 setTemplateName(DEFAULT_TEMPLATES[templateId].name);
                 setMessageText(DEFAULT_TEMPLATES[templateId].text);
+                setStatus('DRAFT');
             } else if (templateId === 'new') {
                 setTemplateName('Service Appointment Reminder');
                 setMessageText('Hi {{customer.first_name}}, this is a reminder for your {{job.type}} scheduled on {{job.date}} at {{job.time}}. \n\nSee you soon!');
+                setStatus('DRAFT');
             }
         }
-    }, [templateId, settings]);
+    }, [templateId, settings, backendTemplates]);
 
     // Variable groups defined here...
     const variableGroups = [
@@ -82,39 +149,88 @@ const MessageTemplateScreen = () => {
         }
     ];
 
-    const saveTemplate = async (newStatus) => {
-        setIsSaving(true);
-        try {
-            const currentMarketingSettings = settings?.marketing_settings || {};
-            const currentTemplates = currentMarketingSettings.templates || {};
-            
-            await updateSettings({
-                marketing_settings: {
-                    ...currentMarketingSettings,
-                    templates: {
-                        ...currentTemplates,
-                        [templateId]: {
-                            name: templateName,
-                            text: messageText,
-                            status: newStatus || status
-                        }
+    const saveToSettings = async (newStatus) => {
+        const currentMarketingSettings = settings?.marketing_settings || {};
+        const currentTemplates = currentMarketingSettings.templates || {};
+        
+        await updateSettings({
+            marketing_settings: {
+                ...currentMarketingSettings,
+                templates: {
+                    ...currentTemplates,
+                    [templateId]: {
+                        name: templateName,
+                        text: messageText,
+                        status: newStatus || status
                     }
                 }
-            });
-            if (newStatus) setStatus(newStatus);
+            }
+        });
+    };
+
+    const handleSave = async () => {
+        setIsSaving(true);
+        try {
+            await saveToSettings('DRAFT');
+            setStatus('DRAFT'); // Force local status to draft if only saving draft
         } catch (error) {
-            console.error("Failed to save template:", error);
-            alert("Failed to save template.");
+            console.error("Failed to save draft:", error);
+            alert("Failed to save draft.");
         } finally {
             setIsSaving(false);
         }
     };
 
-    const handleSave = () => saveTemplate();
-
-    const handleSubmitForVerification = () => {
+    const handleSubmitForVerification = async () => {
         if (status === 'APPROVED') return;
-        saveTemplate('PENDING');
+        setIsSaving(true);
+        try {
+            // 1. Save draft first
+            await saveToSettings('PENDING');
+            
+            // 2. Convert to Meta Components
+            const metaName = toMetaName(templateName);
+            let metaBodyText = messageText;
+            const variables = [];
+            
+            // Replace {{var}} with {{1}}, {{2}} and collect variables
+            let varIndex = 1;
+            metaBodyText = metaBodyText.replace(/\{\{([a-zA-Z0-9._-]+)\}\}/g, (match, p1) => {
+                variables.push(p1);
+                return `{{${varIndex++}}}`;
+            });
+
+            // 3. Call API
+            const category = 'UTILITY'; // Default or infer?
+            
+            const components = [
+                {
+                    type: "BODY",
+                    text: metaBodyText,
+                     example: {
+                        body_text: [ variables.map(v => "example") ] // Dummy example for now
+                    }
+                }
+            ];
+
+            await api.createTemplate({
+                name: metaName,
+                category: category,
+                components: components,
+                language: 'en_US'
+            });
+            
+            // 4. Force sync to get latest status (optional, but good)
+            setStatus('PENDING');
+            await api.syncTemplates();
+
+        } catch (error) {
+            console.error("Failed to submit template:", error);
+            alert("Failed to submit template: " + (error.message || "Unknown error"));
+            setStatus('DRAFT'); // Revert
+        } finally {
+            setIsSaving(false);
+        }
     };
 
     const renderPreviewText = (text) => {
@@ -158,6 +274,7 @@ const MessageTemplateScreen = () => {
                             value={templateName}
                             onChange={(e) => setTemplateName(e.target.value)}
                         />
+                         <p className="text-[10px] text-gray-400 mt-1 ml-1">Meta name: {toMetaName(templateName)}</p>
                     </div>
                     <div>
                         <label className="block text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5 ml-1">Channel</label>
@@ -183,6 +300,7 @@ const MessageTemplateScreen = () => {
                             value={messageText}
                             onChange={(e) => setMessageText(e.target.value)}
                             placeholder="Enter your message template here..."
+                            disabled={status === 'APPROVED' || status === 'PENDING'}
                         />
                     </div>
                 </div>
@@ -210,10 +328,13 @@ const MessageTemplateScreen = () => {
                             <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
                                 status === 'APPROVED' ? 'bg-green-100 dark:bg-green-900/30 text-green-600' : 
                                 status === 'PENDING' ? 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-600' :
+                                status === 'REJECTED' ? 'bg-red-100 dark:bg-red-900/30 text-red-600' :
                                 'bg-gray-100 dark:bg-gray-900/30 text-gray-600'
                             }`}>
                                 <span className="material-symbols-outlined filled">
-                                    {status === 'APPROVED' ? 'check_circle' : status === 'PENDING' ? 'schedule' : 'history_edu'}
+                                    {status === 'APPROVED' ? 'check_circle' : 
+                                     status === 'PENDING' ? 'schedule' : 
+                                     status === 'REJECTED' ? 'cancel' : 'history_edu'}
                                 </span>
                             </div>
                             <div>
@@ -221,6 +342,7 @@ const MessageTemplateScreen = () => {
                                 <p className="text-xs text-gray-500 dark:text-gray-400 whitespace-nowrap">
                                     {status === 'APPROVED' ? 'Ready for broadcast' : 
                                      status === 'PENDING' ? 'Waiting for Meta review' : 
+                                     status === 'REJECTED' ? 'Rejected by Meta' :
                                      'Draft template'}
                                 </p>
                             </div>
@@ -228,17 +350,23 @@ const MessageTemplateScreen = () => {
                         <button className="text-primary text-sm font-semibold">View Logs</button>
                     </div>
                     
+                    {status === 'REJECTED' && rejectionReason && (
+                        <div className="mb-4 p-3 bg-red-50 dark:bg-red-900/20 rounded-xl text-xs text-red-600 dark:text-red-400 border border-red-100 dark:border-red-900/30">
+                            <strong>Reason:</strong> {rejectionReason}
+                        </div>
+                    )}
+                    
                     <div className="grid grid-cols-2 gap-3">
                         <button 
                             onClick={handleSave}
-                            disabled={isSaving}
+                            disabled={isSaving || status === 'APPROVED' || status === 'PENDING'}
                             className="bg-surface-light dark:bg-surface-dark hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300 font-bold py-4 rounded-xl border border-gray-200 dark:border-gray-700 transition-all transform active:scale-[0.98] disabled:opacity-50"
                         >
                             Save Draft
                         </button>
                         <button 
                             onClick={handleSubmitForVerification}
-                            disabled={isSaving || status === 'APPROVED'}
+                            disabled={isSaving || status === 'APPROVED' || status === 'PENDING'}
                             className={`flex items-center justify-center gap-2 font-bold py-4 rounded-xl shadow-lg transition-all transform active:scale-[0.98] disabled:opacity-50 disabled:shadow-none ${
                                 status === 'APPROVED' ? 'bg-gray-200 dark:bg-gray-700 text-gray-500' : 'bg-primary text-white shadow-blue-500/30 hover:bg-primary-dark'
                             }`}

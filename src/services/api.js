@@ -418,4 +418,22 @@ export const api = {
       method: 'POST',
     });
   },
+
+  // Templates
+  listTemplates: async () => {
+    return request(`${BASE_URL}/templates`);
+  },
+
+  createTemplate: async (data) => {
+    return request(`${BASE_URL}/templates`, {
+        method: 'POST',
+        body: JSON.stringify(data)
+    });
+  },
+
+  syncTemplates: async () => {
+    return request(`${BASE_URL}/templates/sync`, {
+        method: 'POST'
+    });
+  },
 };
