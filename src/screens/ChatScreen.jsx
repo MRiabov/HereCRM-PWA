@@ -595,10 +595,10 @@ const ChatScreen = () => {
                             {msg.status === 'error' && msg.type === 'sent' && (
                                 <button 
                                     onClick={() => handleRetry(msg, idx)}
-                                    className="text-xs text-red-500 hover:text-red-700 dark:hover:text-red-400 flex items-center gap-1 mt-1 bg-red-50 dark:bg-red-900/20 px-2.5 py-1 rounded-full self-end border border-red-100 dark:border-red-900/30 transition-colors"
+                                    className="text-xs text-red-500 hover:text-red-700 dark:hover:text-red-400 flex items-center gap-1.5 mt-2 self-end hover:underline transition-all"
                                 >
-                                    <span className="material-icons-round text-[14px]">refresh</span>
-                                    Retry
+                                    <span className="material-icons-round text-[16px]">refresh</span>
+                                    <span className="font-medium">Failed to send. Retry?</span>
                                 </button>
                             )}
 
