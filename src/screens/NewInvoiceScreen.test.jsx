@@ -8,7 +8,8 @@ import { api } from '../services/api';
 // Mock dependencies
 vi.mock('../services/api', () => ({
     api: {
-        listJobs: vi.fn()
+        listJobs: vi.fn(),
+        createInvoice: vi.fn()
     }
 }));
 

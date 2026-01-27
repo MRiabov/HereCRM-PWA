@@ -76,7 +76,7 @@ describe('ClientProfileScreen', () => {
             email: 'john@example.com',
             phone: '555-1234',
             street: '123 Main St',
-            pipeline_stage: 'new_lead'
+            pipeline_stage: 'not_contacted'
         };
         api.getCustomer.mockResolvedValue(mockCustomer);
         api.listJobs.mockResolvedValue([]);
@@ -88,7 +88,7 @@ describe('ClientProfileScreen', () => {
             expect(screen.getAllByText('123 Main St').length).toBeGreaterThan(0);
             expect(screen.getByText('john@example.com')).toBeInTheDocument();
             expect(screen.getByText('555-1234')).toBeInTheDocument();
-            expect(screen.getByText(/new lead/i)).toBeInTheDocument();
+            expect(screen.getByText(/not contacted/i)).toBeInTheDocument();
         });
     });
 

@@ -6,11 +6,16 @@ import userEvent from '@testing-library/user-event';
 import TeamDispatch from './TeamDispatch';
 import { api } from '../services/api';
 import { useAuth, useUser } from '@clerk/clerk-react';
+import { useSettings } from '../context/SettingsContext';
 
 // Mock Clerk
 vi.mock('@clerk/clerk-react', () => ({
   useAuth: vi.fn(),
   useUser: vi.fn(),
+}));
+
+vi.mock('../context/SettingsContext', () => ({
+  useSettings: vi.fn(),
 }));
 
 // Mock API
@@ -57,6 +62,7 @@ describe('TeamDispatch', () => {
       isSignedIn: true, 
       user: { publicMetadata: { role: 'owner' } } 
     });
+    useSettings.mockReturnValue({ settings: { workflow_distance_unit: 'mi' } });
   });
 
   it('renders loading state initially', async () => {

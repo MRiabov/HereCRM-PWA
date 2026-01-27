@@ -4,9 +4,14 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
 import BottomNavigation from './BottomNavigation';
 import { useUser } from '@clerk/clerk-react';
+import { useSettings } from '../context/SettingsContext';
 
 vi.mock('@clerk/clerk-react', () => ({
     useUser: vi.fn()
+}));
+
+vi.mock('../context/SettingsContext', () => ({
+    useSettings: vi.fn()
 }));
 
 const renderWithRouter = (initialEntries = ['/']) => {
@@ -20,6 +25,7 @@ const renderWithRouter = (initialEntries = ['/']) => {
 describe('BottomNavigation', () => {
     beforeEach(() => {
         vi.clearAllMocks();
+        useSettings.mockReturnValue({ isSingleUserBusiness: false });
     });
 
     it('renders basic nav items for an employee', () => {

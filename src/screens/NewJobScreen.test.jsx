@@ -23,7 +23,9 @@ vi.mock('../context/SettingsContext', () => ({
     useSettings: () => ({
         settings: {
             workflow_job_creation_default: 'unscheduled'
-        }
+        },
+        employees: [],
+        isSingleUserBusiness: true
     })
 }));
 

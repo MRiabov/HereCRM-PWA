@@ -11,7 +11,8 @@ vi.mock('../services/api', () => ({
         getBusinessSettings: vi.fn(),
         getBusinessInfo: vi.fn(),
         getIntegrationsStatus: vi.fn(),
-        updateBusinessSettings: vi.fn()
+        updateBusinessSettings: vi.fn(),
+        listEmployees: vi.fn()
     },
     setTokenProvider: vi.fn()
 }));
@@ -66,6 +67,7 @@ describe('SettingsContext', () => {
         api.getBusinessSettings.mockResolvedValue({ default_city: 'Berlin' });
         api.getBusinessInfo.mockResolvedValue({ seat_count: 5 });
         api.getIntegrationsStatus.mockResolvedValue({});
+        api.listEmployees.mockResolvedValue([]);
     });
 
     it('fetches settings on mount if signed in', async () => {
