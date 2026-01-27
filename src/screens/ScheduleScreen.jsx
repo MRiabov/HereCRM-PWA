@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useUser } from '@clerk/clerk-react';
 import { api } from '../services/api';
+import { useSettings } from '../context/SettingsContext';
 import Header from '../components/Header';
 import LoadingState from '../components/LoadingState';
 import ErrorState from '../components/ErrorState';
@@ -11,6 +12,7 @@ const ScheduleScreen = () => {
     const navigate = useNavigate();
     const location = useLocation();
     const { user } = useUser();
+    const { employees, isSingleUserBusiness } = useSettings();
     
     // Parse employee_id from query params
     const queryParams = useMemo(() => new URLSearchParams(location.search), [location.search]);
@@ -19,7 +21,6 @@ const ScheduleScreen = () => {
     const [selectedDate, setSelectedDate] = useState(new Date());
     const [viewDate, setViewDate] = useState(new Date());
     const [selectedEmployeeId, setSelectedEmployeeId] = useState(initialEmployeeId || '');
-    const [employees, setEmployees] = useState([]);
     
     const [jobs, setJobs] = useState([]);
     const [unscheduledJobs, setUnscheduledJobs] = useState([]);
@@ -29,20 +30,6 @@ const ScheduleScreen = () => {
 
     const userRole = user?.publicMetadata?.role?.toLowerCase();
     const isManager = userRole === 'owner' || userRole === 'manager';
-
-    useEffect(() => {
-        if (isManager) {
-            const fetchEmployees = async () => {
-                try {
-                    const data = await api.listEmployees();
-                    setEmployees(data);
-                } catch (err) {
-                    console.error("Failed to fetch employees:", err);
-                }
-            };
-            fetchEmployees();
-        }
-    }, [isManager]);
 
     // Update selected employee if URL changes
     useEffect(() => {
@@ -175,7 +162,7 @@ const ScheduleScreen = () => {
                         >
                             <span className="material-symbols-outlined text-[20px]">auto_fix_high</span>
                         </button>
-                        {employees.length > 1 && (
+                        {!isSingleUserBusiness && (
                             <select 
                                 value={selectedEmployeeId}
                                 onChange={handleEmployeeChange}
@@ -250,10 +237,10 @@ const ScheduleScreen = () => {
                             <span className="material-icons-round text-4xl text-gray-300 dark:text-gray-600">calendar_today</span>
                         </div>
                         <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-1">
-                            {employees.length <= 1 ? 'Schedule is clear' : 'No jobs found'}
+                            {isSingleUserBusiness ? 'Schedule is clear' : 'No jobs found'}
                         </h3>
                         <p className="text-sm text-gray-500 dark:text-gray-400 max-w-[200px] mx-auto">
-                            {employees.length <= 1 
+                            {isSingleUserBusiness 
                                 ? 'No jobs scheduled for this day' 
                                 : (selectedEmployeeId ? 'No jobs scheduled for this technician' : 'No jobs scheduled for the team')
                             }
@@ -303,12 +290,21 @@ const ScheduleScreen = () => {
                                 
                                 <h3 className={`font-bold text-gray-900 dark:text-white ${isActive ? 'text-xl' : 'text-lg'} mb-1`}>{job.description}</h3>
                                 
-                                <div className="flex items-center gap-2 mb-2">
-                                    <div className="w-6 h-6 rounded-full bg-gray-200 dark:bg-gray-600 flex items-center justify-center text-xs font-bold text-gray-600 dark:text-gray-300">
-                                        {job.employee?.name ? job.employee.name.substring(0,2).toUpperCase() : 'NA'}
+                                {job.customer?.name && (
+                                    <div className="flex items-center gap-2 mb-2">
+                                        <span className="material-icons-round text-gray-400 text-sm">person</span>
+                                        <span className="text-sm font-bold text-primary">{job.customer.name}</span>
                                     </div>
-                                    <span className="text-sm text-gray-700 dark:text-gray-300 font-semibold">{job.employee?.name || (job.employee?.email ? job.employee.email.split('@')[0] : 'Unassigned')}</span>
-                                </div>
+                                )}
+
+                                {!isSingleUserBusiness && (
+                                    <div className="flex items-center gap-2 mb-2">
+                                        <div className="w-6 h-6 rounded-full bg-gray-200 dark:bg-gray-600 flex items-center justify-center text-xs font-bold text-gray-600 dark:text-gray-300">
+                                            {job.employee?.name ? job.employee.name.substring(0,2).toUpperCase() : 'NA'}
+                                        </div>
+                                        <span className="text-sm text-gray-700 dark:text-gray-300 font-semibold">{job.employee?.name || (job.employee?.email ? job.employee.email.split('@')[0] : 'Unassigned')}</span>
+                                    </div>
+                                )}
                                 
                                 <div className={`flex items-start gap-2 ${isActive ? 'mb-5' : 'mb-3'}`}>
                                     <span className="material-icons-round text-gray-400 text-sm mt-0.5">location_on</span>

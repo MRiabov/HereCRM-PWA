@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../services/api';
+import { useSettings } from '../context/SettingsContext';
 import Header from '../components/Header';
 
 const WAGE_MODELS = [
@@ -12,6 +13,7 @@ const WAGE_MODELS = [
 
 const EmployeeSettingsScreen = () => {
     const navigate = useNavigate();
+    const { isSingleUserBusiness } = useSettings();
     const [employees, setEmployees] = useState([]);
     const [selectedEmployee, setSelectedEmployee] = useState(null);
     const [businessInfo, setBusinessInfo] = useState(null);
@@ -102,7 +104,6 @@ const EmployeeSettingsScreen = () => {
         );
     }
 
-    const hasNoOtherEmployees = employees.length <= 1;
     const isAtSeatLimit = businessInfo?.seat_count <= businessInfo?.employee_count;
 
     return (
@@ -167,7 +168,7 @@ const EmployeeSettingsScreen = () => {
                         </div>
                     )}
 
-                    {hasNoOtherEmployees && businessInfo?.seat_count === 1 && (
+                    {isSingleUserBusiness && businessInfo?.seat_count === 1 && (
                         <div className="bg-blue-50 dark:bg-blue-900/20 rounded-2xl p-4 flex gap-3 items-start border border-blue-100 dark:border-blue-800/30">
                             <span className="material-icons-round text-blue-600 mt-0.5">info</span>
                             <div className="space-y-2">

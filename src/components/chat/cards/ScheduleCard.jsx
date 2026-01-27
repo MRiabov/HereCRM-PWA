@@ -1,8 +1,10 @@
 import React, { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useSettings } from '../../../context/SettingsContext';
 
 const ScheduleCard = ({ data, onExecute }) => {
     const navigate = useNavigate();
+    const { isSingleUserBusiness } = useSettings();
     const { date, jobs = [], employees = [], unscheduled = [] } = data || {};
     
     // Process and flatten jobs from different potential data sources
@@ -101,7 +103,9 @@ const ScheduleCard = ({ data, onExecute }) => {
                                     
                                     <div className="flex-1 space-y-1">
                                         <h3 className="text-[15px] font-extrabold text-slate-900 dark:text-white leading-tight">{job.title}</h3>
-                                        <p className="text-xs font-medium text-slate-500 dark:text-slate-400">{job.employee}</p>
+                                        {!isSingleUserBusiness && (
+                                            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">{job.employee}</p>
+                                        )}
                                         <div className="flex items-center gap-1 text-slate-400 pt-0.5">
                                             <span className="material-symbols-outlined text-[14px]">location_on</span>
                                             <span className="text-[11px] font-medium truncate max-w-[150px]">{job.address}</span>

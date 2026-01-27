@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../services/api';
 import { useUser } from '@clerk/clerk-react';
+import { useSettings } from '../context/SettingsContext';
 import Header from '../components/Header';
 import LoadingState from '../components/LoadingState';
 import ErrorState from '../components/ErrorState';
@@ -9,9 +10,9 @@ import ErrorState from '../components/ErrorState';
 const LedgerScreen = () => {
     const navigate = useNavigate();
     const { user } = useUser();
-    const [activeTab, setActiveTab] = useState('payroll'); // 'payroll' or 'expenses'
+    const { employees, isSingleUserBusiness } = useSettings();
+    const [activeTab, setActiveTab] = useState(isSingleUserBusiness ? 'expenses' : 'payroll');
     const [expenses, setExpenses] = useState([]);
-    const [employees, setEmployees] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -21,15 +22,8 @@ const LedgerScreen = () => {
         setLoading(true);
         setError(null);
         try {
-            const [expensesData, employeesData] = await Promise.all([
-                api.listExpenses(),
-                api.listEmployees()
-            ]);
+            const expensesData = await api.listExpenses();
             setExpenses(expensesData);
-            setEmployees(employeesData);
-            if (employeesData.length === 0) {
-                setActiveTab('expenses');
-            }
         } catch (err) {
             console.error('Error fetching ledger data:', err);
             setError(err.message || 'Failed to fetch ledger data');
@@ -41,6 +35,13 @@ const LedgerScreen = () => {
     useEffect(() => {
         fetchData();
     }, []);
+
+    useEffect(() => {
+        // If it's a single user business, ensure we stay on expenses tab
+        if (isSingleUserBusiness && activeTab === 'payroll') {
+            setActiveTab('expenses');
+        }
+    }, [isSingleUserBusiness]);
 
     useEffect(() => {
         const handleClickOutside = (event) => {
@@ -94,8 +95,8 @@ const LedgerScreen = () => {
 
             {/* Summary Cards */}
             <section className="px-6 py-6 bg-surface-light dark:bg-surface-dark border-b border-gray-100 dark:border-gray-800">
-                <div className={`grid ${employees.length > 0 ? 'grid-cols-2' : 'grid-cols-1'} gap-4`}>
-                    {employees.length > 0 && (
+                <div className={`grid ${!isSingleUserBusiness ? 'grid-cols-2' : 'grid-cols-1'} gap-4`}>
+                    {!isSingleUserBusiness && (
                         <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-2xl">
                             <p className="text-[10px] font-bold text-primary uppercase tracking-wider mb-1">Total Payroll</p>
                             <p className="text-2xl font-bold text-gray-900 dark:text-white">${totalPayroll.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
@@ -111,7 +112,7 @@ const LedgerScreen = () => {
             {/* Tabs */}
             <div className="px-6 py-4">
                 <div className="bg-gray-200/50 dark:bg-gray-800 p-1 rounded-xl flex">
-                    {employees.length > 0 && (
+                    {!isSingleUserBusiness && (
                         <button 
                             onClick={() => setActiveTab('payroll')}
                             className={`flex-1 py-1.5 text-sm font-semibold rounded-[0.5rem] transition-all ${activeTab === 'payroll' ? 'bg-white dark:bg-gray-600 text-gray-900 dark:text-white shadow-sm' : 'text-gray-500 dark:text-gray-400'}`}

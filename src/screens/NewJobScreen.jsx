@@ -11,7 +11,7 @@ const NewJobScreen = () => {
     const [searchParams] = useSearchParams();
     const customerIdParam = searchParams.get('customerId');
     const isEditing = !!id;
-    const { settings } = useSettings();
+    const { settings, employees, isSingleUserBusiness } = useSettings();
     
     
     const [loading, setLoading] = useState(false);
@@ -31,7 +31,6 @@ const NewJobScreen = () => {
     const [geocoding, setGeocoding] = useState(false);
 
     const [selectedCustomerId, setSelectedCustomerId] = useState(null);
-    const [employees, setEmployees] = useState([]);
     const [selectedEmployeeId, setSelectedEmployeeId] = useState('');
     const [showPhoneInput, setShowPhoneInput] = useState(false);
     const [showEmailInput, setShowEmailInput] = useState(false);
@@ -43,20 +42,11 @@ const NewJobScreen = () => {
     ]);
 
     useEffect(() => {
-        const fetchEmployees = async () => {
-            try {
-                const data = await api.listEmployees();
-                setEmployees(data);
-                // If only one employee and it's a new job, auto-select
-                if (data.length === 1 && !id && !selectedEmployeeId) {
-                    setSelectedEmployeeId(data[0].id);
-                }
-            } catch (err) {
-                console.error("Failed to fetch employees:", err);
-            }
-        };
-        fetchEmployees();
-    }, [id, selectedEmployeeId]);
+        // If only one employee and it's a new job, auto-select
+        if (isSingleUserBusiness && employees.length === 1 && !id && !selectedEmployeeId) {
+            setSelectedEmployeeId(employees[0].id);
+        }
+    }, [id, selectedEmployeeId, isSingleUserBusiness, employees]);
 
     useEffect(() => {
         if (id) {
@@ -276,8 +266,6 @@ const NewJobScreen = () => {
 
     const validateForm = () => {
         const newErrors = {};
-        if (!formData.firstName.trim()) newErrors.firstName = 'First name is required';
-        if (!formData.lastName.trim()) newErrors.lastName = 'Last name is required';
         if (!formData.propertyAddress.trim()) newErrors.propertyAddress = 'Property address is required';
         
         setErrors(newErrors);
@@ -288,8 +276,6 @@ const NewJobScreen = () => {
         if (!validateForm()) {
             // Show feedback to user
             const missing = [];
-            if (!formData.firstName.trim()) missing.push("First Name");
-            if (!formData.lastName.trim()) missing.push("Last Name");
             if (!formData.propertyAddress.trim()) missing.push("Address");
             alert(`Please fill in required fields: ${missing.join(', ')}`);
             return;
@@ -384,7 +370,7 @@ const NewJobScreen = () => {
                                     onChange={handleInputChange}
                                     autoComplete="off"
                                     className={`form-input ${errors.firstName ? 'border-red-500 ring-1 ring-red-500' : ''}`} 
-                                    placeholder={errors.firstName || "First name"} 
+                                    placeholder={errors.firstName || "First name (Optional)"} 
                                     type="text"
                                 />
                                 <input 
@@ -393,7 +379,7 @@ const NewJobScreen = () => {
                                     onChange={handleInputChange}
                                     autoComplete="off"
                                     className={`form-input ${errors.lastName ? 'border-red-500 ring-1 ring-red-500' : ''}`} 
-                                    placeholder={errors.lastName || "Last name"} 
+                                    placeholder={errors.lastName || "Last name (Optional)"} 
                                     type="text"
                                 />
                                 <div className="space-y-2">
@@ -591,7 +577,7 @@ const NewJobScreen = () => {
                     </div>
                 </div>
 
-                {employees.length > 1 && (
+                {!isSingleUserBusiness && (
                     <>
                         <div className="form-divider"></div>
                         <div className="mb-8">

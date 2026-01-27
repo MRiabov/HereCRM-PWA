@@ -5,6 +5,7 @@ import { MapContainer, TileLayer, Marker, Popup, useMap, Polyline } from 'react-
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 import { api } from '../services/api';
+import { useSettings } from '../context/SettingsContext';
 import LoadingState from '../components/LoadingState';
 import ErrorState from '../components/ErrorState';
 import Header from '../components/Header';
@@ -51,6 +52,7 @@ const MapRecenter = ({ locations }) => {
 const TechnicianTrackingScreen = () => {
     const navigate = useNavigate();
     const { user } = useUser();
+    const { employees, isSingleUserBusiness } = useSettings();
     const [jobs, setJobs] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
@@ -63,7 +65,6 @@ const TechnicianTrackingScreen = () => {
     const [userLocation, setUserLocation] = useState(null);
     const [heading, setHeading] = useState(0);
     const [isCompassMode, setIsCompassMode] = useState(false);
-    const [employees, setEmployees] = useState([]);
     const [selectedEmployeeId, setSelectedEmployeeId] = useState('all');
     
     // Default fallback location (Dublin)
@@ -117,20 +118,6 @@ const TechnicianTrackingScreen = () => {
 
     // Ref to access map instance
     const mapRef = React.useRef(null);
-
-    useEffect(() => {
-        const fetchEmployees = async () => {
-            if (isAtLeastManager) {
-                try {
-                    const data = await api.listEmployees();
-                    setEmployees(data);
-                } catch (error) {
-                    console.error("Failed to fetch employees:", error);
-                }
-            }
-        };
-        fetchEmployees();
-    }, [isAtLeastManager]);
 
     const fetchJobs = async () => {
         setLoading(true);
@@ -196,7 +183,7 @@ const TechnicianTrackingScreen = () => {
     return (
         <div className="flex-1 flex flex-col relative overflow-hidden h-full">
             {/* Header / Search Overlay */}
-            {isAtLeastManager && employees.length > 1 && (
+            {isAtLeastManager && !isSingleUserBusiness && (
                 <header className="absolute top-0 left-0 right-0 z-[1000] pt-12 pb-4 px-4 pointer-events-none">
                     <div className="relative group pointer-events-auto max-w-md mx-auto">
                         <div className="absolute inset-y-0 left-4 flex items-center pointer-events-none">

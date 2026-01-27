@@ -36,6 +36,7 @@ export const SettingsProvider = ({ children }) => {
     const [integrations, setIntegrations] = useState({
         google_calendar: { connected: false, email: null }
     });
+    const [employees, setEmployees] = useState([]);
     const [error, setError] = useState(null);
 
     // Register Clerk's getToken function with the API service ASAP.
@@ -49,11 +50,15 @@ export const SettingsProvider = ({ children }) => {
     const fetchSettings = useCallback(async () => {
         try {
             setLoading(true);
-            const [settingsData, infoData] = await Promise.all([
+            const [settingsData, infoData, employeesData] = await Promise.all([
                 api.getBusinessSettings(),
                 api.getBusinessInfo().catch(err => {
                     console.warn("Failed to fetch business info, using defaults:", err);
                     return {};
+                }),
+                api.listEmployees().catch(err => {
+                    console.warn("Failed to fetch employees, using defaults:", err);
+                    return [];
                 })
             ]);
             
@@ -62,6 +67,7 @@ export const SettingsProvider = ({ children }) => {
                 ...settingsData, 
                 ...infoData 
             }));
+            setEmployees(employeesData);
         } catch (err) {
             console.error("Failed to fetch settings:", err);
             setError("Failed to load settings.");
@@ -92,6 +98,10 @@ export const SettingsProvider = ({ children }) => {
         }
     }, [isLoaded, isSignedIn, user?.publicMetadata?.business_id, fetchSettings, fetchIntegrations]);
 
+    const isSingleUserBusiness = useMemo(() => {
+        return employees.length <= 1;
+    }, [employees]);
+
     // Memoize updateSettings to prevent unnecessary re-renders in consumers that use this function.
     const updateSettings = useCallback(async (newSettings) => {
         try {
@@ -112,12 +122,14 @@ export const SettingsProvider = ({ children }) => {
     const value = useMemo(() => ({
         settings,
         integrations,
+        employees,
+        isSingleUserBusiness,
         loading,
         error,
         updateSettings,
         fetchSettings,
         fetchIntegrations
-    }), [settings, integrations, loading, error, updateSettings, fetchSettings, fetchIntegrations]);
+    }), [settings, integrations, employees, isSingleUserBusiness, loading, error, updateSettings, fetchSettings, fetchIntegrations]);
 
     return (
         <SettingsContext.Provider value={value}>
