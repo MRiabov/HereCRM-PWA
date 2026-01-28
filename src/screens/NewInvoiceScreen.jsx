@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from '../services/api';
+import { useSettings } from '../context/SettingsContext';
 
 const NewInvoiceScreen = () => {
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
+    const { settings } = useSettings();
     const preSelectedJobId = searchParams.get('jobId');
 
     const [step, setStep] = useState(preSelectedJobId ? 'details' : 'select-job');
@@ -101,8 +103,25 @@ const NewInvoiceScreen = () => {
         setInvoiceData(prev => ({ ...prev, [name]: value }));
     };
 
-    const calculateTotal = () => {
-        return lineItems.reduce((sum, item) => sum + (item.quantity * item.unitPrice), 0);
+    const calculateTaxBreakdown = () => {
+        const rawTotal = lineItems.reduce((sum, item) => sum + (item.quantity * item.unitPrice), 0);
+        const rate = settings?.default_tax_rate || 0;
+        const inclusive = settings?.workflow_tax_inclusive ?? true;
+
+        if (rate === 0) {
+            return { subtotal: rawTotal, tax: 0, total: rawTotal };
+        }
+
+        if (inclusive) {
+            // Price includes tax: Total = Price, Tax = Price - (Price / (1 + rate))
+            const subtotal = rawTotal / (1 + rate / 100);
+            const tax = rawTotal - subtotal;
+            return { subtotal, tax, total: rawTotal };
+        } else {
+            // Price excludes tax: Subtotal = Price, Tax = Price * rate, Total = Subtotal + Tax
+            const tax = rawTotal * (rate / 100);
+            return { subtotal: rawTotal, tax, total: rawTotal + tax };
+        }
     };
 
     const handleSubmit = async () => {
@@ -282,9 +301,28 @@ const NewInvoiceScreen = () => {
                                 </p>
                             </div>
                         ))}
-                        <div className="flex justify-between items-center pt-4 mt-2 border-t border-gray-100 dark:border-gray-800">
-                            <span className="text-lg font-bold text-gray-900 dark:text-white">Total</span>
-                            <span className="text-2xl font-black text-primary">${calculateTotal().toFixed(2)}</span>
+                        <div className="pt-4 mt-2 border-t border-gray-100 dark:border-gray-800 space-y-1">
+                            {(() => {
+                                const { subtotal, tax, total } = calculateTaxBreakdown();
+                                return (
+                                    <>
+                                        <div className="flex justify-between text-xs text-gray-500">
+                                            <span>Subtotal</span>
+                                            <span>${subtotal.toFixed(2)}</span>
+                                        </div>
+                                        {tax > 0 && (
+                                            <div className="flex justify-between text-xs text-gray-500">
+                                                <span>Tax ({settings?.default_tax_rate}%)</span>
+                                                <span>${tax.toFixed(2)}</span>
+                                            </div>
+                                        )}
+                                        <div className="flex justify-between items-center pt-2">
+                                            <span className="text-lg font-bold text-gray-900 dark:text-white">Total</span>
+                                            <span className="text-2xl font-black text-primary">${total.toFixed(2)}</span>
+                                        </div>
+                                    </>
+                                );
+                            })()}
                         </div>
                     </div>
                 </div>

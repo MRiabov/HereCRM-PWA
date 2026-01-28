@@ -168,15 +168,46 @@ const InvoiceScreen = () => {
 
                     <div className="border-t border-gray-100 pt-4 flex justify-end">
                         <div className="w-32 space-y-1">
-                            <div className="flex justify-between text-xs text-gray-500">
-                                <span>Subtotal</span>
-                                <span>${invoice.total_amount}</span>{" "} {/* Simplified: assuming total includes tax logic handled elsewhere or baked in */}
-                            </div>
-                            {/* Tax logic depends on API data structure, simplified here */}
-                            <div className="flex justify-between text-base font-black text-gray-900 pt-1">
-                                <span>Total</span>
-                                <span>${invoice.total_amount}</span>
-                            </div>
+                            {(() => {
+                                const rate = settings?.default_tax_rate || 0;
+                                const inclusive = settings?.workflow_tax_inclusive ?? true;
+                                const rawAmount = invoice.total_amount || 0;
+
+                                let subtotal, tax, total;
+
+                                if (rate === 0) {
+                                    subtotal = rawAmount;
+                                    tax = 0;
+                                    total = rawAmount;
+                                } else if (inclusive) {
+                                    subtotal = rawAmount / (1 + rate / 100);
+                                    tax = rawAmount - subtotal;
+                                    total = rawAmount;
+                                } else {
+                                    subtotal = rawAmount;
+                                    tax = rawAmount * (rate / 100);
+                                    total = subtotal + tax;
+                                }
+
+                                return (
+                                    <>
+                                        <div className="flex justify-between text-xs text-gray-500">
+                                            <span>Subtotal</span>
+                                            <span>${subtotal.toFixed(2)}</span>
+                                        </div>
+                                        {tax > 0 && (
+                                            <div className="flex justify-between text-xs text-gray-500">
+                                                <span>Tax ({rate}%)</span>
+                                                <span>${tax.toFixed(2)}</span>
+                                            </div>
+                                        )}
+                                        <div className="flex justify-between text-base font-black text-gray-900 pt-1">
+                                            <span>Total</span>
+                                            <span>${total.toFixed(2)}</span>
+                                        </div>
+                                    </>
+                                );
+                            })()}
                         </div>
                     </div>
 

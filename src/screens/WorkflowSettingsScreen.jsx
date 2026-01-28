@@ -29,7 +29,12 @@ const WorkflowSettingsScreen = () => {
         workflow_distance_unit: 'mi',
         default_city: '',
         default_country: '',
-        payment_link: ''
+        payment_link: '',
+        default_tax_rate: 0,
+        smart_followup_enabled: false,
+        smart_followup_delay: 48,
+        review_requests_enabled: false,
+        review_link: ''
     });
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState(null);
@@ -277,6 +282,87 @@ const WorkflowSettingsScreen = () => {
                         </div>
                     </section>
 
+                    {/* Automation Section */}
+                    <section className="space-y-4">
+                        <div className="flex items-center gap-2 text-gray-900 dark:text-white mb-4">
+                            <span className="material-icons-round text-primary">auto_awesome</span>
+                            <h2 className="text-lg font-bold">Automation</h2>
+                        </div>
+
+                        <div className="space-y-4">
+                            {/* Smart Quote Follow-up */}
+                            <div className="p-4 bg-white dark:bg-surface-dark rounded-2xl border border-gray-100 dark:border-gray-800 space-y-4">
+                                <div className="flex items-center justify-between">
+                                    <div>
+                                        <div className="font-bold text-sm text-gray-900 dark:text-white">Smart Quote Follow-up</div>
+                                        <p className="text-xs text-gray-500 dark:text-gray-400">Auto-follow up on sent quotes</p>
+                                    </div>
+                                    <button
+                                        onClick={() => handleChange('smart_followup_enabled', !settings.smart_followup_enabled)}
+                                        className={`w-12 h-6 rounded-full transition-colors relative ${settings.smart_followup_enabled ? 'bg-primary' : 'bg-gray-200 dark:bg-gray-700'}`}
+                                    >
+                                        <div className={`absolute top-1 w-4 h-4 bg-white rounded-full transition-all ${settings.smart_followup_enabled ? 'left-7' : 'left-1'}`}></div>
+                                    </button>
+                                </div>
+
+                                {settings.smart_followup_enabled && (
+                                    <div className="pt-2 animate-in slide-in-from-top-2 duration-200">
+                                        <label htmlFor="smart_followup_delay" className="block text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5 ml-1">Delay (Hours)</label>
+                                        <input
+                                            id="smart_followup_delay"
+                                            type="number"
+                                            value={settings.smart_followup_delay}
+                                            onChange={(e) => handleChange('smart_followup_delay', parseInt(e.target.value) || 0)}
+                                            className="w-full p-3 rounded-xl border border-gray-100 dark:border-gray-800 bg-gray-50 dark:bg-background-dark/50 text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+                                        />
+                                    </div>
+                                )}
+                            </div>
+
+                            {/* Review Requests */}
+                            <div className="p-4 bg-white dark:bg-surface-dark rounded-2xl border border-gray-100 dark:border-gray-800 space-y-4">
+                                <div className="flex items-center justify-between">
+                                    <div>
+                                        <div className="font-bold text-sm text-gray-900 dark:text-white">Review Requests</div>
+                                        <p className="text-xs text-gray-500 dark:text-gray-400">Auto-ask for reviews after job paid</p>
+                                    </div>
+                                    <button
+                                        onClick={() => handleChange('review_requests_enabled', !settings.review_requests_enabled)}
+                                        className={`w-12 h-6 rounded-full transition-colors relative ${settings.review_requests_enabled ? 'bg-primary' : 'bg-gray-200 dark:bg-gray-700'}`}
+                                    >
+                                        <div className={`absolute top-1 w-4 h-4 bg-white rounded-full transition-all ${settings.review_requests_enabled ? 'left-7' : 'left-1'}`}></div>
+                                    </button>
+                                </div>
+
+                                {settings.review_requests_enabled && (
+                                    <div className="pt-2 animate-in slide-in-from-top-2 duration-200 space-y-3">
+                                        <div>
+                                            <label htmlFor="review_link" className="block text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5 ml-1">Review Link (Google/Yelp)</label>
+                                            <input
+                                                id="review_link"
+                                                type="url"
+                                                placeholder="https://g.page/r/your-review-id"
+                                                value={settings.review_link || ''}
+                                                onChange={(e) => handleChange('review_link', e.target.value)}
+                                                className="w-full p-3 rounded-xl border border-gray-100 dark:border-gray-800 bg-gray-50 dark:bg-background-dark/50 text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label htmlFor="review_delay" className="block text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5 ml-1">Delay (Hours)</label>
+                                            <input
+                                                id="review_delay"
+                                                type="number"
+                                                value={settings.review_delay || 2}
+                                                onChange={(e) => handleChange('review_delay', parseInt(e.target.value) || 0)}
+                                                className="w-full p-3 rounded-xl border border-gray-100 dark:border-gray-800 bg-gray-50 dark:bg-background-dark/50 text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+                                            />
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    </section>
+
                     {/* Advanced Settings Section */}
                     <section className="space-y-4">
                         <div className="flex items-center gap-2 text-gray-900 dark:text-white mb-4">
@@ -296,6 +382,22 @@ const WorkflowSettingsScreen = () => {
                                 >
                                     <div className={`absolute top-1 w-4 h-4 bg-white rounded-full transition-all ${settings.workflow_tax_inclusive ? 'left-7' : 'left-1'}`}></div>
                                 </button>
+                            </div>
+
+                            <div className="p-4 bg-white dark:bg-surface-dark rounded-2xl border border-gray-100 dark:border-gray-800 space-y-2">
+                                <label className="block text-sm font-bold text-gray-900 dark:text-white">
+                                    Default Tax Rate (%)
+                                </label>
+                                <input
+                                    type="number"
+                                    value={settings.default_tax_rate}
+                                    onChange={(e) => handleChange('default_tax_rate', parseFloat(e.target.value) || 0)}
+                                    placeholder="0"
+                                    className="w-full p-3 rounded-xl border border-gray-100 dark:border-gray-800 bg-gray-50 dark:bg-background-dark/50 text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+                                />
+                                <p className="text-[10px] text-gray-400 dark:text-gray-500">
+                                    Used for calculating tax amounts on invoices and quotes.
+                                </p>
                             </div>
 
                             <div className="flex items-center justify-between p-4 bg-white dark:bg-surface-dark rounded-2xl border border-gray-100 dark:border-gray-800">

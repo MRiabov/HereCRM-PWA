@@ -4,6 +4,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import NewInvoiceScreen from './NewInvoiceScreen';
 import { api } from '../services/api';
+import { SettingsContext } from '../context/SettingsContext';
 
 // Mock dependencies
 vi.mock('../services/api', () => ({
@@ -13,14 +14,21 @@ vi.mock('../services/api', () => ({
     }
 }));
 
+const mockSettings = {
+    workflow_tax_inclusive: true,
+    default_tax_rate: 20
+};
+
 const renderWithRouter = (initialEntries = ['/invoices/new']) => {
     return render(
-        <MemoryRouter initialEntries={initialEntries}>
-            <Routes>
-                <Route path="/invoices/new" element={<NewInvoiceScreen />} />
-                <Route path="/invoices" element={<div>Invoices List</div>} />
-            </Routes>
-        </MemoryRouter>
+        <SettingsContext.Provider value={{ settings: mockSettings }}>
+            <MemoryRouter initialEntries={initialEntries}>
+                <Routes>
+                    <Route path="/invoices/new" element={<NewInvoiceScreen />} />
+                    <Route path="/invoices" element={<div>Invoices List</div>} />
+                </Routes>
+            </MemoryRouter>
+        </SettingsContext.Provider>
     );
 };
 
@@ -167,5 +175,44 @@ describe('NewInvoiceScreen', () => {
         fireEvent.click(backBtn);
 
         expect(screen.getByText('Select Job to Invoice')).toBeInTheDocument();
+    });
+
+    it('calculates and displays tax correctly', async () => {
+        const mockJobs = [
+            {
+                group_name: 'Recent',
+                jobs: [
+                    {
+                        id: 1,
+                        title: 'Tax Test Job',
+                        customer: { name: 'Tax Payer' },
+                        status: 'Completed',
+                        date: '2024-01-20',
+                        items: [{ description: 'Service', quantity: 1, unitPrice: 120 }]
+                    }
+                ]
+            }
+        ];
+        api.listJobs.mockResolvedValue(mockJobs);
+
+        renderWithRouter();
+
+        await waitFor(() => {
+            fireEvent.click(screen.getByText('Tax Test Job').closest('button'));
+        });
+
+        // Mock settings: Tax Inclusive, Rate 20%
+        // Total = 120
+        // Subtotal = 120 / 1.2 = 100
+        // Tax = 20
+
+        expect(screen.getByText('Subtotal')).toBeInTheDocument();
+        expect(screen.getByText('$100.00')).toBeInTheDocument();
+        expect(screen.getByText('Tax (20%)')).toBeInTheDocument();
+        expect(screen.getByText('$20.00')).toBeInTheDocument();
+
+        // Total should be present (120.00 appears twice: once in line item, once in total)
+        const totalElements = screen.getAllByText('$120.00');
+        expect(totalElements.length).toBeGreaterThanOrEqual(2);
     });
 });
