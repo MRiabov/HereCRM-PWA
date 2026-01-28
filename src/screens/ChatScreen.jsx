@@ -47,6 +47,7 @@ const parseResponse = (content) => {
                 return {
                     text: displayText,
                     isCard: true,
+                    isExecuted: parsed.is_executed || parsed.isExecuted || false,
                     tool: parsed.tool || 'AddJobTool', // Default for legacy/v1 drafts
                     cardData: parsed.data || parsed
                 };
@@ -81,7 +82,7 @@ const ChatScreen = () => {
         let template = "";
         switch (action) {
             case "Add Job":
-                template = "add job for: \nin location: \nphone number: ";
+                template = "add job for: \nin location: \nphone number: \nline items: ";
                 break;
             case "Add Lead":
                 template = "add lead with name: \nin location: \nphone number: ";
@@ -185,6 +186,7 @@ const ChatScreen = () => {
                             time: new Date(response.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
                             status: 'sent',
                             isCard: parsed.isCard,
+                            isExecuted: parsed.isExecuted,
                             tool: parsed.tool,
                             cardData: parsed.cardData
                          };
@@ -231,6 +233,7 @@ const ChatScreen = () => {
                             time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
                             status: 'sent',
                             isCard: parsed.isCard,
+                            isExecuted: parsed.isExecuted,
                             tool: parsed.tool,
                             cardData: parsed.cardData
                         }
@@ -292,6 +295,7 @@ const ChatScreen = () => {
                     time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
                     status: 'sent',
                     isCard: parsed.isCard,
+                    isExecuted: parsed.isExecuted,
                     tool: parsed.tool,
                     cardData: parsed.cardData
                 }
@@ -334,6 +338,7 @@ const ChatScreen = () => {
                                 time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
                                 status: 'sent',
                                 isCard: parsedRetry.isCard,
+                                isExecuted: parsedRetry.isExecuted,
                                 tool: parsedRetry.tool,
                                 cardData: parsedRetry.cardData
                             }
@@ -392,6 +397,7 @@ const ChatScreen = () => {
                             time: new Date(response.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
                             status: 'sent',
                             isCard: parsed.isCard,
+                            isExecuted: parsed.isExecuted,
                             tool: parsed.tool,
                             cardData: parsed.cardData
                          };
@@ -437,6 +443,7 @@ const ChatScreen = () => {
                             time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
                             status: 'sent',
                             isCard: parsed.isCard,
+                            isExecuted: parsed.isExecuted,
                             tool: parsed.tool,
                             cardData: parsed.cardData
                         }

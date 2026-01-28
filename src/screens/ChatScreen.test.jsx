@@ -216,7 +216,7 @@ describe('ChatScreen', () => {
         fireEvent.click(screen.getByText('Add Job'));
 
         const input = screen.getByPlaceholderText('Type a message...');
-        expect(input.value).toContain('add job for:');
+        expect(input.value).toContain('line items:');
     });
 
     it('handles file attachment simulation', async () => {
