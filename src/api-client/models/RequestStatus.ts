@@ -6,4 +6,6 @@ export enum RequestStatus {
     PENDING = 'PENDING',
     CONVERTED = 'CONVERTED',
     DISMISSED = 'DISMISSED',
+    COMPLETED = 'COMPLETED',
+    LOGGED = 'LOGGED',
 }

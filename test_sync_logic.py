@@ -8,8 +8,6 @@ backend_dir = os.path.abspath("../HereCRM")
 sys.path.append(backend_dir)
 
 # Mock models and dependencies before importing handler
-import src.models
-from src.services.google_calendar_service import GoogleCalendarService
 
 async def test_sync_logic():
     print("Testing sync logic...")

@@ -3,10 +3,10 @@
 /* tslint:disable */
 /* eslint-disable */
 export enum CampaignStatus {
-    DRAFT = 'draft',
-    SCHEDULED = 'scheduled',
-    SENDING = 'sending',
-    COMPLETED = 'completed',
-    FAILED = 'failed',
-    CANCELLED = 'cancelled',
+    DRAFT = 'DRAFT',
+    SCHEDULED = 'SCHEDULED',
+    SENDING = 'SENDING',
+    COMPLETED = 'COMPLETED',
+    FAILED = 'FAILED',
+    CANCELLED = 'CANCELLED',
 }

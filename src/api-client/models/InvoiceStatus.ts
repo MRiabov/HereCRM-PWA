@@ -4,6 +4,7 @@
 /* eslint-disable */
 export enum InvoiceStatus {
     PENDING = 'PENDING',
+    GENERATED = 'GENERATED',
     SENT = 'SENT',
     PAID = 'PAID',
     OVERDUE = 'OVERDUE',

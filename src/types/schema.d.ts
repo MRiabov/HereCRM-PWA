@@ -1099,7 +1099,7 @@ export interface components {
          * CampaignStatus
          * @enum {string}
          */
-        CampaignStatus: "draft" | "scheduled" | "sending" | "completed" | "failed" | "cancelled";
+        CampaignStatus: "DRAFT" | "SCHEDULED" | "SENDING" | "COMPLETED" | "FAILED" | "CANCELLED";
         /** ChatExecuteRequest */
         ChatExecuteRequest: {
             /** Tool Name */
@@ -1397,7 +1397,7 @@ export interface components {
          * InvoiceStatus
          * @enum {string}
          */
-        InvoiceStatus: "PENDING" | "SENT" | "PAID" | "OVERDUE" | "CANCELLED";
+        InvoiceStatus: "PENDING" | "GENERATED" | "SENT" | "PAID" | "OVERDUE" | "CANCELLED";
         /**
          * InvoicingWorkflow
          * @enum {string}
@@ -1727,7 +1727,7 @@ export interface components {
          * RequestStatus
          * @enum {string}
          */
-        RequestStatus: "PENDING" | "CONVERTED" | "DISMISSED";
+        RequestStatus: "PENDING" | "CONVERTED" | "DISMISSED" | "COMPLETED" | "LOGGED";
         /** RequestUpdate */
         RequestUpdate: {
             /** Description */
