@@ -1,5 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
+process.env.VITE_E2E_TEST_MODE = 'true';
+
 /**
  * @see https://playwright.dev/docs/test-configuration
  */

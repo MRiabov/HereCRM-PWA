@@ -8,23 +8,20 @@ const __dirname = path.dirname(__filename);
 
 const authFile = path.join(__dirname, '../../playwright/.clerk/user.json');
 
-// Increase timeout for auth setup
-setup.setTimeout(90000);
+// Limit timeout for auth setup to 30s (don't set higher to fail fast.)
+setup.setTimeout(30000);
 
 setup('authenticate', async ({ page }) => {
-  // 1. Configure Clerk for testing (this sets up environment variables and testing token)
-  await clerkSetup();
-  
-  // 2. Setup the testing token route interceptor BEFORE navigation
+  // 1. Setup the testing token route interceptor BEFORE navigation
   await setupClerkTestingToken({ page });
   
-  // 3. Navigate to a page where Clerk SDK will load
+  // 2. Navigate to a page where Clerk SDK will load
   await page.goto('/sign-in');
   
   // 4. Wait for Clerk SDK to be fully loaded
   await page.waitForFunction(() => {
     return window.Clerk !== undefined && window.Clerk.loaded === true;
-  }, { timeout: 30000 });
+  }, { timeout: 8000 });
   
   console.log('Clerk SDK loaded, attempting sign in...');
   
@@ -145,7 +142,7 @@ setup('authenticate', async ({ page }) => {
   // 6. Verify the user is now authenticated
   await page.waitForFunction(() => {
     return window.Clerk?.user !== null && window.Clerk?.user !== undefined;
-  }, { timeout: 10000 });
+  }, { timeout: 5000 });
   
   const userId = await page.evaluate(() => window.Clerk?.user?.id);
   console.log('Successfully authenticated as user:', userId);
@@ -156,7 +153,7 @@ setup('authenticate', async ({ page }) => {
   // 8. Wait for the app to settle (either schedule page or onboarding)
   // In E2E mode with VITE_E2E_TEST_MODE=true, business_id is auto-assigned
   try {
-    await page.waitForSelector('text=Schedule', { state: 'visible', timeout: 15000 });
+    await page.waitForSelector('text=Schedule', { state: 'visible', timeout: 5000 });
     console.log('Schedule page loaded successfully');
   } catch (e) {
     // Check if we're on onboarding instead
