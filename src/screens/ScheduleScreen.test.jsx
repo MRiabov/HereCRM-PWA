@@ -176,7 +176,7 @@ describe('ScheduleScreen', () => {
             }
         ];
         api.listJobs.mockResolvedValue([{ jobs: mockJobs }]);
-        api.updateJob.mockResolvedValue({ status: 'in_progress' });
+        api.updateJob.mockResolvedValue({ status: 'in_progress', begun_at: new Date().toISOString() });
 
         renderWithRouter();
 
@@ -189,8 +189,8 @@ describe('ScheduleScreen', () => {
 
         await waitFor(() => {
             expect(api.updateJob).toHaveBeenCalledWith('job1', { status: 'in_progress' });
-            // Should call listJobs again to refresh
-            expect(api.listJobs).toHaveBeenCalledTimes(2);
+            // Should NOT call listJobs again (optimized)
+            expect(api.listJobs).toHaveBeenCalledTimes(1);
         });
     });
 

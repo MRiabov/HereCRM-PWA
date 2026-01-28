@@ -149,17 +149,11 @@ const ScheduleScreen = () => {
 
     const handleStartJob = async (jobId) => {
         try {
-            await api.updateJob(jobId, { status: 'in_progress' });
-            // Refresh jobs
-            const params = { 
-                date_from: currentFullDate,
-                date_to: currentFullDate 
-            };
-            if (selectedEmployeeId) {
-                params.employee_id = selectedEmployeeId;
-            }
-            const data = await api.listJobs(params);
-            setJobs(data && data.length > 0 ? data[0].jobs : []);
+            const updatedJob = await api.updateJob(jobId, { status: 'in_progress' });
+            // Optimistically update local state
+            setJobs(prevJobs => prevJobs.map(job =>
+                job.id === jobId ? { ...job, ...updatedJob } : job
+            ));
         } catch (err) {
             console.error("Failed to start job:", err);
             // Better error message for the user if it's the "already in progress" constraint
@@ -170,17 +164,11 @@ const ScheduleScreen = () => {
 
     const handleCompleteJob = async (jobId) => {
         try {
-            await api.updateJob(jobId, { status: 'completed' });
-            // Refresh jobs
-            const params = { 
-                date_from: currentFullDate,
-                date_to: currentFullDate 
-            };
-            if (selectedEmployeeId) {
-                params.employee_id = selectedEmployeeId;
-            }
-            const data = await api.listJobs(params);
-            setJobs(data && data.length > 0 ? data[0].jobs : []);
+            const updatedJob = await api.updateJob(jobId, { status: 'completed' });
+            // Optimistically update local state
+            setJobs(prevJobs => prevJobs.map(job =>
+                job.id === jobId ? { ...job, ...updatedJob } : job
+            ));
         } catch (err) {
             console.error("Failed to complete job:", err);
             alert("Failed to complete job: " + err.message);
@@ -189,17 +177,11 @@ const ScheduleScreen = () => {
 
     const handlePauseJob = async (jobId) => {
         try {
-            await api.updateJob(jobId, { status: 'paused' });
-            // Refresh jobs
-            const params = { 
-                date_from: currentFullDate,
-                date_to: currentFullDate 
-            };
-            if (selectedEmployeeId) {
-                params.employee_id = selectedEmployeeId;
-            }
-            const data = await api.listJobs(params);
-            setJobs(data && data.length > 0 ? data[0].jobs : []);
+            const updatedJob = await api.updateJob(jobId, { status: 'paused' });
+            // Optimistically update local state
+            setJobs(prevJobs => prevJobs.map(job =>
+                job.id === jobId ? { ...job, ...updatedJob } : job
+            ));
         } catch (err) {
             console.error("Failed to pause job:", err);
             alert("Failed to pause job: " + err.message);
