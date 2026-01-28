@@ -8,6 +8,30 @@ import LoadingState from '../components/LoadingState';
 import ErrorState from '../components/ErrorState';
 import UnscheduledJobs from '../components/UnscheduledJobs';
 
+// Helper for distance calculation (Haversine formula with a 20% "road factor" buffer)
+const calculateDistance = (lat1, lon1, lat2, lon2, unit) => {
+    if (lat1 === undefined || lat1 === null || lon1 === undefined || lon1 === null ||
+        lat2 === undefined || lat2 === null || lon2 === undefined || lon2 === null) return null;
+
+    const R = 6371; // Earth's radius in km
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLon = (lon2 - lon1) * Math.PI / 180;
+    const a =
+        Math.sin(dLat/2) * Math.sin(dLat/2) +
+        Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+        Math.sin(dLon/2) * Math.sin(dLon/2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    const distance = R * c;
+
+    // 120% multiplier for road winding
+    const bufferedKm = distance * 1.2;
+
+    if (unit === 'mi') {
+        return bufferedKm * 0.621371;
+    }
+    return bufferedKm;
+};
+
 const JobTimer = ({ begunAt, totalDurationSeconds, status }) => {
     const [elapsed, setElapsed] = useState(0);
 
@@ -211,29 +235,23 @@ const ScheduleScreen = () => {
         }
     };
 
-    // Helper for distance calculation (Haversine formula with a 20% "road factor" buffer)
-    const calculateDistance = (lat1, lon1, lat2, lon2) => {
-        if (lat1 === undefined || lat1 === null || lon1 === undefined || lon1 === null || 
-            lat2 === undefined || lat2 === null || lon2 === undefined || lon2 === null) return null;
-        
-        const R = 6371; // Earth's radius in km
-        const dLat = (lat2 - lat1) * Math.PI / 180;
-        const dLon = (lon2 - lon1) * Math.PI / 180;
-        const a = 
-            Math.sin(dLat/2) * Math.sin(dLat/2) +
-            Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * 
-            Math.sin(dLon/2) * Math.sin(dLon/2);
-        const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
-        const distance = R * c;
-        
-        // 120% multiplier for road winding
-        const bufferedKm = distance * 1.2;
-
-        if (unit === 'mi') {
-            return bufferedKm * 0.621371;
-        }
-        return bufferedKm;
-    };
+    const jobsWithDistance = useMemo(() => {
+        return jobs.map((job, index) => {
+            let distanceInfo = null;
+            if (index > 0) {
+                const prevJob = jobs[index - 1];
+                const miles = calculateDistance(
+                    prevJob.latitude, prevJob.longitude,
+                    job.latitude, job.longitude,
+                    unit
+                );
+                if (miles !== null) {
+                    distanceInfo = miles.toFixed(1);
+                }
+            }
+            return { ...job, distanceInfo };
+        });
+    }, [jobs, unit]);
 
     return (
         <div className="bg-background-light dark:bg-background-dark h-full flex flex-col overflow-hidden">
@@ -341,7 +359,7 @@ const ScheduleScreen = () => {
                         {/* Timeline vertical line - scoped to container */}
                         <div className="absolute left-[3.25rem] top-0 bottom-0 w-0.5 bg-gray-200 dark:bg-gray-700 z-0"></div>
                         
-                        {jobs.map((job, index) => {
+                        {jobsWithDistance.map((job, index) => {
                             const isUpcoming = job.status === 'pending'; // Simplification
                             const isActive = job.status === 'in_progress';
                             const isPaused = job.status === 'paused';
@@ -353,18 +371,7 @@ const ScheduleScreen = () => {
                             const ampm = hours >= 12 ? 'PM' : 'AM';
                             const formattedHours = hours % 12 || 12;
 
-                            // Calculate distance from previous job
-                            let distanceInfo = null;
-                            if (index > 0) {
-                                const prevJob = jobs[index - 1];
-                                const miles = calculateDistance(
-                                    prevJob.latitude, prevJob.longitude,
-                                    job.latitude, job.longitude
-                                );
-                                if (miles !== null) {
-                                    distanceInfo = miles.toFixed(1);
-                                }
-                            }
+                            const { distanceInfo } = job;
 
                             return (
                                 <React.Fragment key={job.id}>
