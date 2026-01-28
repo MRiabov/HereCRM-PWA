@@ -9,6 +9,7 @@ sys.path.append(backend_dir)
 from src.database import AsyncSessionLocal
 from src.models import Job, Customer
 from sqlalchemy import select
+from src.models import JobStatus
 
 async def test():
     async with AsyncSessionLocal() as session:
@@ -24,7 +25,7 @@ async def test():
             business_id=customer.business_id,
             customer_id=customer.id,
             description="Test Job",
-            status="pending"
+            status=JobStatus.PENDING
         )
         session.add(job)
         try:

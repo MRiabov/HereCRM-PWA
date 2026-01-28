@@ -4,7 +4,7 @@ import { api } from '../services/api';
 
 const NewCampaignScreen = () => {
     const navigate = useNavigate();
-    const [selectedChannel, setSelectedChannel] = useState('whatsapp');
+    const [selectedChannel, setSelectedChannel] = useState('WHATSAPP');
     const [selectedTemplate, setSelectedTemplate] = useState('service_reminder');
     const [confirmationText, setConfirmationText] = useState('');
     const [recipientQuery, setRecipientQuery] = useState('all');
@@ -134,21 +134,21 @@ const NewCampaignScreen = () => {
                     <h2 className="text-sm font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-4">2. Channel</h2>
                     <div className="grid grid-cols-3 gap-4">
                         <button 
-                            onClick={() => setSelectedChannel('email')}
+                            onClick={() => setSelectedChannel('EMAIL')}
                             className={`flex flex-col items-center gap-2 p-4 rounded-2xl border shadow-sm transition-all ${
-                                selectedChannel === 'email' 
+                                selectedChannel === 'EMAIL' 
                                 ? 'bg-white dark:bg-surface-dark border-2 border-primary shadow-soft relative' 
                                 : 'bg-white dark:bg-surface-dark border-gray-200 dark:border-gray-700'
                             }`}
                         >
-                            <span className={`material-symbols-outlined ${selectedChannel === 'email' ? 'text-primary filled' : 'text-gray-400'}`}>mail</span>
-                            <span className={`text-xs font-bold ${selectedChannel === 'email' ? 'text-primary' : 'text-gray-600 dark:text-gray-300'}`}>Email</span>
+                            <span className={`material-symbols-outlined ${selectedChannel === 'EMAIL' ? 'text-primary filled' : 'text-gray-400'}`}>mail</span>
+                            <span className={`text-xs font-bold ${selectedChannel === 'EMAIL' ? 'text-primary' : 'text-gray-600 dark:text-gray-300'}`}>Email</span>
                         </button>
 
                         <button 
-                            onClick={() => setSelectedChannel('whatsapp')}
+                            onClick={() => setSelectedChannel('WHATSAPP')}
                             className={`flex flex-col items-center gap-2 p-4 rounded-2xl border shadow-sm transition-all relative ${
-                                selectedChannel === 'whatsapp' 
+                                selectedChannel === 'WHATSAPP' 
                                 ? 'bg-white dark:bg-surface-dark border-2 border-primary shadow-soft' 
                                 : 'bg-white dark:bg-surface-dark border-gray-200 dark:border-gray-700'
                             }`}
@@ -156,20 +156,20 @@ const NewCampaignScreen = () => {
                              <div className="absolute -top-2 -right-1 bg-green-500 text-white text-[8px] font-bold px-1.5 py-0.5 rounded-full flex items-center gap-0.5">
                                 <span className="material-symbols-outlined text-[10px] filled">verified</span> VERIFIED
                             </div>
-                            <span className={`material-symbols-outlined ${selectedChannel === 'whatsapp' ? 'text-primary filled' : 'text-primary'}`}>chat_bubble</span>
+                            <span className={`material-symbols-outlined ${selectedChannel === 'WHATSAPP' ? 'text-primary filled' : 'text-primary'}`}>chat_bubble</span>
                             <span className={`text-xs font-bold text-primary`}>WhatsApp</span>
                         </button>
 
                         <button 
-                            onClick={() => setSelectedChannel('sms')}
+                            onClick={() => setSelectedChannel('SMS')}
                             className={`flex flex-col items-center gap-2 p-4 rounded-2xl border shadow-sm transition-all ${
-                                selectedChannel === 'sms' 
+                                selectedChannel === 'SMS' 
                                 ? 'bg-white dark:bg-surface-dark border-2 border-primary shadow-soft relative' 
                                 : 'bg-white dark:bg-surface-dark border-gray-200 dark:border-gray-700'
                             }`}
                         >
-                            <span className={`material-symbols-outlined ${selectedChannel === 'sms' ? 'text-primary filled' : 'text-gray-400'}`}>sms</span>
-                            <span className={`text-xs font-bold ${selectedChannel === 'sms' ? 'text-primary' : 'text-gray-600 dark:text-gray-300'}`}>SMS</span>
+                            <span className={`material-symbols-outlined ${selectedChannel === 'SMS' ? 'text-primary filled' : 'text-gray-400'}`}>sms</span>
+                            <span className={`text-xs font-bold ${selectedChannel === 'SMS' ? 'text-primary' : 'text-gray-600 dark:text-gray-300'}`}>SMS</span>
                         </button>
                     </div>
                 </section>
