@@ -38,7 +38,7 @@ export class PwaAnalyticsService {
         path: string,
     ): CancelablePromise<any> {
         return this.httpRequest.request({
-            method: 'GET',
+            method: 'DELETE',
             url: '/api/v1/pwa/analytics/proxy/{path}',
             path: {
                 'path': path,
@@ -59,7 +59,7 @@ export class PwaAnalyticsService {
         path: string,
     ): CancelablePromise<any> {
         return this.httpRequest.request({
-            method: 'PUT',
+            method: 'POST',
             url: '/api/v1/pwa/analytics/proxy/{path}',
             path: {
                 'path': path,
@@ -80,7 +80,7 @@ export class PwaAnalyticsService {
         path: string,
     ): CancelablePromise<any> {
         return this.httpRequest.request({
-            method: 'POST',
+            method: 'PUT',
             url: '/api/v1/pwa/analytics/proxy/{path}',
             path: {
                 'path': path,
@@ -101,7 +101,7 @@ export class PwaAnalyticsService {
         path: string,
     ): CancelablePromise<any> {
         return this.httpRequest.request({
-            method: 'DELETE',
+            method: 'GET',
             url: '/api/v1/pwa/analytics/proxy/{path}',
             path: {
                 'path': path,
