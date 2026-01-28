@@ -384,22 +384,6 @@ const WorkflowSettingsScreen = () => {
                                 </button>
                             </div>
 
-                            <div className="p-4 bg-white dark:bg-surface-dark rounded-2xl border border-gray-100 dark:border-gray-800 space-y-2">
-                                <label className="block text-sm font-bold text-gray-900 dark:text-white">
-                                    Default Tax Rate (%)
-                                </label>
-                                <input
-                                    type="number"
-                                    value={settings.default_tax_rate}
-                                    onChange={(e) => handleChange('default_tax_rate', parseFloat(e.target.value) || 0)}
-                                    placeholder="0"
-                                    className="w-full p-3 rounded-xl border border-gray-100 dark:border-gray-800 bg-gray-50 dark:bg-background-dark/50 text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
-                                />
-                                <p className="text-[10px] text-gray-400 dark:text-gray-500">
-                                    Used for calculating tax amounts on invoices and quotes.
-                                </p>
-                            </div>
-
                             <div className="flex items-center justify-between p-4 bg-white dark:bg-surface-dark rounded-2xl border border-gray-100 dark:border-gray-800">
                                 <div>
                                     <div className="font-bold text-sm text-gray-900 dark:text-white">Include Payment Terms</div>

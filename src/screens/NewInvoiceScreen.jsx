@@ -114,12 +114,12 @@ const NewInvoiceScreen = () => {
 
         if (inclusive) {
             // Price includes tax: Total = Price, Tax = Price - (Price / (1 + rate))
-            const subtotal = rawTotal / (1 + rate / 100);
+            const subtotal = rawTotal / (1 + rate);
             const tax = rawTotal - subtotal;
             return { subtotal, tax, total: rawTotal };
         } else {
             // Price excludes tax: Subtotal = Price, Tax = Price * rate, Total = Subtotal + Tax
-            const tax = rawTotal * (rate / 100);
+            const tax = rawTotal * rate;
             return { subtotal: rawTotal, tax, total: rawTotal + tax };
         }
     };
@@ -312,7 +312,7 @@ const NewInvoiceScreen = () => {
                                         </div>
                                         {tax > 0 && (
                                             <div className="flex justify-between text-xs text-gray-500">
-                                                <span>Tax ({settings?.default_tax_rate}%)</span>
+                                                <span>Tax ({(settings?.default_tax_rate * 100).toFixed(0)}%)</span>
                                                 <span>${tax.toFixed(2)}</span>
                                             </div>
                                         )}

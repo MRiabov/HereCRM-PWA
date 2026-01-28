@@ -16,7 +16,7 @@ vi.mock('../services/api', () => ({
 
 const mockSettings = {
     workflow_tax_inclusive: true,
-    default_tax_rate: 20
+    default_tax_rate: 0.20
 };
 
 const renderWithRouter = (initialEntries = ['/invoices/new']) => {

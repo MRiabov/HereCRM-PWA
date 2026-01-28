@@ -180,12 +180,12 @@ const InvoiceScreen = () => {
                                     tax = 0;
                                     total = rawAmount;
                                 } else if (inclusive) {
-                                    subtotal = rawAmount / (1 + rate / 100);
+                                    subtotal = rawAmount / (1 + rate);
                                     tax = rawAmount - subtotal;
                                     total = rawAmount;
                                 } else {
                                     subtotal = rawAmount;
-                                    tax = rawAmount * (rate / 100);
+                                    tax = rawAmount * rate;
                                     total = subtotal + tax;
                                 }
 
@@ -197,7 +197,7 @@ const InvoiceScreen = () => {
                                         </div>
                                         {tax > 0 && (
                                             <div className="flex justify-between text-xs text-gray-500">
-                                                <span>Tax ({rate}%)</span>
+                                                <span>Tax ({(rate * 100).toFixed(0)}%)</span>
                                                 <span>${tax.toFixed(2)}</span>
                                             </div>
                                         )}
