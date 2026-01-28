@@ -23,6 +23,7 @@ const Header = ({
                     <button 
                         onClick={() => navigate(-1)} 
                         className="p-2 -ml-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-300 transition-colors"
+                        aria-label="Go back"
                     >
                         <span className="material-icons-round text-2xl">arrow_back</span>
                     </button>
