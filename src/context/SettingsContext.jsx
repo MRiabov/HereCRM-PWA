@@ -12,6 +12,26 @@ export const useSettings = () => {
     return context;
 };
 
+// Helper function to fetch settings data (not exposed directly, internal use)
+const getSettingsData = async () => {
+    return Promise.all([
+        api.getBusinessSettings(),
+        api.getBusinessInfo().catch(err => {
+            console.warn("Failed to fetch business info, using defaults:", err);
+            return {};
+        }),
+        api.listEmployees().catch(err => {
+            console.warn("Failed to fetch employees, using defaults:", err);
+            return [];
+        })
+    ]);
+};
+
+// Helper function to fetch integrations data
+const getIntegrationsData = async () => {
+    return api.getIntegrationsStatus();
+};
+
 export const SettingsProvider = ({ children }) => {
     const { getToken, isSignedIn, isLoaded } = useAuth();
     const { user } = useUser();
@@ -62,22 +82,47 @@ export const SettingsProvider = ({ children }) => {
         ]);
     }, [isDevMode]);
 
+    // Initialize all data in parallel
+    const fetchAll = useCallback(async () => {
+        try {
+            setLoading(true);
+            const [settingsResult, integrationsResult] = await Promise.allSettled([
+                getSettingsData(),
+                getIntegrationsData()
+            ]);
+
+            // Handle Settings Data
+            if (settingsResult.status === 'fulfilled') {
+                const [settingsData, infoData, employeesData] = settingsResult.value;
+                setSettings(prev => ({
+                    ...prev,
+                    ...settingsData,
+                    ...infoData
+                }));
+                setEmployees(employeesData);
+            } else {
+                console.error("Failed to fetch settings:", settingsResult.reason);
+                setError("Failed to load settings.");
+            }
+
+            // Handle Integrations Data
+            if (integrationsResult.status === 'fulfilled') {
+                setIntegrations(integrationsResult.value);
+            } else {
+                console.warn("Failed to fetch integrations status:", integrationsResult.reason);
+            }
+
+        } finally {
+            setLoading(false);
+        }
+    }, []);
+
     // Memoize fetchSettings to prevent recreating it on every render.
     // This allows it to be a stable dependency for updateSettings and useEffect.
     const fetchSettings = useCallback(async () => {
         try {
             setLoading(true);
-            const [settingsData, infoData, employeesData] = await Promise.all([
-                api.getBusinessSettings(),
-                api.getBusinessInfo().catch(err => {
-                    console.warn("Failed to fetch business info, using defaults:", err);
-                    return {};
-                }),
-                api.listEmployees().catch(err => {
-                    console.warn("Failed to fetch employees, using defaults:", err);
-                    return [];
-                })
-            ]);
+            const [settingsData, infoData, employeesData] = await getSettingsData();
             
             setSettings(prev => ({ 
                 ...prev, 
@@ -96,7 +141,7 @@ export const SettingsProvider = ({ children }) => {
     // Memoize fetchIntegrations to maintain stable reference.
     const fetchIntegrations = useCallback(async () => {
         try {
-            const data = await api.getIntegrationsStatus();
+            const data = await getIntegrationsData();
             setIntegrations(data);
         } catch (err) {
             console.warn("Failed to fetch integrations status:", err);
@@ -107,13 +152,12 @@ export const SettingsProvider = ({ children }) => {
         if (isLoaded) {
             // Only fetch if we have a business_id, otherwise we're in onboarding
             if (isSignedIn && user?.publicMetadata?.business_id) {
-                fetchSettings();
-                fetchIntegrations();
+                fetchAll();
             } else if (isLoaded) {
                 setLoading(false);
             }
         }
-    }, [isLoaded, isSignedIn, user?.publicMetadata?.business_id, fetchSettings, fetchIntegrations]);
+    }, [isLoaded, isSignedIn, user?.publicMetadata?.business_id, fetchAll]);
 
     const isSingleUserBusiness = useMemo(() => {
         return employees.length <= 1;
