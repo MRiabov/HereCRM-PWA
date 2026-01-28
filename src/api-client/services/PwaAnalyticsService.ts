@@ -13,28 +13,7 @@ export class PwaAnalyticsService {
      * @returns any Successful Response
      * @throws ApiError
      */
-    public proxyPosthogApiV1PwaAnalyticsProxyPathPut(
-        path: string,
-    ): CancelablePromise<any> {
-        return this.httpRequest.request({
-            method: 'PUT',
-            url: '/api/v1/pwa/analytics/proxy/{path}',
-            path: {
-                'path': path,
-            },
-            errors: {
-                422: `Validation Error`,
-            },
-        });
-    }
-    /**
-     * Proxy Posthog
-     * Proxies requests to PostHog to bypass ad-blockers and avoid console errors.
-     * @param path
-     * @returns any Successful Response
-     * @throws ApiError
-     */
-    public proxyPosthogApiV1PwaAnalyticsProxyPathPut1(
+    public proxyPosthogApiV1PwaAnalyticsProxyPathPost(
         path: string,
     ): CancelablePromise<any> {
         return this.httpRequest.request({
@@ -55,7 +34,7 @@ export class PwaAnalyticsService {
      * @returns any Successful Response
      * @throws ApiError
      */
-    public proxyPosthogApiV1PwaAnalyticsProxyPathPut2(
+    public proxyPosthogApiV1PwaAnalyticsProxyPathPost1(
         path: string,
     ): CancelablePromise<any> {
         return this.httpRequest.request({
@@ -76,11 +55,11 @@ export class PwaAnalyticsService {
      * @returns any Successful Response
      * @throws ApiError
      */
-    public proxyPosthogApiV1PwaAnalyticsProxyPathPut3(
+    public proxyPosthogApiV1PwaAnalyticsProxyPathPost2(
         path: string,
     ): CancelablePromise<any> {
         return this.httpRequest.request({
-            method: 'DELETE',
+            method: 'PATCH',
             url: '/api/v1/pwa/analytics/proxy/{path}',
             path: {
                 'path': path,
@@ -97,11 +76,32 @@ export class PwaAnalyticsService {
      * @returns any Successful Response
      * @throws ApiError
      */
-    public proxyPosthogApiV1PwaAnalyticsProxyPathPut4(
+    public proxyPosthogApiV1PwaAnalyticsProxyPathPost3(
         path: string,
     ): CancelablePromise<any> {
         return this.httpRequest.request({
-            method: 'PATCH',
+            method: 'PUT',
+            url: '/api/v1/pwa/analytics/proxy/{path}',
+            path: {
+                'path': path,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
+     * Proxy Posthog
+     * Proxies requests to PostHog to bypass ad-blockers and avoid console errors.
+     * @param path
+     * @returns any Successful Response
+     * @throws ApiError
+     */
+    public proxyPosthogApiV1PwaAnalyticsProxyPathPost4(
+        path: string,
+    ): CancelablePromise<any> {
+        return this.httpRequest.request({
+            method: 'DELETE',
             url: '/api/v1/pwa/analytics/proxy/{path}',
             path: {
                 'path': path,

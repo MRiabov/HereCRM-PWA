@@ -903,29 +903,29 @@ export interface paths {
          * Proxy Posthog
          * @description Proxies requests to PostHog to bypass ad-blockers and avoid console errors.
          */
-        get: operations["proxy_posthog_api_v1_pwa_analytics_proxy__path__put"];
+        get: operations["proxy_posthog_api_v1_pwa_analytics_proxy__path__post"];
         /**
          * Proxy Posthog
          * @description Proxies requests to PostHog to bypass ad-blockers and avoid console errors.
          */
-        put: operations["proxy_posthog_api_v1_pwa_analytics_proxy__path__put"];
+        put: operations["proxy_posthog_api_v1_pwa_analytics_proxy__path__post"];
         /**
          * Proxy Posthog
          * @description Proxies requests to PostHog to bypass ad-blockers and avoid console errors.
          */
-        post: operations["proxy_posthog_api_v1_pwa_analytics_proxy__path__put"];
+        post: operations["proxy_posthog_api_v1_pwa_analytics_proxy__path__post"];
         /**
          * Proxy Posthog
          * @description Proxies requests to PostHog to bypass ad-blockers and avoid console errors.
          */
-        delete: operations["proxy_posthog_api_v1_pwa_analytics_proxy__path__put"];
+        delete: operations["proxy_posthog_api_v1_pwa_analytics_proxy__path__post"];
         options?: never;
         head?: never;
         /**
          * Proxy Posthog
          * @description Proxies requests to PostHog to bypass ad-blockers and avoid console errors.
          */
-        patch: operations["proxy_posthog_api_v1_pwa_analytics_proxy__path__put"];
+        patch: operations["proxy_posthog_api_v1_pwa_analytics_proxy__path__post"];
         trace?: never;
     };
 }
@@ -1291,7 +1291,7 @@ export interface components {
          * ExportFormat
          * @enum {string}
          */
-        ExportFormat: "CSV" | "Excel" | "JSON";
+        ExportFormat: "CSV" | "Excel" | "ZIP";
         /** ExportRequestSchema */
         ExportRequestSchema: {
             /** Id */
@@ -1302,6 +1302,8 @@ export interface components {
             status: components["schemas"]["ExportStatus"];
             /** Public Url */
             public_url?: string | null;
+            /** Error Log */
+            error_log?: string | null;
             /**
              * Created At
              * Format: date-time
@@ -3738,7 +3740,7 @@ export interface operations {
             };
         };
     };
-    proxy_posthog_api_v1_pwa_analytics_proxy__path__put: {
+    proxy_posthog_api_v1_pwa_analytics_proxy__path__post: {
         parameters: {
             query?: never;
             header?: never;
@@ -3769,7 +3771,7 @@ export interface operations {
             };
         };
     };
-    proxy_posthog_api_v1_pwa_analytics_proxy__path__put: {
+    proxy_posthog_api_v1_pwa_analytics_proxy__path__post: {
         parameters: {
             query?: never;
             header?: never;
@@ -3800,7 +3802,7 @@ export interface operations {
             };
         };
     };
-    proxy_posthog_api_v1_pwa_analytics_proxy__path__put: {
+    proxy_posthog_api_v1_pwa_analytics_proxy__path__post: {
         parameters: {
             query?: never;
             header?: never;
@@ -3831,7 +3833,7 @@ export interface operations {
             };
         };
     };
-    proxy_posthog_api_v1_pwa_analytics_proxy__path__put: {
+    proxy_posthog_api_v1_pwa_analytics_proxy__path__post: {
         parameters: {
             query?: never;
             header?: never;
@@ -3862,7 +3864,7 @@ export interface operations {
             };
         };
     };
-    proxy_posthog_api_v1_pwa_analytics_proxy__path__put: {
+    proxy_posthog_api_v1_pwa_analytics_proxy__path__post: {
         parameters: {
             query?: never;
             header?: never;

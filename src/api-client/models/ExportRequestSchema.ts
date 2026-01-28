@@ -10,6 +10,7 @@ export type ExportRequestSchema = {
     format: ExportFormat;
     status: ExportStatus;
     public_url?: (string | null);
+    error_log?: (string | null);
     created_at: string;
 };
 
