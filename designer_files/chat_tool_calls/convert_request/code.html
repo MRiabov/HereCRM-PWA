@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>HereCRM - Convert Request</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#0066FF",
+                        "primary-dark": "#0052CC",
+                        "background-light": "#F3F4F6",
+                        "background-dark": "#0B1120",
+                        "surface-light": "#FFFFFF",
+                        "surface-dark": "#1F2937",
+                        "success": "#10B981",
+                    },
+                    fontFamily: {
+                        display: ["Inter", "sans-serif"],
+                        body: ["Inter", "sans-serif"],
+                    },
+                    borderRadius: {
+                        DEFAULT: "1rem",
+                        'xl': '1rem',
+                        '2xl': '1.5rem',
+                        'chat': '1.25rem',
+                    },
+                    boxShadow: {
+                        'soft': '0 4px 20px -2px rgba(0, 0, 0, 0.05)',
+                        'glow': '0 0 15px rgba(0, 102, 255, 0.3)',
+                    }
+                },
+            },
+        };
+    </script>
+<style type="text/tailwindcss">
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .chat-bubble-user {
+            @apply bg-primary text-white rounded-tr-none rounded-2xl px-4 py-2.5 max-w-[80%] self-end shadow-sm;
+        }
+        .chat-bubble-system {
+            @apply bg-white dark:bg-surface-dark text-gray-800 dark:text-gray-100 rounded-tl-none rounded-2xl px-4 py-2.5 max-w-[85%] self-start shadow-soft border border-gray-100 dark:border-gray-800;
+        }
+        .ios-input-shadow {
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.03);
+        }
+        input:focus, select:focus {
+            @apply outline-none ring-1 ring-primary border-primary;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark font-body text-gray-800 dark:text-gray-100 min-h-screen flex justify-center selection:bg-primary selection:text-white antialiased">
+<div class="w-full max-w-md bg-background-light dark:bg-background-dark min-h-screen relative shadow-2xl overflow-hidden flex flex-col">
+<header class="pt-12 pb-4 px-6 flex items-center justify-between bg-surface-light/80 dark:bg-surface-dark/80 backdrop-blur-md sticky top-0 z-20 border-b border-gray-200 dark:border-gray-800">
+<div class="flex items-center gap-3">
+<button class="text-gray-500">
+<span class="material-symbols-outlined text-2xl">arrow_back_ios</span>
+</button>
+<div class="w-10 h-10 bg-primary rounded-xl flex items-center justify-center text-white font-bold text-xl shadow-glow">
+<span class="material-symbols-outlined">smart_toy</span>
+</div>
+<div>
+<h1 class="text-lg font-bold text-gray-900 dark:text-white leading-tight">CRM Assistant</h1>
+<div class="flex items-center gap-1.5">
+<span class="w-2 h-2 bg-success rounded-full"></span>
+<p class="text-[10px] text-gray-500 dark:text-gray-400 font-medium uppercase tracking-wider">Active Now</p>
+</div>
+</div>
+</div>
+<button class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors text-gray-600 dark:text-gray-300">
+<span class="material-symbols-outlined text-2xl">info</span>
+</button>
+</header>
+<main class="flex-1 overflow-y-auto no-scrollbar p-4 flex flex-col gap-6 pb-48">
+<div class="flex flex-col gap-1 self-start w-full max-w-[85%]">
+<div class="chat-bubble-system">
+<p class="text-sm font-medium">New request from <b>Margaret Ann</b> for "Window cleaning requested for entire house". How would you like to proceed?</p>
+</div>
+<span class="text-[10px] text-gray-400 ml-2">2:14 PM</span>
+</div>
+<div class="flex flex-col gap-1 self-end items-end">
+<div class="chat-bubble-user">
+<p class="text-sm font-medium">Convert this request</p>
+</div>
+<div class="flex items-center gap-1 mr-2">
+<span class="text-[10px] text-gray-400">Delivered</span>
+<span class="material-symbols-outlined text-[12px] text-primary">done_all</span>
+</div>
+</div>
+<div class="flex flex-col gap-1 self-start w-full">
+<div class="bg-white dark:bg-surface-dark border border-gray-100 dark:border-gray-800 rounded-2xl shadow-soft overflow-hidden">
+<div class="bg-primary px-4 py-3 flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-white text-xl">transform</span>
+<span class="text-white font-bold text-sm tracking-wide">CONVERT REQUEST</span>
+</div>
+<span class="text-white/80 text-xs font-medium italic">Drafting...</span>
+</div>
+<div class="p-4 flex flex-col gap-4">
+<div class="bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800/50 rounded-xl p-3">
+<p class="text-xs text-blue-600 dark:text-blue-400 font-bold uppercase tracking-widest mb-1">Request Summary</p>
+<p class="text-sm text-gray-800 dark:text-gray-200">Window cleaning requested for entire house</p>
+</div>
+<div class="grid grid-cols-2 gap-3">
+<button class="flex flex-col items-center justify-center p-3 border-2 border-primary bg-primary/5 rounded-xl transition-all">
+<span class="material-symbols-outlined text-primary mb-1">description</span>
+<span class="text-[11px] font-bold text-primary uppercase">Quote</span>
+</button>
+<button class="flex flex-col items-center justify-center p-3 border border-gray-200 dark:border-gray-700 hover:border-primary/50 rounded-xl transition-all">
+<span class="material-symbols-outlined text-gray-400 mb-1">build</span>
+<span class="text-[11px] font-bold text-gray-500 uppercase">Job</span>
+</button>
+</div>
+<div class="space-y-3">
+<div>
+<label class="block text-[10px] font-bold text-gray-400 uppercase mb-1 ml-1">Assign To</label>
+<div class="relative">
+<select class="w-full bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl py-2.5 pl-4 pr-10 text-sm appearance-none focus:ring-primary">
+<option>Select professional...</option>
+<option>Alex Rivera</option>
+<option>Jordan Smith</option>
+<option>Taylor Wong</option>
+</select>
+<span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">unfold_more</span>
+</div>
+</div>
+<div>
+<label class="block text-[10px] font-bold text-gray-400 uppercase mb-1 ml-1">Initial Value</label>
+<div class="relative">
+<span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-sm font-semibold">$</span>
+<input class="w-full bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl py-2.5 pl-8 pr-4 text-sm focus:ring-primary" placeholder="0.00" type="number"/>
+</div>
+</div>
+</div>
+<button class="w-full bg-primary hover:bg-primary-dark text-white font-bold py-3.5 rounded-xl shadow-lg shadow-primary/20 flex items-center justify-center gap-2 transition-transform active:scale-[0.98] mt-2">
+<span class="material-symbols-outlined text-xl">check_circle</span>
+                        Confirm Conversion
+                    </button>
+</div>
+</div>
+<span class="text-[10px] text-gray-400 ml-2">Just now</span>
+</div>
+</main>
+<div class="absolute bottom-0 w-full bg-white/90 dark:bg-surface-dark/90 backdrop-blur-md border-t border-gray-200 dark:border-gray-800 pb-10 pt-3 px-4 z-30 ios-input-shadow">
+<div class="flex items-end gap-2">
+<button class="p-2 text-primary">
+<span class="material-symbols-outlined text-2xl">add_circle</span>
+</button>
+<div class="flex-1 bg-gray-100 dark:bg-gray-800 rounded-3xl px-4 py-2 border border-gray-200 dark:border-gray-700">
+<input class="w-full bg-transparent border-none focus:ring-0 text-sm py-1 placeholder-gray-500 dark:placeholder-gray-400" placeholder="Type a message..." type="text"/>
+</div>
+<button class="w-10 h-10 bg-primary rounded-full flex items-center justify-center text-white shadow-glow">
+<span class="material-symbols-outlined text-xl">mic</span>
+</button>
+</div>
+<nav class="mt-4 flex justify-around text-gray-400">
+<button class="flex flex-col items-center gap-0.5 text-primary">
+<span class="material-symbols-outlined text-2xl" style="font-variation-settings: 'FILL' 1">chat</span>
+<span class="text-[10px] font-semibold">Chat</span>
+</button>
+<button class="flex flex-col items-center gap-0.5">
+<span class="material-symbols-outlined text-2xl">calendar_today</span>
+<span class="text-[10px] font-medium">Schedule</span>
+</button>
+<button class="flex flex-col items-center gap-0.5">
+<span class="material-symbols-outlined text-2xl">filter_alt</span>
+<span class="text-[10px] font-medium">Pipeline</span>
+</button>
+<button class="flex flex-col items-center gap-0.5">
+<span class="material-symbols-outlined text-2xl">settings</span>
+<span class="text-[10px] font-medium">Settings</span>
+</button>
+</nav>
+</div>
+<div class="absolute bottom-32 left-0 right-0 px-6 flex flex-wrap gap-2 pointer-events-none">
+<button class="pointer-events-auto bg-white dark:bg-surface-dark border border-gray-200 dark:border-gray-700 rounded-full px-4 py-1.5 text-xs font-medium text-gray-600 dark:text-gray-300 shadow-sm">
+            View Request Details
+        </button>
+<button class="pointer-events-auto bg-white dark:bg-surface-dark border border-gray-200 dark:border-gray-700 rounded-full px-4 py-1.5 text-xs font-medium text-gray-600 dark:text-gray-300 shadow-sm">
+            Cancel
+        </button>
+</div>
+</div>
+
+</body></html>
