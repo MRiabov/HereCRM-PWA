@@ -1981,13 +1981,30 @@ export interface components {
          * @enum {string}
          */
         WageModelType: "COMMISSION" | "HOURLY_PER_JOB" | "HOURLY_PER_SHIFT" | "FIXED_DAILY";
+        /** WhatsAppButtonSchema */
+        WhatsAppButtonSchema: {
+            type: components["schemas"]["WhatsAppButtonType"];
+            /** Text */
+            text?: string | null;
+            /** Phone Number */
+            phone_number?: string | null;
+            /** Url */
+            url?: string | null;
+            /** Example */
+            example?: string[] | null;
+        };
+        /**
+         * WhatsAppButtonType
+         * @enum {string}
+         */
+        WhatsAppButtonType: "QUICK_REPLY" | "PHONE_NUMBER" | "URL" | "COPY_CODE";
         /**
          * WhatsAppTemplateCategory
          * @enum {string}
          */
         WhatsAppTemplateCategory: "MARKETING" | "UTILITY" | "AUTHENTICATION";
         /** WhatsAppTemplateComponentSchema */
-        WhatsAppTemplateComponentSchema: {
+        "WhatsAppTemplateComponentSchema-Input": {
             /** Type */
             type: string;
             /** Format */
@@ -1999,9 +2016,22 @@ export interface components {
                 [key: string]: unknown;
             } | null;
             /** Buttons */
-            buttons?: {
+            buttons?: components["schemas"]["WhatsAppButtonSchema"][] | null;
+        };
+        /** WhatsAppTemplateComponentSchema */
+        "WhatsAppTemplateComponentSchema-Output": {
+            /** Type */
+            type: string;
+            /** Format */
+            format?: string | null;
+            /** Text */
+            text?: string | null;
+            /** Example */
+            example?: {
                 [key: string]: unknown;
-            }[] | null;
+            } | null;
+            /** Buttons */
+            buttons?: components["schemas"]["WhatsAppButtonSchema"][] | null;
         };
         /** WhatsAppTemplateCreate */
         WhatsAppTemplateCreate: {
@@ -2009,7 +2039,7 @@ export interface components {
             name: string;
             category: components["schemas"]["WhatsAppTemplateCategory"];
             /** Components */
-            components: components["schemas"]["WhatsAppTemplateComponentSchema"][];
+            components: components["schemas"]["WhatsAppTemplateComponentSchema-Input"][];
             /**
              * Language
              * @default en_US
@@ -2027,7 +2057,7 @@ export interface components {
             category: components["schemas"]["WhatsAppTemplateCategory"];
             status: components["schemas"]["WhatsAppTemplateStatus"];
             /** Components */
-            components: components["schemas"]["WhatsAppTemplateComponentSchema"][];
+            components: components["schemas"]["WhatsAppTemplateComponentSchema-Output"][];
             /** Meta Template Id */
             meta_template_id?: string | null;
             /** Rejection Reason */

@@ -2,11 +2,12 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
-export type WhatsAppTemplateComponentSchema = {
+import type { WhatsAppButtonSchema } from './WhatsAppButtonSchema';
+export type WhatsAppTemplateComponentSchema_Input = {
     type: string;
     format?: (string | null);
     text?: (string | null);
     example?: (Record<string, any> | null);
-    buttons?: null;
+    buttons?: (Array<WhatsAppButtonSchema> | null);
 };
 
