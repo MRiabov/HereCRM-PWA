@@ -49,7 +49,7 @@ const ChatToolCard = ({ tool, data, onExecute, isExecuted = false }) => {
         'SendStatusTool': SendStatusCard,
         'LeaveBusinessTool': DefaultToolCard,
         'AddExpenseTool': AddExpenseCard,
-        'CheckInTool': DefaultToolCard,
+        'CheckInTool': CheckInCard,
         'CheckOutTool': CheckOutCard,
         'StartJobTool': DefaultToolCard,
         

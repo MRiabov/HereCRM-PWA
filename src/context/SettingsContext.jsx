@@ -23,6 +23,7 @@ export const SettingsProvider = ({ children }) => {
         workflow_include_payment_terms: false,
         workflow_enable_reminders: false,
         workflow_show_whatsapp_button: false,
+        workflow_pipeline_quoted_stage: true,
         workflow_job_creation_default: 'unscheduled',
         workflow_distance_unit: 'mi',
         workflow_auto_quote_followup: false,

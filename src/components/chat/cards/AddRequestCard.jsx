@@ -9,22 +9,72 @@ const AddRequestCard = ({ tool = 'AddRequestTool', data, onExecute, isExecuted =
     const initialAddress = data?.location || data?.customer_details?.address || "";
     const initialPhone = data?.customer_phone || data?.customer_details?.phone || "";
 
+    const initialLineItems = Array.isArray(data?.line_items) 
+        ? data.line_items.map(item => ({
+            description: item.description || "Service",
+            quantity: parseFloat(item.quantity) || 1,
+            unit_price: parseFloat(item.unit_price) || 0,
+            total_price: (parseFloat(item.quantity) || 1) * (parseFloat(item.unit_price) || 0)
+        }))
+        : [];
+
     const [editableData, setEditableData] = useState({
         customerName: initialCustomerName,
         phone: initialPhone,
         description: data?.description || "",
         location: initialAddress,
         urgency: data?.urgency || 'Medium',
-        expectedValue: data?.expected_value || '',
-        expectedLineItems: data?.expected_line_items || ''
+        expectedValue: data?.expected_value || 0,
+        lineItems: initialLineItems
     });
 
     const [isEditingLocation, setIsEditingLocation] = useState(false);
+
+    // Effect to recalculate total when line items change
+    React.useEffect(() => {
+        if (editableData.lineItems.length > 0) {
+            const newTotal = editableData.lineItems.reduce((sum, item) => sum + (item.quantity * item.unit_price), 0);
+            setEditableData(prev => ({ ...prev, expectedValue: newTotal }));
+        }
+    }, [editableData.lineItems]);
 
     const handleFieldChange = (field, value) => {
         setEditableData(prev => ({ 
             ...prev, 
             [field]: value 
+        }));
+    };
+
+    const handleLineItemChange = (index, field, value) => {
+        setEditableData(prev => {
+            const newItems = [...prev.lineItems];
+            newItems[index] = { ...newItems[index], [field]: value };
+            
+            // Auto-calculate total for the line item if quantity or price changes
+            if (field === 'quantity' || field === 'unit_price') {
+                const qty = field === 'quantity' ? parseFloat(value) || 0 : newItems[index].quantity;
+                const price = field === 'unit_price' ? parseFloat(value) || 0 : newItems[index].unit_price;
+                newItems[index].total_price = qty * price;
+            }
+            
+            return { ...prev, lineItems: newItems };
+        });
+    };
+
+    const addLineItem = () => {
+        setEditableData(prev => ({
+            ...prev,
+            lineItems: [
+                ...prev.lineItems, 
+                { description: "New Item", quantity: 1, unit_price: 0, total_price: 0 }
+            ]
+        }));
+    };
+
+    const removeLineItem = (index) => {
+        setEditableData(prev => ({
+            ...prev,
+            lineItems: prev.lineItems.filter((_, i) => i !== index)
         }));
     };
 
@@ -126,28 +176,68 @@ const AddRequestCard = ({ tool = 'AddRequestTool', data, onExecute, isExecuted =
                     </div>
                 </div>
 
-                {/* Scope: Value & Line Items */}
-                 <div className="grid grid-cols-2 gap-3">
-                    <div>
-                        <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Est. Value</label>
-                        <div className="relative">
-                            <span className="absolute left-2 top-1/2 -translate-y-1/2 text-slate-400 text-xs">$</span>
-                            <EditableField 
-                                value={editableData.expectedValue} 
-                                onChange={(val) => handleFieldChange('expectedValue', val)}
-                                type="number"
-                                className="w-full pl-5 pr-2 py-2 bg-slate-50 dark:bg-slate-900/50 border border-slate-100 dark:border-slate-800 rounded-lg text-sm"
-                                placeholder="0.00"
-                            />
-                        </div>
+                {/* Line Items Section */}
+                <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                        <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Line Items</label>
+                        <button onClick={addLineItem} className="text-[10px] font-bold text-primary hover:text-blue-600 flex items-center gap-1 uppercase tracking-wider">
+                            <span className="material-icons-round text-[14px]">add</span> Add Item
+                        </button>
                     </div>
-                    <div>
-                         <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Line Items</label>
-                         <EditableField 
-                            value={editableData.expectedLineItems} 
-                            onChange={(val) => handleFieldChange('expectedLineItems', val)}
-                            className="w-full px-2 py-2 bg-slate-50 dark:bg-slate-900/50 border border-slate-100 dark:border-slate-800 rounded-lg text-sm"
-                            placeholder="e.g. Clean windows"
+                    <div className="space-y-2">
+                        {editableData.lineItems.map((item, index) => (
+                            <div key={index} className="flex flex-col gap-1 p-2 rounded-lg bg-slate-50 dark:bg-slate-900/50 border border-slate-100 dark:border-slate-800">
+                                <div className="flex items-start justify-between gap-2">
+                                    <EditableField 
+                                        value={item.description} 
+                                        onChange={(val) => handleLineItemChange(index, 'description', val)}
+                                        className="text-xs font-medium text-slate-800 dark:text-gray-200 flex-1"
+                                    />
+                                    <button onClick={() => removeLineItem(index)} className="text-slate-400 hover:text-red-500">
+                                        <span className="material-icons-round text-[14px]">close</span>
+                                    </button>
+                                </div>
+                                <div className="flex items-center gap-3 text-[10px] text-slate-500">
+                                    <div className="flex items-center gap-1">
+                                        <span>Qty:</span>
+                                        <EditableField 
+                                            value={item.quantity} 
+                                            onChange={(val) => handleLineItemChange(index, 'quantity', val)}
+                                            type="number"
+                                            className="w-10 font-medium bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-1"
+                                        />
+                                    </div>
+                                    <div className="flex items-center gap-1">
+                                        <span>Price:</span>
+                                        <span className="font-medium">$</span>
+                                        <EditableField 
+                                            value={item.unit_price} 
+                                            onChange={(val) => handleLineItemChange(index, 'unit_price', val)}
+                                            type="number"
+                                            className="w-14 font-medium bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-1"
+                                        />
+                                    </div>
+                                    <div className="ml-auto font-bold text-slate-700 dark:text-gray-300">
+                                        ${(item.quantity * item.unit_price).toFixed(2)}
+                                    </div>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+
+                {/* Expected Value */}
+                <div>
+                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Est. Value</label>
+                    <div className="relative">
+                        <span className="absolute left-2 top-1/2 -translate-y-1/2 text-slate-400 text-xs">$</span>
+                        <EditableField 
+                            value={editableData.expectedValue} 
+                            onChange={(val) => handleFieldChange('expectedValue', val)}
+                            type="number"
+                            readOnly={editableData.lineItems.length > 0}
+                            className={`w-full pl-5 pr-2 py-2 bg-slate-50 dark:bg-slate-900/50 border border-slate-100 dark:border-slate-800 rounded-lg text-sm font-bold ${editableData.lineItems.length > 0 ? 'text-primary' : ''}`}
+                            placeholder="0.00"
                         />
                     </div>
                 </div>
@@ -164,8 +254,12 @@ const AddRequestCard = ({ tool = 'AddRequestTool', data, onExecute, isExecuted =
                             customer_phone: editableData.phone,
                             location: editableData.location,
                             urgency: editableData.urgency,
-                            expected_value: parseFloat(editableData.expectedValue) || null,
-                            expected_line_items: editableData.expectedLineItems,
+                            expected_value: parseFloat(editableData.expectedValue) || 0,
+                            items: editableData.lineItems.map(item => ({
+                                description: item.description,
+                                quantity: parseFloat(item.quantity) || 0,
+                                unit_price: parseFloat(item.unit_price) || 0
+                            })),
                             customer_details: {
                                 name: editableData.customerName,
                                 phone: editableData.phone,

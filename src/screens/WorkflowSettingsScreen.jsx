@@ -25,6 +25,7 @@ const WorkflowSettingsScreen = () => {
         workflow_include_payment_terms: false,
         workflow_enable_reminders: false,
         workflow_show_whatsapp_button: false,
+        workflow_pipeline_quoted_stage: true,
         workflow_job_creation_default: 'unscheduled',
         workflow_distance_unit: 'mi',
         default_city: '',
@@ -334,6 +335,19 @@ const WorkflowSettingsScreen = () => {
                                     className={`w-12 h-6 rounded-full transition-colors relative ${settings.workflow_show_whatsapp_button ? 'bg-primary' : 'bg-gray-200 dark:bg-gray-700'}`}
                                 >
                                     <div className={`absolute top-1 w-4 h-4 bg-white rounded-full transition-all ${settings.workflow_show_whatsapp_button ? 'left-7' : 'left-1'}`}></div>
+                                </button>
+                            </div>
+
+                            <div className="flex items-center justify-between p-4 bg-white dark:bg-surface-dark rounded-2xl border border-gray-100 dark:border-gray-800">
+                                <div>
+                                    <div className="font-bold text-sm text-gray-900 dark:text-white">Enable Quoted Pipeline Stage</div>
+                                    <p className="text-xs text-gray-500 dark:text-gray-400">Show "Quoted" in sales funnel</p>
+                                </div>
+                                <button 
+                                    onClick={() => handleChange('workflow_pipeline_quoted_stage', !settings.workflow_pipeline_quoted_stage)}
+                                    className={`w-12 h-6 rounded-full transition-colors relative ${settings.workflow_pipeline_quoted_stage ? 'bg-primary' : 'bg-gray-200 dark:bg-gray-700'}`}
+                                >
+                                    <div className={`absolute top-1 w-4 h-4 bg-white rounded-full transition-all ${settings.workflow_pipeline_quoted_stage ? 'left-7' : 'left-1'}`}></div>
                                 </button>
                             </div>
 
