@@ -1,8 +1,65 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { api } from '../services/api';
 import Header from '../components/Header';
-import ChatToolCard from '../components/ChatToolCard';
+import ChatMessage from '../components/chat/ChatMessage';
+
+const parseResponse = (content) => {
+    let parsed = content;
+    try {
+        // If it's a string that looks like JSON, parse it
+        if (typeof content === 'string' && (content.trim().startsWith('{') || content.trim().startsWith('['))) {
+            parsed = JSON.parse(content);
+        }
+
+        // Handle nested JSON in 'content' field if it exists
+        if (parsed && typeof parsed === 'object' && parsed.content && typeof parsed.content === 'string') {
+            try {
+                if (parsed.content.trim().startsWith('{') || parsed.content.trim().startsWith('[')) {
+                    const nestedParsed = JSON.parse(parsed.content);
+                    // Merge nested content if it looks like a tool response
+                    if (nestedParsed.tool || nestedParsed.status === 'proposed') {
+                        parsed = {
+                            ...parsed,
+                            ...nestedParsed,
+                            // Use nested content as the main text if it's not just the tool data
+                            text: nestedParsed.content || nestedParsed.message || parsed.text || ""
+                        };
+                    }
+                }
+            } catch (e) {
+                // Nested parsing failed, ignore
+            }
+        }
+
+        // Now handle the parsed object (or the original if it was already an object)
+        if (parsed && typeof parsed === 'object') {
+            // Detect tool calls or generic 'card' type
+            if (parsed.tool || parsed.type === 'job_draft' || parsed.type === 'card' || parsed.isCard || parsed.status === 'proposed') {
+
+                // Filter out generic AI text
+                let displayText = parsed.text || parsed.content || parsed.message || "";
+                if (displayText === "I've prepared a draft for you. Please confirm below." ||
+                    displayText.includes("prepared a draft")) {
+                    displayText = "";
+                }
+
+                return {
+                    text: displayText,
+                    isCard: true,
+                    tool: parsed.tool || 'AddJobTool', // Default for legacy/v1 drafts
+                    cardData: parsed.data || parsed
+                };
+            }
+        }
+    } catch (e) {
+        // Not JSON or failed to parse, treat as plain text
+    }
+    return {
+        text: parsed?.content || parsed?.message || parsed?.text || (typeof content === 'string' ? content : JSON.stringify(content)),
+        isCard: false
+    };
+};
 
 const ChatScreen = () => {
     const navigate = useNavigate();
@@ -91,63 +148,6 @@ const ChatScreen = () => {
     useEffect(() => {
         if(scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }, [chatHistory, loading, isThinking]);
-
-    const parseResponse = (content) => {
-        let parsed = content;
-        try {
-            // If it's a string that looks like JSON, parse it
-            if (typeof content === 'string' && (content.trim().startsWith('{') || content.trim().startsWith('['))) {
-                parsed = JSON.parse(content);
-            }
-            
-            // Handle nested JSON in 'content' field if it exists
-            if (parsed && typeof parsed === 'object' && parsed.content && typeof parsed.content === 'string') {
-                try {
-                    if (parsed.content.trim().startsWith('{') || parsed.content.trim().startsWith('[')) {
-                        const nestedParsed = JSON.parse(parsed.content);
-                        // Merge nested content if it looks like a tool response
-                        if (nestedParsed.tool || nestedParsed.status === 'proposed') {
-                            parsed = {
-                                ...parsed,
-                                ...nestedParsed,
-                                // Use nested content as the main text if it's not just the tool data
-                                text: nestedParsed.content || nestedParsed.message || parsed.text || "" 
-                            };
-                        }
-                    }
-                } catch (e) {
-                    // Nested parsing failed, ignore
-                }
-            }
-
-            // Now handle the parsed object (or the original if it was already an object)
-            if (parsed && typeof parsed === 'object') {
-                // Detect tool calls or generic 'card' type
-                if (parsed.tool || parsed.type === 'job_draft' || parsed.type === 'card' || parsed.isCard || parsed.status === 'proposed') {
-                    
-                    // Filter out generic AI text
-                    let displayText = parsed.text || parsed.content || parsed.message || "";
-                    if (displayText === "I've prepared a draft for you. Please confirm below." || 
-                        displayText.includes("prepared a draft")) {
-                        displayText = "";
-                    }
-
-                    return {
-                        text: displayText,
-                        isCard: true,
-                        tool: parsed.tool || 'AddJobTool', // Default for legacy/v1 drafts
-                        cardData: parsed.data || parsed
-                    };
-                }
-            }
-        } catch (e) {
-            // Not JSON or failed to parse, treat as plain text
-        }
-        return { 
-            text: parsed?.content || parsed?.message || parsed?.text || (typeof content === 'string' ? content : JSON.stringify(content)), 
-            isCard: false 
-        };
-    };
 
     const handleSend = async () => {
         if (!message.trim()) return;
@@ -262,7 +262,7 @@ const ChatScreen = () => {
         }
     };
 
-    const handleExecuteTool = async (toolName, data, messageIndex) => {
+    const handleExecuteTool = useCallback(async (toolName, data, messageIndex) => {
         try {
             setIsThinking(true);
             const response = await api.executeToolCall(toolName, data);
@@ -357,10 +357,10 @@ const ChatScreen = () => {
                 }
             ]);
         }
-    };
+    }, []);
 
 
-    const handleRetry = async (msg, index) => {
+    const handleRetry = useCallback(async (msg, index) => {
         // Optimistically update status to 'sending' and clear error
         setChatHistory(prev => {
             const newHistory = [...prev];
@@ -455,9 +455,38 @@ const ChatScreen = () => {
                  });
             }
         }
-    };
+    }, [id]);
 
+    const startEdit = useCallback((msg) => {
+        setEditingId(msg.id);
+        setEditContent(msg.text);
+    }, []);
 
+    const cancelEdit = useCallback(() => {
+        setEditingId(null);
+        setEditContent("");
+    }, []);
+
+    const saveEdit = useCallback(async () => {
+        if (!editingId || !editContent.trim()) return;
+
+        // Optimistic update
+        setChatHistory(prev => prev.map(msg =>
+            msg.id === editingId ? { ...msg, text: editContent } : msg
+        ));
+
+        const content = editContent;
+
+        setEditingId(null);
+        setEditContent("");
+
+        try {
+            // Placeholder for API update
+            console.log("Saved edit:", content);
+        } catch (err) {
+            console.error("Failed to save edit:", err);
+        }
+    }, [editingId, editContent]);
 
     const handleFileChange = (e) => {
         const file = e.target.files?.[0];
@@ -520,90 +549,20 @@ const ChatScreen = () => {
                 )}
 
                 {!loading && chatHistory.map((msg, idx) => (
-                    <div key={idx} className={`flex gap-3 ${msg.type === 'sent' ? 'justify-end' : ''} w-full`}>
-                        {msg.type === 'received' && (
-                            <div className={`w-8 h-8 rounded-full ${customer ? 'bg-blue-500' : 'bg-primary'} shrink-0 flex items-center justify-center text-white shadow-sm self-end mb-1`}>
-                                {customer ? (customer.name ? customer.name.substring(0,2).toUpperCase() : 'C') : <span className="material-icons-round text-sm">smart_toy</span>}
-                            </div>
-                        )}
-                        <div className={`flex flex-col gap-1 ${msg.type === 'sent' ? 'items-end max-w-[85%]' : 'w-full max-w-sm'}`}>
-                            {msg.isCard ? (
-                                <>
-                                    {msg.text && (
-                                        <div className="bg-white dark:bg-surface-dark p-3.5 rounded-2xl rounded-bl-sm shadow-sm border border-slate-100 dark:border-slate-700/50 w-fit mb-1">
-                                            <p className="text-[15px] text-slate-700 dark:text-slate-200 whitespace-pre-wrap">{msg.text}</p>
-                                        </div>
-                                    )}
-                                    <ChatToolCard 
-                                        tool={msg.tool} 
-                                        data={msg.cardData} 
-                                        isExecuted={msg.isExecuted}
-                                        onExecute={(tool, data) => handleExecuteTool(tool, data, idx)}
-                                    />
-                                </>
-                            ) : (
-                                <div className={`relative group ${msg.type === 'sent' ? 'bg-primary text-white rounded-br-sm' : 'bg-white dark:bg-surface-dark text-slate-700 dark:text-slate-200 border border-slate-100 dark:border-slate-700/50 rounded-bl-sm'} p-3.5 rounded-2xl shadow-sm ${msg.status === 'sending' ? 'opacity-70' : ''}`}>
-                                    {editingId === msg.id ? (
-                                        <div className="min-w-[200px]">
-                                            <textarea 
-                                                value={editContent}
-                                                onChange={(e) => setEditContent(e.target.value)}
-                                                className="w-full bg-white/20 text-white placeholder-white/70 border border-white/30 rounded p-1 text-[15px] focus:outline-none resize-none mb-2"
-                                                rows={Math.max(2, editContent.split('\n').length)}
-                                                autoFocus
-                                            />
-                                            <div className="flex justify-end gap-2">
-                                                <button 
-                                                    onClick={cancelEdit}
-                                                    className="px-2 py-1 text-xs bg-black/20 hover:bg-black/30 rounded text-white transition-colors"
-                                                >
-                                                    Cancel
-                                                </button>
-                                                <button 
-                                                    onClick={saveEdit}
-                                                    className="px-2 py-1 text-xs bg-white text-primary font-bold rounded shadow-sm hover:bg-slate-100 transition-colors"
-                                                >
-                                                    Save
-                                                </button>
-                                            </div>
-                                        </div>
-                                    ) : (
-                                        <>
-                                            <p className="text-[15px] leading-relaxed whitespace-pre-wrap">{msg.text}</p>
-                                            
-                                            {msg.type === 'sent' && msg.status === 'sent' && msg.id && (
-                                                <button 
-                                                    onClick={() => startEdit(msg)}
-                                                    className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity p-1 text-white/70 hover:text-white rounded-full hover:bg-white/10"
-                                                    title="Edit message"
-                                                >
-                                                    <span className="material-icons-round text-[14px]">edit</span>
-                                                </button>
-                                            )}
-                                        </>
-                                    )}
-                                    {msg.error && (
-                                        <div className="hidden"></div> // Hidden but keeping logic if needed, error shown outside
-                                    )}
-                                </div>
-                            )}
-                            <div className={`flex items-center gap-1 text-[10px] text-slate-400 ${msg.type === 'sent' ? 'mr-1' : 'ml-1'}`}>
-                                <span>{msg.time}</span>
-                                {msg.status === 'sending' && <span className="material-icons-round text-[10px] animate-spin">sync</span>}
-                                {msg.status === 'sent' && msg.type === 'sent' && <span className="material-icons-round text-[10px]">done</span>}
-                            </div>
-                            {msg.status === 'error' && msg.type === 'sent' && (
-                                <button 
-                                    onClick={() => handleRetry(msg, idx)}
-                                    className="text-xs text-red-500 hover:text-red-700 dark:hover:text-red-400 flex items-center gap-1.5 mt-2 self-end hover:underline transition-all"
-                                >
-                                    <span className="material-icons-round text-[16px]">refresh</span>
-                                    <span className="font-medium">Failed to send. Retry?</span>
-                                </button>
-                            )}
-
-                        </div>
-                    </div>
+                    <ChatMessage
+                        key={idx}
+                        msg={msg}
+                        index={idx}
+                        customer={customer}
+                        isEditing={editingId === msg.id}
+                        editContent={editingId === msg.id ? editContent : undefined}
+                        setEditContent={setEditContent}
+                        onStartEdit={startEdit}
+                        onCancelEdit={cancelEdit}
+                        onSaveEdit={saveEdit}
+                        onExecuteTool={handleExecuteTool}
+                        onRetry={handleRetry}
+                    />
                 ))}
                 
                 {isThinking && (
