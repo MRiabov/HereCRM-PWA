@@ -61,10 +61,12 @@ test.describe('Chat Cards Extended Integration', () => {
     });
 
     await page.goto('/chat');
+    console.log('Current URL:', page.url());
+    console.log('Is "Shift Started" visible?', await page.locator('text=Shift Started').isVisible());
 
     // 3. Verify Card Rendering
     await expect(page.locator('text=Shift Started')).toBeVisible();
-    await expect(page.locator('text=Verified')).toBeVisible(); // Check verified badge
+    await expect(page.getByText('Verified', { exact: true })).toBeVisible(); // Check verified badge
     await expect(page.locator('text=ID: EMP-001')).toBeVisible();
 
     // 4. Test Inputs
@@ -129,7 +131,7 @@ test.describe('Chat Cards Extended Integration', () => {
     await page.goto('/chat');
 
     // 2. Verify Card Rendering
-    await expect(page.locator('text=Shift Ended')).toBeVisible();
+    await expect(page.getByText('Shift Ended', { exact: true })).toBeVisible();
     await expect(page.locator('text=Total: 8h 30m')).toBeVisible();
     await expect(page.locator('text=2 Jobs Total')).toBeVisible();
     await expect(page.locator('text=Fix Leak')).toBeVisible();
@@ -227,7 +229,8 @@ test.describe('Chat Cards Extended Integration', () => {
     
     // Verify Initial Card
     await expect(page.locator('text=Search Tool')).toBeVisible();
-    await expect(page.locator('text="Smith"')).toBeVisible();
+    // The component renders: "{data?.query}" so we look for "Smith"
+    await expect(page.getByText('"Smith"')).toBeVisible();
     
     // Click Search
     await page.click('button:has-text("Search Now")');
@@ -275,8 +278,8 @@ test.describe('Chat Cards Extended Integration', () => {
     await expect(page.locator('text=Search Results for "Smith"')).toBeVisible();
     await expect(page.locator('text=Fix Roof')).toBeVisible();
     await expect(page.locator('text=Leaky Pipe')).toBeVisible();
-    await expect(page.locator('text=JOB')).toBeVisible();
-    await expect(page.locator('text=REQUEST')).toBeVisible();
+    await expect(page.getByText('JOB', { exact: true })).toBeVisible();
+    await expect(page.getByText('REQUEST', { exact: true })).toBeVisible();
   });
 
   test('should render EditCustomerCard and save changes', async ({ page }) => {
@@ -319,13 +322,18 @@ test.describe('Chat Cards Extended Integration', () => {
     await page.goto('/chat');
 
     // Verify Fields
-    await expect(page.locator('input[value="John Doe"]')).toBeVisible();
-    await expect(page.locator('input[value="555-0000"]')).toBeVisible();
+    // EditableField renders a div initially, then input on click
+    await expect(page.locator('text=John Doe')).toBeVisible();
+    await expect(page.locator('text=555-0000')).toBeVisible();
     // Location might be a div or input depending on state
     await expect(page.locator('text=123 Test St')).toBeVisible();
     
     // Edit Name
-    await page.locator('input[value="John Doe"]').fill('John Doe Updated');
+    await page.locator('text=John Doe').click();
+    const nameInput = page.locator('input[value="John Doe"]');
+    await expect(nameInput).toBeVisible();
+    await nameInput.fill('John Doe Updated');
+    await nameInput.press('Enter'); // Commit change to temp state
 
     // Save
     await page.click('button:has-text("Save Changes")');

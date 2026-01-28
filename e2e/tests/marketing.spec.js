@@ -12,13 +12,15 @@ test.describe('Marketing & Communications E2E', () => {
     await page.click('button[title="Profile & Settings"]');
     
     // 2. Click Settings
-    await page.click('text=Settings');
-    await page.waitForURL('**/settings');
+    await page.click('button:has-text("Settings")');
+    await page.waitForURL('**/settings', { timeout: 15000 });
 
     // 3. Navigate to Campaigns
-    // Sections: Profile, Operations, Accounting, Marketing, Integrations, Billing
-    // We want the Marketing -> Campaigns
-    await page.click('text=Campaigns');
+    // Wait for the Settings screen content to be visible
+    await page.waitForSelector('h2:has-text("Marketing")', { state: 'visible' });
+    
+    // Find the campaign button by targeting the text specifically
+    await page.click('button:has(h3:text-is("Campaigns"))');
     await page.waitForURL('**/marketing');
 
     // 4. Check header
@@ -30,18 +32,18 @@ test.describe('Marketing & Communications E2E', () => {
     await page.goto('/marketing');
     
     // 1. Click Add button (FAB)
-    // The FAB is a button with span material-symbols-outlined text "add"
-    await page.click('button:has(span:text("add"))');
+    // Use force: true because QuickActions might be overlapping
+    await page.locator('main + div button:has(span:text("add"))').click({ force: true });
     await page.waitForURL('**/marketing/new');
 
     // 2. Select Recipients
     await page.click('button:text("Converted")');
     
     // 3. Select Channel (WhatsApp is default, but let's click Email)
-    await page.click('text=Email');
+    await page.click('button:has-text("Email")');
 
     // 4. Select Template
-    await page.click('text=Service Reminder');
+    await page.click('h3:has-text("Service Reminder")');
 
     // 5. Type EXECUTE to confirm
     await page.fill('input[placeholder="EXECUTE"]', 'EXECUTE');
@@ -58,14 +60,15 @@ test.describe('Marketing & Communications E2E', () => {
     // 1. Go to settings directly for speed
     await page.goto('/settings');
     
+    // 2. Wait for settings content
+    await page.waitForSelector('h2:has-text("Marketing")', { state: 'visible' });
+    
     // 2. Click Automatic Messaging
-    await page.click('text=Automatic Messaging');
+    await page.click('button:has(h3:text-is("Automatic Messaging"))');
     await page.waitForURL('**/settings/automatic-messaging');
 
     // 3. Toggle "Job Completed" (which is false by default in the mock code)
-    // Wait, let's check the toggle state
-    const jobCompletedRow = page.locator('div:has-text("Job Completed")');
-    const toggle = jobCompletedRow.locator('input[type="checkbox"]');
+    const jobCompletedRow = page.locator('div.bg-white', { has: page.locator('h3', { hasText: 'Job Completed' }) }).first();
     
     // Click the label/div to toggle
     await jobCompletedRow.locator('label').click();
@@ -76,22 +79,23 @@ test.describe('Marketing & Communications E2E', () => {
     // 5. Check if it stays checked after reload
     await page.reload();
     await page.waitForURL('**/settings/automatic-messaging');
-    await expect(page.locator('div:has-text("Job Completed")').locator('input[type="checkbox"]')).toBeChecked();
+    await expect(page.locator('div.bg-white', { has: page.locator('h3', { hasText: 'Job Completed' }) }).first().locator('input[type="checkbox"]')).toBeChecked();
   });
 
   test('should preview an automatic message', async ({ page }) => {
     await page.goto('/settings/automatic-messaging');
 
     // 1. Click Preview for "On My Way"
-    const onMyWayRow = page.locator('div:has-text("On My Way")');
+    // Use text-is to be exact
+    const onMyWayRow = page.locator('div.bg-white', { has: page.locator('h3', { hasText: /^On My Way$/ }) }).first();
     await onMyWayRow.locator('button:text("Preview")').click();
 
     // 2. Check if preview modal appears
-    await expect(page.locator('text=Preview: On My Way')).toBeVisible();
+    await expect(page.locator('h2:has-text("Preview: On My Way")')).toBeVisible();
     await expect(page.locator('text=is on the way to your property')).toBeVisible();
 
     // 3. Close preview
     await page.click('button:has(span:text("close"))');
-    await expect(page.locator('text=Preview: On My Way')).not.toBeVisible();
+    await expect(page.locator('h2:has-text("Preview: On My Way")')).not.toBeVisible();
   });
 });

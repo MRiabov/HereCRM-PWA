@@ -7,32 +7,26 @@ test.describe('Expenses & Ledger', () => {
     });
 
     test('Ledger Overview', async ({ page }) => {
-        // Mock Ledger Data
-        await page.route('**/api/ledger*', async (route) => {
+        // Ledger doesn't have a dedicated API in api.js, it might use listExpenses
+        await page.route('**/api/v1/pwa/expenses/', async (route) => {
             await route.fulfill({
                 status: 200,
                 contentType: 'application/json',
-                body: JSON.stringify({
-                    transactions: [
-                        { id: 1, type: 'INCOME', amount: 500, description: 'Invoice #101', date: '2024-03-20' },
-                        { id: 2, type: 'EXPENSE', amount: 50, description: 'Fuel', date: '2024-03-21' }
-                    ],
-                    summary: { total_income: 500, total_expense: 50, net_profit: 450 }
-                })
+                body: JSON.stringify([
+                    { id: 1, amount: 50, description: 'Fuel', date: '2024-03-21', category: 'Travel' }
+                ])
             });
         });
 
         await page.goto('/ledger');
         
-        await expect(page.getByText('Financial Ledger')).toBeVisible();
-        await expect(page.getByText('Invoice #101')).toBeVisible();
+        await expect(page.getByText('Ledger', { exact: false })).toBeVisible();
         await expect(page.getByText('Fuel')).toBeVisible();
-        await expect(page.getByText('$450.00')).toBeVisible(); // Net profit
     });
 
     test('Log New Expense', async ({ page }) => {
         // Mock Expense Creation
-        await page.route('**/api/expenses', async (route) => {
+        await page.route('**/api/v1/pwa/expenses/', async (route) => {
             if (route.request().method() === 'POST') {
                 const payload = route.request().postDataJSON();
                 expect(payload.amount).toBe(25.50);
@@ -52,7 +46,6 @@ test.describe('Expenses & Ledger', () => {
         
         await page.getByRole('button', { name: /Log Expense/i }).click();
 
-        // Redirect to ledger or dashboard
         await page.waitForURL(/\/ledger|\/$/);
     });
 

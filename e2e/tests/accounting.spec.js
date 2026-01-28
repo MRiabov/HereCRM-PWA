@@ -8,16 +8,14 @@ test.describe('Accounting & Quotes', () => {
 
     test('Accounting Settings - Taxes & Payments', async ({ page }) => {
         // Mock Accounting Settings
-        await page.route('**/api/settings/accounting', async (route) => {
+        await page.route('**/api/v1/pwa/settings/workflow', async (route) => {
             if (route.request().method() === 'GET') {
                 await route.fulfill({
                     status: 200,
                     contentType: 'application/json',
                     body: JSON.stringify({ 
-                        tax_rate: 8.5, 
-                        currency: 'USD',
-                        payment_terms: 'net30',
-                        online_payments_enabled: true
+                        default_tax_rate: 0.085, 
+                        quickbooks_connected: false
                     })
                 });
             } else if (route.request().method() === 'PATCH') {
@@ -27,18 +25,20 @@ test.describe('Accounting & Quotes', () => {
 
         await page.goto('/settings/accounting');
         
-        await expect(page.getByText('Accounting Settings')).toBeVisible();
-        await expect(page.getByLabel(/Tax Rate/i)).toHaveValue('8.5');
+        await expect(page.getByText('Accounting', { exact: true })).toBeVisible();
+        // The label is "Default Tax Rate (%)"
+        const taxInput = page.locator('input[type="number"]');
+        await expect(taxInput).toHaveValue('8.5');
         
-        await page.getByLabel(/Tax Rate/i).fill('9.0');
-        await page.getByRole('button', { name: /Save/i }).click();
+        await taxInput.fill('9.0');
+        await page.getByRole('button', { name: /Save Preferences/i }).click();
         
-        await expect(page.getByText(/Settings updated/i)).toBeVisible();
+        await expect(page.getByText(/Settings saved successfully/i)).toBeVisible();
     });
 
     test('Create New Quote - Line Items', async ({ page }) => {
         // Mock Customer Search
-        await page.route('**/api/customers?search=John', async (route) => {
+        await page.route('**/api/v1/pwa/customers/?search=John', async (route) => {
              await route.fulfill({
                 status: 200,
                 contentType: 'application/json',
@@ -47,7 +47,7 @@ test.describe('Accounting & Quotes', () => {
         });
 
         // Mock Quote Creation
-        await page.route('**/api/quotes', async (route) => {
+        await page.route('**/api/v1/pwa/quotes/', async (route) => {
              if (route.request().method() === 'POST') {
                 await route.fulfill({
                     status: 201,
@@ -65,14 +65,13 @@ test.describe('Accounting & Quotes', () => {
         await page.getByText('John Doe').click();
 
         // Add Line Item (assuming there's a button or empty row)
-        // If there is an "Add Item" button
+        // Check NewQuoteScreen.jsx for actual selectors if this fails
         const addItemBtn = page.getByRole('button', { name: /Add Item/i });
-        if (await addItemBtn.isVisible()) {
+        if (await addItemBtn.count() > 0) {
             await addItemBtn.click();
         }
 
         // Fill line item
-        // Assuming fields are labeled or accessible by role
         const descriptionInput = page.getByPlaceholder(/Description/i).first();
         await descriptionInput.fill('Test Service');
         

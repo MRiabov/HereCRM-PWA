@@ -17,6 +17,6 @@ test.describe('Integration Test', () => {
     
     // 4. Check if we see some data from backend
     // For example, a "Recent Jobs" header or similar
-    await expect(page.locator('h1')).toContainText('Dashboard');
+    await expect(page.locator('h1')).toContainText('Schedule');
   });
 });

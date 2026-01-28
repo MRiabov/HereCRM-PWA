@@ -67,7 +67,10 @@ const AccountingSettingsScreen = () => {
                         
                         <div className="p-4 bg-white dark:bg-surface-dark rounded-2xl border border-gray-100 dark:border-gray-800 space-y-4">
                             <div className="space-y-2">
-                                <label className="block text-sm font-bold text-gray-900 dark:text-white">
+                                <label 
+                                    htmlFor="tax-rate-input"
+                                    className="block text-sm font-bold text-gray-900 dark:text-white"
+                                >
                                     Default Tax Rate (%)
                                 </label>
                                 <p className="text-xs text-gray-500 dark:text-gray-400">
@@ -75,6 +78,7 @@ const AccountingSettingsScreen = () => {
                                 </p>
                                 <div className="relative group">
                                     <input 
+                                        id="tax-rate-input"
                                         type="number"
                                         step="0.01"
                                         value={taxRate}

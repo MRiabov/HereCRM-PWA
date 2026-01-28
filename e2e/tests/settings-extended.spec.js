@@ -44,7 +44,7 @@ test.describe('Extended Settings & Business Configuration', () => {
 
         await page.goto('/settings/accounting');
         
-        const taxInput = page.locator('input[type="number"]');
+        const taxInput = page.getByLabel(/Default Tax Rate/i);
         await expect(taxInput).toHaveValue('8.25');
         
         await taxInput.fill('10');
@@ -78,8 +78,8 @@ test.describe('Extended Settings & Business Configuration', () => {
         
         await expect(page.getByText('$50.00')).toBeVisible();
         
-        // Increment seats
-        const addBtn = page.locator('button').filter({ hasText: 'add' });
+        // Increment seats - use the specific button in the counter
+        const addBtn = page.locator('div.flex.items-center.gap-4 button').filter({ hasText: 'add' });
         await addBtn.click();
         
         // 2 seats: $50*2 + $20 (management fee as per BillingScreen logic) = $120
