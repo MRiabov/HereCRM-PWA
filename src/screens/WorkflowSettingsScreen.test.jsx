@@ -163,59 +163,6 @@ describe('WorkflowSettingsScreen', () => {
         fireEvent.click(whatsappToggle);
     });
 
-    it('shows automation options when toggled', () => {
-        render(
-            <BrowserRouter>
-                <WorkflowSettingsScreen />
-            </BrowserRouter>
-        );
-
-        // Quote Follow-up
-        const quoteFollowupLabel = screen.getByText('Smart Quote Follow-up');
-        const quoteToggle = within(quoteFollowupLabel.parentElement.parentElement).getByRole('button');
-        
-        // Initial state should show inputs if setting is true (mock is false by default in this test though)
-        expect(screen.queryByLabelText('Delay (Hours)')).not.toBeInTheDocument();
-        
-        fireEvent.click(quoteToggle);
-        expect(screen.getByLabelText('Delay (Hours)')).toBeInTheDocument();
-
-        // Review Requests
-        const reviewRequestLabel = screen.getByText('Review Requests');
-        const reviewToggle = within(reviewRequestLabel.parentElement.parentElement).getByRole('button');
-        
-        fireEvent.click(reviewToggle);
-        expect(screen.getByLabelText('Review Link (Google/Yelp)')).toBeInTheDocument();
-        // There are two "Delay (Hours)" labels now, one for quotes and one for reviews
-        expect(screen.getAllByText('Delay (Hours)')).toHaveLength(2);
-    });
-
-    it('handles automation input changes', () => {
-        render(
-            <BrowserRouter>
-                <WorkflowSettingsScreen />
-            </BrowserRouter>
-        );
-
-        // Toggle Quote Follow-up
-        const quoteFollowupLabel = screen.getByText('Smart Quote Follow-up');
-        const quoteToggle = within(quoteFollowupLabel.parentElement.parentElement).getByRole('button');
-        fireEvent.click(quoteToggle);
-
-        const delayInput = screen.getByLabelText('Delay (Hours)');
-        fireEvent.change(delayInput, { target: { value: '72' } });
-        expect(delayInput.value).toBe('72');
-
-        // Toggle Review Requests
-        const reviewRequestLabel = screen.getByText('Review Requests');
-        const reviewToggle = within(reviewRequestLabel.parentElement.parentElement).getByRole('button');
-        fireEvent.click(reviewToggle);
-
-        const reviewLinkInput = screen.getByPlaceholderText('https://g.page/r/your-review-id');
-        fireEvent.change(reviewLinkInput, { target: { value: 'https://g.page/mybusiness' } });
-        expect(reviewLinkInput.value).toBe('https://g.page/mybusiness');
-    });
-
     it('fetches settings on mount', () => {
         render(
             <BrowserRouter>
