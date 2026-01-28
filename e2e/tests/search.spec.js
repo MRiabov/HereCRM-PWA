@@ -10,12 +10,13 @@ test.describe('Search Functionality', () => {
     await clerk.signIn({
       page,
       signInParams: {
-        strategy: 'email_code',
+        strategy: 'password',
         identifier: 'debug+clerk_test@example.com',
+        password: 'SecureTestPass123!@#',
       },
     });
-    // Ensure we are signed in
-    await page.waitForURL(/.*dashboard/);
+    // Ensure we are signed in and on the dashboard (root)
+    await page.waitForURL(/\/$/);
   });
 
   test('Global Search Screen - Basic Search and Results', async ({ page }) => {
@@ -26,7 +27,7 @@ test.describe('Search Functionality', () => {
         contentType: 'application/json',
         body: JSON.stringify([
           { id: 1, name: 'John Doe', pipeline_stage: 'contacted' },
-          { id: 2, name: 'John Smith', pipeline_stage: 'NOT_CONTACTED }
+          { id: 2, name: 'John Smith', pipeline_stage: 'NOT_CONTACTED' }
         ])
       });
     });
@@ -233,7 +234,7 @@ test.describe('Search Functionality', () => {
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
-        body: JSON.stringify([{ id: 1, name: 'John Doe', pipeline_stage: 'NOT_CONTACTED }])
+        body: JSON.stringify([{ id: 1, name: 'John Doe', pipeline_stage: 'NOT_CONTACTED' }])
       });
     });
 

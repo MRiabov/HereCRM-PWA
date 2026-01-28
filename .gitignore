@@ -99,3 +99,4 @@ html/
 playwright-report/
 test-results/
 .vercel
+playwright/.clerk

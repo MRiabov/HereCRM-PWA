@@ -106,7 +106,7 @@ describe('TeamDispatch', () => {
         description: 'Fix Sink',
         scheduled_at: new Date(new Date().setHours(9, 0, 0)).toISOString(),
         estimated_duration: 60,
-        status: 'pending',
+        status: 'PENDING',
         employee: { id: 'emp-1', name: 'John Doe' },
         customer: { name: 'Alice' },
         location: '123 Main St'
@@ -116,7 +116,7 @@ describe('TeamDispatch', () => {
         description: 'Install Heater',
         scheduled_at: new Date(new Date().setHours(10, 0, 0)).toISOString(),
         estimated_duration: 120,
-        status: 'in_progress',
+        status: 'IN_PROGRESS',
         employee: { id: 'emp-2', name: 'Jane Smith' },
         customer: { name: 'Bob' },
         location: '456 Oak St'
@@ -145,14 +145,14 @@ describe('TeamDispatch', () => {
       {
         id: '1',
         description: 'Assigned Job',
-        status: 'pending',
+        status: 'PENDING',
         employee: { id: 'real-emp-1', name: 'Real Employee' },
         location: '123 Main St'
       },
       {
         id: '3',
         description: 'Emergency Leak',
-        status: 'pending',
+        status: 'PENDING',
         employee: null,
         location: '789 Pine St'
       }
@@ -181,7 +181,7 @@ describe('TeamDispatch', () => {
         description: 'Service AC',
         scheduled_at: startTime.toISOString(),
         estimated_duration: 60,
-        status: 'pending',
+        status: 'PENDING',
         employee: { id: 'emp-1', name: 'John Doe' },
         customer: { name: 'Charlie' },
         location: '789 Elm St'
