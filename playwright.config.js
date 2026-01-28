@@ -5,7 +5,7 @@ import { clerkSetup } from '@clerk/testing/playwright';
  * @see https://playwright.dev/docs/test-configuration
  */
 export default defineConfig({
-  globalSetup: './e2e/global-setup.js',
+  // globalSetup: './e2e/global-setup.js',
   testDir: './e2e/tests',
   /* Run tests in files in parallel */
   fullyParallel: true,

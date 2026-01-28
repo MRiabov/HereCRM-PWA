@@ -1,23 +1,12 @@
 import { test, expect } from '@playwright/test';
-import { clerk, setupClerkTestingToken } from '@clerk/testing/playwright';
 
 test.describe('Integration Test', () => {
   test('should sign in and load dashboard', async ({ page }) => {
     test.setTimeout(60000); 
-    // 1. Go to home page (will redirect to /sign-in)
+    // 1. Go to home page (should NOT redirect to /sign-in if authenticated)
     await page.goto('/');
-    await page.waitForURL(/.*sign-in/);
-
-    // 2. Sign in using Clerk Testing helper
-    await setupClerkTestingToken({ page });
-    await clerk.signIn({
-      page,
-      signInParams: {
-        strategy: 'password',
-        identifier: 'debug+clerk_test@example.com',
-        password: 'SecureTestPass123!@#',
-      },
-    });
+    
+    // 2. Already signed in via global auth state
 
     // 3. Verify we are on the dashboard or similar page
     // Adjust selector based on actual App UI

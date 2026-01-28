@@ -75,7 +75,7 @@ describe('ScheduleScreen Performance', () => {
         // Initial load
         api.listJobs.mockResolvedValue([{ jobs: mockJobs }]);
         // Update returns updated fields
-        api.updateJob.mockResolvedValue({ status: 'in_progress', begun_at: new Date().toISOString() });
+        api.updateJob.mockResolvedValue({ status: 'IN_PROGRESS', begun_at: new Date().toISOString() });
 
         renderWithRouter();
 
@@ -90,7 +90,7 @@ describe('ScheduleScreen Performance', () => {
         fireEvent.click(startBtn);
 
         await waitFor(() => {
-            expect(api.updateJob).toHaveBeenCalledWith('job1', { status: 'in_progress' });
+            expect(api.updateJob).toHaveBeenCalledWith('job1', { status: 'IN_PROGRESS' });
         });
 
         // Verify that listJobs is NOT called (optimization successful)

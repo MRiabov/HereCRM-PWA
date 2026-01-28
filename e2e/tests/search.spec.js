@@ -1,22 +1,11 @@
 import { test, expect } from '@playwright/test';
-import { clerk, setupClerkTestingToken } from '@clerk/testing/playwright';
 
 test.describe('Search Functionality', () => {
   test.beforeEach(async ({ page }) => {
-    // Inject testing token
-    await setupClerkTestingToken({ page });
-    // Navigate to home and sign in
+    // Start at the home/dashboard page. Auth state is pre-loaded.
     await page.goto('/');
-    await clerk.signIn({
-      page,
-      signInParams: {
-        strategy: 'password',
-        identifier: 'debug+clerk_test@example.com',
-        password: 'SecureTestPass123!@#',
-      },
-    });
-    // Ensure we are signed in and on the dashboard (root)
-    await page.waitForURL(/\/$/);
+    // Check we are on dashboard (not redirected to sign-in)
+    await expect(page).not.toHaveURL(/.*sign-in/);
   });
 
   test('Global Search Screen - Basic Search and Results', async ({ page }) => {

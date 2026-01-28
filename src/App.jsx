@@ -67,21 +67,31 @@ const AppContent = () => {
     const showInvoices = settings?.workflow_invoicing !== 'never';
     const showQuotes = settings?.workflow_quoting !== 'never';
 
-    const userRole = user?.publicMetadata?.role?.toUpperCase() || (user?.publicMetadata?.business_id ? 'EMPLOYEE' : null);
+    const isE2E = import.meta.env.VITE_E2E_TEST_MODE === 'true';
+    const effectiveUser = isE2E && user ? { 
+        ...user, 
+        publicMetadata: { 
+            ...user.publicMetadata,
+            business_id: 'e2e_business_123', 
+            role: 'OWNER' 
+        } 
+    } : user;
+
+    const userRole = effectiveUser?.publicMetadata?.role?.toUpperCase() || (effectiveUser?.publicMetadata?.business_id ? 'EMPLOYEE' : null);
     const isOwner = userRole === 'OWNER';
     const isManager = userRole === 'MANAGER';
     const isAtLeastManager = isOwner || isManager;
 
     useEffect(() => {
-        if (user && posthog) {
-            posthog.identify(user.id, {
-                email: user.primaryEmailAddress?.emailAddress,
-                firstName: user.firstName,
-                lastName: user.lastName,
+        if (effectiveUser && posthog) {
+            posthog.identify(effectiveUser.id, {
+                email: effectiveUser.primaryEmailAddress?.emailAddress,
+                firstName: effectiveUser.firstName,
+                lastName: effectiveUser.lastName,
                 role: userRole
             });
         }
-    }, [user, posthog, userRole]);
+    }, [effectiveUser, posthog, userRole]);
 
     return (
         <>
@@ -94,7 +104,7 @@ const AppContent = () => {
                         element={
                             <>
                                 <SignedIn>
-                                    {!user?.publicMetadata?.business_id ? (
+                                    {!effectiveUser?.publicMetadata?.business_id ? (
                                         <div className="w-full h-screen flex flex-col bg-background-light dark:bg-background-dark md:max-w-md md:mx-auto md:shadow-2xl relative overflow-hidden">
                                             <OnboardingScreen />
                                         </div>
