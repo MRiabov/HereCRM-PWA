@@ -3,7 +3,7 @@
 /* tslint:disable */
 /* eslint-disable */
 export enum PaymentTiming {
-    ALWAYS_PAID_ON_SPOT = 'always_paid_on_spot',
-    USUALLY_PAID_ON_SPOT = 'usually_paid_on_spot',
-    PAID_LATER = 'paid_later',
+    ALWAYS_PAID_ON_SPOT = 'ALWAYS_PAID_ON_SPOT',
+    USUALLY_PAID_ON_SPOT = 'USUALLY_PAID_ON_SPOT',
+    PAID_LATER = 'PAID_LATER',
 }

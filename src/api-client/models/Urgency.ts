@@ -3,7 +3,7 @@
 /* tslint:disable */
 /* eslint-disable */
 export enum Urgency {
-    LOW = 'Low',
-    MEDIUM = 'Medium',
-    HIGH = 'High',
+    LOW = 'LOW',
+    MEDIUM = 'MEDIUM',
+    HIGH = 'HIGH',
 }

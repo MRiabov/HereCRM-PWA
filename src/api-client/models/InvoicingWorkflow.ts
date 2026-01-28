@@ -3,7 +3,7 @@
 /* tslint:disable */
 /* eslint-disable */
 export enum InvoicingWorkflow {
-    NEVER = 'never',
-    MANUAL = 'manual',
-    AUTOMATIC = 'automatic',
+    NEVER = 'NEVER',
+    MANUAL = 'MANUAL',
+    AUTOMATIC = 'AUTOMATIC',
 }

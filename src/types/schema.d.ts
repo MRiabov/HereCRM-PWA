@@ -903,29 +903,29 @@ export interface paths {
          * Proxy Posthog
          * @description Proxies requests to PostHog to bypass ad-blockers and avoid console errors.
          */
-        get: operations["proxy_posthog_api_v1_pwa_analytics_proxy__path__post"];
+        get: operations["proxy_posthog_api_v1_pwa_analytics_proxy__path__patch"];
         /**
          * Proxy Posthog
          * @description Proxies requests to PostHog to bypass ad-blockers and avoid console errors.
          */
-        put: operations["proxy_posthog_api_v1_pwa_analytics_proxy__path__post"];
+        put: operations["proxy_posthog_api_v1_pwa_analytics_proxy__path__patch"];
         /**
          * Proxy Posthog
          * @description Proxies requests to PostHog to bypass ad-blockers and avoid console errors.
          */
-        post: operations["proxy_posthog_api_v1_pwa_analytics_proxy__path__post"];
+        post: operations["proxy_posthog_api_v1_pwa_analytics_proxy__path__patch"];
         /**
          * Proxy Posthog
          * @description Proxies requests to PostHog to bypass ad-blockers and avoid console errors.
          */
-        delete: operations["proxy_posthog_api_v1_pwa_analytics_proxy__path__post"];
+        delete: operations["proxy_posthog_api_v1_pwa_analytics_proxy__path__patch"];
         options?: never;
         head?: never;
         /**
          * Proxy Posthog
          * @description Proxies requests to PostHog to bypass ad-blockers and avoid console errors.
          */
-        patch: operations["proxy_posthog_api_v1_pwa_analytics_proxy__path__post"];
+        patch: operations["proxy_posthog_api_v1_pwa_analytics_proxy__path__patch"];
         trace?: never;
     };
 }
@@ -967,7 +967,7 @@ export interface components {
             workflow_show_whatsapp_button: boolean | null;
             /** Workflow Pipeline Quoted Stage */
             workflow_pipeline_quoted_stage: boolean;
-            /** @default unscheduled */
+            /** @default UNSCHEDULED */
             workflow_job_creation_default: components["schemas"]["JobCreationDefault"] | null;
             /**
              * Workflow Distance Unit
@@ -1291,7 +1291,7 @@ export interface components {
          * ExportFormat
          * @enum {string}
          */
-        ExportFormat: "CSV" | "Excel" | "ZIP";
+        ExportFormat: "csv" | "excel" | "zip";
         /** ExportRequestSchema */
         ExportRequestSchema: {
             /** Id */
@@ -1314,7 +1314,7 @@ export interface components {
          * ExportStatus
          * @enum {string}
          */
-        ExportStatus: "pending" | "processing" | "completed" | "failed";
+        ExportStatus: "PENDING" | "PROCESSING" | "COMPLETED" | "FAILED";
         /** GeocodeResponse */
         GeocodeResponse: {
             /** Latitude */
@@ -1397,19 +1397,19 @@ export interface components {
          * InvoiceStatus
          * @enum {string}
          */
-        InvoiceStatus: "pending" | "sent" | "paid" | "overdue" | "cancelled";
+        InvoiceStatus: "PENDING" | "SENT" | "PAID" | "OVERDUE" | "CANCELLED";
         /**
          * InvoicingWorkflow
          * @enum {string}
          */
-        InvoicingWorkflow: "never" | "manual" | "automatic";
+        InvoicingWorkflow: "NEVER" | "MANUAL" | "AUTOMATIC";
         /** JobCreate */
         JobCreate: {
             /** Customer Id */
             customer_id: number;
             /** Description */
             description?: string | null;
-            /** @default pending */
+            /** @default PENDING */
             status: components["schemas"]["JobStatus"];
             /** Scheduled At */
             scheduled_at?: string | null;
@@ -1430,7 +1430,7 @@ export interface components {
          * JobCreationDefault
          * @enum {string}
          */
-        JobCreationDefault: "mark_done" | "unscheduled" | "auto_schedule" | "scheduled_today";
+        JobCreationDefault: "MARK_DONE" | "UNSCHEDULED" | "AUTO_SCHEDULE" | "SCHEDULED_TODAY";
         /** JobListResponse */
         JobListResponse: {
             /** Date */
@@ -1484,7 +1484,7 @@ export interface components {
          * JobStatus
          * @enum {string}
          */
-        JobStatus: "pending" | "scheduled" | "booked" | "in_progress" | "paused" | "completed" | "cancelled";
+        JobStatus: "PENDING" | "SCHEDULED" | "BOOKED" | "IN_PROGRESS" | "PAUSED" | "COMPLETED" | "CANCELLED";
         /** JobUpdate */
         JobUpdate: {
             /** Description */
@@ -1538,7 +1538,7 @@ export interface components {
          * MessageRole
          * @enum {string}
          */
-        MessageRole: "user" | "assistant";
+        MessageRole: "USER" | "ASSISTANT";
         /** OnboardingChoice */
         OnboardingChoice: {
             /** Choice */
@@ -1552,12 +1552,12 @@ export interface components {
          * PaymentTiming
          * @enum {string}
          */
-        PaymentTiming: "always_paid_on_spot" | "usually_paid_on_spot" | "paid_later";
+        PaymentTiming: "ALWAYS_PAID_ON_SPOT" | "USUALLY_PAID_ON_SPOT" | "PAID_LATER";
         /**
          * PipelineStage
          * @enum {string}
          */
-        PipelineStage: "new_lead" | "not_contacted" | "contacted" | "quoted" | "converted_once" | "converted_recurrent" | "not_interested" | "lost";
+        PipelineStage: "NEW_LEAD" | "NOT_CONTACTED" | "CONTACTED" | "QUOTED" | "CONVERTED_ONCE" | "CONVERTED_RECURRENT" | "NOT_INTERESTED" | "LOST";
         /** QuoteCreate */
         QuoteCreate: {
             /** Customer Id */
@@ -1574,7 +1574,7 @@ export interface components {
             }[];
             /** Total Amount */
             total_amount?: number | null;
-            /** @default draft */
+            /** @default DRAFT */
             status: components["schemas"]["QuoteStatus"];
         };
         /** QuoteLineItemSchema */
@@ -1621,12 +1621,12 @@ export interface components {
          * QuoteStatus
          * @enum {string}
          */
-        QuoteStatus: "draft" | "sent" | "accepted" | "rejected" | "expired";
+        QuoteStatus: "DRAFT" | "SENT" | "ACCEPTED" | "REJECTED" | "EXPIRED";
         /**
          * QuotingWorkflow
          * @enum {string}
          */
-        QuotingWorkflow: "never" | "manual" | "automatic";
+        QuotingWorkflow: "NEVER" | "MANUAL" | "AUTOMATIC";
         /** RecentActivity */
         RecentActivity: {
             type: components["schemas"]["ActivityType"];
@@ -1650,7 +1650,7 @@ export interface components {
             customer_id?: number | null;
             /** Description */
             description: string;
-            /** @default Medium */
+            /** @default MEDIUM */
             urgency: components["schemas"]["Urgency"];
             /** Expected Value */
             expected_value?: number | null;
@@ -1727,7 +1727,7 @@ export interface components {
          * RequestStatus
          * @enum {string}
          */
-        RequestStatus: "pending" | "converted" | "dismissed";
+        RequestStatus: "PENDING" | "CONVERTED" | "DISMISSED";
         /** RequestUpdate */
         RequestUpdate: {
             /** Description */
@@ -1824,17 +1824,17 @@ export interface components {
          * SyncLogStatus
          * @enum {string}
          */
-        SyncLogStatus: "processing" | "success" | "partial_success" | "failed";
+        SyncLogStatus: "PROCESSING" | "SUCCESS" | "PARTIAL_SUCCESS" | "FAILED";
         /**
          * Urgency
          * @enum {string}
          */
-        Urgency: "Low" | "Medium" | "High";
+        Urgency: "LOW" | "MEDIUM" | "HIGH";
         /**
          * UserRole
          * @enum {string}
          */
-        UserRole: "owner" | "manager" | "employee";
+        UserRole: "OWNER" | "MANAGER" | "EMPLOYEE";
         /** UserSchema */
         UserSchema: {
             /** Id */
@@ -1891,7 +1891,7 @@ export interface components {
          * WageModelType
          * @enum {string}
          */
-        WageModelType: "commission" | "hourly_per_job" | "hourly_per_shift" | "fixed_daily";
+        WageModelType: "COMMISSION" | "HOURLY_PER_JOB" | "HOURLY_PER_SHIFT" | "FIXED_DAILY";
         /**
          * WhatsAppTemplateCategory
          * @enum {string}
@@ -3740,7 +3740,7 @@ export interface operations {
             };
         };
     };
-    proxy_posthog_api_v1_pwa_analytics_proxy__path__post: {
+    proxy_posthog_api_v1_pwa_analytics_proxy__path__patch: {
         parameters: {
             query?: never;
             header?: never;
@@ -3771,7 +3771,7 @@ export interface operations {
             };
         };
     };
-    proxy_posthog_api_v1_pwa_analytics_proxy__path__post: {
+    proxy_posthog_api_v1_pwa_analytics_proxy__path__patch: {
         parameters: {
             query?: never;
             header?: never;
@@ -3802,7 +3802,7 @@ export interface operations {
             };
         };
     };
-    proxy_posthog_api_v1_pwa_analytics_proxy__path__post: {
+    proxy_posthog_api_v1_pwa_analytics_proxy__path__patch: {
         parameters: {
             query?: never;
             header?: never;
@@ -3833,7 +3833,7 @@ export interface operations {
             };
         };
     };
-    proxy_posthog_api_v1_pwa_analytics_proxy__path__post: {
+    proxy_posthog_api_v1_pwa_analytics_proxy__path__patch: {
         parameters: {
             query?: never;
             header?: never;
@@ -3864,7 +3864,7 @@ export interface operations {
             };
         };
     };
-    proxy_posthog_api_v1_pwa_analytics_proxy__path__post: {
+    proxy_posthog_api_v1_pwa_analytics_proxy__path__patch: {
         parameters: {
             query?: never;
             header?: never;

@@ -3,11 +3,11 @@
 /* tslint:disable */
 /* eslint-disable */
 export enum JobStatus {
-    PENDING = 'pending',
-    SCHEDULED = 'scheduled',
-    BOOKED = 'booked',
-    IN_PROGRESS = 'in_progress',
-    PAUSED = 'paused',
-    COMPLETED = 'completed',
-    CANCELLED = 'cancelled',
+    PENDING = 'PENDING',
+    SCHEDULED = 'SCHEDULED',
+    BOOKED = 'BOOKED',
+    IN_PROGRESS = 'IN_PROGRESS',
+    PAUSED = 'PAUSED',
+    COMPLETED = 'COMPLETED',
+    CANCELLED = 'CANCELLED',
 }

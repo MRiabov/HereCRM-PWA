@@ -3,8 +3,8 @@
 /* tslint:disable */
 /* eslint-disable */
 export enum SyncLogStatus {
-    PROCESSING = 'processing',
-    SUCCESS = 'success',
-    PARTIAL_SUCCESS = 'partial_success',
-    FAILED = 'failed',
+    PROCESSING = 'PROCESSING',
+    SUCCESS = 'SUCCESS',
+    PARTIAL_SUCCESS = 'PARTIAL_SUCCESS',
+    FAILED = 'FAILED',
 }

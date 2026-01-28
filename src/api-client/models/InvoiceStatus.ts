@@ -3,9 +3,9 @@
 /* tslint:disable */
 /* eslint-disable */
 export enum InvoiceStatus {
-    PENDING = 'pending',
-    SENT = 'sent',
-    PAID = 'paid',
-    OVERDUE = 'overdue',
-    CANCELLED = 'cancelled',
+    PENDING = 'PENDING',
+    SENT = 'SENT',
+    PAID = 'PAID',
+    OVERDUE = 'OVERDUE',
+    CANCELLED = 'CANCELLED',
 }

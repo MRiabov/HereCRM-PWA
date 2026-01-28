@@ -3,7 +3,7 @@
 /* tslint:disable */
 /* eslint-disable */
 export enum RequestStatus {
-    PENDING = 'pending',
-    CONVERTED = 'converted',
-    DISMISSED = 'dismissed',
+    PENDING = 'PENDING',
+    CONVERTED = 'CONVERTED',
+    DISMISSED = 'DISMISSED',
 }

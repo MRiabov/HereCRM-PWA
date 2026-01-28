@@ -3,7 +3,7 @@
 /* tslint:disable */
 /* eslint-disable */
 export enum UserRole {
-    OWNER = 'owner',
-    MANAGER = 'manager',
-    EMPLOYEE = 'employee',
+    OWNER = 'OWNER',
+    MANAGER = 'MANAGER',
+    EMPLOYEE = 'EMPLOYEE',
 }

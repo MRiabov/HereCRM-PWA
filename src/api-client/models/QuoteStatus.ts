@@ -3,9 +3,9 @@
 /* tslint:disable */
 /* eslint-disable */
 export enum QuoteStatus {
-    DRAFT = 'draft',
-    SENT = 'sent',
-    ACCEPTED = 'accepted',
-    REJECTED = 'rejected',
-    EXPIRED = 'expired',
+    DRAFT = 'DRAFT',
+    SENT = 'SENT',
+    ACCEPTED = 'ACCEPTED',
+    REJECTED = 'REJECTED',
+    EXPIRED = 'EXPIRED',
 }

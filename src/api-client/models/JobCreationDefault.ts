@@ -3,8 +3,8 @@
 /* tslint:disable */
 /* eslint-disable */
 export enum JobCreationDefault {
-    MARK_DONE = 'mark_done',
-    UNSCHEDULED = 'unscheduled',
-    AUTO_SCHEDULE = 'auto_schedule',
-    SCHEDULED_TODAY = 'scheduled_today',
+    MARK_DONE = 'MARK_DONE',
+    UNSCHEDULED = 'UNSCHEDULED',
+    AUTO_SCHEDULE = 'AUTO_SCHEDULE',
+    SCHEDULED_TODAY = 'SCHEDULED_TODAY',
 }

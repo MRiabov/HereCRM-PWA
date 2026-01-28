@@ -3,7 +3,7 @@
 /* tslint:disable */
 /* eslint-disable */
 export enum ExportFormat {
-    CSV = 'CSV',
-    EXCEL = 'Excel',
-    ZIP = 'ZIP',
+    CSV = 'csv',
+    EXCEL = 'excel',
+    ZIP = 'zip',
 }
