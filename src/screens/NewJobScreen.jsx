@@ -372,7 +372,7 @@ const NewJobScreen = () => {
         <div className="form-screen">
             <header className="form-header">
                 <div className="flex items-center gap-4">
-                    <button onClick={handleClose} className="p-1 -ml-1 text-gray-900 dark:text-white">
+                    <button onClick={handleClose} aria-label="Close" className="p-1 -ml-1 text-gray-900 dark:text-white">
                         <span className="material-symbols-outlined text-2xl font-light">close</span>
                     </button>
                     <h1 className="text-xl font-bold text-gray-900 dark:text-white">{isEditing ? 'Edit job' : 'New job'}</h1>
@@ -567,7 +567,11 @@ const NewJobScreen = () => {
                                      </div>
                                  </div>
                                  {lineItems.length > 1 && (
-                                     <button onClick={() => removeLineItem(item.id)} className="text-red-500 text-xs font-medium flex items-center gap-1 hover:opacity-80">
+                                     <button
+                                         onClick={() => removeLineItem(item.id)}
+                                         aria-label={`Remove line item ${item.description || ''}`}
+                                         className="text-red-500 text-xs font-medium flex items-center gap-1 hover:opacity-80"
+                                     >
                                          <span className="material-symbols-outlined text-sm">delete</span> Remove Item
                                      </button>
                                  )}
@@ -717,7 +721,8 @@ const NewJobScreen = () => {
             <div className="form-footer">
                 <button 
                     onClick={handleSubmit}
-                    className="form-button-primary"
+                    disabled={loading}
+                    className={`form-button-primary ${loading ? 'opacity-70 cursor-not-allowed' : ''}`}
                 >
                     {loading ? 'Saving...' : (isEditing ? 'Save Changes' : 'Create Job')}
                 </button>
