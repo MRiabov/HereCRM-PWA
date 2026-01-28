@@ -10,8 +10,8 @@ export type CampaignSchema = {
     channel: CampaignChannel;
     status: CampaignStatus;
     total_recipients: number;
-    sent_count: number;
-    failed_count: number;
+    sent_count?: number;
+    failed_count?: number;
     created_at: string;
     sent_at?: (string | null);
 };

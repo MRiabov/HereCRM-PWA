@@ -2,8 +2,10 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
+import type { DistanceUnit } from './DistanceUnit';
 import type { InvoicingWorkflow } from './InvoicingWorkflow';
 import type { JobCreationDefault } from './JobCreationDefault';
+import type { MarketingSettingsSchema } from './MarketingSettingsSchema';
 import type { PaymentTiming } from './PaymentTiming';
 import type { QuotingWorkflow } from './QuotingWorkflow';
 export type BusinessSettingsUpdate = {
@@ -16,7 +18,7 @@ export type BusinessSettingsUpdate = {
     workflow_show_whatsapp_button?: (boolean | null);
     workflow_pipeline_quoted_stage?: (boolean | null);
     workflow_job_creation_default?: (JobCreationDefault | null);
-    workflow_distance_unit?: (string | null);
+    workflow_distance_unit?: (DistanceUnit | null);
     workflow_auto_quote_followup?: (boolean | null);
     workflow_quote_followup_delay_hrs?: (number | null);
     workflow_auto_review_requests?: (boolean | null);
@@ -26,6 +28,6 @@ export type BusinessSettingsUpdate = {
     default_city?: (string | null);
     default_country?: (string | null);
     default_tax_rate?: (number | null);
-    marketing_settings?: (Record<string, any> | null);
+    marketing_settings?: (MarketingSettingsSchema | null);
 };
 

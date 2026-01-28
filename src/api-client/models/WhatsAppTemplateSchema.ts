@@ -3,6 +3,7 @@
 /* tslint:disable */
 /* eslint-disable */
 import type { WhatsAppTemplateCategory } from './WhatsAppTemplateCategory';
+import type { WhatsAppTemplateComponentSchema } from './WhatsAppTemplateComponentSchema';
 import type { WhatsAppTemplateStatus } from './WhatsAppTemplateStatus';
 export type WhatsAppTemplateSchema = {
     id: number;
@@ -10,7 +11,7 @@ export type WhatsAppTemplateSchema = {
     language: string;
     category: WhatsAppTemplateCategory;
     status: WhatsAppTemplateStatus;
-    components: Array<Record<string, any>>;
+    components: Array<WhatsAppTemplateComponentSchema>;
     meta_template_id?: (string | null);
     rejection_reason?: (string | null);
 };

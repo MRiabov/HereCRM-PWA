@@ -2,8 +2,10 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
+import type { DistanceUnit } from './DistanceUnit';
 import type { InvoicingWorkflow } from './InvoicingWorkflow';
 import type { JobCreationDefault } from './JobCreationDefault';
+import type { MarketingSettingsSchema } from './MarketingSettingsSchema';
 import type { PaymentTiming } from './PaymentTiming';
 import type { QuotingWorkflow } from './QuotingWorkflow';
 export type BusinessSettingsSchema = {
@@ -16,7 +18,7 @@ export type BusinessSettingsSchema = {
     workflow_show_whatsapp_button: (boolean | null);
     workflow_pipeline_quoted_stage: boolean;
     workflow_job_creation_default?: (JobCreationDefault | null);
-    workflow_distance_unit?: (string | null);
+    workflow_distance_unit?: (DistanceUnit | null);
     workflow_auto_quote_followup: boolean;
     workflow_quote_followup_delay_hrs: number;
     workflow_auto_review_requests: boolean;
@@ -32,6 +34,6 @@ export type BusinessSettingsSchema = {
     seat_count: number;
     invite_code?: (string | null);
     billing_cycle_anchor?: (string | null);
-    marketing_settings?: (Record<string, any> | null);
+    marketing_settings?: (MarketingSettingsSchema | null);
 };
 

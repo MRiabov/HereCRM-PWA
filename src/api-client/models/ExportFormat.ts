@@ -6,4 +6,5 @@ export enum ExportFormat {
     CSV = 'csv',
     EXCEL = 'excel',
     ZIP = 'zip',
+    JSON = 'json',
 }

@@ -3,10 +3,11 @@
 /* tslint:disable */
 /* eslint-disable */
 import type { WhatsAppTemplateCategory } from './WhatsAppTemplateCategory';
+import type { WhatsAppTemplateComponentSchema } from './WhatsAppTemplateComponentSchema';
 export type WhatsAppTemplateCreate = {
     name: string;
     category: WhatsAppTemplateCategory;
-    components: Array<Record<string, any>>;
+    components: Array<WhatsAppTemplateComponentSchema>;
     language?: string;
 };
 

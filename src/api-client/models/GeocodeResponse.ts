@@ -3,8 +3,8 @@
 /* tslint:disable */
 /* eslint-disable */
 export type GeocodeResponse = {
-    latitude: (number | null);
-    longitude: (number | null);
+    latitude?: (number | null);
+    longitude?: (number | null);
     street?: (string | null);
     city?: (string | null);
     country?: (string | null);

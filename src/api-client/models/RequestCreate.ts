@@ -2,6 +2,7 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
+import type { CustomerDetailsSchema } from './CustomerDetailsSchema';
 import type { LineItemCreate } from './LineItemCreate';
 import type { Urgency } from './Urgency';
 export type RequestCreate = {
@@ -14,6 +15,6 @@ export type RequestCreate = {
     tax_rate?: (number | null);
     items?: (Array<LineItemCreate> | null);
     follow_up_date?: (string | null);
-    customer_details?: (Record<string, any> | null);
+    customer_details?: (CustomerDetailsSchema | null);
 };
 

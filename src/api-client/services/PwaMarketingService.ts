@@ -47,7 +47,7 @@ export class PwaMarketingService {
      */
     public previewAudienceApiV1PwaMarketingPreviewPost(
         query: string = 'all',
-        channel: string = 'whatsapp',
+        channel: string = 'WHATSAPP',
     ): CancelablePromise<any> {
         return this.httpRequest.request({
             method: 'POST',

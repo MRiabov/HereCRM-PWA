@@ -4,7 +4,9 @@
 /* eslint-disable */
 import type { RequestCreate } from '../models/RequestCreate';
 import type { RequestSchema } from '../models/RequestSchema';
+import type { RequestStatus } from '../models/RequestStatus';
 import type { RequestUpdate } from '../models/RequestUpdate';
+import type { Urgency } from '../models/Urgency';
 import type { CancelablePromise } from '../core/CancelablePromise';
 import type { BaseHttpRequest } from '../core/BaseHttpRequest';
 export class PwaRequestsService {
@@ -21,8 +23,8 @@ export class PwaRequestsService {
      */
     public listRequestsApiV1PwaRequestsGet(
         search?: (string | null),
-        status?: (string | null),
-        urgency?: (string | null),
+        status?: (RequestStatus | null),
+        urgency?: (Urgency | null),
         minDate?: (string | null),
         maxDate?: (string | null),
     ): CancelablePromise<Array<RequestSchema>> {
@@ -55,6 +57,26 @@ export class PwaRequestsService {
             url: '/api/v1/pwa/requests/',
             body: requestBody,
             mediaType: 'application/json',
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
+     * Delete Request
+     * @param requestId
+     * @returns any Successful Response
+     * @throws ApiError
+     */
+    public deleteRequestApiV1PwaRequestsRequestIdDelete(
+        requestId: number,
+    ): CancelablePromise<any> {
+        return this.httpRequest.request({
+            method: 'DELETE',
+            url: '/api/v1/pwa/requests/{request_id}',
+            path: {
+                'request_id': requestId,
+            },
             errors: {
                 422: `Validation Error`,
             },
@@ -99,26 +121,6 @@ export class PwaRequestsService {
             },
             body: requestBody,
             mediaType: 'application/json',
-            errors: {
-                422: `Validation Error`,
-            },
-        });
-    }
-    /**
-     * Delete Request
-     * @param requestId
-     * @returns any Successful Response
-     * @throws ApiError
-     */
-    public deleteRequestApiV1PwaRequestsRequestIdDelete(
-        requestId: number,
-    ): CancelablePromise<any> {
-        return this.httpRequest.request({
-            method: 'DELETE',
-            url: '/api/v1/pwa/requests/{request_id}',
-            path: {
-                'request_id': requestId,
-            },
             errors: {
                 422: `Validation Error`,
             },

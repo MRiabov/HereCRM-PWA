@@ -2,8 +2,9 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
+import type { OnboardingChoiceType } from './OnboardingChoiceType';
 export type OnboardingChoice = {
-    choice: string;
+    choice: OnboardingChoiceType;
     invite_code?: (string | null);
     business_name?: (string | null);
 };

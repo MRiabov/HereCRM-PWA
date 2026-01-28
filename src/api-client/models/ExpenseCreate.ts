@@ -2,9 +2,10 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
+import type { ExpenseCategory } from './ExpenseCategory';
 export type ExpenseCreate = {
     amount: number;
-    category: string;
+    category: ExpenseCategory;
     description?: (string | null);
     job_id?: (number | null);
     vendor?: (string | null);

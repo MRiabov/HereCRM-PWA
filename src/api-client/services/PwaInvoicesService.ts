@@ -9,25 +9,6 @@ import type { BaseHttpRequest } from '../core/BaseHttpRequest';
 export class PwaInvoicesService {
     constructor(public readonly httpRequest: BaseHttpRequest) {}
     /**
-     * Create Invoice
-     * @param requestBody
-     * @returns InvoiceSchema Successful Response
-     * @throws ApiError
-     */
-    public createInvoiceApiV1PwaInvoicesPost(
-        requestBody: InvoiceCreate,
-    ): CancelablePromise<InvoiceSchema> {
-        return this.httpRequest.request({
-            method: 'POST',
-            url: '/api/v1/pwa/invoices/',
-            body: requestBody,
-            mediaType: 'application/json',
-            errors: {
-                422: `Validation Error`,
-            },
-        });
-    }
-    /**
      * List Invoices
      * @param search
      * @returns InvoiceSchema Successful Response
@@ -42,6 +23,25 @@ export class PwaInvoicesService {
             query: {
                 'search': search,
             },
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
+     * Create Invoice
+     * @param requestBody
+     * @returns InvoiceSchema Successful Response
+     * @throws ApiError
+     */
+    public createInvoiceApiV1PwaInvoicesPost(
+        requestBody: InvoiceCreate,
+    ): CancelablePromise<InvoiceSchema> {
+        return this.httpRequest.request({
+            method: 'POST',
+            url: '/api/v1/pwa/invoices/',
+            body: requestBody,
+            mediaType: 'application/json',
             errors: {
                 422: `Validation Error`,
             },

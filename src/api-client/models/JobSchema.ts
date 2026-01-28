@@ -11,7 +11,7 @@ export type JobSchema = {
     description?: (string | null);
     status: JobStatus;
     scheduled_at: (string | null);
-    value: (number | null);
+    value?: (number | null);
     location?: (string | null);
     latitude?: (number | null);
     longitude?: (number | null);

@@ -903,22 +903,22 @@ export interface paths {
          * Proxy Posthog
          * @description Proxies requests to PostHog to bypass ad-blockers and avoid console errors.
          */
-        get: operations["proxy_posthog_api_v1_pwa_analytics_proxy__path__patch"];
+        get: operations["proxy_posthog_api_v1_pwa_analytics_proxy__path__get"];
         /**
          * Proxy Posthog
          * @description Proxies requests to PostHog to bypass ad-blockers and avoid console errors.
          */
-        put: operations["proxy_posthog_api_v1_pwa_analytics_proxy__path__patch"];
+        put: operations["proxy_posthog_api_v1_pwa_analytics_proxy__path__put"];
         /**
          * Proxy Posthog
          * @description Proxies requests to PostHog to bypass ad-blockers and avoid console errors.
          */
-        post: operations["proxy_posthog_api_v1_pwa_analytics_proxy__path__patch"];
+        post: operations["proxy_posthog_api_v1_pwa_analytics_proxy__path__post"];
         /**
          * Proxy Posthog
          * @description Proxies requests to PostHog to bypass ad-blockers and avoid console errors.
          */
-        delete: operations["proxy_posthog_api_v1_pwa_analytics_proxy__path__patch"];
+        delete: operations["proxy_posthog_api_v1_pwa_analytics_proxy__path__delete"];
         options?: never;
         head?: never;
         /**
@@ -969,11 +969,8 @@ export interface components {
             workflow_pipeline_quoted_stage: boolean;
             /** @default UNSCHEDULED */
             workflow_job_creation_default: components["schemas"]["JobCreationDefault"] | null;
-            /**
-             * Workflow Distance Unit
-             * @default mi
-             */
-            workflow_distance_unit: string | null;
+            /** @default mi */
+            workflow_distance_unit: components["schemas"]["DistanceUnit"] | null;
             /** Workflow Auto Quote Followup */
             workflow_auto_quote_followup: boolean;
             /** Workflow Quote Followup Delay Hrs */
@@ -1007,10 +1004,7 @@ export interface components {
             invite_code?: string | null;
             /** Billing Cycle Anchor */
             billing_cycle_anchor?: string | null;
-            /** Marketing Settings */
-            marketing_settings?: {
-                [key: string]: unknown;
-            } | null;
+            marketing_settings?: components["schemas"]["MarketingSettingsSchema"] | null;
         };
         /** BusinessSettingsUpdate */
         BusinessSettingsUpdate: {
@@ -1028,8 +1022,7 @@ export interface components {
             /** Workflow Pipeline Quoted Stage */
             workflow_pipeline_quoted_stage?: boolean | null;
             workflow_job_creation_default?: components["schemas"]["JobCreationDefault"] | null;
-            /** Workflow Distance Unit */
-            workflow_distance_unit?: string | null;
+            workflow_distance_unit?: components["schemas"]["DistanceUnit"] | null;
             /** Workflow Auto Quote Followup */
             workflow_auto_quote_followup?: boolean | null;
             /** Workflow Quote Followup Delay Hrs */
@@ -1048,16 +1041,13 @@ export interface components {
             default_country?: string | null;
             /** Default Tax Rate */
             default_tax_rate?: number | null;
-            /** Marketing Settings */
-            marketing_settings?: {
-                [key: string]: unknown;
-            } | null;
+            marketing_settings?: components["schemas"]["MarketingSettingsSchema"] | null;
         };
         /**
          * CampaignChannel
          * @enum {string}
          */
-        CampaignChannel: "whatsapp" | "email" | "sms";
+        CampaignChannel: "WHATSAPP" | "EMAIL" | "SMS";
         /** CampaignCreate */
         CampaignCreate: {
             /** Name */
@@ -1083,9 +1073,15 @@ export interface components {
             status: components["schemas"]["CampaignStatus"];
             /** Total Recipients */
             total_recipients: number;
-            /** Sent Count */
+            /**
+             * Sent Count
+             * @default 0
+             */
             sent_count: number;
-            /** Failed Count */
+            /**
+             * Failed Count
+             * @default 0
+             */
             failed_count: number;
             /**
              * Created At
@@ -1128,6 +1124,26 @@ export interface components {
              * @default false
              */
             is_executed: boolean;
+            metadata?: components["schemas"]["ChatMessageMetadataSchema"] | null;
+        };
+        /** ChatMessageMetadataSchema */
+        ChatMessageMetadataSchema: {
+            /** Tool Name */
+            tool_name?: string | null;
+            /** Arguments */
+            arguments?: {
+                [key: string]: unknown;
+            } | null;
+            /** Status */
+            status?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Tool */
+            tool?: string | null;
+            /** Data */
+            data?: {
+                [key: string]: unknown;
+            } | null;
         };
         /** ChatMessageUpdate */
         ChatMessageUpdate: {
@@ -1171,6 +1187,23 @@ export interface components {
             /** City */
             city?: string | null;
             pipeline_stage?: components["schemas"]["PipelineStage"] | null;
+        };
+        /** CustomerDetailsSchema */
+        CustomerDetailsSchema: {
+            /** First Name */
+            first_name?: string | null;
+            /** Last Name */
+            last_name?: string | null;
+            /** Phone */
+            phone?: string | null;
+            /** Email */
+            email?: string | null;
+            /** Street */
+            street?: string | null;
+            /** City */
+            city?: string | null;
+            /** Notes */
+            notes?: string | null;
         };
         /** CustomerSchema */
         CustomerSchema: {
@@ -1234,9 +1267,12 @@ export interface components {
             active_leads_count: number;
             /** Leads Need Followup */
             leads_need_followup: number;
-            /** Pipeline Breakdown */
+            /**
+             * Pipeline Breakdown
+             * @description Map of pipeline stage to count
+             */
             pipeline_breakdown: {
-                [key: string]: unknown;
+                [key: string]: number;
             };
         };
         /** DataActivitySchema */
@@ -1246,12 +1282,21 @@ export interface components {
             /** Exports */
             exports: components["schemas"]["ExportRequestSchema"][];
         };
+        /**
+         * DistanceUnit
+         * @enum {string}
+         */
+        DistanceUnit: "mi" | "km";
+        /**
+         * ExpenseCategory
+         * @enum {string}
+         */
+        ExpenseCategory: "FUEL" | "TOOLS" | "MATERIAL" | "TRAVEL" | "GENERAL" | "OTHER";
         /** ExpenseCreate */
         ExpenseCreate: {
             /** Amount */
             amount: number;
-            /** Category */
-            category: string;
+            category: components["schemas"]["ExpenseCategory"];
             /** Description */
             description?: string | null;
             /** Job Id */
@@ -1267,8 +1312,7 @@ export interface components {
             id: number;
             /** Description */
             description?: string | null;
-            /** Category */
-            category: string;
+            category: components["schemas"]["ExpenseCategory"];
             /** Amount */
             amount: number;
             /**
@@ -1291,7 +1335,7 @@ export interface components {
          * ExportFormat
          * @enum {string}
          */
-        ExportFormat: "csv" | "excel" | "zip";
+        ExportFormat: "csv" | "excel" | "zip" | "json";
         /** ExportRequestSchema */
         ExportRequestSchema: {
             /** Id */
@@ -1318,9 +1362,9 @@ export interface components {
         /** GeocodeResponse */
         GeocodeResponse: {
             /** Latitude */
-            latitude: number | null;
+            latitude?: number | null;
             /** Longitude */
-            longitude: number | null;
+            longitude?: number | null;
             /** Street */
             street?: string | null;
             /** City */
@@ -1448,7 +1492,7 @@ export interface components {
             /** Scheduled At */
             scheduled_at: string | null;
             /** Value */
-            value: number | null;
+            value?: number | null;
             /** Location */
             location?: string | null;
             /** Latitude */
@@ -1534,6 +1578,54 @@ export interface components {
             /** Service Id */
             service_id?: number | null;
         };
+        /** MarketingSettingsSchema */
+        MarketingSettingsSchema: {
+            triggers?: components["schemas"]["MarketingTriggerSettingsSchema"];
+            /** Templates */
+            templates?: {
+                [key: string]: components["schemas"]["MarketingTemplateSchema"];
+            };
+        };
+        /** MarketingTemplateSchema */
+        MarketingTemplateSchema: {
+            /** Name */
+            name: string;
+            /** Text */
+            text: string;
+            /**
+             * Status
+             * @default DRAFT
+             */
+            status: string;
+        };
+        /** MarketingTriggerSettingsSchema */
+        MarketingTriggerSettingsSchema: {
+            /**
+             * Jobbooked
+             * @default true
+             */
+            jobBooked: boolean;
+            /**
+             * Onmyway
+             * @default true
+             */
+            onMyWay: boolean;
+            /**
+             * Jobcompleted
+             * @default false
+             */
+            jobCompleted: boolean;
+            /**
+             * Reviewrequest
+             * @default true
+             */
+            reviewRequest: boolean;
+            /**
+             * Quotefollowup
+             * @default false
+             */
+            quoteFollowup: boolean;
+        };
         /**
          * MessageRole
          * @enum {string}
@@ -1541,13 +1633,17 @@ export interface components {
         MessageRole: "USER" | "ASSISTANT";
         /** OnboardingChoice */
         OnboardingChoice: {
-            /** Choice */
-            choice: string;
+            choice: components["schemas"]["OnboardingChoiceType"];
             /** Invite Code */
             invite_code?: string | null;
             /** Business Name */
             business_name?: string | null;
         };
+        /**
+         * OnboardingChoiceType
+         * @enum {string}
+         */
+        OnboardingChoiceType: "create" | "join";
         /**
          * PaymentTiming
          * @enum {string}
@@ -1569,9 +1665,7 @@ export interface components {
             /** Notes */
             notes?: string | null;
             /** Items */
-            items: {
-                [key: string]: unknown;
-            }[];
+            items: components["schemas"]["LineItemCreate"][];
             /** Total Amount */
             total_amount?: number | null;
             /** @default DRAFT */
@@ -1673,10 +1767,7 @@ export interface components {
             items?: components["schemas"]["LineItemCreate"][] | null;
             /** Follow Up Date */
             follow_up_date?: string | null;
-            /** Customer Details */
-            customer_details?: {
-                [key: string]: unknown;
-            } | null;
+            customer_details?: components["schemas"]["CustomerDetailsSchema"] | null;
         };
         /** RequestSchema */
         RequestSchema: {
@@ -1707,10 +1798,7 @@ export interface components {
             follow_up_date?: string | null;
             /** Customer Id */
             customer_id?: number | null;
-            /** Customer Details */
-            customer_details?: {
-                [key: string]: unknown;
-            } | null;
+            customer_details?: components["schemas"]["CustomerDetailsSchema"] | null;
             /**
              * Created At
              * Format: date-time
@@ -1897,15 +1985,30 @@ export interface components {
          * @enum {string}
          */
         WhatsAppTemplateCategory: "MARKETING" | "UTILITY" | "AUTHENTICATION";
+        /** WhatsAppTemplateComponentSchema */
+        WhatsAppTemplateComponentSchema: {
+            /** Type */
+            type: string;
+            /** Format */
+            format?: string | null;
+            /** Text */
+            text?: string | null;
+            /** Example */
+            example?: {
+                [key: string]: unknown;
+            } | null;
+            /** Buttons */
+            buttons?: {
+                [key: string]: unknown;
+            }[] | null;
+        };
         /** WhatsAppTemplateCreate */
         WhatsAppTemplateCreate: {
             /** Name */
             name: string;
             category: components["schemas"]["WhatsAppTemplateCategory"];
             /** Components */
-            components: {
-                [key: string]: unknown;
-            }[];
+            components: components["schemas"]["WhatsAppTemplateComponentSchema"][];
             /**
              * Language
              * @default en_US
@@ -1923,9 +2026,7 @@ export interface components {
             category: components["schemas"]["WhatsAppTemplateCategory"];
             status: components["schemas"]["WhatsAppTemplateStatus"];
             /** Components */
-            components: {
-                [key: string]: unknown;
-            }[];
+            components: components["schemas"]["WhatsAppTemplateComponentSchema"][];
             /** Meta Template Id */
             meta_template_id?: string | null;
             /** Rejection Reason */
@@ -2324,8 +2425,8 @@ export interface operations {
         parameters: {
             query?: {
                 search?: string | null;
-                status?: string | null;
-                urgency?: string | null;
+                status?: components["schemas"]["RequestStatus"] | null;
+                urgency?: components["schemas"]["Urgency"] | null;
                 min_date?: string | null;
                 max_date?: string | null;
             };
@@ -3740,7 +3841,7 @@ export interface operations {
             };
         };
     };
-    proxy_posthog_api_v1_pwa_analytics_proxy__path__patch: {
+    proxy_posthog_api_v1_pwa_analytics_proxy__path__get: {
         parameters: {
             query?: never;
             header?: never;
@@ -3771,7 +3872,7 @@ export interface operations {
             };
         };
     };
-    proxy_posthog_api_v1_pwa_analytics_proxy__path__patch: {
+    proxy_posthog_api_v1_pwa_analytics_proxy__path__put: {
         parameters: {
             query?: never;
             header?: never;
@@ -3802,7 +3903,7 @@ export interface operations {
             };
         };
     };
-    proxy_posthog_api_v1_pwa_analytics_proxy__path__patch: {
+    proxy_posthog_api_v1_pwa_analytics_proxy__path__post: {
         parameters: {
             query?: never;
             header?: never;
@@ -3833,7 +3934,7 @@ export interface operations {
             };
         };
     };
-    proxy_posthog_api_v1_pwa_analytics_proxy__path__patch: {
+    proxy_posthog_api_v1_pwa_analytics_proxy__path__delete: {
         parameters: {
             query?: never;
             header?: never;

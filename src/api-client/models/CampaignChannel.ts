@@ -3,7 +3,7 @@
 /* tslint:disable */
 /* eslint-disable */
 export enum CampaignChannel {
-    WHATSAPP = 'whatsapp',
-    EMAIL = 'email',
-    SMS = 'sms',
+    WHATSAPP = 'WHATSAPP',
+    EMAIL = 'EMAIL',
+    SMS = 'SMS',
 }
