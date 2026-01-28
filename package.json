@@ -11,7 +11,8 @@
     "test:e2e": "playwright test",
     "gen:types": "openapi-typescript herecrm-pwa-openapi.yaml -o src/types/schema.d.ts",
     "gen:client": "openapi --input herecrm-pwa-openapi.yaml --output src/api-client --client fetch --name ApiClient",
-    "gen:api": "pnpm gen:types && pnpm gen:client"
+    "sync:schema": "./scripts/sync-schema.sh",
+    "gen:api": "npm run sync:schema && pnpm gen:types && pnpm gen:client"
   },
   "dependencies": {
     "@clerk/clerk-react": "^5.59.6",
