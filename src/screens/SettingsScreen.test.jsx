@@ -100,7 +100,7 @@ describe('SettingsScreen', () => {
 
         expect(screen.getByText('Profile')).toBeInTheDocument();
         expect(screen.getByText('Operations')).toBeInTheDocument();
-        expect(screen.getByText('Automatic Followups')).toBeInTheDocument();
+        expect(screen.getByText('Marketing', { selector: 'h2' })).toBeInTheDocument();
         expect(screen.getByText('Integrations')).toBeInTheDocument();
         expect(screen.getByText('Billing', { selector: 'h2' })).toBeInTheDocument();
     });
@@ -119,7 +119,7 @@ describe('SettingsScreen', () => {
         );
 
         expect(screen.queryByText('Operations')).not.toBeInTheDocument();
-        expect(screen.queryByText('Automatic Followups')).not.toBeInTheDocument();
+        expect(screen.queryByText('Marketing', { selector: 'h2' })).not.toBeInTheDocument();
         expect(screen.queryByText('Billing')).not.toBeInTheDocument();
         expect(screen.getByText('Profile')).toBeInTheDocument();
         expect(screen.getByText('Integrations')).toBeInTheDocument();
@@ -188,6 +188,9 @@ describe('SettingsScreen', () => {
 
         fireEvent.click(screen.getByText('Invite Team').closest('button'));
         expect(mockNavigate).toHaveBeenCalledWith('/settings/invite');
+
+        fireEvent.click(screen.getByText('Campaigns').closest('button'));
+        expect(mockNavigate).toHaveBeenCalledWith('/marketing');
 
         fireEvent.click(screen.getByText('Automatic Messaging').closest('button'));
         expect(mockNavigate).toHaveBeenCalledWith('/settings/automatic-messaging');

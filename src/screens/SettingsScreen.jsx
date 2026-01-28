@@ -141,15 +141,6 @@ const SettingsScreen = () => {
                     color: "text-blue-600",
                     bgColor: "bg-blue-50 dark:bg-blue-900/20",
                     onClick: () => navigate("/settings/data-management")
-                },
-                {
-                    id: "marketing",
-                    title: "Marketing",
-                    subtitle: "Campaigns & Broadcasts",
-                    icon: "campaign",
-                    color: "text-pink-600",
-                    bgColor: "bg-pink-50 dark:bg-pink-900/20",
-                    onClick: () => navigate("/marketing")
                 }
             ].filter(Boolean)
         },
@@ -168,8 +159,17 @@ const SettingsScreen = () => {
             ]
         },
         isAtLeastManager && {
-            title: "Automatic Followups",
+            title: "Marketing",
             items: [
+                {
+                    id: "campaigns",
+                    title: "Campaigns",
+                    subtitle: "Campaigns & Broadcasts",
+                    icon: "campaign",
+                    color: "text-pink-600",
+                    bgColor: "bg-pink-50 dark:bg-pink-900/20",
+                    onClick: () => navigate("/marketing")
+                },
                 {
                     id: "invoices",
                     title: "Automatic Messaging",
