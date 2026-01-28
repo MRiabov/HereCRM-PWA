@@ -49,6 +49,38 @@ const MapRecenter = ({ locations }) => {
     return null;
 };
 
+// Optimized Job Marker Component
+const JobMarker = React.memo(({ job, icon, onClick, onNavigate }) => {
+    const eventHandlers = React.useMemo(() => ({
+        click: () => onClick(job.id),
+    }), [job.id, onClick]);
+
+    return (
+        <Marker
+            position={[job.lat, job.lng]}
+            icon={icon}
+            eventHandlers={eventHandlers}
+        >
+            <Popup>
+                <div className="min-w-[150px]">
+                    <h3 className="font-bold text-sm mb-1">{job.description || "Job #" + job.id}</h3>
+                    <div className="text-xs text-gray-500 mb-2">
+                        <p>{job.customer?.name || "Unknown Customer"}</p>
+                        <p>{new Date(job.scheduled_at).toLocaleString()}</p>
+                        {job.employee && <p className="text-primary font-bold mt-1">Tech: {job.employee.name}</p>}
+                    </div>
+                    <button
+                        onClick={() => onNavigate(`/jobs/${job.id}`)}
+                        className="w-full bg-primary text-white text-xs py-1 px-2 rounded hover:bg-primary-dark transition-colors"
+                    >
+                        View Details
+                    </button>
+                </div>
+            </Popup>
+        </Marker>
+    );
+});
+
 const TechnicianTrackingScreen = () => {
     const navigate = useNavigate();
     const { user } = useUser();
@@ -118,6 +150,14 @@ const TechnicianTrackingScreen = () => {
 
     // Ref to access map instance
     const mapRef = React.useRef(null);
+
+    const handleJobClick = React.useCallback((jobId) => {
+        console.log('Clicked job:', jobId);
+    }, []);
+
+    const handleNavigate = React.useCallback((path) => {
+        navigate(path);
+    }, [navigate]);
 
     const fetchJobs = async () => {
         setLoading(true);
@@ -298,33 +338,13 @@ const TechnicianTrackingScreen = () => {
                         {jobs
                             .filter(job => selectedEmployeeId === 'all' || job.employee_id?.toString() === selectedEmployeeId || job.employee?.id?.toString() === selectedEmployeeId)
                             .map(job => (
-                                <Marker 
+                                <JobMarker
                                     key={job.id} 
-                                    position={[job.lat, job.lng]} 
+                                    job={job}
                                     icon={jobIcon}
-                                    eventHandlers={{
-                                        click: () => {
-                                            console.log('Clicked job:', job.id);
-                                        },
-                                    }}
-                                >
-                                    <Popup>
-                                        <div className="min-w-[150px]">
-                                            <h3 className="font-bold text-sm mb-1">{job.description || "Job #" + job.id}</h3>
-                                            <div className="text-xs text-gray-500 mb-2">
-                                                <p>{job.customer?.name || "Unknown Customer"}</p>
-                                                <p>{new Date(job.scheduled_at).toLocaleString()}</p>
-                                                {job.employee && <p className="text-primary font-bold mt-1">Tech: {job.employee.name}</p>}
-                                            </div>
-                                            <button 
-                                                onClick={() => navigate(`/jobs/${job.id}`)}
-                                                className="w-full bg-primary text-white text-xs py-1 px-2 rounded hover:bg-primary-dark transition-colors"
-                                            >
-                                                View Details
-                                            </button>
-                                        </div>
-                                    </Popup>
-                                </Marker>
+                                    onClick={handleJobClick}
+                                    onNavigate={handleNavigate}
+                                />
                             ))}
 
                         {/* Route Line */}
