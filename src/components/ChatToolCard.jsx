@@ -16,6 +16,9 @@ import ScheduleCard from './chat/cards/ScheduleCard';
 import AddExpenseCard from './chat/cards/AddExpenseCard';
 import DefaultToolCard from './chat/cards/DefaultToolCard';
 import SearchCard from './chat/cards/SearchCard';
+import SendStatusCard from './chat/cards/SendStatusCard';
+import BroadcastToolCard from './chat/cards/BroadcastToolCard';
+import ConvertRequestCard from './chat/cards/ConvertRequestCard';
 
 const ChatToolCard = ({ tool, data, onExecute, isExecuted = false }) => {
     // Map tool names from rbac_tools.yaml to card components
@@ -29,6 +32,7 @@ const ChatToolCard = ({ tool, data, onExecute, isExecuted = false }) => {
         'CreateQuoteTool': QuoteReadyCard,
         'CheckETATool': ETASharingCard,
         'UndoTool': UndoCard,
+        'ConvertRequestTool': ConvertRequestCard,
         'HelpTool': HelpCard,
         'RequestUpgradeTool': RequestUpgradeCard,
         'ExportQueryTool': ExportQueryCard,
@@ -39,7 +43,7 @@ const ChatToolCard = ({ tool, data, onExecute, isExecuted = false }) => {
         'EditCustomerTool': EditCustomerCard,
         'AddRequestTool': DefaultToolCard,
         'SearchTool': SearchCard,
-        'SendStatusTool': DefaultToolCard,
+        'SendStatusTool': SendStatusCard,
         'LeaveBusinessTool': DefaultToolCard,
         'AddExpenseTool': AddExpenseCard,
         'CheckInTool': DefaultToolCard,
@@ -52,7 +56,8 @@ const ChatToolCard = ({ tool, data, onExecute, isExecuted = false }) => {
         'GetPipelineTool': DefaultToolCard,
         'UpdateCustomerStageTool': DefaultToolCard,
         'ConvertRequestTool': DefaultToolCard,
-        'MassEmailTool': DefaultToolCard,
+        'MassEmailTool': BroadcastToolCard,
+        'ExecuteBlastTool': BroadcastToolCard,
         'SendInvoiceTool': DefaultToolCard,
         
         // Owner Level
