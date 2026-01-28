@@ -61,7 +61,9 @@ test.describe('Marketing & Communications E2E', () => {
 
     // 3. Toggle "Job Completed" 
     // We need to find the specific toggle in the card that contains "Job Completed"
-    const jobCompletedCard = page.locator('div.bg-white', { has: page.locator('h3', { hasText: /^Job Completed$/ }) }).first();
+    const jobCompletedCard = page.locator('div.bg-white, div.bg-surface-dark').filter({ 
+        has: page.locator('h3', { hasText: /^Job Completed$/ }) 
+    }).first();
     
     // Get initial checked state
     const checkbox = jobCompletedCard.locator('input[type="checkbox"]');

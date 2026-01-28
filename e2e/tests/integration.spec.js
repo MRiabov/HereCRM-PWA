@@ -17,6 +17,10 @@ test.describe('Integration Test', () => {
     
     // 4. Check if we see some data from backend
     // For example, a "Recent Jobs" header or similar
-    await expect(page.locator('h1')).toContainText('Schedule');
+    // We should NOT see the Sign In header
+    await expect(page.locator('h1:has-text("Sign In")')).not.toBeVisible();
+    
+    // We should see the Schedule or Dashboard
+    await expect(page.getByRole('heading', { name: 'Schedule', exact: true })).toBeVisible();
   });
 });

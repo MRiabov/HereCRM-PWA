@@ -35,14 +35,14 @@ test.describe('Customer Management', () => {
     await page.goto('/search?activeFilter=Customers');
     
     // Check initial load
-    await expect(page.getByText('John Doe')).toBeVisible();
-    await expect(page.getByText('Jane Smith')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'John Doe' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Jane Smith' })).toBeVisible();
 
     // Test Search
     const searchInput = page.getByPlaceholder('Search...');
     await searchInput.fill('Doe');
-    await expect(page.getByText('John Doe')).toBeVisible();
-    await expect(page.getByText('Jane Smith')).not.toBeVisible();
+    await expect(page.getByRole('heading', { name: 'John Doe' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Jane Smith' })).not.toBeVisible();
   });
 
   test('Create New Customer', async ({ page }) => {
@@ -104,11 +104,12 @@ test.describe('Customer Management', () => {
     await page.goto('/customers/1/edit');
 
     // Verify pre-fill
-    await expect(page.getByLabel('First Name')).toHaveValue('John');
-    await expect(page.getByLabel('Email')).toHaveValue('john@example.com');
+    // Label is "First Name (Optional)" or similar, getByLabel should handle substring match by default
+    await expect(page.getByLabel(/First Name/i)).toHaveValue('John');
+    await expect(page.getByLabel(/Email Address/i)).toHaveValue('john@example.com');
 
     // Change value
-    await page.getByLabel('Email').fill('updated@example.com');
+    await page.getByLabel(/Email Address/i).fill('updated@example.com');
     await page.getByRole('button', { name: /Save/i }).click();
   });
 });
