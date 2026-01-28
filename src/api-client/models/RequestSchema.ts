@@ -3,18 +3,23 @@
 /* tslint:disable */
 /* eslint-disable */
 import type { CustomerSchema } from './CustomerSchema';
+import type { LineItemSchema } from './LineItemSchema';
 import type { RequestStatus } from './RequestStatus';
+import type { Urgency } from './Urgency';
 export type RequestSchema = {
     id: number;
     description: string;
     status: RequestStatus;
-    urgency: string;
+    urgency: Urgency;
     expected_value?: (number | null);
-    expected_line_items?: (string | null);
+    subtotal?: number;
+    tax_amount?: number;
+    tax_rate?: number;
     follow_up_date?: (string | null);
     customer_id?: (number | null);
     customer_details?: (Record<string, any> | null);
     created_at: string;
     customer?: (CustomerSchema | null);
+    line_items?: Array<LineItemSchema>;
 };
 

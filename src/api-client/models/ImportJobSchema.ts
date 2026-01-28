@@ -5,7 +5,7 @@
 import type { SyncLogStatus } from './SyncLogStatus';
 export type ImportJobSchema = {
     id: number;
-    filename: (string | null);
+    filename?: (string | null);
     record_count: number;
     status: SyncLogStatus;
     created_at: string;

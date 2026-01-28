@@ -14,14 +14,15 @@ export type BusinessSettingsSchema = {
     workflow_include_payment_terms: (boolean | null);
     workflow_enable_reminders: (boolean | null);
     workflow_show_whatsapp_button: (boolean | null);
+    workflow_pipeline_quoted_stage: boolean;
     workflow_job_creation_default?: (JobCreationDefault | null);
     workflow_distance_unit?: (string | null);
     workflow_auto_quote_followup: boolean;
     workflow_quote_followup_delay_hrs: number;
     workflow_auto_review_requests: boolean;
     workflow_review_request_delay_hrs: number;
-    workflow_review_link: (string | null);
-    payment_link: (string | null);
+    workflow_review_link?: (string | null);
+    payment_link?: (string | null);
     default_city?: (string | null);
     default_country?: (string | null);
     default_tax_rate?: (number | null);

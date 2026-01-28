@@ -14,6 +14,7 @@ export type BusinessSettingsUpdate = {
     workflow_include_payment_terms?: (boolean | null);
     workflow_enable_reminders?: (boolean | null);
     workflow_show_whatsapp_button?: (boolean | null);
+    workflow_pipeline_quoted_stage?: (boolean | null);
     workflow_job_creation_default?: (JobCreationDefault | null);
     workflow_distance_unit?: (string | null);
     workflow_auto_quote_followup?: (boolean | null);

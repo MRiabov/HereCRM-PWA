@@ -2,10 +2,11 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
+import type { AddressSearchType } from './AddressSearchType';
 export type AddressSearchResult = {
     id: number;
     address: string;
-    customer: string;
-    type: string;
+    customer?: (string | null);
+    type: AddressSearchType;
 };
 

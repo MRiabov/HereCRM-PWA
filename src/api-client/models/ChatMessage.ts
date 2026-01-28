@@ -2,9 +2,10 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
+import type { MessageRole } from './MessageRole';
 export type ChatMessage = {
     id?: (number | null);
-    role: string;
+    role: MessageRole;
     content: string;
     timestamp: string;
     is_outbound: boolean;

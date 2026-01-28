@@ -2,8 +2,9 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
+import type { ActivityType } from './ActivityType';
 export type RecentActivity = {
-    type: string;
+    type: ActivityType;
     title: string;
     description: string;
     timestamp: string;

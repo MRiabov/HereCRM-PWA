@@ -2,12 +2,17 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
+import type { LineItemCreate } from './LineItemCreate';
+import type { Urgency } from './Urgency';
 export type RequestCreate = {
     customer_id?: (number | null);
     description: string;
-    urgency?: string;
+    urgency?: Urgency;
     expected_value?: (number | null);
-    expected_line_items?: (string | null);
+    subtotal?: (number | null);
+    tax_amount?: (number | null);
+    tax_rate?: (number | null);
+    items?: (Array<LineItemCreate> | null);
     follow_up_date?: (string | null);
     customer_details?: (Record<string, any> | null);
 };
