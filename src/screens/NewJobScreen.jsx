@@ -96,7 +96,7 @@ const NewJobScreen = () => {
                             id: item.id || Date.now() + Math.random(),
                             description: item.description || item.name || '',
                             quantity: item.quantity || 1,
-                            unit_price: item.unit_price || item.price || 0,
+                            unitPrice: item.unit_price || item.price || 0,
                             serviceId: item.service_id
                         })));
                     }

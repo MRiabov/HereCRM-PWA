@@ -64,21 +64,13 @@ const NewInvoiceScreen = () => {
 
     // Load specific job details if pre-selected or selected from list
     useEffect(() => {
-        const loadJobDetails = async (id) => {
-            try {
-                // Mock fetching logic if selectedJob isn't already set fully
-                // const job = await api.getJob(id);
-                // For now, we rely on the object passed from the list or the mock above
-                if (selectedJob) {
-                    setLineItems(selectedJob.items || []);
-                }
-            } catch (err) {
-                console.error(err);
-            }
-        };
-
         if (step === 'details' && selectedJob) {
-            loadJobDetails(selectedJob.id);
+            // Map backend line_items to frontend lineItems (unit_price -> unitPrice)
+            const items = selectedJob.line_items || selectedJob.items || [];
+            setLineItems(items.map(item => ({
+                ...item,
+                unitPrice: item.unit_price || item.unitPrice || 0
+            })));
         }
     }, [step, selectedJob]);
 
@@ -102,14 +94,28 @@ const NewInvoiceScreen = () => {
     };
 
     const calculateTotal = () => {
-        return lineItems.reduce((sum, item) => sum + (item.quantity * item.unitPrice), 0);
+        return lineItems.reduce((sum, item) => {
+            const qty = parseFloat(item.quantity) || 0;
+            const price = parseFloat(item.unitPrice) || 0;
+            return sum + (qty * price);
+        }, 0);
     };
 
     const handleSubmit = async () => {
         try {
             await api.createInvoice({
                 job_id: selectedJob.id,
-                force_regenerate: true // Always regenerate if manual action taken
+                force_regenerate: true,
+                invoice_number: invoiceData.invoiceNumber,
+                issued_at: invoiceData.issuedAt ? `${invoiceData.issuedAt}T00:00:00` : null,
+                due_date: invoiceData.dueDate ? `${invoiceData.dueDate}T00:00:00` : null,
+                notes: invoiceData.notes,
+                items: lineItems.map(item => ({
+                    description: item.description,
+                    quantity: parseFloat(item.quantity) || 0,
+                    unit_price: parseFloat(item.unitPrice) || 0,
+                    service_id: item.service_id || item.serviceId
+                }))
             });
             navigate('/invoices'); 
         } catch (err) {
@@ -181,8 +187,8 @@ const NewInvoiceScreen = () => {
                                             {job.customer?.name}
                                         </div>
                                         <div className="flex justify-between items-center text-sm pt-3 border-t border-gray-50 dark:border-gray-700">
-                                            <span className="text-gray-500">{new Date(job.date).toLocaleDateString()}</span>
-                                            <span className="font-bold text-gray-900 dark:text-white">${job.total?.toFixed(2)}</span>
+                                            <span className="text-gray-500">{job.scheduled_at ? new Date(job.scheduled_at).toLocaleDateString() : 'Unscheduled'}</span>
+                                            <span className="font-bold text-gray-900 dark:text-white">${(job.value || 0).toFixed(2)}</span>
                                         </div>
                                     </button>
                                 ))
