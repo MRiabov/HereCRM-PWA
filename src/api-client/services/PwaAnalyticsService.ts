@@ -13,11 +13,11 @@ export class PwaAnalyticsService {
      * @returns any Successful Response
      * @throws ApiError
      */
-    public proxyPosthogApiV1PwaAnalyticsProxyPathPatch(
+    public proxyPosthogApiV1PwaAnalyticsProxyPathGet(
         path: string,
     ): CancelablePromise<any> {
         return this.httpRequest.request({
-            method: 'PATCH',
+            method: 'GET',
             url: '/api/v1/pwa/analytics/proxy/{path}',
             path: {
                 'path': path,
@@ -34,7 +34,7 @@ export class PwaAnalyticsService {
      * @returns any Successful Response
      * @throws ApiError
      */
-    public proxyPosthogApiV1PwaAnalyticsProxyPathPatch1(
+    public proxyPosthogApiV1PwaAnalyticsProxyPathGet1(
         path: string,
     ): CancelablePromise<any> {
         return this.httpRequest.request({
@@ -55,7 +55,7 @@ export class PwaAnalyticsService {
      * @returns any Successful Response
      * @throws ApiError
      */
-    public proxyPosthogApiV1PwaAnalyticsProxyPathPatch2(
+    public proxyPosthogApiV1PwaAnalyticsProxyPathGet2(
         path: string,
     ): CancelablePromise<any> {
         return this.httpRequest.request({
@@ -76,11 +76,11 @@ export class PwaAnalyticsService {
      * @returns any Successful Response
      * @throws ApiError
      */
-    public proxyPosthogApiV1PwaAnalyticsProxyPathPatch3(
+    public proxyPosthogApiV1PwaAnalyticsProxyPathGet3(
         path: string,
     ): CancelablePromise<any> {
         return this.httpRequest.request({
-            method: 'POST',
+            method: 'PATCH',
             url: '/api/v1/pwa/analytics/proxy/{path}',
             path: {
                 'path': path,
@@ -97,11 +97,11 @@ export class PwaAnalyticsService {
      * @returns any Successful Response
      * @throws ApiError
      */
-    public proxyPosthogApiV1PwaAnalyticsProxyPathPatch4(
+    public proxyPosthogApiV1PwaAnalyticsProxyPathGet4(
         path: string,
     ): CancelablePromise<any> {
         return this.httpRequest.request({
-            method: 'GET',
+            method: 'POST',
             url: '/api/v1/pwa/analytics/proxy/{path}',
             path: {
                 'path': path,

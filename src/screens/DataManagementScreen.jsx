@@ -74,24 +74,35 @@ const DataManagementScreen = () => {
                                 <span className="material-symbols-outlined text-primary text-3xl">cloud_upload</span>
                             </div>
                             <p className="text-sm font-semibold text-gray-900 dark:text-white">Upload your files</p>
-                            <p className="text-xs text-gray-400 mt-1">Supports CSV, Excel, or JSON</p>
+                            <p className="text-xs text-gray-400 mt-1">Supports CSV or Excel</p>
                             <label className="mt-4 px-6 py-2 bg-primary text-white text-xs font-bold rounded-full shadow-glow cursor-pointer hover:bg-primary-dark transition-colors">
                                 Browse Files
-                                <input type="file" className="hidden" accept=".csv,.json,.xlsx" onChange={handleFileChange} />
+                                <input type="file" className="hidden" accept=".csv,.xlsx" onChange={handleFileChange} />
                             </label>
                         </div>
                     </div>
                 </section>
 
                 <section className="space-y-4">
-                    <h2 className="text-sm font-bold text-gray-500 uppercase tracking-widest">Export Data</h2>
+                    <div className="flex items-center justify-between">
+                        <h2 className="text-sm font-bold text-gray-500 uppercase tracking-widest">Export Data</h2>
+                        <button 
+                            onClick={() => {
+                                setExportQuery('all');
+                                setExportFormat('ZIP');
+                            }}
+                            className="text-[10px] bg-primary/10 text-primary px-2 py-0.5 rounded-full font-bold hover:bg-primary/20 transition-colors"
+                        >
+                            Export Everything
+                        </button>
+                    </div>
                     <div className="bg-white dark:bg-surface-dark rounded-2xl p-5 shadow-soft border border-gray-200 dark:border-gray-800 space-y-4">
                         <div className="space-y-2">
                             <label className="text-[11px] font-bold text-gray-400 uppercase ml-1">Natural Language Export</label>
                             <div className="relative">
                                 <textarea 
                                     className="w-full bg-gray-50 dark:bg-gray-800/50 border-gray-200 dark:border-gray-700 rounded-xl text-sm p-4 focus:ring-primary focus:border-primary min-h-[100px] resize-none" 
-                                    placeholder="e.g., 'Export all customers in Dublin added last week'"
+                                    placeholder="e.g., 'Export all customers in Dublin added last week' or 'all'"
                                     value={exportQuery}
                                     onChange={(e) => setExportQuery(e.target.value)}
                                 ></textarea>
@@ -101,7 +112,7 @@ const DataManagementScreen = () => {
                             </div>
                         </div>
                         <div className="grid grid-cols-3 gap-3">
-                            {['CSV', 'Excel', 'JSON'].map((format) => (
+                            {['CSV', 'Excel', 'ZIP'].map((format) => (
                                 <button 
                                     key={format}
                                     onClick={() => setExportFormat(format)}
@@ -112,7 +123,7 @@ const DataManagementScreen = () => {
                                     }`}
                                 >
                                     <span className="material-symbols-outlined mb-1">
-                                        {format === 'CSV' ? 'csv' : format === 'Excel' ? 'table_view' : 'javascript'}
+                                        {format === 'CSV' ? 'csv' : format === 'Excel' ? 'table_view' : 'folder_zip'}
                                     </span>
                                     <span className="text-[10px] font-bold uppercase">{format}</span>
                                 </button>

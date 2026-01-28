@@ -903,29 +903,29 @@ export interface paths {
          * Proxy Posthog
          * @description Proxies requests to PostHog to bypass ad-blockers and avoid console errors.
          */
-        get: operations["proxy_posthog_api_v1_pwa_analytics_proxy__path__patch"];
+        get: operations["proxy_posthog_api_v1_pwa_analytics_proxy__path__get"];
         /**
          * Proxy Posthog
          * @description Proxies requests to PostHog to bypass ad-blockers and avoid console errors.
          */
-        put: operations["proxy_posthog_api_v1_pwa_analytics_proxy__path__patch"];
+        put: operations["proxy_posthog_api_v1_pwa_analytics_proxy__path__get"];
         /**
          * Proxy Posthog
          * @description Proxies requests to PostHog to bypass ad-blockers and avoid console errors.
          */
-        post: operations["proxy_posthog_api_v1_pwa_analytics_proxy__path__patch"];
+        post: operations["proxy_posthog_api_v1_pwa_analytics_proxy__path__get"];
         /**
          * Proxy Posthog
          * @description Proxies requests to PostHog to bypass ad-blockers and avoid console errors.
          */
-        delete: operations["proxy_posthog_api_v1_pwa_analytics_proxy__path__patch"];
+        delete: operations["proxy_posthog_api_v1_pwa_analytics_proxy__path__get"];
         options?: never;
         head?: never;
         /**
          * Proxy Posthog
          * @description Proxies requests to PostHog to bypass ad-blockers and avoid console errors.
          */
-        patch: operations["proxy_posthog_api_v1_pwa_analytics_proxy__path__patch"];
+        patch: operations["proxy_posthog_api_v1_pwa_analytics_proxy__path__get"];
         trace?: never;
     };
 }
@@ -3740,7 +3740,7 @@ export interface operations {
             };
         };
     };
-    proxy_posthog_api_v1_pwa_analytics_proxy__path__patch: {
+    proxy_posthog_api_v1_pwa_analytics_proxy__path__get: {
         parameters: {
             query?: never;
             header?: never;
@@ -3771,7 +3771,7 @@ export interface operations {
             };
         };
     };
-    proxy_posthog_api_v1_pwa_analytics_proxy__path__patch: {
+    proxy_posthog_api_v1_pwa_analytics_proxy__path__get: {
         parameters: {
             query?: never;
             header?: never;
@@ -3802,7 +3802,7 @@ export interface operations {
             };
         };
     };
-    proxy_posthog_api_v1_pwa_analytics_proxy__path__patch: {
+    proxy_posthog_api_v1_pwa_analytics_proxy__path__get: {
         parameters: {
             query?: never;
             header?: never;
@@ -3833,7 +3833,7 @@ export interface operations {
             };
         };
     };
-    proxy_posthog_api_v1_pwa_analytics_proxy__path__patch: {
+    proxy_posthog_api_v1_pwa_analytics_proxy__path__get: {
         parameters: {
             query?: never;
             header?: never;
@@ -3864,7 +3864,7 @@ export interface operations {
             };
         };
     };
-    proxy_posthog_api_v1_pwa_analytics_proxy__path__patch: {
+    proxy_posthog_api_v1_pwa_analytics_proxy__path__get: {
         parameters: {
             query?: never;
             header?: never;
