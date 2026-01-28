@@ -4,7 +4,6 @@
 /* eslint-disable */
 import type { RequestCreate } from '../models/RequestCreate';
 import type { RequestSchema } from '../models/RequestSchema';
-import type { RequestStatus } from '../models/RequestStatus';
 import type { RequestUpdate } from '../models/RequestUpdate';
 import type { CancelablePromise } from '../core/CancelablePromise';
 import type { BaseHttpRequest } from '../core/BaseHttpRequest';
@@ -15,13 +14,17 @@ export class PwaRequestsService {
      * @param search
      * @param status
      * @param urgency
+     * @param minDate
+     * @param maxDate
      * @returns RequestSchema Successful Response
      * @throws ApiError
      */
     public listRequestsApiV1PwaRequestsGet(
-        search?: string,
-        status?: RequestStatus,
-        urgency?: string,
+        search?: (string | null),
+        status?: (string | null),
+        urgency?: (string | null),
+        minDate?: (string | null),
+        maxDate?: (string | null),
     ): CancelablePromise<Array<RequestSchema>> {
         return this.httpRequest.request({
             method: 'GET',
@@ -30,6 +33,11 @@ export class PwaRequestsService {
                 'search': search,
                 'status': status,
                 'urgency': urgency,
+                'min_date': minDate,
+                'max_date': maxDate,
+            },
+            errors: {
+                422: `Validation Error`,
             },
         });
     }
@@ -47,6 +55,9 @@ export class PwaRequestsService {
             url: '/api/v1/pwa/requests/',
             body: requestBody,
             mediaType: 'application/json',
+            errors: {
+                422: `Validation Error`,
+            },
         });
     }
     /**
@@ -63,6 +74,9 @@ export class PwaRequestsService {
             url: '/api/v1/pwa/requests/{request_id}',
             path: {
                 'request_id': requestId,
+            },
+            errors: {
+                422: `Validation Error`,
             },
         });
     }
@@ -85,6 +99,9 @@ export class PwaRequestsService {
             },
             body: requestBody,
             mediaType: 'application/json',
+            errors: {
+                422: `Validation Error`,
+            },
         });
     }
     /**
@@ -95,12 +112,15 @@ export class PwaRequestsService {
      */
     public deleteRequestApiV1PwaRequestsRequestIdDelete(
         requestId: number,
-    ): CancelablePromise<Record<string, any>> {
+    ): CancelablePromise<any> {
         return this.httpRequest.request({
             method: 'DELETE',
             url: '/api/v1/pwa/requests/{request_id}',
             path: {
                 'request_id': requestId,
+            },
+            errors: {
+                422: `Validation Error`,
             },
         });
     }

@@ -10,3 +10,4 @@ export type QuoteLineItemSchema = {
     total: number;
     service_id?: (number | null);
 };
+

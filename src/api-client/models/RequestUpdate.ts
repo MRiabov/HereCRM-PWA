@@ -5,10 +5,11 @@
 import type { RequestStatus } from './RequestStatus';
 export type RequestUpdate = {
     description?: (string | null);
-    status?: RequestStatus;
+    status?: (RequestStatus | null);
     urgency?: (string | null);
     expected_value?: (number | null);
     expected_line_items?: (string | null);
     follow_up_date?: (string | null);
     customer_id?: (number | null);
 };
+

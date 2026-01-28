@@ -23,6 +23,9 @@ export class PwaQuotesService {
             query: {
                 'search': search,
             },
+            errors: {
+                422: `Validation Error`,
+            },
         });
     }
     /**
@@ -39,6 +42,9 @@ export class PwaQuotesService {
             url: '/api/v1/pwa/quotes/',
             body: requestBody,
             mediaType: 'application/json',
+            errors: {
+                422: `Validation Error`,
+            },
         });
     }
     /**
@@ -55,6 +61,9 @@ export class PwaQuotesService {
             url: '/api/v1/pwa/quotes/{quote_id}',
             path: {
                 'quote_id': quoteId,
+            },
+            errors: {
+                422: `Validation Error`,
             },
         });
     }

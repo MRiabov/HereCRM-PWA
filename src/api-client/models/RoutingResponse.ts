@@ -11,3 +11,4 @@ export type RoutingResponse = {
     routes: Array<RouteSchema>;
     unassigned_jobs: Array<JobSchema>;
 };
+

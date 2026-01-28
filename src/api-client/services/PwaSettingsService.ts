@@ -33,6 +33,9 @@ export class PwaSettingsService {
             url: '/api/v1/pwa/settings/workflow',
             body: requestBody,
             mediaType: 'application/json',
+            errors: {
+                422: `Validation Error`,
+            },
         });
     }
 }

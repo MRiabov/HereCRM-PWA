@@ -5,13 +5,18 @@
 import type { PipelineStage } from './PipelineStage';
 export type CustomerSchema = {
     id: number;
-    name: string;
+    name?: (string | null);
+    first_name?: (string | null);
+    last_name?: (string | null);
     phone?: (string | null);
     email?: (string | null);
     street?: (string | null);
     city?: (string | null);
-    pipeline_stage: PipelineStage;
     postal_code?: (string | null);
     latitude?: (number | null);
     longitude?: (number | null);
+    pipeline_stage: PipelineStage;
+    job_count?: number;
+    total_value?: number;
 };
+

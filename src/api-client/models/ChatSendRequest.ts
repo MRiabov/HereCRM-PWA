@@ -5,4 +5,6 @@
 export type ChatSendRequest = {
     customer_id: number;
     message: string;
+    retry_id?: (string | null);
 };
+

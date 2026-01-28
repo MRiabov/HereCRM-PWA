@@ -3,11 +3,12 @@
 /* tslint:disable */
 /* eslint-disable */
 export type GeocodeResponse = {
-    latitude?: (number | null);
-    longitude?: (number | null);
-    street?: (string | null);
-    city?: (string | null);
-    country?: (string | null);
-    postal_code?: (string | null);
-    full_address?: (string | null);
+    latitude: (number | null);
+    longitude: (number | null);
+    street: (string | null);
+    city: (string | null);
+    country: (string | null);
+    postal_code: (string | null);
+    full_address: (string | null);
 };
+

@@ -10,6 +10,7 @@ export class PwaServicesService {
     constructor(public readonly httpRequest: BaseHttpRequest) {}
     /**
      * List Services
+     * List services for the current business.
      * @returns ServiceSchema Successful Response
      * @throws ApiError
      */
@@ -21,6 +22,7 @@ export class PwaServicesService {
     }
     /**
      * Create Service
+     * Create a new service in the catalog.
      * @param requestBody
      * @returns ServiceSchema Successful Response
      * @throws ApiError
@@ -33,6 +35,30 @@ export class PwaServicesService {
             url: '/api/v1/pwa/services/',
             body: requestBody,
             mediaType: 'application/json',
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
+     * Get Service
+     * Get service details by ID.
+     * @param serviceId
+     * @returns ServiceSchema Successful Response
+     * @throws ApiError
+     */
+    public getServiceApiV1PwaServicesServiceIdGet(
+        serviceId: number,
+    ): CancelablePromise<ServiceSchema> {
+        return this.httpRequest.request({
+            method: 'GET',
+            url: '/api/v1/pwa/services/{service_id}',
+            path: {
+                'service_id': serviceId,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
         });
     }
 }

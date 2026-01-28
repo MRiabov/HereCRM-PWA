@@ -4,6 +4,6 @@
 /* eslint-disable */
 export enum CampaignChannel {
     WHATSAPP = 'whatsapp',
-    SMS = 'sms',
     EMAIL = 'email',
+    SMS = 'sms',
 }

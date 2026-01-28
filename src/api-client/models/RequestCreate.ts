@@ -11,3 +11,4 @@ export type RequestCreate = {
     follow_up_date?: (string | null);
     customer_details?: (Record<string, any> | null);
 };
+

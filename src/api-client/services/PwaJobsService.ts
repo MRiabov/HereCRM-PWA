@@ -12,12 +12,18 @@ export class PwaJobsService {
     constructor(public readonly httpRequest: BaseHttpRequest) {}
     /**
      * List Jobs
-     * List jobs with optional filtering by date range and employee.
+     * List jobs.
+     * If search is provided, returns jobs matching the query.
+     * If customer_id is provided, returns job history for that customer grouped by date.
+     * If unscheduled is true, returns jobs without schedule or assignment.
+     * Otherwise, returns daily schedule for employees (defaults to today).
      * @param dateFrom
      * @param customerId
      * @param employeeId
      * @param search
-     * @param dateTo
+     * @param unscheduled
+     * @param page
+     * @param limit
      * @returns JobListResponse Successful Response
      * @throws ApiError
      */
@@ -26,7 +32,9 @@ export class PwaJobsService {
         customerId?: (number | null),
         employeeId?: (number | null),
         search?: (string | null),
-        dateTo?: (string | null),
+        unscheduled: boolean = false,
+        page: number = 1,
+        limit: number = 50,
     ): CancelablePromise<Array<JobListResponse>> {
         return this.httpRequest.request({
             method: 'GET',
@@ -36,7 +44,9 @@ export class PwaJobsService {
                 'customer_id': customerId,
                 'employee_id': employeeId,
                 'search': search,
-                'date_to': dateTo,
+                'unscheduled': unscheduled,
+                'page': page,
+                'limit': limit,
             },
             errors: {
                 422: `Validation Error`,
@@ -45,7 +55,6 @@ export class PwaJobsService {
     }
     /**
      * Create Job
-     * Create a new job.
      * @param requestBody
      * @returns JobSchema Successful Response
      * @throws ApiError
@@ -65,7 +74,6 @@ export class PwaJobsService {
     }
     /**
      * Get Job
-     * Get job details by ID.
      * @param jobId
      * @returns JobSchema Successful Response
      * @throws ApiError
@@ -86,7 +94,6 @@ export class PwaJobsService {
     }
     /**
      * Update Job
-     * Update job details.
      * @param jobId
      * @param requestBody
      * @returns JobSchema Successful Response

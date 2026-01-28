@@ -8,3 +8,4 @@ export type ServiceCreate = {
     default_price: number;
     estimated_duration?: number;
 };
+

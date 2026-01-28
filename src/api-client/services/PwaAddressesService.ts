@@ -22,6 +22,9 @@ export class PwaAddressesService {
             query: {
                 'search': search,
             },
+            errors: {
+                422: `Validation Error`,
+            },
         });
     }
 }

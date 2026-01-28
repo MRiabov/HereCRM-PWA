@@ -6,3 +6,4 @@ export type ChatExecuteRequest = {
     tool_name: string;
     arguments: Record<string, any>;
 };
+

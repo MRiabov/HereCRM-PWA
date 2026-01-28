@@ -2,11 +2,10 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
-export type LedgerEntrySchema = {
-    id: number;
-    employee_id: number;
-    amount: number;
-    type: string;
+export type LineItemCreate = {
     description: string;
-    created_at: string;
+    quantity?: number;
+    unit_price: number;
+    service_id?: (number | null);
 };
+

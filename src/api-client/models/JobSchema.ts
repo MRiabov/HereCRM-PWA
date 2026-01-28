@@ -13,11 +13,12 @@ export type JobSchema = {
     scheduled_at: (string | null);
     value: (number | null);
     location: (string | null);
+    latitude?: (number | null);
+    longitude?: (number | null);
+    paid?: boolean;
+    estimated_duration?: number;
     customer: (CustomerSchema | null);
     employee?: (UserSchema | null);
     line_items?: Array<LineItemSchema>;
-    paid?: boolean;
-    estimated_duration?: number;
-    latitude?: (number | null);
-    longitude?: (number | null);
 };
+

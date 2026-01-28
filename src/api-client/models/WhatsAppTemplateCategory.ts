@@ -3,7 +3,7 @@
 /* tslint:disable */
 /* eslint-disable */
 export enum WhatsAppTemplateCategory {
-    UTILITY = 'utility',
-    MARKETING = 'marketing',
-    AUTHENTICATION = 'authentication',
+    MARKETING = 'MARKETING',
+    UTILITY = 'UTILITY',
+    AUTHENTICATION = 'AUTHENTICATION',
 }

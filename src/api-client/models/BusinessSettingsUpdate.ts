@@ -14,9 +14,17 @@ export type BusinessSettingsUpdate = {
     workflow_include_payment_terms?: (boolean | null);
     workflow_enable_reminders?: (boolean | null);
     workflow_show_whatsapp_button?: (boolean | null);
-    workflow_job_creation_default?: JobCreationDefault;
+    workflow_job_creation_default?: (JobCreationDefault | null);
     workflow_distance_unit?: (string | null);
+    workflow_auto_quote_followup?: (boolean | null);
+    workflow_quote_followup_delay_hrs?: (number | null);
+    workflow_auto_review_requests?: (boolean | null);
+    workflow_review_request_delay_hrs?: (number | null);
+    workflow_review_link?: (string | null);
     payment_link?: (string | null);
-    default_city?: string;
-    default_country?: string;
+    default_city?: (string | null);
+    default_country?: (string | null);
+    default_tax_rate?: (number | null);
+    marketing_settings?: (Record<string, any> | null);
 };
+

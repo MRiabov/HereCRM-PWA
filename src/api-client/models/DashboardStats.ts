@@ -8,3 +8,4 @@ export type DashboardStats = {
     leads_need_followup: number;
     pipeline_breakdown: Record<string, any>;
 };
+

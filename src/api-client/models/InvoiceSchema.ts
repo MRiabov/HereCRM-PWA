@@ -11,5 +11,5 @@ export type InvoiceSchema = {
     created_at: string;
     public_url: string;
     customer_name?: (string | null);
-    payment_link?: (string | null);
 };
+

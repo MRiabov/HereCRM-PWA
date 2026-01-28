@@ -9,6 +9,7 @@ export class PwaBillingService {
     constructor(public readonly httpRequest: BaseHttpRequest) {}
     /**
      * Get Billing Prices
+     * Exposes billing configuration (prices, products, addons) to the frontend.
      * @returns any Successful Response
      * @throws ApiError
      */
@@ -20,6 +21,7 @@ export class PwaBillingService {
     }
     /**
      * Create Checkout Session
+     * Creates a Stripe checkout session for a specific upgrade.
      * @param requestBody
      * @returns any Successful Response
      * @throws ApiError
@@ -32,6 +34,9 @@ export class PwaBillingService {
             url: '/api/v1/pwa/billing/checkout',
             body: requestBody,
             mediaType: 'application/json',
+            errors: {
+                422: `Validation Error`,
+            },
         });
     }
 }

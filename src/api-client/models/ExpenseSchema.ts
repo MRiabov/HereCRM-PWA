@@ -4,11 +4,11 @@
 /* eslint-disable */
 export type ExpenseSchema = {
     id: number;
-    description: string;
+    description?: (string | null);
     category: string;
     amount: number;
     created_at: string;
-    receipt_url?: string;
+    receipt_url?: (string | null);
     job_id?: (number | null);
-    date: string;
 };
+

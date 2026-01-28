@@ -2,38 +2,51 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
+import type { ExpenseCreate } from '../models/ExpenseCreate';
 import type { ExpenseSchema } from '../models/ExpenseSchema';
-import type { LedgerEntrySchema } from '../models/LedgerEntrySchema';
 import type { CancelablePromise } from '../core/CancelablePromise';
 import type { BaseHttpRequest } from '../core/BaseHttpRequest';
-export class PwaFinanceService {
+export class PwaExpensesService {
     constructor(public readonly httpRequest: BaseHttpRequest) {}
     /**
      * List Expenses
+     * List expenses for the current business.
      * @param search
      * @returns ExpenseSchema Successful Response
      * @throws ApiError
      */
-    public listExpensesApiV1PwaFinanceExpensesGet(
+    public listExpensesApiV1PwaExpensesGet(
         search?: (string | null),
     ): CancelablePromise<Array<ExpenseSchema>> {
         return this.httpRequest.request({
             method: 'GET',
-            url: '/api/v1/pwa/finance/expenses/',
+            url: '/api/v1/pwa/expenses/',
             query: {
                 'search': search,
+            },
+            errors: {
+                422: `Validation Error`,
             },
         });
     }
     /**
-     * Get Ledger Entries
-     * @returns LedgerEntrySchema Successful Response
+     * Create Expense
+     * Create a new expense.
+     * @param requestBody
+     * @returns ExpenseSchema Successful Response
      * @throws ApiError
      */
-    public getLedgerApiV1PwaFinanceLedgerGet(): CancelablePromise<Array<LedgerEntrySchema>> {
+    public createExpenseApiV1PwaExpensesPost(
+        requestBody: ExpenseCreate,
+    ): CancelablePromise<ExpenseSchema> {
         return this.httpRequest.request({
-            method: 'GET',
-            url: '/api/v1/pwa/finance/ledger/',
+            method: 'POST',
+            url: '/api/v1/pwa/expenses/',
+            body: requestBody,
+            mediaType: 'application/json',
+            errors: {
+                422: `Validation Error`,
+            },
         });
     }
 }

@@ -14,5 +14,6 @@ export type UserSchema = {
     location_updated_at?: (string | null);
     default_start_location_lat?: (number | null);
     default_start_location_lng?: (number | null);
-    wage_config?: WageConfigurationSchema;
+    wage_config?: (WageConfigurationSchema | null);
 };
+

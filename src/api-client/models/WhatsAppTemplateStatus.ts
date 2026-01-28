@@ -3,8 +3,10 @@
 /* tslint:disable */
 /* eslint-disable */
 export enum WhatsAppTemplateStatus {
-    PENDING = 'pending',
-    APPROVED = 'approved',
-    REJECTED = 'rejected',
-    DELETED = 'deleted',
+    PENDING = 'PENDING',
+    APPROVED = 'APPROVED',
+    REJECTED = 'REJECTED',
+    PAUSED = 'PAUSED',
+    DISABLED = 'DISABLED',
+    DRAFT = 'DRAFT',
 }

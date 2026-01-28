@@ -29,6 +29,9 @@ export class PwaRoutingService {
                 'city': city,
                 'country': country,
             },
+            errors: {
+                422: `Validation Error`,
+            },
         });
     }
     /**
@@ -45,6 +48,9 @@ export class PwaRoutingService {
             url: '/api/v1/pwa/routing/',
             query: {
                 'date': date,
+            },
+            errors: {
+                422: `Validation Error`,
             },
         });
     }
@@ -65,6 +71,9 @@ export class PwaRoutingService {
             query: {
                 'date': date,
                 'notify': notify,
+            },
+            errors: {
+                422: `Validation Error`,
             },
         });
     }

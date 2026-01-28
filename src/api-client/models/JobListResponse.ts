@@ -7,3 +7,4 @@ export type JobListResponse = {
     date: string;
     jobs: Array<JobSchema>;
 };
+

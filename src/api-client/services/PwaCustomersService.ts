@@ -12,7 +12,6 @@ export class PwaCustomersService {
     constructor(public readonly httpRequest: BaseHttpRequest) {}
     /**
      * List Customers
-     * List customers with optional search.
      * @param search
      * @param pipelineStage
      * @param page
@@ -24,7 +23,7 @@ export class PwaCustomersService {
         search?: (string | null),
         pipelineStage?: (PipelineStage | null),
         page: number = 1,
-        limit: number = 20,
+        limit: number = 50,
     ): CancelablePromise<Array<CustomerSchema>> {
         return this.httpRequest.request({
             method: 'GET',
@@ -42,7 +41,6 @@ export class PwaCustomersService {
     }
     /**
      * Create Customer
-     * Create a new customer.
      * @param requestBody
      * @returns CustomerSchema Successful Response
      * @throws ApiError
@@ -62,7 +60,6 @@ export class PwaCustomersService {
     }
     /**
      * Get Customer
-     * Get customer details by ID.
      * @param customerId
      * @returns CustomerSchema Successful Response
      * @throws ApiError
@@ -83,7 +80,6 @@ export class PwaCustomersService {
     }
     /**
      * Update Customer
-     * Update customer details.
      * @param customerId
      * @param requestBody
      * @returns CustomerSchema Successful Response
@@ -101,6 +97,9 @@ export class PwaCustomersService {
             },
             body: requestBody,
             mediaType: 'application/json',
+            errors: {
+                422: `Validation Error`,
+            },
         });
     }
 }

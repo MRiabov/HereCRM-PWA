@@ -4,10 +4,13 @@
 /* eslint-disable */
 import type { PipelineStage } from './PipelineStage';
 export type CustomerCreate = {
-    name: string;
+    name?: (string | null);
+    first_name?: (string | null);
+    last_name?: (string | null);
     phone?: (string | null);
     email?: (string | null);
     street?: (string | null);
     city?: (string | null);
-    pipeline_stage?: PipelineStage;
+    pipeline_stage?: (PipelineStage | null);
 };
+

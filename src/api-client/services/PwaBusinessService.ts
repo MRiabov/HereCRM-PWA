@@ -10,6 +10,7 @@ export class PwaBusinessService {
     constructor(public readonly httpRequest: BaseHttpRequest) {}
     /**
      * List Employees
+     * Returns a list of all employees in the business, including their wage configurations.
      * @returns UserSchema Successful Response
      * @throws ApiError
      */
@@ -21,6 +22,8 @@ export class PwaBusinessService {
     }
     /**
      * Update Wage Config
+     * Updates or creates the wage configuration for a specific employee.
+     * Only owners and managers can update other employees' configs.
      * @param employeeId
      * @param requestBody
      * @returns any Successful Response
@@ -38,10 +41,14 @@ export class PwaBusinessService {
             },
             body: requestBody,
             mediaType: 'application/json',
+            errors: {
+                422: `Validation Error`,
+            },
         });
     }
     /**
      * Get Business Info
+     * Returns general business information including seat counts.
      * @returns any Successful Response
      * @throws ApiError
      */

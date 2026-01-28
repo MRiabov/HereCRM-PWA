@@ -3,4 +3,9 @@
 /* tslint:disable */
 /* eslint-disable */
 export type CheckoutSessionRequest = {
+    item_type: string;
+    item_id?: (string | null);
+    success_url: string;
+    cancel_url: string;
 };
+

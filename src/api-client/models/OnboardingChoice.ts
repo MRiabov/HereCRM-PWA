@@ -3,4 +3,8 @@
 /* tslint:disable */
 /* eslint-disable */
 export type OnboardingChoice = {
+    choice: string;
+    invite_code?: (string | null);
+    business_name?: (string | null);
 };
+

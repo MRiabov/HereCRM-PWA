@@ -11,8 +11,9 @@ export type QuoteSchema = {
     total_amount: number;
     status: QuoteStatus;
     external_token: string;
-    public_url?: (string | null);
+    public_url: (string | null);
     created_at: string;
     items?: Array<QuoteLineItemSchema>;
     customer?: (CustomerSchema | null);
 };
+

@@ -5,7 +5,8 @@
 export type ServiceSchema = {
     id: number;
     name: string;
-    description?: (string | null);
+    description: (string | null);
     default_price: number;
     estimated_duration: number;
 };
+

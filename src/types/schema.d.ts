@@ -4,6 +4,42 @@
  */
 
 export interface paths {
+    "/api/v1/pwa/analytics/proxy/{path}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Proxy Posthog
+         * @description Proxies requests to PostHog to bypass ad-blockers and avoid console errors.
+         */
+        get: operations["proxy_posthog_api_v1_pwa_analytics_proxy__path__patch"];
+        /**
+         * Proxy Posthog
+         * @description Proxies requests to PostHog to bypass ad-blockers and avoid console errors.
+         */
+        put: operations["proxy_posthog_api_v1_pwa_analytics_proxy__path__patch"];
+        /**
+         * Proxy Posthog
+         * @description Proxies requests to PostHog to bypass ad-blockers and avoid console errors.
+         */
+        post: operations["proxy_posthog_api_v1_pwa_analytics_proxy__path__patch"];
+        /**
+         * Proxy Posthog
+         * @description Proxies requests to PostHog to bypass ad-blockers and avoid console errors.
+         */
+        delete: operations["proxy_posthog_api_v1_pwa_analytics_proxy__path__patch"];
+        options?: never;
+        head?: never;
+        /**
+         * Proxy Posthog
+         * @description Proxies requests to PostHog to bypass ad-blockers and avoid console errors.
+         */
+        patch: operations["proxy_posthog_api_v1_pwa_analytics_proxy__path__patch"];
+        trace?: never;
+    };
     "/api/v1/pwa/dashboard/stats": {
         parameters: {
             query?: never;
@@ -49,7 +85,8 @@ export interface paths {
         put?: never;
         /**
          * Process Onboarding Choice
-         * @description Handle the user's choice to either keep their auto-created business or join an existing one via invite code.
+         * @description Handle the user's choice to either keep their auto-created business
+         *     or join an existing one via invite code.
          */
         post: operations["process_onboarding_choice_api_v1_pwa_onboarding_choice_post"];
         delete?: never;
@@ -67,14 +104,15 @@ export interface paths {
         };
         /**
          * List Jobs
-         * @description List jobs with optional filtering by date range and employee.
+         * @description List jobs.
+         *     If search is provided, returns jobs matching the query.
+         *     If customer_id is provided, returns job history for that customer grouped by date.
+         *     If unscheduled is true, returns jobs without schedule or assignment.
+         *     Otherwise, returns daily schedule for employees (defaults to today).
          */
         get: operations["list_jobs_api_v1_pwa_jobs__get"];
         put?: never;
-        /**
-         * Create Job
-         * @description Create a new job.
-         */
+        /** Create Job */
         post: operations["create_job_api_v1_pwa_jobs__post"];
         delete?: never;
         options?: never;
@@ -89,20 +127,14 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Get Job
-         * @description Get job details by ID.
-         */
+        /** Get Job */
         get: operations["get_job_api_v1_pwa_jobs__job_id__get"];
         put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
-        /**
-         * Update Job
-         * @description Update job details.
-         */
+        /** Update Job */
         patch: operations["update_job_api_v1_pwa_jobs__job_id__patch"];
         trace?: never;
     };
@@ -113,16 +145,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * List Customers
-         * @description List customers with optional search.
-         */
+        /** List Customers */
         get: operations["list_customers_api_v1_pwa_customers__get"];
         put?: never;
-        /**
-         * Create Customer
-         * @description Create a new customer.
-         */
+        /** Create Customer */
         post: operations["create_customer_api_v1_pwa_customers__post"];
         delete?: never;
         options?: never;
@@ -137,21 +163,72 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Get Customer
-         * @description Get customer details by ID.
-         */
+        /** Get Customer */
         get: operations["get_customer_api_v1_pwa_customers__customer_id__get"];
         put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
-        /**
-         * Update Customer
-         * @description Update customer details.
-         */
+        /** Update Customer */
         patch: operations["update_customer_api_v1_pwa_customers__customer_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/pwa/requests/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Requests */
+        get: operations["list_requests_api_v1_pwa_requests__get"];
+        put?: never;
+        /** Create Request */
+        post: operations["create_request_api_v1_pwa_requests__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pwa/requests/{request_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Request */
+        get: operations["get_request_api_v1_pwa_requests__request_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Request */
+        delete: operations["delete_request_api_v1_pwa_requests__request_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Request */
+        patch: operations["update_request_api_v1_pwa_requests__request_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/pwa/chat/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Assistant History
+         * @description Returns AI Assistant history for the current user (where from_number/to_number is 'system').
+         */
+        get: operations["get_assistant_history_api_v1_pwa_chat_history_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/pwa/chat/history/{customer_id}": {
@@ -161,10 +238,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Get Chat History
-         * @description Get message history for a specific customer or system (customer_id=0).
-         */
+        /** Get Chat History */
         get: operations["get_chat_history_api_v1_pwa_chat_history__customer_id__get"];
         put?: never;
         post?: never;
@@ -183,10 +257,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Send Message
-         * @description Send a message to a customer.
-         */
+        /** Send Message */
         post: operations["send_message_api_v1_pwa_chat_send_post"];
         delete?: never;
         options?: never;
@@ -203,15 +274,29 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Execute Tool
-         * @description Execute a proposed tool call.
-         */
+        /** Execute Tool */
         post: operations["execute_tool_api_v1_pwa_chat_execute_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pwa/chat/message/{message_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Message */
+        patch: operations["update_message_api_v1_pwa_chat_message__message_id__patch"];
         trace?: never;
     };
     "/api/v1/pwa/invoices/": {
@@ -221,13 +306,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * List Invoices
-         * @description List all invoices.
-         */
+        /** List Invoices */
         get: operations["list_invoices_api_v1_pwa_invoices__get"];
         put?: never;
-        post?: never;
+        /** Create Invoice */
+        post: operations["create_invoice_api_v1_pwa_invoices__post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -241,10 +324,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Get Invoice
-         * @description Get invoice details by ID.
-         */
+        /** Get Invoice */
         get: operations["get_invoice_api_v1_pwa_invoices__invoice_id__get"];
         put?: never;
         post?: never;
@@ -262,10 +342,10 @@ export interface paths {
             cookie?: never;
         };
         /** List Quotes */
-        get: operations["list_quotes_api_v1_pwa_quotes_get"];
+        get: operations["list_quotes_api_v1_pwa_quotes__get"];
         put?: never;
         /** Create Quote */
-        post: operations["create_quote_api_v1_pwa_quotes_post"];
+        post: operations["create_quote_api_v1_pwa_quotes__post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -289,18 +369,17 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/pwa/requests/": {
+    "/api/v1/pwa/addresses/": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** List Requests */
-        get: operations["list_requests_api_v1_pwa_requests_get"];
+        /** Search Addresses */
+        get: operations["search_addresses_api_v1_pwa_addresses__get"];
         put?: never;
-        /** Create Request */
-        post: operations["create_request_api_v1_pwa_requests_post"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -314,11 +393,37 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List Services */
-        get: operations["list_services_api_v1_pwa_services_get"];
+        /**
+         * List Services
+         * @description List services for the current business.
+         */
+        get: operations["list_services_api_v1_pwa_services__get"];
         put?: never;
-        /** Create Service */
-        post: operations["create_service_api_v1_pwa_services_post"];
+        /**
+         * Create Service
+         * @description Create a new service in the catalog.
+         */
+        post: operations["create_service_api_v1_pwa_services__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pwa/services/{service_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Service
+         * @description Get service details by ID.
+         */
+        get: operations["get_service_api_v1_pwa_services__service_id__get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -343,60 +448,6 @@ export interface paths {
         patch: operations["update_workflow_settings_api_v1_pwa_settings_workflow_patch"];
         trace?: never;
     };
-    "/api/v1/pwa/search/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Global Search
-         * @description Search across customers, jobs, and requests with natural language.
-         */
-        get: operations["global_search_api_v1_pwa_search_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/pwa/finance/expenses/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Expenses */
-        get: operations["list_expenses_api_v1_pwa_finance_expenses_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/pwa/finance/ledger/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Ledger Entries */
-        get: operations["get_ledger_api_v1_pwa_finance_ledger_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/pwa/billing/prices": {
         parameters: {
             query?: never;
@@ -404,7 +455,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get Billing Prices */
+        /**
+         * Get Billing Prices
+         * @description Exposes billing configuration (prices, products, addons) to the frontend.
+         */
         get: operations["get_billing_prices_api_v1_pwa_billing_prices_get"];
         put?: never;
         post?: never;
@@ -423,195 +477,11 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Create Checkout Session */
+        /**
+         * Create Checkout Session
+         * @description Creates a Stripe checkout session for a specific upgrade.
+         */
         post: operations["create_checkout_session_api_v1_pwa_billing_checkout_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/pwa/quickbooks/connect": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Connect QuickBooks */
-        get: operations["connect_quickbooks_api_v1_pwa_quickbooks_connect_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/pwa/quickbooks/callback": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** QuickBooks Callback */
-        get: operations["quickbooks_callback_api_v1_pwa_quickbooks_callback_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/pwa/quickbooks/disconnect": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Disconnect QuickBooks */
-        post: operations["disconnect_quickbooks_api_v1_pwa_quickbooks_disconnect_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/pwa/quickbooks/sync": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Trigger Sync */
-        post: operations["trigger_sync_api_v1_pwa_quickbooks_sync_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/pwa/user/integrations": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Integrations */
-        get: operations["get_integrations_api_v1_pwa_user_integrations_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/pwa/user/integrations/google-calendar/auth-url": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Google Calendar Auth Url */
-        get: operations["get_google_calendar_auth_url_api_v1_pwa_user_integrations_google_calendar_auth_url_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/pwa/user/integrations/google-calendar": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Disconnect Google Calendar */
-        delete: operations["disconnect_google_calendar_api_v1_pwa_user_integrations_google_calendar_delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/pwa/business/employees": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Employees */
-        get: operations["list_employees_api_v1_pwa_business_employees_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/pwa/business/employees/{employee_id}/wage-config": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Update Wage Config */
-        patch: operations["update_wage_config_api_v1_pwa_business_employees__employee_id__wage_config_patch"];
-        trace?: never;
-    };
-    "/api/v1/pwa/business/info": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Business Info */
-        get: operations["get_business_info_api_v1_pwa_business_info_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/pwa/addresses/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Search Addresses */
-        get: operations["search_addresses_api_v1_pwa_addresses__get"];
-        put?: never;
-        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -669,63 +539,546 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/pwa/requests/{request_id}": {
+    "/api/v1/pwa/expenses/": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Get Request */
-        get: operations["get_request_api_v1_pwa_requests__request_id__get"];
+        /**
+         * List Expenses
+         * @description List expenses for the current business.
+         */
+        get: operations["list_expenses_api_v1_pwa_expenses__get"];
         put?: never;
-        post?: never;
-        /** Delete Request */
-        delete: operations["delete_request_api_v1_pwa_requests__request_id__delete"];
+        /**
+         * Create Expense
+         * @description Create a new expense.
+         */
+        post: operations["create_expense_api_v1_pwa_expenses__post"];
+        delete?: never;
         options?: never;
         head?: never;
-        /** Update Request */
-        patch: operations["update_request_api_v1_pwa_requests__request_id__patch"];
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pwa/quickbooks/connect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Connect Quickbooks */
+        get: operations["connect_quickbooks_api_v1_pwa_quickbooks_connect_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pwa/quickbooks/callback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Quickbooks Callback */
+        get: operations["quickbooks_callback_api_v1_pwa_quickbooks_callback_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pwa/quickbooks/disconnect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Disconnect Quickbooks */
+        post: operations["disconnect_quickbooks_api_v1_pwa_quickbooks_disconnect_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pwa/quickbooks/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Trigger Sync */
+        post: operations["trigger_sync_api_v1_pwa_quickbooks_sync_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pwa/user/integrations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Integrations
+         * @description Returns the status of all user integrations.
+         */
+        get: operations["get_integrations_api_v1_pwa_user_integrations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pwa/user/integrations/google-calendar/auth-url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Google Calendar Auth Url
+         * @description Generates a Google OAuth URL for the current user.
+         */
+        get: operations["get_google_calendar_auth_url_api_v1_pwa_user_integrations_google_calendar_auth_url_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pwa/user/integrations/google-calendar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Disconnect Google Calendar
+         * @description Disconnects Google Calendar for the current user.
+         */
+        delete: operations["disconnect_google_calendar_api_v1_pwa_user_integrations_google_calendar_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pwa/business/employees": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Employees
+         * @description Returns a list of all employees in the business, including their wage configurations.
+         */
+        get: operations["list_employees_api_v1_pwa_business_employees_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pwa/business/employees/{employee_id}/wage-config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update Wage Config
+         * @description Updates or creates the wage configuration for a specific employee.
+         *     Only owners and managers can update other employees' configs.
+         */
+        patch: operations["update_wage_config_api_v1_pwa_business_employees__employee_id__wage_config_patch"];
+        trace?: never;
+    };
+    "/api/v1/pwa/business/info": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Business Info
+         * @description Returns general business information including seat counts.
+         */
+        get: operations["get_business_info_api_v1_pwa_business_info_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pwa/data-management/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Trigger Export */
+        post: operations["trigger_export_api_v1_pwa_data_management_export_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pwa/data-management/activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Data Activity */
+        get: operations["get_data_activity_api_v1_pwa_data_management_activity_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pwa/marketing/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Campaigns */
+        get: operations["list_campaigns_api_v1_pwa_marketing__get"];
+        put?: never;
+        /** Create Campaign */
+        post: operations["create_campaign_api_v1_pwa_marketing__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pwa/marketing/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Preview Audience */
+        post: operations["preview_audience_api_v1_pwa_marketing_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pwa/marketing/{campaign_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Campaign */
+        get: operations["get_campaign_api_v1_pwa_marketing__campaign_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pwa/marketing/{campaign_id}/execute": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Execute Campaign */
+        post: operations["execute_campaign_api_v1_pwa_marketing__campaign_id__execute_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pwa/templates/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Templates */
+        get: operations["list_templates_api_v1_pwa_templates__get"];
+        put?: never;
+        /** Create Template */
+        post: operations["create_template_api_v1_pwa_templates__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pwa/templates/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sync Templates */
+        post: operations["sync_templates_api_v1_pwa_templates_sync_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pwa/dev/reset-db": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reset Db */
+        post: operations["reset_db_api_v1_pwa_dev_reset_db_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        /** @enum {string} */
-        PipelineStage: "new_lead" | "not_contacted" | "contacted" | "converted_once" | "converted_recurrent" | "not_interested" | "lost";
-        /** @enum {string} */
-        JobStatus: "pending" | "scheduled" | "booked" | "in_progress" | "paused" | "completed" | "cancelled";
-        /** @enum {string} */
-        QuoteStatus: "draft" | "sent" | "accepted" | "rejected" | "expired";
-        /** @enum {string} */
-        InvoiceStatus: "pending" | "sent" | "paid" | "overdue" | "cancelled";
-        /** @enum {string} */
-        RequestStatus: "pending" | "converted" | "dismissed";
-        /** @enum {string} */
-        ExportStatus: "pending" | "processing" | "completed" | "failed";
-        /** @enum {string} */
-        ExportFormat: "CSV" | "Excel" | "JSON";
-        /** @enum {string} */
-        InvoicingWorkflow: "never" | "manual" | "automatic";
-        /** @enum {string} */
-        QuotingWorkflow: "never" | "manual" | "automatic";
-        /** @enum {string} */
-        PaymentTiming: "always_paid_on_spot" | "usually_paid_on_spot" | "paid_later";
-        /** @enum {string} */
-        JobCreationDefault: "mark_done" | "unscheduled" | "auto_schedule" | "scheduled_today";
-        /** @enum {string} */
-        WageModelType: "commission" | "hourly_per_job" | "hourly_per_shift" | "fixed_daily";
-        /** @enum {string} */
-        CampaignStatus: "draft" | "scheduled" | "sending" | "sent" | "completed" | "failed" | "cancelled";
-        /** @enum {string} */
-        CampaignChannel: "whatsapp" | "sms" | "email";
-        /** @enum {string} */
-        WhatsAppTemplateStatus: "pending" | "approved" | "rejected" | "deleted";
-        /** @enum {string} */
-        WhatsAppTemplateCategory: "utility" | "marketing" | "authentication";
+        /** AddressSearchResult */
+        AddressSearchResult: {
+            /** Id */
+            id: number;
+            /** Address */
+            address: string;
+            /** Customer */
+            customer: string;
+            /** Type */
+            type: string;
+        };
+        /** BusinessSettingsSchema */
+        BusinessSettingsSchema: {
+            workflow_invoicing: components["schemas"]["InvoicingWorkflow"] | null;
+            workflow_quoting: components["schemas"]["QuotingWorkflow"] | null;
+            workflow_payment_timing: components["schemas"]["PaymentTiming"] | null;
+            /** Workflow Tax Inclusive */
+            workflow_tax_inclusive: boolean | null;
+            /** Workflow Include Payment Terms */
+            workflow_include_payment_terms: boolean | null;
+            /** Workflow Enable Reminders */
+            workflow_enable_reminders: boolean | null;
+            /** Workflow Show Whatsapp Button */
+            workflow_show_whatsapp_button: boolean | null;
+            /** @default unscheduled */
+            workflow_job_creation_default: components["schemas"]["JobCreationDefault"] | null;
+            /**
+             * Workflow Distance Unit
+             * @default mi
+             */
+            workflow_distance_unit: string | null;
+            /** Workflow Auto Quote Followup */
+            workflow_auto_quote_followup: boolean;
+            /** Workflow Quote Followup Delay Hrs */
+            workflow_quote_followup_delay_hrs: number;
+            /** Workflow Auto Review Requests */
+            workflow_auto_review_requests: boolean;
+            /** Workflow Review Request Delay Hrs */
+            workflow_review_request_delay_hrs: number;
+            /** Workflow Review Link */
+            workflow_review_link: string | null;
+            /** Payment Link */
+            payment_link: string | null;
+            /** Default City */
+            default_city?: string | null;
+            /** Default Country */
+            default_country?: string | null;
+            /**
+             * Default Tax Rate
+             * @default 0
+             */
+            default_tax_rate: number | null;
+            /** Quickbooks Connected */
+            quickbooks_connected: boolean;
+            /** Quickbooks Last Sync */
+            quickbooks_last_sync?: string | null;
+            /** Stripe Connected */
+            stripe_connected: boolean;
+            /** Seat Count */
+            seat_count: number;
+            /** Invite Code */
+            invite_code?: string | null;
+            /** Billing Cycle Anchor */
+            billing_cycle_anchor?: string | null;
+            /** Marketing Settings */
+            marketing_settings?: {
+                [key: string]: unknown;
+            } | null;
+        };
+        /** BusinessSettingsUpdate */
+        BusinessSettingsUpdate: {
+            workflow_invoicing?: components["schemas"]["InvoicingWorkflow"] | null;
+            workflow_quoting?: components["schemas"]["QuotingWorkflow"] | null;
+            workflow_payment_timing?: components["schemas"]["PaymentTiming"] | null;
+            /** Workflow Tax Inclusive */
+            workflow_tax_inclusive?: boolean | null;
+            /** Workflow Include Payment Terms */
+            workflow_include_payment_terms?: boolean | null;
+            /** Workflow Enable Reminders */
+            workflow_enable_reminders?: boolean | null;
+            /** Workflow Show Whatsapp Button */
+            workflow_show_whatsapp_button?: boolean | null;
+            workflow_job_creation_default?: components["schemas"]["JobCreationDefault"] | null;
+            /** Workflow Distance Unit */
+            workflow_distance_unit?: string | null;
+            /** Workflow Auto Quote Followup */
+            workflow_auto_quote_followup?: boolean | null;
+            /** Workflow Quote Followup Delay Hrs */
+            workflow_quote_followup_delay_hrs?: number | null;
+            /** Workflow Auto Review Requests */
+            workflow_auto_review_requests?: boolean | null;
+            /** Workflow Review Request Delay Hrs */
+            workflow_review_request_delay_hrs?: number | null;
+            /** Workflow Review Link */
+            workflow_review_link?: string | null;
+            /** Payment Link */
+            payment_link?: string | null;
+            /** Default City */
+            default_city?: string | null;
+            /** Default Country */
+            default_country?: string | null;
+            /** Default Tax Rate */
+            default_tax_rate?: number | null;
+            /** Marketing Settings */
+            marketing_settings?: {
+                [key: string]: unknown;
+            } | null;
+        };
+        /**
+         * CampaignChannel
+         * @enum {string}
+         */
+        CampaignChannel: "whatsapp" | "email" | "sms";
+        /** CampaignCreate */
+        CampaignCreate: {
+            /** Name */
+            name: string;
+            channel: components["schemas"]["CampaignChannel"];
+            /** Body */
+            body: string;
+            /** Subject */
+            subject?: string | null;
+            /**
+             * Recipient Query
+             * @default all
+             */
+            recipient_query: string;
+        };
+        /** CampaignSchema */
+        CampaignSchema: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            channel: components["schemas"]["CampaignChannel"];
+            status: components["schemas"]["CampaignStatus"];
+            /** Total Recipients */
+            total_recipients: number;
+            /** Sent Count */
+            sent_count: number;
+            /** Failed Count */
+            failed_count: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Sent At */
+            sent_at?: string | null;
+        };
+        /**
+         * CampaignStatus
+         * @enum {string}
+         */
+        CampaignStatus: "draft" | "scheduled" | "sending" | "completed" | "failed" | "cancelled";
+        /** ChatExecuteRequest */
+        ChatExecuteRequest: {
+            /** Tool Name */
+            tool_name: string;
+            /** Arguments */
+            arguments: {
+                [key: string]: unknown;
+            };
+        };
         /** ChatMessage */
         ChatMessage: {
+            /** Id */
+            id?: number | null;
             /** Role */
             role: string;
             /** Content */
@@ -737,6 +1090,16 @@ export interface components {
             timestamp: string;
             /** Is Outbound */
             is_outbound: boolean;
+            /**
+             * Is Executed
+             * @default false
+             */
+            is_executed: boolean;
+        };
+        /** ChatMessageUpdate */
+        ChatMessageUpdate: {
+            /** Message */
+            message: string;
         };
         /** ChatSendRequest */
         ChatSendRequest: {
@@ -744,15 +1107,28 @@ export interface components {
             customer_id: number;
             /** Message */
             message: string;
+            /** Retry Id */
+            retry_id?: string | null;
         };
-        ChatExecuteRequest: {
-            tool_name: string;
-            arguments: Record<string, never>;
+        /** CheckoutSessionRequest */
+        CheckoutSessionRequest: {
+            /** Item Type */
+            item_type: string;
+            /** Item Id */
+            item_id?: string | null;
+            /** Success Url */
+            success_url: string;
+            /** Cancel Url */
+            cancel_url: string;
         };
         /** CustomerCreate */
         CustomerCreate: {
             /** Name */
-            name: string;
+            name?: string | null;
+            /** First Name */
+            first_name?: string | null;
+            /** Last Name */
+            last_name?: string | null;
             /** Phone */
             phone?: string | null;
             /** Email */
@@ -761,27 +1137,18 @@ export interface components {
             street?: string | null;
             /** City */
             city?: string | null;
-            pipeline_stage?: components["schemas"]["PipelineStage"];
-        };
-        CustomerUpdate: {
-            /** Name */
-            name?: string;
-            /** Phone */
-            phone?: string | null;
-            /** Email */
-            email?: string | null;
-            /** Street */
-            street?: string | null;
-            /** City */
-            city?: string | null;
-            pipeline_stage?: components["schemas"]["PipelineStage"];
+            pipeline_stage?: components["schemas"]["PipelineStage"] | null;
         };
         /** CustomerSchema */
         CustomerSchema: {
             /** Id */
             id: number;
             /** Name */
-            name: string;
+            name?: string | null;
+            /** First Name */
+            first_name?: string | null;
+            /** Last Name */
+            last_name?: string | null;
             /** Phone */
             phone?: string | null;
             /** Email */
@@ -790,13 +1157,41 @@ export interface components {
             street?: string | null;
             /** City */
             city?: string | null;
-            pipeline_stage: components["schemas"]["PipelineStage"];
             /** Postal Code */
             postal_code?: string | null;
             /** Latitude */
             latitude?: number | null;
             /** Longitude */
             longitude?: number | null;
+            pipeline_stage: components["schemas"]["PipelineStage"];
+            /**
+             * Job Count
+             * @default 0
+             */
+            job_count: number;
+            /**
+             * Total Value
+             * @default 0
+             */
+            total_value: number;
+        };
+        /** CustomerUpdate */
+        CustomerUpdate: {
+            /** Name */
+            name?: string | null;
+            /** First Name */
+            first_name?: string | null;
+            /** Last Name */
+            last_name?: string | null;
+            /** Phone */
+            phone?: string | null;
+            /** Email */
+            email?: string | null;
+            /** Street */
+            street?: string | null;
+            /** City */
+            city?: string | null;
+            pipeline_stage?: components["schemas"]["PipelineStage"] | null;
         };
         /** DashboardStats */
         DashboardStats: {
@@ -811,10 +1206,128 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        /** DataActivitySchema */
+        DataActivitySchema: {
+            /** Imports */
+            imports: components["schemas"]["ImportJobSchema"][];
+            /** Exports */
+            exports: components["schemas"]["ExportRequestSchema"][];
+        };
+        /** ExpenseCreate */
+        ExpenseCreate: {
+            /** Amount */
+            amount: number;
+            /** Category */
+            category: string;
+            /** Description */
+            description?: string | null;
+            /** Job Id */
+            job_id?: number | null;
+            /** Vendor */
+            vendor?: string | null;
+            /** Date */
+            date?: string | null;
+        };
+        /** ExpenseSchema */
+        ExpenseSchema: {
+            /** Id */
+            id: number;
+            /** Description */
+            description?: string | null;
+            /** Category */
+            category: string;
+            /** Amount */
+            amount: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Receipt Url */
+            receipt_url?: string | null;
+            /** Job Id */
+            job_id?: number | null;
+        };
+        /** ExportCreateRequest */
+        ExportCreateRequest: {
+            /** Query */
+            query?: string | null;
+            format: components["schemas"]["ExportFormat"];
+        };
+        /**
+         * ExportFormat
+         * @enum {string}
+         */
+        ExportFormat: "CSV" | "Excel" | "JSON";
+        /** ExportRequestSchema */
+        ExportRequestSchema: {
+            /** Id */
+            id: number;
+            /** Query */
+            query: string;
+            format: components["schemas"]["ExportFormat"];
+            status: components["schemas"]["ExportStatus"];
+            /** Public Url */
+            public_url?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /**
+         * ExportStatus
+         * @enum {string}
+         */
+        ExportStatus: "pending" | "processing" | "completed" | "failed";
+        /** GeocodeResponse */
+        GeocodeResponse: {
+            /** Latitude */
+            latitude: number | null;
+            /** Longitude */
+            longitude: number | null;
+            /** Street */
+            street: string | null;
+            /** City */
+            city: string | null;
+            /** Country */
+            country: string | null;
+            /** Postal Code */
+            postal_code: string | null;
+            /** Full Address */
+            full_address: string | null;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** ImportJobSchema */
+        ImportJobSchema: {
+            /** Id */
+            id: number;
+            /** Filename */
+            filename: string | null;
+            /** Record Count */
+            record_count: number;
+            status: components["schemas"]["SyncLogStatus"];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Completed At */
+            completed_at?: string | null;
+        };
+        /** InvoiceCreate */
+        InvoiceCreate: {
+            /** Job Id */
+            job_id: number;
+            /**
+             * Force Regenerate
+             * @default false
+             */
+            force_regenerate: boolean;
         };
         /** InvoiceSchema */
         InvoiceSchema: {
@@ -834,26 +1347,45 @@ export interface components {
             public_url: string;
             /** Customer Name */
             customer_name?: string | null;
-            /** Payment Link */
-            payment_link?: string | null;
         };
+        /**
+         * InvoiceStatus
+         * @enum {string}
+         */
+        InvoiceStatus: "pending" | "sent" | "paid" | "overdue" | "cancelled";
+        /**
+         * InvoicingWorkflow
+         * @enum {string}
+         */
+        InvoicingWorkflow: "never" | "manual" | "automatic";
         /** JobCreate */
         JobCreate: {
             /** Customer Id */
             customer_id: number;
             /** Description */
-            description: string;
-            status?: components["schemas"]["JobStatus"];
+            description?: string | null;
+            /** @default pending */
+            status: components["schemas"]["JobStatus"];
             /** Scheduled At */
             scheduled_at?: string | null;
             /** Value */
             value?: number | null;
             /** Location */
             location?: string | null;
-            employee_id?: number;
-            /** @default 60 */
-            estimated_duration: number;
+            /** Employee Id */
+            employee_id?: number | null;
+            /** Estimated Duration */
+            estimated_duration?: number | null;
+            /** Postal Code */
+            postal_code?: string | null;
+            /** Items */
+            items?: components["schemas"]["LineItemCreate"][] | null;
         };
+        /**
+         * JobCreationDefault
+         * @enum {string}
+         */
+        JobCreationDefault: "mark_done" | "unscheduled" | "auto_schedule" | "scheduled_today";
         /** JobListResponse */
         JobListResponse: {
             /** Date */
@@ -874,13 +1406,10 @@ export interface components {
             value: number | null;
             /** Location */
             location: string | null;
-            customer: components["schemas"]["CustomerSchema"] | null;
-            employee?: components["schemas"]["UserSchema"] | null;
-            /**
-             * Line Items
-             * @default []
-             */
-            line_items: components["schemas"]["LineItemSchema"][];
+            /** Latitude */
+            latitude?: number | null;
+            /** Longitude */
+            longitude?: number | null;
             /**
              * Paid
              * @default false
@@ -891,80 +1420,52 @@ export interface components {
              * @default 60
              */
             estimated_duration: number;
-            /** Latitude */
-            latitude?: number | null;
-            /** Longitude */
-            longitude?: number | null;
+            customer: components["schemas"]["CustomerSchema"] | null;
+            employee?: components["schemas"]["UserSchema"] | null;
+            /**
+             * Line Items
+             * @default []
+             */
+            line_items: components["schemas"]["LineItemSchema"][];
         };
+        /**
+         * JobStatus
+         * @enum {string}
+         */
+        JobStatus: "pending" | "scheduled" | "booked" | "in_progress" | "paused" | "completed" | "cancelled";
         /** JobUpdate */
         JobUpdate: {
             /** Description */
             description?: string | null;
-            status?: components["schemas"]["JobStatus"];
+            status?: components["schemas"]["JobStatus"] | null;
             /** Scheduled At */
             scheduled_at?: string | null;
             /** Value */
             value?: number | null;
             /** Employee Id */
             employee_id?: number | null;
-            estimated_duration?: number;
+            /** Estimated Duration */
+            estimated_duration?: number | null;
+            /** Location */
+            location?: string | null;
+            /** Postal Code */
+            postal_code?: string | null;
+            /** Items */
+            items?: components["schemas"]["LineItemCreate"][] | null;
         };
-        /** RecentActivity */
-        RecentActivity: {
-            /** Type */
-            type: string;
-            /** Title */
-            title: string;
+        /** LineItemCreate */
+        LineItemCreate: {
             /** Description */
             description: string;
             /**
-             * Timestamp
-             * Format: date-time
+             * Quantity
+             * @default 1
              */
-            timestamp: string;
-            /** Metadata */
-            metadata?: {
-                [key: string]: unknown;
-            } | null;
-        };
-        /** UserSchema */
-        UserSchema: {
-            /** Id */
-            id: number;
-            /** Name */
-            name: string | null;
-            /** Email */
-            email: string | null;
-            /** Phone Number */
-            phone_number: string | null;
-            /** Role */
-            role: string;
-            /** Current Latitude */
-            current_latitude?: number | null;
-            /** Current Longitude */
-            current_longitude?: number | null;
-            /** Location Updated At */
-            location_updated_at?: string | null;
-            /** Default Start Location Lat */
-            default_start_location_lat?: number | null;
-            /** Default Start Location Lng */
-            default_start_location_lng?: number | null;
-            wage_config?: components["schemas"]["WageConfigurationSchema"];
-        };
-        WageConfigurationSchema: {
-            model_type?: components["schemas"]["WageModelType"];
-            rate_value?: number;
-            tax_withholding_rate?: number;
-            allow_expense_claims?: boolean;
-        };
-        /** ValidationError */
-        ValidationError: {
-            /** Location */
-            loc: (string | number)[];
-            /** Message */
-            msg: string;
-            /** Error Type */
-            type: string;
+            quantity: number;
+            /** Unit Price */
+            unit_price: number;
+            /** Service Id */
+            service_id?: number | null;
         };
         /** LineItemSchema */
         LineItemSchema: {
@@ -980,6 +1481,44 @@ export interface components {
             total_price: number;
             /** Service Id */
             service_id?: number | null;
+        };
+        /** OnboardingChoice */
+        OnboardingChoice: {
+            /** Choice */
+            choice: string;
+            /** Invite Code */
+            invite_code?: string | null;
+            /** Business Name */
+            business_name?: string | null;
+        };
+        /**
+         * PaymentTiming
+         * @enum {string}
+         */
+        PaymentTiming: "always_paid_on_spot" | "usually_paid_on_spot" | "paid_later";
+        /**
+         * PipelineStage
+         * @enum {string}
+         */
+        PipelineStage: "new_lead" | "not_contacted" | "contacted" | "converted_once" | "converted_recurrent" | "not_interested" | "lost";
+        /** QuoteCreate */
+        QuoteCreate: {
+            /** Customer Id */
+            customer_id: number;
+            /** Title */
+            title?: string | null;
+            /** Location */
+            location?: string | null;
+            /** Notes */
+            notes?: string | null;
+            /** Items */
+            items: {
+                [key: string]: unknown;
+            }[];
+            /** Total Amount */
+            total_amount?: number | null;
+            /** @default draft */
+            status: components["schemas"]["QuoteStatus"];
         };
         /** QuoteLineItemSchema */
         QuoteLineItemSchema: {
@@ -1008,7 +1547,7 @@ export interface components {
             /** External Token */
             external_token: string;
             /** Public Url */
-            public_url?: string | null;
+            public_url: string | null;
             /**
              * Created At
              * Format: date-time
@@ -1021,239 +1560,104 @@ export interface components {
             items: components["schemas"]["QuoteLineItemSchema"][];
             customer?: components["schemas"]["CustomerSchema"] | null;
         };
-        /** RequestSchema */
-        RequestSchema: {
-            /** Id */
-            id: number;
-            status: components["schemas"]["RequestStatus"];
+        /**
+         * QuoteStatus
+         * @enum {string}
+         */
+        QuoteStatus: "draft" | "sent" | "accepted" | "rejected" | "expired";
+        /**
+         * QuotingWorkflow
+         * @enum {string}
+         */
+        QuotingWorkflow: "never" | "manual" | "automatic";
+        /** RecentActivity */
+        RecentActivity: {
+            /** Type */
+            type: string;
+            /** Title */
+            title: string;
+            /** Description */
+            description: string;
             /**
-             * Created At
+             * Timestamp
              * Format: date-time
              */
-            created_at: string;
+            timestamp: string;
+            /** Metadata */
+            metadata?: {
+                [key: string]: unknown;
+            } | null;
+        };
+        /** RequestCreate */
+        RequestCreate: {
             /** Customer Id */
             customer_id?: number | null;
             /** Description */
             description: string;
+            /**
+             * Urgency
+             * @default Medium
+             */
+            urgency: string;
+            /** Expected Value */
+            expected_value?: number | null;
+            /** Expected Line Items */
+            expected_line_items?: string | null;
+            /** Follow Up Date */
+            follow_up_date?: string | null;
+            /** Customer Details */
+            customer_details?: {
+                [key: string]: unknown;
+            } | null;
+        };
+        /** RequestSchema */
+        RequestSchema: {
+            /** Id */
+            id: number;
+            /** Description */
+            description: string;
+            status: components["schemas"]["RequestStatus"];
             /** Urgency */
             urgency: string;
             /** Expected Value */
             expected_value?: number | null;
             /** Expected Line Items */
             expected_line_items?: string | null;
-            /**
-             * Follow Up Date
-             * Format: date-time
-             */
+            /** Follow Up Date */
             follow_up_date?: string | null;
+            /** Customer Id */
+            customer_id?: number | null;
             /** Customer Details */
-            customer_details?: Record<string, never> | null;
-            customer?: components["schemas"]["CustomerSchema"] | null;
-        };
-        /** ServiceSchema */
-        ServiceSchema: {
-            /** Id */
-            id: number;
-            /** Name */
-            name: string;
-            /** Description */
-            description?: string | null;
-            /** Default Price */
-            default_price: number;
-            /** Estimated Duration */
-            estimated_duration: number;
-        };
-        /** ExpenseSchema */
-        ExpenseSchema: {
-            /** Id */
-            id: number;
-            /** Description */
-            description: string;
-            category: string;
-            /** Amount */
-            amount: number;
-            /** Format: date-time */
-            created_at: string;
-            receipt_url?: string;
-            /** Job Id */
-            job_id?: number | null;
-            /**
-             * Date
-             * Format: date-time
-             */
-            date: string;
-        };
-        /** LedgerEntrySchema */
-        LedgerEntrySchema: {
-            /** Id */
-            id: number;
-            /** Employee Id */
-            employee_id: number;
-            /** Amount */
-            amount: number;
-            /** Type */
-            type: string;
-            /** Description */
-            description: string;
+            customer_details?: {
+                [key: string]: unknown;
+            } | null;
             /**
              * Created At
              * Format: date-time
              */
             created_at: string;
+            customer?: components["schemas"]["CustomerSchema"] | null;
         };
-        /** BusinessSettingsSchema */
-        BusinessSettingsSchema: {
-            /** Workflow Invoicing */
-            workflow_invoicing?: components["schemas"]["InvoicingWorkflow"] | null;
-            /** Workflow Quoting */
-            workflow_quoting?: components["schemas"]["QuotingWorkflow"] | null;
-            /** Workflow Payment Timing */
-            workflow_payment_timing?: components["schemas"]["PaymentTiming"] | null;
-            /** Workflow Tax Inclusive */
-            workflow_tax_inclusive?: boolean | null;
-            /** Workflow Include Payment Terms */
-            workflow_include_payment_terms?: boolean | null;
-            /** Workflow Enable Reminders */
-            workflow_enable_reminders?: boolean | null;
-            /** Workflow Show Whatsapp Button */
-            workflow_show_whatsapp_button?: boolean | null;
-            workflow_job_creation_default?: components["schemas"]["JobCreationDefault"];
-            /** Workflow Distance Unit */
-            workflow_distance_unit?: string | null;
-            /** Payment Link */
-            payment_link?: string | null;
-            default_city?: string;
-            default_country?: string;
-            quickbooks_connected: boolean;
-            /** Format: date-time */
-            quickbooks_last_sync?: string;
-            /** Stripe Connected */
-            stripe_connected: boolean;
-            seat_count: number;
-            /** Format: date-time */
-            billing_cycle_anchor?: string;
-        };
-        /** QuoteCreate */
-        QuoteCreate: {
-            /** Customer Id */
-            customer_id: number;
-            status?: components["schemas"]["QuoteStatus"];
-            /** Items */
-            items: Record<string, never>[];
-        };
-        /** ServiceCreate */
-        ServiceCreate: {
-            /** Name */
-            name: string;
+        /**
+         * RequestStatus
+         * @enum {string}
+         */
+        RequestStatus: "pending" | "converted" | "dismissed";
+        /** RequestUpdate */
+        RequestUpdate: {
             /** Description */
             description?: string | null;
-            /** Default Price */
-            default_price: number;
-            /**
-             * Estimated Duration
-             * @default 60
-             */
-            estimated_duration: number;
-        };
-        /** BusinessSettingsUpdate */
-        BusinessSettingsUpdate: {
-            /** Workflow Invoicing */
-            workflow_invoicing?: components["schemas"]["InvoicingWorkflow"] | null;
-            /** Workflow Quoting */
-            workflow_quoting?: components["schemas"]["QuotingWorkflow"] | null;
-            /** Workflow Payment Timing */
-            workflow_payment_timing?: components["schemas"]["PaymentTiming"] | null;
-            /** Workflow Tax Inclusive */
-            workflow_tax_inclusive?: boolean | null;
-            /** Workflow Include Payment Terms */
-            workflow_include_payment_terms?: boolean | null;
-            /** Workflow Enable Reminders */
-            workflow_enable_reminders?: boolean | null;
-            /** Workflow Show Whatsapp Button */
-            workflow_show_whatsapp_button?: boolean | null;
-            workflow_job_creation_default?: components["schemas"]["JobCreationDefault"];
-            /** Workflow Distance Unit */
-            workflow_distance_unit?: string | null;
-            /** Payment Link */
-            payment_link?: string | null;
-            default_city?: string;
-            default_country?: string;
-        };
-        WageConfigurationUpdate: {
-            model_type?: components["schemas"]["WageModelType"];
-            rate_value?: number;
-            tax_withholding_rate?: number;
-            allow_expense_claims?: boolean;
-        };
-        /** SearchResult */
-        SearchResult: {
-            /** Type */
-            type: string;
-            /** Id */
-            id: number;
-            /** Title */
-            title: string;
-            /** Subtitle */
-            subtitle?: string | null;
-            /** Metadata */
-            metadata?: {
-                [key: string]: unknown;
-            } | null;
-        };
-        /** GlobalSearchResponse */
-        GlobalSearchResponse: {
-            /** Query */
-            query: string;
-            /** Results */
-            results: components["schemas"]["SearchResult"][];
-        };
-        /** AddressSearchResult */
-        AddressSearchResult: {
-            /** Full Address */
-            full_address: string;
-            /** Latitude */
-            latitude: number;
-            /** Longitude */
-            longitude: number;
-            /** Street */
-            street?: string | null;
-            /** City */
-            city?: string | null;
-            /** Country */
-            country?: string | null;
-            /** Postal Code */
-            postal_code?: string | null;
-        };
-        /** GeocodeResponse */
-        GeocodeResponse: {
-            /** Latitude */
-            latitude?: number | null;
-            /** Longitude */
-            longitude?: number | null;
-            /** Street */
-            street?: string | null;
-            /** City */
-            city?: string | null;
-            /** Country */
-            country?: string | null;
-            /** Postal Code */
-            postal_code?: string | null;
-            /** Full Address */
-            full_address?: string | null;
-        };
-        /** RoutingStep */
-        RoutingStep: {
-            /** Job Id */
-            job_id: number;
-            /** Arrival Time */
-            arrival_time?: string | null;
-            /** Departure Time */
-            departure_time?: string | null;
-            /** Distance To Next */
-            distance_to_next?: number | null;
-            /** Duration To Next */
-            duration_to_next?: number | null;
-            job: components["schemas"]["JobSchema"];
+            status?: components["schemas"]["RequestStatus"] | null;
+            /** Urgency */
+            urgency?: string | null;
+            /** Expected Value */
+            expected_value?: number | null;
+            /** Expected Line Items */
+            expected_line_items?: string | null;
+            /** Follow Up Date */
+            follow_up_date?: string | null;
+            /** Customer Id */
+            customer_id?: number | null;
         };
         /** RouteSchema */
         RouteSchema: {
@@ -1285,56 +1689,154 @@ export interface components {
             /** Unassigned Jobs */
             unassigned_jobs: components["schemas"]["JobSchema"][];
         };
-        /** RequestCreate */
-        RequestCreate: {
-            /** Customer Id */
-            customer_id?: number | null;
-            /** Description */
-            description: string;
-            /**
-             * Urgency
-             * @default Medium
-             */
-            urgency: string;
-            /** Expected Value */
-            expected_value?: number | null;
-            /** Expected Line Items */
-            expected_line_items?: string | null;
-            /** Follow Up Date */
-            follow_up_date?: string | null;
-            /** Customer Details */
-            customer_details?: Record<string, never> | null;
+        /** RoutingStep */
+        RoutingStep: {
+            /** Job Id */
+            job_id: number;
+            /** Arrival Time */
+            arrival_time: string | null;
+            /** Departure Time */
+            departure_time: string | null;
+            /** Distance To Next */
+            distance_to_next?: number | null;
+            /** Duration To Next */
+            duration_to_next?: number | null;
+            job: components["schemas"]["JobSchema"];
         };
-        /** RequestUpdate */
-        RequestUpdate: {
+        /** ServiceCreate */
+        ServiceCreate: {
+            /** Name */
+            name: string;
             /** Description */
             description?: string | null;
-            status?: components["schemas"]["RequestStatus"];
-            /** Urgency */
-            urgency?: string | null;
-            /** Expected Value */
-            expected_value?: number | null;
-            /** Expected Line Items */
-            expected_line_items?: string | null;
-            /** Follow Up Date */
-            follow_up_date?: string | null;
-            /** Customer Id */
-            customer_id?: number | null;
+            /** Default Price */
+            default_price: number;
+            /**
+             * Estimated Duration
+             * @default 60
+             */
+            estimated_duration: number;
         };
-        OnboardingChoice: {
-            /** @enum {string} */
-            choice: "keep" | "join";
-            invite_code?: string | null;
+        /** ServiceSchema */
+        ServiceSchema: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Description */
+            description: string | null;
+            /** Default Price */
+            default_price: number;
+            /** Estimated Duration */
+            estimated_duration: number;
         };
-        StatusResponse: {
-            status: string;
-            message?: string;
+        /**
+         * SyncLogStatus
+         * @enum {string}
+         */
+        SyncLogStatus: "processing" | "success" | "partial_success" | "failed";
+        /** UserSchema */
+        UserSchema: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string | null;
+            /** Email */
+            email: string | null;
+            /** Phone Number */
+            phone_number: string | null;
+            /** Role */
+            role: string;
+            /** Current Latitude */
+            current_latitude?: number | null;
+            /** Current Longitude */
+            current_longitude?: number | null;
+            /** Location Updated At */
+            location_updated_at?: string | null;
+            /** Default Start Location Lat */
+            default_start_location_lat?: number | null;
+            /** Default Start Location Lng */
+            default_start_location_lng?: number | null;
+            wage_config?: components["schemas"]["WageConfigurationSchema"] | null;
         };
-        CheckoutSessionRequest: {
-            price_id: string;
-            success_url: string;
-            cancel_url: string;
+        /** ValidationError */
+        ValidationError: {
+            /** Location */
+            loc: (string | number)[];
+            /** Message */
+            msg: string;
+            /** Error Type */
+            type: string;
         };
+        /** WageConfigurationSchema */
+        WageConfigurationSchema: {
+            model_type: components["schemas"]["WageModelType"];
+            /** Rate Value */
+            rate_value: number;
+            /** Tax Withholding Rate */
+            tax_withholding_rate: number;
+            /** Allow Expense Claims */
+            allow_expense_claims: boolean;
+        };
+        /** WageConfigurationUpdate */
+        WageConfigurationUpdate: {
+            model_type?: components["schemas"]["WageModelType"] | null;
+            /** Rate Value */
+            rate_value?: number | null;
+            /** Tax Withholding Rate */
+            tax_withholding_rate?: number | null;
+            /** Allow Expense Claims */
+            allow_expense_claims?: boolean | null;
+        };
+        /**
+         * WageModelType
+         * @enum {string}
+         */
+        WageModelType: "commission" | "hourly_per_job" | "hourly_per_shift" | "fixed_daily";
+        /**
+         * WhatsAppTemplateCategory
+         * @enum {string}
+         */
+        WhatsAppTemplateCategory: "MARKETING" | "UTILITY" | "AUTHENTICATION";
+        /** WhatsAppTemplateCreate */
+        WhatsAppTemplateCreate: {
+            /** Name */
+            name: string;
+            category: components["schemas"]["WhatsAppTemplateCategory"];
+            /** Components */
+            components: {
+                [key: string]: unknown;
+            }[];
+            /**
+             * Language
+             * @default en_US
+             */
+            language: string;
+        };
+        /** WhatsAppTemplateSchema */
+        WhatsAppTemplateSchema: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Language */
+            language: string;
+            category: components["schemas"]["WhatsAppTemplateCategory"];
+            status: components["schemas"]["WhatsAppTemplateStatus"];
+            /** Components */
+            components: {
+                [key: string]: unknown;
+            }[];
+            /** Meta Template Id */
+            meta_template_id?: string | null;
+            /** Rejection Reason */
+            rejection_reason?: string | null;
+        };
+        /**
+         * WhatsAppTemplateStatus
+         * @enum {string}
+         */
+        WhatsAppTemplateStatus: "PENDING" | "APPROVED" | "REJECTED" | "PAUSED" | "DISABLED" | "DRAFT";
     };
     responses: never;
     parameters: never;
@@ -1344,6 +1846,161 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    proxy_posthog_api_v1_pwa_analytics_proxy__path__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                path: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    proxy_posthog_api_v1_pwa_analytics_proxy__path__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                path: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    proxy_posthog_api_v1_pwa_analytics_proxy__path__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                path: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    proxy_posthog_api_v1_pwa_analytics_proxy__path__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                path: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    proxy_posthog_api_v1_pwa_analytics_proxy__path__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                path: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_dashboard_stats_api_v1_pwa_dashboard_stats_get: {
         parameters: {
             query?: never;
@@ -1403,15 +2060,8 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["StatusResponse"];
+                    "application/json": unknown;
                 };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -1431,7 +2081,9 @@ export interface operations {
                 customer_id?: number | null;
                 employee_id?: number | null;
                 search?: string | null;
-                date_to?: string | null;
+                unscheduled?: boolean;
+                page?: number;
+                limit?: number;
             };
             header?: never;
             path?: never;
@@ -1680,6 +2332,200 @@ export interface operations {
                     "application/json": components["schemas"]["CustomerSchema"];
                 };
             };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_requests_api_v1_pwa_requests__get: {
+        parameters: {
+            query?: {
+                search?: string | null;
+                status?: string | null;
+                urgency?: string | null;
+                min_date?: string | null;
+                max_date?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestSchema"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_request_api_v1_pwa_requests__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequestCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestSchema"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_request_api_v1_pwa_requests__request_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestSchema"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_request_api_v1_pwa_requests__request_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_request_api_v1_pwa_requests__request_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequestUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestSchema"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_assistant_history_api_v1_pwa_chat_history_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatMessage"][];
+                };
+            };
         };
     };
     get_chat_history_api_v1_pwa_chat_history__customer_id__get: {
@@ -1732,7 +2578,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ChatMessage"];
+                    "application/json": unknown;
                 };
             };
             /** @description Validation Error */
@@ -1764,7 +2610,53 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_message_api_v1_pwa_chat_message__message_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                message_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChatMessageUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
             };
         };
     };
@@ -1786,6 +2678,48 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["InvoiceSchema"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_invoice_api_v1_pwa_invoices__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InvoiceCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvoiceSchema"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -1821,7 +2755,7 @@ export interface operations {
             };
         };
     };
-    list_quotes_api_v1_pwa_quotes_get: {
+    list_quotes_api_v1_pwa_quotes__get: {
         parameters: {
             query?: {
                 search?: string | null;
@@ -1841,9 +2775,18 @@ export interface operations {
                     "application/json": components["schemas"]["QuoteSchema"][];
                 };
             };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
         };
     };
-    create_quote_api_v1_pwa_quotes_post: {
+    create_quote_api_v1_pwa_quotes__post: {
         parameters: {
             query?: never;
             header?: never;
@@ -1863,6 +2806,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["QuoteSchema"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -1887,14 +2839,21 @@ export interface operations {
                     "application/json": components["schemas"]["QuoteSchema"];
                 };
             };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
         };
     };
-    list_requests_api_v1_pwa_requests_get: {
+    search_addresses_api_v1_pwa_addresses__get: {
         parameters: {
             query?: {
-                search?: string;
-                status?: components["schemas"]["RequestStatus"];
-                urgency?: string;
+                search?: string | null;
             };
             header?: never;
             path?: never;
@@ -1908,36 +2867,21 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["RequestSchema"][];
+                    "application/json": components["schemas"]["AddressSearchResult"][];
                 };
             };
-        };
-    };
-    create_request_api_v1_pwa_requests_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RequestCreate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
+            /** @description Validation Error */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["RequestSchema"];
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
     };
-    list_services_api_v1_pwa_services_get: {
+    list_services_api_v1_pwa_services__get: {
         parameters: {
             query?: never;
             header?: never;
@@ -1957,7 +2901,7 @@ export interface operations {
             };
         };
     };
-    create_service_api_v1_pwa_services_post: {
+    create_service_api_v1_pwa_services__post: {
         parameters: {
             query?: never;
             header?: never;
@@ -1977,6 +2921,46 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ServiceSchema"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_service_api_v1_pwa_services__service_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                service_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServiceSchema"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -2023,68 +3007,13 @@ export interface operations {
                     "application/json": components["schemas"]["BusinessSettingsSchema"];
                 };
             };
-        };
-    };
-    global_search_api_v1_pwa_search_get: {
-        parameters: {
-            query: {
-                q: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
+            /** @description Validation Error */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["GlobalSearchResponse"];
-                };
-            };
-        };
-    };
-    list_expenses_api_v1_pwa_finance_expenses_get: {
-        parameters: {
-            query?: {
-                search?: string | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ExpenseSchema"][];
-                };
-            };
-        };
-    };
-    get_ledger_api_v1_pwa_finance_ledger_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LedgerEntrySchema"][];
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -2103,7 +3032,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": unknown;
+                };
             };
         };
     };
@@ -2125,7 +3056,178 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    geocode_address_api_v1_pwa_routing_geocode_get: {
+        parameters: {
+            query: {
+                address: string;
+                city?: string | null;
+                country?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GeocodeResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_routing_preview_api_v1_pwa_routing__get: {
+        parameters: {
+            query?: {
+                date?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoutingResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    apply_routing_api_v1_pwa_routing_apply_post: {
+        parameters: {
+            query?: {
+                date?: string | null;
+                notify?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_expenses_api_v1_pwa_expenses__get: {
+        parameters: {
+            query?: {
+                search?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpenseSchema"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_expense_api_v1_pwa_expenses__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExpenseCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpenseSchema"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
             };
         };
     };
@@ -2143,7 +3245,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": unknown;
+                };
             };
         };
     };
@@ -2160,12 +3264,23 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Temporary Redirect */
-            307: {
+            /** @description Successful Response */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
             };
         };
     };
@@ -2183,7 +3298,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": unknown;
+                };
             };
         };
     };
@@ -2201,7 +3318,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": unknown;
+                };
             };
         };
     };
@@ -2219,7 +3338,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": unknown;
+                };
             };
         };
     };
@@ -2239,7 +3360,18 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
             };
         };
     };
@@ -2257,7 +3389,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": unknown;
+                };
             };
         };
     };
@@ -2301,7 +3435,18 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
             };
         };
     };
@@ -2319,155 +3464,22 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
-            };
-        };
-    };
-    search_addresses_api_v1_pwa_addresses__get: {
-        parameters: {
-            query?: {
-                search?: string | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
                 content: {
-                    "application/json": components["schemas"]["AddressSearchResult"][];
+                    "application/json": unknown;
                 };
             };
         };
     };
-    geocode_address_api_v1_pwa_routing_geocode_get: {
-        parameters: {
-            query: {
-                address: string;
-                city?: string | null;
-                country?: string | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GeocodeResponse"];
-                };
-            };
-        };
-    };
-    get_routing_preview_api_v1_pwa_routing__get: {
-        parameters: {
-            query?: {
-                date?: string | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RoutingResponse"];
-                };
-            };
-        };
-    };
-    apply_routing_api_v1_pwa_routing_apply_post: {
-        parameters: {
-            query?: {
-                date?: string | null;
-                notify?: boolean;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    get_request_api_v1_pwa_requests__request_id__get: {
+    trigger_export_api_v1_pwa_data_management_export_post: {
         parameters: {
             query?: never;
             header?: never;
-            path: {
-                request_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RequestSchema"];
-                };
-            };
-        };
-    };
-    delete_request_api_v1_pwa_requests__request_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                request_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": Record<string, never>;
-                };
-            };
-        };
-    };
-    update_request_api_v1_pwa_requests__request_id__patch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                request_id: number;
-            };
+            path?: never;
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["RequestUpdate"];
+                "application/json": components["schemas"]["ExportCreateRequest"];
             };
         };
         responses: {
@@ -2477,7 +3489,276 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["RequestSchema"];
+                    "application/json": components["schemas"]["ExportRequestSchema"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_data_activity_api_v1_pwa_data_management_activity_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataActivitySchema"];
+                };
+            };
+        };
+    };
+    list_campaigns_api_v1_pwa_marketing__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignSchema"][];
+                };
+            };
+        };
+    };
+    create_campaign_api_v1_pwa_marketing__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CampaignCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignSchema"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_audience_api_v1_pwa_marketing_preview_post: {
+        parameters: {
+            query?: {
+                query?: string;
+                channel?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_campaign_api_v1_pwa_marketing__campaign_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignSchema"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    execute_campaign_api_v1_pwa_marketing__campaign_id__execute_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_templates_api_v1_pwa_templates__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WhatsAppTemplateSchema"][];
+                };
+            };
+        };
+    };
+    create_template_api_v1_pwa_templates__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WhatsAppTemplateCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WhatsAppTemplateSchema"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sync_templates_api_v1_pwa_templates_sync_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    reset_db_api_v1_pwa_dev_reset_db_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
                 };
             };
         };

@@ -9,3 +9,4 @@ export type RecentActivity = {
     timestamp: string;
     metadata?: (Record<string, any> | null);
 };
+

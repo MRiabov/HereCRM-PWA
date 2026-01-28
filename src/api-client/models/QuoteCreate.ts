@@ -5,6 +5,11 @@
 import type { QuoteStatus } from './QuoteStatus';
 export type QuoteCreate = {
     customer_id: number;
-    status?: QuoteStatus;
+    title?: (string | null);
+    location?: (string | null);
+    notes?: (string | null);
     items: Array<Record<string, any>>;
+    total_amount?: (number | null);
+    status?: QuoteStatus;
 };
+

@@ -4,10 +4,10 @@
 /* eslint-disable */
 import type { CancelablePromise } from '../core/CancelablePromise';
 import type { BaseHttpRequest } from '../core/BaseHttpRequest';
-export class PwaQuickBooksService {
+export class PwaQuickbooksService {
     constructor(public readonly httpRequest: BaseHttpRequest) {}
     /**
-     * Connect QuickBooks
+     * Connect Quickbooks
      * @returns any Successful Response
      * @throws ApiError
      */
@@ -18,18 +18,18 @@ export class PwaQuickBooksService {
         });
     }
     /**
-     * QuickBooks Callback
+     * Quickbooks Callback
      * @param code
      * @param realmId
      * @param state
-     * @returns void
+     * @returns any Successful Response
      * @throws ApiError
      */
     public quickbooksCallbackApiV1PwaQuickbooksCallbackGet(
         code: string,
         realmId: string,
         state: string,
-    ): CancelablePromise<void> {
+    ): CancelablePromise<any> {
         return this.httpRequest.request({
             method: 'GET',
             url: '/api/v1/pwa/quickbooks/callback',
@@ -39,12 +39,12 @@ export class PwaQuickBooksService {
                 'state': state,
             },
             errors: {
-                307: `Temporary Redirect`,
+                422: `Validation Error`,
             },
         });
     }
     /**
-     * Disconnect QuickBooks
+     * Disconnect Quickbooks
      * @returns any Successful Response
      * @throws ApiError
      */

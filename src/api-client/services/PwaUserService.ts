@@ -8,6 +8,7 @@ export class PwaUserService {
     constructor(public readonly httpRequest: BaseHttpRequest) {}
     /**
      * Get Integrations
+     * Returns the status of all user integrations.
      * @returns any Successful Response
      * @throws ApiError
      */
@@ -19,6 +20,7 @@ export class PwaUserService {
     }
     /**
      * Get Google Calendar Auth Url
+     * Generates a Google OAuth URL for the current user.
      * @param successUrl
      * @returns any Successful Response
      * @throws ApiError
@@ -32,10 +34,14 @@ export class PwaUserService {
             query: {
                 'success_url': successUrl,
             },
+            errors: {
+                422: `Validation Error`,
+            },
         });
     }
     /**
      * Disconnect Google Calendar
+     * Disconnects Google Calendar for the current user.
      * @returns any Successful Response
      * @throws ApiError
      */
