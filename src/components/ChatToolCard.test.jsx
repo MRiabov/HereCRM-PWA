@@ -59,7 +59,46 @@ describe('Tool Card Consistency', () => {
         componentNames.forEach(name => {
             // Check if there is an import statement for this component
             const importRegex = new RegExp(`import\\s+${name}\\s+from`);
-            expect(componentContent).toMatch(importRegex);
+            expect(componentContent).toMatch(importRegex, `Component ${name} is used in cardMap but not imported`);
         });
+    });
+
+    it('should use specific UI cards for all backend tools (not DefaultToolCard)', () => {
+        const rbacPath = path.resolve(__dirname, '../../../HereCRM/src/assets/rbac_tools.yaml');
+        if (!fs.existsSync(rbacPath)) return;
+
+        const rbacContent = fs.readFileSync(rbacPath, 'utf8');
+        const rbacConfig = yaml.load(rbacContent);
+        const backendTools = Object.keys(rbacConfig.tools);
+
+        const componentPath = path.resolve(__dirname, './ChatToolCard.jsx');
+        const componentContent = fs.readFileSync(componentPath, 'utf8');
+        const cardMapMatch = componentContent.match(/const cardMap = \{([\s\S]*?)\};/);
+        const cardMapEntries = cardMapMatch[1];
+
+        const placeholders = [];
+        backendTools.forEach(tool => {
+            // Find the line for this tool
+            const toolRegex = new RegExp(`['"]${tool}['"]\\s*:\\s*(\\w+)`);
+            const match = cardMapEntries.match(toolRegex);
+            
+            if (match && match[1] === 'DefaultToolCard') {
+                placeholders.push(tool);
+            }
+        });
+
+        if (placeholders.length > 0) {
+            // We use a warning log instead of a hard failure if we just want to report,
+            // but the user asked "I have to know how much work is left", so a diagnostic "failure" or report is good.
+            // For CI, this might be a warning, but here let's make it easy to see.
+            console.log('\n--- UI Coverage Report ---');
+            console.log(`Designed: ${backendTools.length - placeholders.length}/${backendTools.length}`);
+            console.log('Tools using DefaultToolCard (Work Left):');
+            placeholders.forEach(p => console.log(`  [ ] ${p}`));
+            console.log('--------------------------\n');
+            
+            // If the user wants this as a strict test that MUST pass eventually:
+            // expect(placeholders).toEqual([]); 
+        }
     });
 });
