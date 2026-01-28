@@ -1409,6 +1409,7 @@ export interface components {
             force_regenerate: boolean;
             /** Invoice Number */
             invoice_number?: string | null;
+            status: components["schemas"]["InvoiceStatus"];
             /** Issued At */
             issued_at?: string | null;
             /** Due Date */
