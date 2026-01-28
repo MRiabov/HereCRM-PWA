@@ -3,7 +3,37 @@ import { test, expect } from '@playwright/test';
 test.describe('Chat Cards Integration', () => {
     
   test.beforeEach(async ({ page }) => {
-     // Common setup if needed
+     // Mock common backend endpoints to prevent connection errors
+     await page.route(/\/api\/v1\/pwa\/business\/info/, async route => {
+        await route.fulfill({ json: { id: 1, name: 'Test Business', address: '123 Test St' } });
+     });
+     
+     await page.route(/\/api\/v1\/pwa\/business\/employees/, async route => {
+        await route.fulfill({ json: [] });
+     });
+     
+     await page.route(/\/api\/v1\/pwa\/user\/integrations/, async route => {
+        await route.fulfill({ json: [] });
+     });
+
+     await page.route(/\/api\/v1\/pwa\/settings\/workflow/, async route => {
+         await route.fulfill({ json: {} });
+     });
+
+     // Mock Health Check to prevent BackendHealthAlert or blocking
+     await page.route(/\/health/, async route => {
+         await route.fulfill({ status: 200, body: 'OK' });
+     });
+
+     // Mock Jobs fetch which might happen on dashboard/init
+     await page.route(/\/api\/v1\/pwa\/jobs\//, async route => {
+         await route.fulfill({ json: [] }); // Empty jobs list
+     });
+
+     // Mock Analytics/PostHog to reduce noise
+     await page.route(/\/api\/v1\/pwa\/analytics\/proxy\/.*/, async route => {
+         await route.fulfill({ status: 200, json: {} });
+     });
   });
 
   test('should render Add Job card and allow confirmation', async ({ page }) => {

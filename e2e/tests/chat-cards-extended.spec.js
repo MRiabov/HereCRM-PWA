@@ -4,7 +4,20 @@ test.describe('Chat Cards Extended Integration', () => {
 
   // Common setup: Navigate to chat and ensure we are ready
   test.beforeEach(async ({ page }) => {
-    page.on('console', msg => console.log(`BROWSER: ${msg.text()}`));
+    // Mock Settings Context endpoints to prevent crash
+    await page.route('**/api/v1/pwa/settings/workflow', async route => {
+        await route.fulfill({ json: { workflow_invoicing: 'manual' } });
+    });
+    await page.route('**/api/v1/pwa/business/info', async route => {
+        await route.fulfill({ json: { name: 'Test Business' } });
+    });
+    await page.route('**/api/v1/pwa/business/employees', async route => {
+        await route.fulfill({ json: [] });
+    });
+    await page.route('**/api/v1/pwa/user/integrations', async route => {
+        await route.fulfill({ json: { google_calendar: { connected: false } } });
+    });
+
     // Reset history to empty by default
     await page.route('**/api/v1/pwa/chat/history*', async route => {
       await route.fulfill({ json: [] });
@@ -62,13 +75,6 @@ test.describe('Chat Cards Extended Integration', () => {
     });
 
     await page.goto('/chat');
-    console.log('Current URL:', page.url());
-    const isVisible = await page.locator('text=Shift Started').isVisible();
-    console.log('Is "Shift Started" visible?', isVisible);
-    
-    if (!isVisible) {
-        console.log('PAGE CONTENT:', await page.content());
-    }
 
     // 3. Verify Card Rendering
     await expect(page.locator('text=Shift Started')).toBeVisible();
