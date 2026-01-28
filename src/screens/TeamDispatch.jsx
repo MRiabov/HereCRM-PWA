@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth, useUser } from '@clerk/clerk-react';
 import { api } from '../services/api';
@@ -74,7 +74,7 @@ const TeamDispatch = () => {
   }, [isLoaded, isSignedIn, isManager]);
 
   // Group jobs by employee
-  const groupedJobs = jobs.reduce((acc, job) => {
+  const groupedJobs = useMemo(() => jobs.reduce((acc, job) => {
     const empId = job.employee?.id || 'unassigned';
     if (!acc[empId]) {
       acc[empId] = {
@@ -84,13 +84,13 @@ const TeamDispatch = () => {
     }
     acc[empId].jobs.push(job);
     return acc;
-  }, {});
+  }, {}), [jobs]);
 
-  let assignedEmployees = Object.entries(groupedJobs)
+  const assignedEmployees = useMemo(() => Object.entries(groupedJobs)
     .filter(([id]) => id !== 'unassigned')
-    .map(([id, data]) => data);
+    .map(([id, data]) => data), [groupedJobs]);
 
-  const unassignedJobs = groupedJobs['unassigned']?.jobs || [];
+  const unassignedJobs = useMemo(() => groupedJobs['unassigned']?.jobs || [], [groupedJobs]);
 
   const formatTime = (dateStr) => {
     if (!dateStr) return '';
