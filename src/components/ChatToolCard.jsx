@@ -11,14 +11,17 @@ import ETASharingCard from './chat/cards/ETASharingCard';
 import UndoCard from './chat/cards/UndoCard';
 import HelpCard from './chat/cards/HelpCard';
 import RequestUpgradeCard from './chat/cards/RequestUpgradeCard';
+import AddRequestCard from './chat/cards/AddRequestCard';
 import ExportQueryCard from './chat/cards/ExportQueryCard';
 import ScheduleCard from './chat/cards/ScheduleCard';
 import AddExpenseCard from './chat/cards/AddExpenseCard';
+import CheckInCard from './chat/cards/CheckInCard';
 import DefaultToolCard from './chat/cards/DefaultToolCard';
 import SearchCard from './chat/cards/SearchCard';
 import SendStatusCard from './chat/cards/SendStatusCard';
 import BroadcastToolCard from './chat/cards/BroadcastToolCard';
 import ConvertRequestCard from './chat/cards/ConvertRequestCard';
+import CheckOutCard from './chat/cards/CheckOutCard';
 
 const ChatToolCard = ({ tool, data, onExecute, isExecuted = false }) => {
     // Map tool names from rbac_tools.yaml to card components
@@ -41,13 +44,13 @@ const ChatToolCard = ({ tool, data, onExecute, isExecuted = false }) => {
         // Employee Level
         'AddLeadTool': AddLeadCard,
         'EditCustomerTool': EditCustomerCard,
-        'AddRequestTool': DefaultToolCard,
+        'AddRequestTool': AddRequestCard,
         'SearchTool': SearchCard,
         'SendStatusTool': SendStatusCard,
         'LeaveBusinessTool': DefaultToolCard,
         'AddExpenseTool': AddExpenseCard,
         'CheckInTool': DefaultToolCard,
-        'CheckOutTool': DefaultToolCard,
+        'CheckOutTool': CheckOutCard,
         'StartJobTool': DefaultToolCard,
         
         // Manager Level
@@ -55,7 +58,7 @@ const ChatToolCard = ({ tool, data, onExecute, isExecuted = false }) => {
         'AssignJobTool': DefaultToolCard,
         'GetPipelineTool': DefaultToolCard,
         'UpdateCustomerStageTool': DefaultToolCard,
-        'ConvertRequestTool': DefaultToolCard,
+        // ConvertRequestTool removed from here as it is mapped above
         'MassEmailTool': BroadcastToolCard,
         'ExecuteBlastTool': BroadcastToolCard,
         'SendInvoiceTool': DefaultToolCard,
