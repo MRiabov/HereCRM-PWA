@@ -205,7 +205,6 @@ const NewQuoteScreen = () => {
                 total_amount: calculateTotal()
             };
             
-            console.log('Creating quote:', quoteData);
             await api.createQuote(quoteData);
             navigate(-1);
         } catch (err) {

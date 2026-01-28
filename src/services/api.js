@@ -193,6 +193,7 @@ export const api = {
   },
 
   createQuote: async (data) => {
+    // Create a new quote
     return request(`${BASE_URL}/quotes/`, {
       method: 'POST',
       body: JSON.stringify(data),
