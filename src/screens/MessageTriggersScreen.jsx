@@ -1,10 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSettings } from '../context/SettingsContext';
+import { useClerk } from '@clerk/clerk-react';
 
 const MessageTriggersScreen = () => {
     const navigate = useNavigate();
     const { settings, updateSettings } = useSettings();
+    const { user } = useClerk();
+    const isOwner = user?.publicMetadata?.role?.toUpperCase() === 'OWNER';
     
     // Default triggers
     const DEFAULT_TRIGGERS = {
@@ -60,7 +63,10 @@ const MessageTriggersScreen = () => {
                 marketing_settings: {
                     ...currentMarketingSettings,
                     triggers
-                }
+                },
+                // Also sync top-level workflow settings for these specific toggles
+                workflow_auto_review_requests: triggers.reviewRequest,
+                workflow_auto_quote_followup: triggers.quoteFollowup
             });
             // Show success logic? For now assume silent success or quick visual feedback
         } catch (error) {
@@ -238,39 +244,131 @@ const MessageTriggersScreen = () => {
 
                 <div className="mb-6 px-2">
                     <h2 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">Follow-ups</h2>
-                    <div className="bg-white dark:bg-surface-dark rounded-2xl p-4 shadow-soft border border-gray-100 dark:border-gray-700 hover:border-primary/30 transition-colors">
-                        <div className="flex items-center justify-between mb-4">
-                            <div className="flex items-center gap-3">
-                                <div className="w-10 h-10 bg-purple-50 dark:bg-purple-900/20 rounded-xl flex items-center justify-center text-purple-500">
-                                    <span className="material-symbols-outlined">reviews</span>
+                    <div className="space-y-4">
+                        {/* Quote Follow-up */}
+                        <div className="bg-white dark:bg-surface-dark rounded-2xl p-4 shadow-soft border border-gray-100 dark:border-gray-700 hover:border-primary/30 transition-colors">
+                            <div className="flex items-center justify-between mb-4">
+                                <div className="flex items-center gap-3">
+                                    <div className="w-10 h-10 bg-indigo-50 dark:bg-indigo-900/20 rounded-xl flex items-center justify-center text-indigo-500">
+                                        <span className="material-symbols-outlined">smart_toy</span>
+                                    </div>
+                                    <div>
+                                        <h3 className="font-bold text-gray-900 dark:text-white">Smart Quote Follow-up</h3>
+                                        <p className="text-xs text-gray-400">AI-drafted nudge for sent quotes</p>
+                                    </div>
                                 </div>
-                                <div>
-                                    <h3 className="font-bold text-gray-900 dark:text-white">Review Request</h3>
-                                    <p className="text-xs text-gray-400">24h after completion</p>
-                                </div>
+                                <label className="relative inline-flex items-center cursor-pointer">
+                                    <input 
+                                        type="checkbox" 
+                                        className="sr-only peer" 
+                                        data-testid="quote-followup-toggle"
+                                        checked={triggers.quoteFollowup || false}
+                                        onChange={() => toggleTrigger('quoteFollowup')}
+                                    />
+                                    <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none dark:peer-focus:ring-blue-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-primary"></div>
+                                </label>
                             </div>
-                            <label className="relative inline-flex items-center cursor-pointer">
-                                <input 
-                                    type="checkbox" 
-                                    className="sr-only peer" 
-                                    checked={triggers.reviewRequest}
-                                    onChange={() => toggleTrigger('reviewRequest')}
-                                />
-                                <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none dark:peer-focus:ring-blue-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-primary"></div>
-                            </label>
+                            
+                            {triggers.quoteFollowup && (
+                                <div className="mt-4 pt-4 border-t border-gray-100 dark:border-gray-800 space-y-4">
+                                    <div className="space-y-2">
+                                        <label className="block text-xs font-bold text-gray-500 dark:text-gray-400 uppercase">
+                                            Delay (Hours)
+                                        </label>
+                                        <input 
+                                            type="number"
+                                            data-testid="quote-followup-delay"
+                                            value={settings.workflow_quote_followup_delay_hrs || 48}
+                                            onChange={(e) => updateSettings({ workflow_quote_followup_delay_hrs: parseInt(e.target.value) })}
+                                            className="w-full p-3 rounded-xl border border-gray-100 dark:border-gray-800 bg-gray-50 dark:bg-background-dark/50 text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+                                        />
+                                        <p className="text-[10px] text-gray-400">Time to wait after sending quote before drafting follow-up.</p>
+                                    </div>
+                                </div>
+                            )}
+
+                            <div className="flex gap-2 mt-4">
+                                <button 
+                                    onClick={() => setPreviewTrigger('quoteFollowup')}
+                                    className="flex-1 py-2.5 px-4 rounded-xl bg-gray-50 dark:bg-gray-800 text-gray-600 dark:text-gray-300 text-sm font-semibold flex items-center justify-center gap-2 border border-gray-100 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+                                >
+                                    <span className="material-symbols-outlined text-lg">visibility</span>
+                                    Preview
+                                </button>
+                                <button onClick={() => navigate('/marketing/templates/quoteFollowup')} className="flex-1 py-2.5 px-4 rounded-xl bg-primary/10 text-primary text-sm font-bold flex items-center justify-center gap-2 border border-primary/20 hover:bg-primary/20 transition-colors">
+                                    <span className="material-symbols-outlined text-lg text-primary filled">edit</span>
+                                    Edit
+                                </button>
+                            </div>
                         </div>
-                        <div className="flex gap-2">
-                            <button 
-                                onClick={() => setPreviewTrigger('reviewRequest')}
-                                className="flex-1 py-2.5 px-4 rounded-xl bg-gray-50 dark:bg-gray-800 text-gray-600 dark:text-gray-300 text-sm font-semibold flex items-center justify-center gap-2 border border-gray-100 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
-                            >
-                                <span className="material-symbols-outlined text-lg">visibility</span>
-                                Preview
-                            </button>
-                            <button onClick={() => navigate('/marketing/templates/reviewRequest')} className="flex-1 py-2.5 px-4 rounded-xl bg-primary/10 text-primary text-sm font-bold flex items-center justify-center gap-2 border border-primary/20 hover:bg-primary/20 transition-colors">
-                                <span className="material-symbols-outlined text-lg text-primary filled">edit</span>
-                                Edit
-                            </button>
+
+                        {/* Review Request */}
+                        <div className="bg-white dark:bg-surface-dark rounded-2xl p-4 shadow-soft border border-gray-100 dark:border-gray-700 hover:border-primary/30 transition-colors">
+                            <div className="flex items-center justify-between mb-4">
+                                <div className="flex items-center gap-3">
+                                    <div className="w-10 h-10 bg-purple-50 dark:bg-purple-900/20 rounded-xl flex items-center justify-center text-purple-500">
+                                        <span className="material-symbols-outlined">reviews</span>
+                                    </div>
+                                    <div>
+                                        <h3 className="font-bold text-gray-900 dark:text-white">Review Request</h3>
+                                        <p className="text-xs text-gray-400">Post-completion feedback</p>
+                                    </div>
+                                </div>
+                                <label className="relative inline-flex items-center cursor-pointer">
+                                    <input 
+                                        type="checkbox" 
+                                        className="sr-only peer" 
+                                        data-testid="review-request-toggle"
+                                        checked={triggers.reviewRequest}
+                                        onChange={() => toggleTrigger('reviewRequest')}
+                                    />
+                                    <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none dark:peer-focus:ring-blue-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-primary"></div>
+                                </label>
+                            </div>
+
+                            {triggers.reviewRequest && (
+                                <div className="mt-4 pt-4 border-t border-gray-100 dark:border-gray-800 space-y-4">
+                                    <div className="space-y-2">
+                                        <label className="block text-xs font-bold text-gray-500 dark:text-gray-400 uppercase">
+                                            Delay (Hours)
+                                        </label>
+                                        <input 
+                                            type="number"
+                                            data-testid="review-request-delay"
+                                            value={settings.workflow_review_request_delay_hrs || 2}
+                                            onChange={(e) => updateSettings({ workflow_review_request_delay_hrs: parseInt(e.target.value) })}
+                                            className="w-full p-3 rounded-xl border border-gray-100 dark:border-gray-800 bg-gray-50 dark:bg-background-dark/50 text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+                                        />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <label className="block text-xs font-bold text-gray-500 dark:text-gray-400 uppercase">
+                                            Review Link (Google/Yelp)
+                                        </label>
+                                        <input 
+                                            type="url"
+                                            data-testid="review-request-link"
+                                            value={settings.workflow_review_link || ''}
+                                            onChange={(e) => updateSettings({ workflow_review_link: e.target.value })}
+                                            placeholder="https://g.page/r/your-review-id"
+                                            className="w-full p-3 rounded-xl border border-gray-100 dark:border-gray-800 bg-gray-50 dark:bg-background-dark/50 text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+                                        />
+                                    </div>
+                                </div>
+                            )}
+
+                            <div className="flex gap-2 mt-4">
+                                <button 
+                                    onClick={() => setPreviewTrigger('reviewRequest')}
+                                    className="flex-1 py-2.5 px-4 rounded-xl bg-gray-50 dark:bg-gray-800 text-gray-600 dark:text-gray-300 text-sm font-semibold flex items-center justify-center gap-2 border border-gray-100 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+                                >
+                                    <span className="material-symbols-outlined text-lg">visibility</span>
+                                    Preview
+                                </button>
+                                <button onClick={() => navigate('/marketing/templates/reviewRequest')} className="flex-1 py-2.5 px-4 rounded-xl bg-primary/10 text-primary text-sm font-bold flex items-center justify-center gap-2 border border-primary/20 hover:bg-primary/20 transition-colors">
+                                    <span className="material-symbols-outlined text-lg text-primary filled">edit</span>
+                                    Edit
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>

@@ -8,6 +8,46 @@ import LoadingState from '../components/LoadingState';
 import ErrorState from '../components/ErrorState';
 import UnscheduledJobs from '../components/UnscheduledJobs';
 
+const JobTimer = ({ begunAt, totalDurationSeconds, status }) => {
+    const [elapsed, setElapsed] = useState(0);
+
+    useEffect(() => {
+        if (status !== 'in_progress') {
+            setElapsed(totalDurationSeconds);
+            return;
+        }
+
+        const calculate = () => {
+            const start = new Date(begunAt).getTime();
+            const now = new Date().getTime();
+            const currentSession = Math.floor((now - start) / 1000);
+            setElapsed(totalDurationSeconds + currentSession);
+        };
+
+        calculate();
+        const interval = setInterval(calculate, 1000);
+        return () => clearInterval(interval);
+    }, [begunAt, totalDurationSeconds, status]);
+
+    const formatTime = (seconds) => {
+        const h = Math.floor(seconds / 3600);
+        const m = Math.floor((seconds % 3600) / 60);
+        const s = seconds % 60;
+        
+        if (h > 0) return `${h}h ${m}m ${s}s`;
+        if (m > 0) return `${m}m ${s}s`;
+        return `${s}s`;
+    };
+
+    return (
+        <div className="flex items-center gap-1.5 px-2 py-1 rounded bg-blue-50 dark:bg-blue-900/30 text-primary text-[10px] font-bold uppercase tracking-wide">
+            <span className="material-icons-round text-[12px]">timer</span>
+            {status === 'in_progress' ? 'Running: ' : 'Total: '}
+            {formatTime(elapsed)}
+        </div>
+    );
+};
+
 const ScheduleScreen = () => {
     const navigate = useNavigate();
     const location = useLocation();
@@ -122,7 +162,9 @@ const ScheduleScreen = () => {
             setJobs(data && data.length > 0 ? data[0].jobs : []);
         } catch (err) {
             console.error("Failed to start job:", err);
-            alert("Failed to start job: " + err.message);
+            // Better error message for the user if it's the "already in progress" constraint
+            const errorMsg = err.response?.data?.detail || err.message;
+            alert(errorMsg);
         }
     };
 
@@ -378,13 +420,15 @@ const ScheduleScreen = () => {
                                             className={`flex-1 bg-white dark:bg-surface-dark rounded-2xl p-5 shadow-sm border ${isActive || isPaused ? 'shadow-soft dark:shadow-none border-l-4 border-l-primary dark:border-l-primary border-t border-r border-b border-gray-100 dark:border-gray-800' : 'border-gray-100 dark:border-gray-800'} cursor-pointer hover:border-primary/30 transition-all`}
                                         >
                                             {isActive && (
-                                                <div className="flex justify-between items-start mb-2">
+                                                <div className="flex justify-between items-start mb-2 gap-2">
                                                     <span className="inline-block px-2 py-1 rounded bg-blue-50 dark:bg-blue-900/30 text-primary text-xs font-bold uppercase tracking-wide">In Progress</span>
+                                                    <JobTimer begunAt={job.begun_at} totalDurationSeconds={job.total_actual_duration_seconds} status={job.status} />
                                                 </div>
                                             )}
                                             {isPaused && (
-                                                <div className="flex justify-between items-start mb-2">
+                                                <div className="flex justify-between items-start mb-2 gap-2">
                                                     <span className="inline-block px-2 py-1 rounded bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 text-xs font-bold uppercase tracking-wide">Paused (On Break)</span>
+                                                    <JobTimer begunAt={job.begun_at} totalDurationSeconds={job.total_actual_duration_seconds} status={job.status} />
                                                 </div>
                                             )}
                                             {isCompleted && (
@@ -422,7 +466,7 @@ const ScheduleScreen = () => {
                                                 <div className="flex gap-2">
                                                     <button 
                                                         onClick={(e) => { e.stopPropagation(); handleCompleteJob(job.id); }}
-                                                        className="flex-[2] bg-primary hover:bg-primary-dark text-white font-semibold py-3 px-4 rounded-xl shadow-lg shadow-green-500/30 flex items-center justify-center gap-2 transition-all transform active:scale-95"
+                                                        className="flex-1 bg-primary hover:bg-primary-dark text-white font-semibold py-3 px-4 rounded-xl shadow-lg shadow-green-500/30 flex items-center justify-center gap-2 transition-all transform active:scale-95"
                                                     >
                                                         <span className="material-icons-round">check_circle</span>
                                                         Finish Job
@@ -441,7 +485,7 @@ const ScheduleScreen = () => {
                                                 <div className="flex gap-2">
                                                     <button 
                                                         onClick={(e) => { e.stopPropagation(); handleStartJob(job.id); }}
-                                                        className="flex-[2] bg-primary hover:bg-primary-dark text-white font-semibold py-3 px-4 rounded-xl shadow-lg shadow-green-500/30 flex items-center justify-center gap-2 transition-all transform active:scale-95"
+                                                        className="flex-1 bg-primary hover:bg-primary-dark text-white font-semibold py-3 px-4 rounded-xl shadow-lg shadow-green-500/30 flex items-center justify-center gap-2 transition-all transform active:scale-95"
                                                     >
                                                         <span className="material-icons-round">play_arrow</span>
                                                         Continue
