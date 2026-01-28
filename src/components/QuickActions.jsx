@@ -92,6 +92,8 @@ const QuickActions = () => {
                             ? 'bg-slate-800 dark:bg-slate-700 text-white rotate-[135deg] shadow-slate-900/30' 
                             : 'bg-primary text-white shadow-primary/40 hover:shadow-primary/60 hover:scale-105'
                     }`}
+                    aria-label="Toggle quick actions"
+                    aria-expanded={isOpen}
                 >
                     <span className="material-icons-round text-3xl font-bold">add</span>
                 </button>

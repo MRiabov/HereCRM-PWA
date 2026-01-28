@@ -35,6 +35,9 @@ const ProfileButton = () => {
                 onClick={toggleDropdown}
                 className="p-1 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors text-gray-600 dark:text-gray-300 active:scale-95 flex items-center justify-center overflow-hidden border-2 border-transparent hover:border-primary/20"
                 title="Profile & Settings"
+                aria-label="Profile and Settings"
+                aria-haspopup="true"
+                aria-expanded={isOpen}
             >
                 <span className="material-icons-round text-3xl text-primary">account_circle</span>
             </button>
