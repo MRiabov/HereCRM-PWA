@@ -1,8 +1,10 @@
 import { test, expect } from '@playwright/test';
-import { clerk } from '@clerk/testing/playwright';
+import { clerk, setupClerkTestingToken } from '@clerk/testing/playwright';
 
 test.describe('Search Functionality', () => {
   test.beforeEach(async ({ page }) => {
+    // Inject testing token
+    await setupClerkTestingToken({ page });
     // Navigate to home and sign in
     await page.goto('/');
     await clerk.signIn({
@@ -24,7 +26,7 @@ test.describe('Search Functionality', () => {
         contentType: 'application/json',
         body: JSON.stringify([
           { id: 1, name: 'John Doe', pipeline_stage: 'contacted' },
-          { id: 2, name: 'John Smith', pipeline_stage: 'not_contacted' }
+          { id: 2, name: 'John Smith', pipeline_stage: 'NOT_CONTACTED }
         ])
       });
     });
@@ -231,7 +233,7 @@ test.describe('Search Functionality', () => {
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
-        body: JSON.stringify([{ id: 1, name: 'John Doe', pipeline_stage: 'not_contacted' }])
+        body: JSON.stringify([{ id: 1, name: 'John Doe', pipeline_stage: 'NOT_CONTACTED }])
       });
     });
 

@@ -93,7 +93,7 @@ const NewCustomerScreen = () => {
                 email: formData.email,
                 street: formData.address,
                 // Add default pipeline stage if creating
-                ...(!isEditing && { pipeline_stage: 'not_contacted' }) 
+                ...(!isEditing && { pipeline_stage: 'NOT_CONTACTED' }) 
             };
 
             if (isEditing) {

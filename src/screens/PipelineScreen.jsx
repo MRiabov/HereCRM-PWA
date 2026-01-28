@@ -58,14 +58,14 @@ const PipelineScreen = () => {
     // Helper data for funnel top
     const { pipeline_breakdown = {} } = stats || {};
     const pipelineData = [
-        { key: 'not_contacted', label: 'Not Contacted', count: pipeline_breakdown['not_contacted']?.count || 0, value: pipeline_breakdown['not_contacted']?.value || 0, color: 'bg-blue-600', hideValue: true },
-        { key: 'contacted', label: 'Lead', count: pipeline_breakdown['contacted']?.count || 0, value: pipeline_breakdown['contacted']?.value || 0, color: 'bg-blue-500', hideValue: true },
+        { key: 'NOT_CONTACTED', label: 'Not Contacted', count: pipeline_breakdown['NOT_CONTACTED']?.count || 0, value: pipeline_breakdown['NOT_CONTACTED']?.value || 0, color: 'bg-blue-600', hideValue: true },
+        { key: 'CONTACTED', label: 'Lead', count: pipeline_breakdown['CONTACTED']?.count || 0, value: pipeline_breakdown['CONTACTED']?.value || 0, color: 'bg-blue-500', hideValue: true },
         ...(settings?.workflow_pipeline_quoted_stage ? [
-            { key: 'quoted', label: 'Quoted', count: pipeline_breakdown['quoted']?.count || 0, value: pipeline_breakdown['quoted']?.value || 0, color: 'bg-blue-450', hideValue: true }
+            { key: 'QUOTED', label: 'Quoted', count: pipeline_breakdown['QUOTED']?.count || 0, value: pipeline_breakdown['QUOTED']?.value || 0, color: 'bg-blue-450', hideValue: true }
         ] : []),
-        { key: 'converted_once', label: 'Converted', count: pipeline_breakdown['converted_once']?.count || 0, value: pipeline_breakdown['converted_once']?.value || 0, color: 'bg-blue-400', textColor: 'text-blue-50' },
-        { key: 'converted_recurrent', label: 'Returning', count: pipeline_breakdown['converted_recurrent']?.count || 0, value: pipeline_breakdown['converted_recurrent']?.value || 0, color: 'bg-blue-300', textColor: 'text-blue-900/60' },
-        { key: 'lost', label: 'Lost', count: pipeline_breakdown['lost']?.count || 0, value: 0, color: 'bg-gray-200 dark:bg-gray-700', isLost: true, hideValue: true }
+        { key: 'CONVERTED_ONCE', label: 'Converted', count: pipeline_breakdown['CONVERTED_ONCE']?.count || 0, value: pipeline_breakdown['CONVERTED_ONCE']?.value || 0, color: 'bg-blue-400', textColor: 'text-blue-50' },
+        { key: 'CONVERTED_RECURRENT', label: 'Returning', count: pipeline_breakdown['CONVERTED_RECURRENT']?.count || 0, value: pipeline_breakdown['CONVERTED_RECURRENT']?.value || 0, color: 'bg-blue-300', textColor: 'text-blue-900/60' },
+        { key: 'LOST', label: 'Lost', count: pipeline_breakdown['LOST']?.count || 0, value: 0, color: 'bg-gray-200 dark:bg-gray-700', isLost: true, hideValue: true }
     ];
 
 
@@ -92,13 +92,13 @@ const PipelineScreen = () => {
 
     const getStatusColor = (stage) => {
         switch(stage) {
-            case 'not_contacted': return 'text-blue-600 dark:text-blue-400';
-            case 'contacted': return 'text-blue-500 dark:text-blue-400';
-            case 'quoted': return 'text-blue-600 dark:text-blue-400';
-            case 'converted_once': return 'text-green-600 dark:text-green-400';
-            case 'converted_recurrent': return 'text-purple-600 dark:text-purple-400';
-            case 'not_interested': return 'text-orange-600 dark:text-orange-400';
-            case 'lost': return 'text-gray-500 dark:text-gray-400';
+            case 'NOT_CONTACTED': return 'text-blue-600 dark:text-blue-400';
+            case 'CONTACTED': return 'text-blue-500 dark:text-blue-400';
+            case 'QUOTED': return 'text-blue-600 dark:text-blue-400';
+            case 'CONVERTED_ONCE': return 'text-green-600 dark:text-green-400';
+            case 'CONVERTED_RECURRENT': return 'text-purple-600 dark:text-purple-400';
+            case 'NOT_INTERESTED': return 'text-orange-600 dark:text-orange-400';
+            case 'LOST': return 'text-gray-500 dark:text-gray-400';
             default: return 'text-gray-500 dark:text-gray-400';
         }
     };
@@ -231,13 +231,13 @@ const PipelineScreen = () => {
                                                     className={`appearance-none bg-none bg-transparent text-base md:text-[10px] font-bold pl-0 pr-4 py-0 rounded-[2px] uppercase cursor-pointer focus:outline-none transition-all border border-transparent hover:border-gray-200 dark:hover:border-gray-700 ${getStatusColor(customer.pipeline_stage)}`}
                                                     style={{ backgroundImage: 'none' }}
                                                 >
-                                                    <option value="not_contacted">Not Contacted</option>
-                                                    <option value="contacted">Lead</option>
-                                                    <option value="quoted">Quoted</option>
-                                                    <option value="converted_once">Converted</option>
-                                                    <option value="converted_recurrent">Returning</option>
-                                                    <option value="not_interested">Not Interested</option>
-                                                    <option value="lost">Lost</option>
+                                                    <option value="NOT_CONTACTED">Not Contacted</option>
+                                                    <option value="CONTACTED">Lead</option>
+                                                    <option value="QUOTED">Quoted</option>
+                                                    <option value="CONVERTED_ONCE">Converted</option>
+                                                    <option value="CONVERTED_RECURRENT">Returning</option>
+                                                    <option value="NOT_INTERESTED">Not Interested</option>
+                                                    <option value="LOST">Lost</option>
                                                 </select>
                                                 <span className="material-symbols-outlined absolute right-0 top-1/2 -translate-y-1/2 text-[10px] pointer-events-none opacity-30 group-hover/status:opacity-60 transition-opacity">expand_more</span>
                                             </div>

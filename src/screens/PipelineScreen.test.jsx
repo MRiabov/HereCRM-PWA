@@ -35,14 +35,14 @@ const renderWithProviders = (ui) => {
 
 describe('PipelineScreen', () => {
     const mockCustomers = [
-        { id: 1, name: 'Alice Smith', phone: '1234567890', pipeline_stage: 'contacted' },
-        { id: 2, name: 'Bob Jones', phone: '9876543210', pipeline_stage: 'not_contacted' }
+        { id: 1, name: 'Alice Smith', phone: '1234567890', pipeline_stage: 'CONTACTED' },
+        { id: 2, name: 'Bob Jones', phone: '9876543210', pipeline_stage: 'NOT_CONTACTED' }
     ];
 
     const mockStats = {
         pipeline_breakdown: {
-            not_contacted: { count: 10, value: 5000 },
-            contacted: { count: 5, value: 2500 }
+            NOT_CONTACTED: { count: 10, value: 5000 },
+            CONTACTED: { count: 5, value: 2500 }
         }
     };
 
@@ -89,7 +89,7 @@ describe('PipelineScreen', () => {
 
         await waitFor(() => {
             expect(api.listCustomers).toHaveBeenCalledWith(expect.objectContaining({
-                pipeline_stage: 'contacted'
+                pipeline_stage: 'CONTACTED'
             }));
         });
     });
@@ -102,10 +102,10 @@ describe('PipelineScreen', () => {
         });
 
         const selects = screen.getAllByRole('combobox');
-        fireEvent.change(selects[0], { target: { value: 'converted_once' } });
+        fireEvent.change(selects[0], { target: { value: 'CONVERTED_ONCE' } });
 
         await waitFor(() => {
-            expect(api.updateCustomer).toHaveBeenCalledWith(1, { pipeline_stage: 'converted_once' });
+            expect(api.updateCustomer).toHaveBeenCalledWith(1, { pipeline_stage: 'CONVERTED_ONCE' });
         });
     });
 

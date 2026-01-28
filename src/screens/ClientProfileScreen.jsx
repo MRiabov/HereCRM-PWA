@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { api } from '../services/api';
 import { useSettings } from '../context/SettingsContext';
 import Header from '../components/Header';
+import { formatPipelineStage } from '../utils/formatters';
 
 const ActionButton = ({ icon, label, onClick, disabled }) => (
     <button 
@@ -216,7 +217,7 @@ const ClientProfileScreen = () => {
                                     <div className="bg-surface-light dark:bg-surface-dark rounded-xl p-4 shadow-sm border border-gray-100 dark:border-gray-800">
                                         <div className="text-xs text-gray-500 dark:text-gray-400 mb-1 font-medium">Pipeline Stage</div>
                                         <div className="text-sm font-bold text-gray-900 dark:text-white uppercase leading-tight break-words">
-                                            {customer.pipeline_stage?.replace(/_/g, ' ')}
+                                            {formatPipelineStage(customer.pipeline_stage)}
                                         </div>
                                     </div>
                                     <div className="bg-surface-light dark:bg-surface-dark rounded-xl p-4 shadow-sm border border-gray-100 dark:border-gray-800">
@@ -301,9 +302,9 @@ const ClientProfileScreen = () => {
                                     {group.jobs.map((job) => (
                                         <div key={job.id} onClick={() => navigate(`/jobs/${job.id}`)} className="bg-surface-light dark:bg-surface-dark p-3 rounded-lg border border-gray-100 dark:border-gray-800 shadow-sm flex items-start gap-3 active:scale-[0.99] transition-transform cursor-pointer">
                                             <div className={`mt-0.5 w-2 h-2 rounded-full flex-shrink-0 ${
-                                                job.status === 'completed' ? 'bg-green-500' : 
-                                                job.status === 'cancelled' ? 'bg-red-500' :
-                                                job.status === 'in_progress' ? 'bg-blue-500' :
+                                                job.status === 'COMPLETED' ? 'bg-green-500' : 
+                                                job.status === 'CANCELLED' ? 'bg-red-500' :
+                                                job.status === 'IN_PROGRESS' ? 'bg-blue-500' :
                                                 'bg-yellow-500'
                                             }`} />
                                             <div className="flex-1 min-w-0">

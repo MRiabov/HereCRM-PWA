@@ -185,7 +185,7 @@ const NewQuoteScreen = () => {
                     phone: formData.phone,
                     email: formData.email,
                     street: formData.propertyAddress,
-                    pipeline_stage: 'not_contacted'
+                    pipeline_stage: 'NOT_CONTACTED'
                 });
                 customerId = newCustomer.id;
                 setSelectedCustomerId(customerId);

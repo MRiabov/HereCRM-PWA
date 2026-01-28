@@ -307,12 +307,12 @@ const SearchScreen = () => {
 
                             const getBadgeStyle = (stage) => {
                                 switch(stage) {
-                                    case 'not_contacted': return 'text-blue-600 dark:text-blue-400';
-                                    case 'contacted': return 'text-blue-500 dark:text-blue-400';
-                                    case 'converted_once': return 'text-green-600 dark:text-green-400';
-                                    case 'converted_recurrent': return 'text-purple-600 dark:text-purple-400';
-                                    case 'not_interested': return 'text-orange-600 dark:text-orange-400';
-                                    case 'lost': return 'text-gray-500 dark:text-gray-400';
+                                    case 'NOT_CONTACTED': return 'text-blue-600 dark:text-blue-400';
+                                    case 'CONTACTED': return 'text-blue-500 dark:text-blue-400';
+                                    case 'CONVERTED_ONCE': return 'text-green-600 dark:text-green-400';
+                                    case 'CONVERTED_RECURRENT': return 'text-purple-600 dark:text-purple-400';
+                                    case 'NOT_INTERESTED': return 'text-orange-600 dark:text-orange-400';
+                                    case 'LOST': return 'text-gray-500 dark:text-gray-400';
                                     default: return 'text-gray-500 dark:text-gray-400';
                                 }
                             };
@@ -350,12 +350,12 @@ const SearchScreen = () => {
                                                             className={`appearance-none bg-none bg-transparent text-base md:text-[10px] font-bold pl-0 pr-4 py-0 rounded-[2px] uppercase cursor-pointer focus:outline-none transition-all border border-transparent hover:border-gray-200 dark:hover:border-gray-700 ${getBadgeStyle(item.data.pipeline_stage)}`}
                                                             style={{ backgroundImage: 'none' }}
                                                         >
-                                                            <option value="not_contacted">Not Contacted</option>
-                                                            <option value="contacted">Lead</option>
-                                                            <option value="converted_once">Converted</option>
-                                                            <option value="converted_recurrent">Returning</option>
-                                                            <option value="not_interested">Not Interested</option>
-                                                            <option value="lost">Lost</option>
+                                                            <option value="NOT_CONTACTED">Not Contacted</option>
+                                                            <option value="CONTACTED">Lead</option>
+                                                            <option value="CONVERTED_ONCE">Converted</option>
+                                                            <option value="CONVERTED_RECURRENT">Returning</option>
+                                                            <option value="NOT_INTERESTED">Not Interested</option>
+                                                            <option value="LOST">Lost</option>
                                                         </select>
                                                         <span className="material-symbols-outlined absolute right-0 top-1/2 -translate-y-1/2 text-[10px] pointer-events-none opacity-30 group-hover/status:opacity-60 transition-opacity">expand_more</span>
                                                     </div>

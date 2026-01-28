@@ -44,7 +44,7 @@ describe('NewCampaignScreen', () => {
         expect(screen.getByText('1. Recipients')).toBeInTheDocument();
         
         await waitFor(() => {
-            expect(api.previewAudience).toHaveBeenCalledWith('all', 'whatsapp');
+            expect(api.previewAudience).toHaveBeenCalledWith('ALL', 'WHATSAPP');
         });
         expect(screen.getByText(/Targeting 10 active leads/i)).toBeInTheDocument();
     });
@@ -60,7 +60,7 @@ describe('NewCampaignScreen', () => {
         fireEvent.click(emailBtn);
 
         await waitFor(() => {
-            expect(api.previewAudience).toHaveBeenCalledWith('all', 'email');
+            expect(api.previewAudience).toHaveBeenCalledWith('ALL', 'EMAIL');
         });
     });
 
@@ -81,7 +81,7 @@ describe('NewCampaignScreen', () => {
 
         // Debounce is 300ms, so we wait
         await waitFor(() => {
-            expect(api.previewAudience).toHaveBeenCalledWith('Dublin', 'whatsapp');
+            expect(api.previewAudience).toHaveBeenCalledWith('Dublin', 'WHATSAPP');
         }, { timeout: 2000 });
     });
 
@@ -100,7 +100,7 @@ describe('NewCampaignScreen', () => {
 
         // Debounce is 300ms, so we wait long enough
         await waitFor(() => {
-            expect(api.previewAudience).toHaveBeenCalledWith('Dublin', 'whatsapp');
+            expect(api.previewAudience).toHaveBeenCalledWith('Dublin', 'WHATSAPP');
         }, { timeout: 2000 });
     });
 

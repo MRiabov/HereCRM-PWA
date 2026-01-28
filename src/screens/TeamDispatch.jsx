@@ -21,8 +21,8 @@ const TeamDispatch = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  const userRole = user?.publicMetadata?.role?.toLowerCase();
-  const isManager = userRole === 'owner' || userRole === 'manager';
+  const userRole = user?.publicMetadata?.role?.toUpperCase();
+  const isManager = userRole === 'OWNER' || userRole === 'MANAGER';
 
   useEffect(() => {
     if (!isLoaded || !isSignedIn) return;
@@ -192,22 +192,22 @@ const TeamDispatch = () => {
   };
 
   const getStatusLabel = (employeeJobs) => {
-    const inProgress = employeeJobs.find(j => j.status === 'in_progress');
+    const inProgress = employeeJobs.find(j => j.status === 'IN_PROGRESS');
     if (inProgress) return `On Job · ${inProgress.description}`;
     
-    const completedToday = employeeJobs.filter(j => j.status === 'completed').length;
+    const completedToday = employeeJobs.filter(j => j.status === 'COMPLETED').length;
     if (completedToday === employeeJobs.length && employeeJobs.length > 0) return 'Finished for today';
     
-    const nextJob = employeeJobs.find(j => j.status === 'pending');
+    const nextJob = employeeJobs.find(j => j.status === 'PENDING');
     if (nextJob) return `Next: ${nextJob.description} @ ${formatTime(nextJob.scheduled_at)}`;
     
     return 'Available';
   };
 
   const getStatusColor = (employeeJobs) => {
-    const inProgress = employeeJobs.find(j => j.status === 'in_progress');
+    const inProgress = employeeJobs.find(j => j.status === 'IN_PROGRESS');
     if (inProgress) return 'bg-status-job';
-    const nextJob = employeeJobs.find(j => j.status === 'pending');
+    const nextJob = employeeJobs.find(j => j.status === 'PENDING');
     if (nextJob) return 'bg-status-travel';
     return 'bg-status-idle';
   };

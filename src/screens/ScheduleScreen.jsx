@@ -13,7 +13,7 @@ const JobTimer = ({ begunAt, totalDurationSeconds, status }) => {
     const [elapsed, setElapsed] = useState(0);
 
     useEffect(() => {
-        if (status !== 'in_progress') {
+        if (status !== 'IN_PROGRESS') {
             setElapsed(totalDurationSeconds);
             return;
         }
@@ -43,7 +43,7 @@ const JobTimer = ({ begunAt, totalDurationSeconds, status }) => {
     return (
         <div className="flex items-center gap-1.5 px-2 py-1 rounded bg-blue-50 dark:bg-blue-900/30 text-primary text-[10px] font-bold uppercase tracking-wide">
             <span className="material-icons-round text-[12px]">timer</span>
-            {status === 'in_progress' ? 'Running: ' : 'Total: '}
+            {status === 'IN_PROGRESS' ? 'Running: ' : 'Total: '}
             {formatTime(elapsed)}
         </div>
     );
@@ -71,8 +71,8 @@ const ScheduleScreen = () => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
 
-    const userRole = user?.publicMetadata?.role?.toLowerCase();
-    const isManager = userRole === 'owner' || userRole === 'manager';
+    const userRole = user?.publicMetadata?.role?.toUpperCase();
+    const isManager = userRole === 'OWNER' || userRole === 'MANAGER';
 
     // Update selected employee if URL changes
     useEffect(() => {
@@ -150,7 +150,7 @@ const ScheduleScreen = () => {
 
     const handleStartJob = async (jobId) => {
         try {
-            const updatedJob = await api.updateJob(jobId, { status: 'in_progress' });
+            const updatedJob = await api.updateJob(jobId, { status: 'IN_PROGRESS' });
             // Optimistically update local state
             setJobs(prevJobs => prevJobs.map(job =>
                 job.id === jobId ? { ...job, ...updatedJob } : job
@@ -165,7 +165,7 @@ const ScheduleScreen = () => {
 
     const handleCompleteJob = async (jobId) => {
         try {
-            const updatedJob = await api.updateJob(jobId, { status: 'completed' });
+            const updatedJob = await api.updateJob(jobId, { status: 'COMPLETED' });
             // Optimistically update local state
             setJobs(prevJobs => prevJobs.map(job =>
                 job.id === jobId ? { ...job, ...updatedJob } : job
@@ -178,7 +178,7 @@ const ScheduleScreen = () => {
 
     const handlePauseJob = async (jobId) => {
         try {
-            const updatedJob = await api.updateJob(jobId, { status: 'paused' });
+            const updatedJob = await api.updateJob(jobId, { status: 'PAUSED' });
             // Optimistically update local state
             setJobs(prevJobs => prevJobs.map(job =>
                 job.id === jobId ? { ...job, ...updatedJob } : job
@@ -337,10 +337,10 @@ const ScheduleScreen = () => {
                         <div className="absolute left-[3.25rem] top-0 bottom-0 w-0.5 bg-gray-200 dark:bg-gray-700 z-0"></div>
                         
                         {jobsWithDetails.map((job, index) => {
-                            const isUpcoming = job.status === 'pending'; // Simplification
-                            const isActive = job.status === 'in_progress';
-                            const isPaused = job.status === 'paused';
-                            const isCompleted = job.status === 'completed';
+                            const isUpcoming = job.status === 'PENDING'; // Simplification
+                            const isActive = job.status === 'IN_PROGRESS';
+                            const isPaused = job.status === 'PAUSED';
+                            const isCompleted = job.status === 'COMPLETED';
                             
                             const jobTime = job.scheduled_at ? new Date(job.scheduled_at) : null;
                             const hours = jobTime ? jobTime.getHours() : 0;

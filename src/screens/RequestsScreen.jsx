@@ -37,10 +37,10 @@ const RequestsScreen = () => {
     });
 
     const getUrgencyColor = (urgency) => {
-        switch (urgency?.toLowerCase()) {
-            case 'high': return 'text-red-600 bg-red-50 dark:bg-red-900/20';
-            case 'medium': return 'text-amber-600 bg-amber-50 dark:bg-amber-900/20';
-            case 'low': return 'text-blue-600 bg-blue-50 dark:bg-blue-900/20';
+        switch (urgency) {
+            case 'HIGH': return 'text-red-600 bg-red-50 dark:bg-red-900/20';
+            case 'MEDIUM': return 'text-amber-600 bg-amber-50 dark:bg-amber-900/20';
+            case 'LOW': return 'text-blue-600 bg-blue-50 dark:bg-blue-900/20';
             default: return 'text-gray-600 bg-gray-50 dark:bg-gray-800';
         }
     };

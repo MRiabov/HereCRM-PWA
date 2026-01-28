@@ -42,8 +42,8 @@ const NewInvoiceScreen = () => {
             
             // Prioritize completed jobs for invoicing
             const sortedJobs = [...flatJobs].sort((a, b) => {
-                if (a.status === 'completed' && b.status !== 'completed') return -1;
-                if (a.status !== 'completed' && b.status === 'completed') return 1;
+                if (a.status === 'COMPLETED' && b.status !== 'COMPLETED') return -1;
+                if (a.status !== 'COMPLETED' && b.status === 'COMPLETED') return 1;
                 return new Date(b.date || b.scheduled_at) - new Date(a.date || a.scheduled_at);
             });
             

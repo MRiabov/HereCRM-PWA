@@ -49,11 +49,11 @@ describe('DashboardScreen', () => {
     const mockStats = {
         active_leads_count: 5,
         pipeline_breakdown: {
-            not_contacted: { count: 10, value: 5000 },
-            contacted: { count: 5, value: 2500 },
-            converted_once: { count: 2, value: 1000 },
-            converted_recurrent: { count: 1, value: 500 },
-            lost: { count: 3, value: 0 }
+            NOT_CONTACTED: { count: 10, value: 5000 },
+            CONTACTED: { count: 5, value: 2500 },
+            CONVERTED_ONCE: { count: 2, value: 1000 },
+            CONVERTED_RECURRENT: { count: 1, value: 500 },
+            LOST: { count: 3, value: 0 }
         }
     };
 

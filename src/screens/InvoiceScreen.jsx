@@ -77,7 +77,7 @@ const InvoiceScreen = () => {
                                  </div>
                                  <div className="text-right">
                                      <p className="font-bold text-gray-900 dark:text-white">${inv.total_amount}</p>
-                                     <span className={`text-[10px] uppercase font-bold px-2 py-0.5 rounded ${inv.status === 'paid' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'}`}>
+                                     <span className={`text-[10px] uppercase font-bold px-2 py-0.5 rounded ${inv.status === 'PAID' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'}`}>
                                          {inv.status}
                                      </span>
                                  </div>
@@ -105,7 +105,7 @@ const InvoiceScreen = () => {
                     </button>
                     <div>
                         <h1 className="text-lg font-bold text-gray-900 dark:text-white leading-tight">Invoice #{invoice.invoice_number}</h1>
-                        <p className="text-xs text-gray-500 dark:text-gray-400 font-medium capitalize">{invoice.status} • {new Date(invoice.issued_at).toLocaleDateString()}</p>
+                        <p className="text-xs text-gray-500 dark:text-gray-400 font-medium uppercase">{invoice.status} • {new Date(invoice.issued_at).toLocaleDateString()}</p>
                     </div>
                 </div>
                 <button className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors text-gray-600 dark:text-gray-300">

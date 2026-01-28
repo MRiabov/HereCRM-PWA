@@ -131,7 +131,7 @@ describe('SearchScreen', () => {
     });
 
     it('displays results correctly', async () => {
-        const mockCustomer = { id: 1, name: 'John Doe', pipeline_stage: 'contacted' };
+        const mockCustomer = { id: 1, name: 'John Doe', pipeline_stage: 'CONTACTED' };
         api.listCustomers.mockResolvedValue([mockCustomer]);
         api.listJobs.mockResolvedValue([{ jobs: [{ id: 101, description: 'Fix Leak', customer: { name: 'Jane' } }] }]);
 
@@ -149,7 +149,7 @@ describe('SearchScreen', () => {
     });
 
     it('updates customer status via dropdown', async () => {
-        const mockCustomer = { id: 1, name: 'John Doe', pipeline_stage: 'not_contacted' };
+        const mockCustomer = { id: 1, name: 'John Doe', pipeline_stage: 'NOT_CONTACTED' };
         api.listCustomers.mockResolvedValue([mockCustomer]);
 
         renderWithRouter();
@@ -161,9 +161,9 @@ describe('SearchScreen', () => {
         });
 
         const select = screen.getByDisplayValue('Not Contacted');
-        fireEvent.change(select, { target: { value: 'contacted' } });
+        fireEvent.change(select, { target: { value: 'CONTACTED' } });
 
-        expect(api.updateCustomer).toHaveBeenCalledWith(1, { pipeline_stage: 'contacted' });
+        expect(api.updateCustomer).toHaveBeenCalledWith(1, { pipeline_stage: 'CONTACTED' });
     });
 
     it('navigates to customer profile when result is clicked', async () => {

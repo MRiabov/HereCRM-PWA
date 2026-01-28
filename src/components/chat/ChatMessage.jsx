@@ -37,7 +37,7 @@ const ChatMessage = ({
                         />
                     </>
                 ) : (
-                    <div className={`relative group ${msg.type === 'sent' ? 'bg-primary text-white rounded-br-sm' : 'bg-white dark:bg-surface-dark text-slate-700 dark:text-slate-200 border border-slate-100 dark:border-slate-700/50 rounded-bl-sm'} p-3.5 rounded-2xl shadow-sm ${msg.status === 'sending' ? 'opacity-70' : ''}`}>
+                    <div className={`relative group ${msg.type === 'sent' ? 'bg-primary text-white rounded-br-sm' : 'bg-white dark:bg-surface-dark text-slate-700 dark:text-slate-200 border border-slate-100 dark:border-slate-700/50 rounded-bl-sm'} p-3.5 rounded-2xl shadow-sm ${msg.status === 'PENDING' ? 'opacity-70' : ''}`}>
                         {isEditing ? (
                             <div className="min-w-[200px]">
                                 <textarea
@@ -66,7 +66,7 @@ const ChatMessage = ({
                             <>
                                 <p className="text-[15px] leading-relaxed whitespace-pre-wrap">{msg.text}</p>
 
-                                {msg.type === 'sent' && msg.status === 'sent' && msg.id && (
+                                {msg.type === 'sent' && msg.status === 'SENT' && msg.id && (
                                     <button
                                         onClick={() => onStartEdit(msg)}
                                         className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity p-1 text-white/70 hover:text-white rounded-full hover:bg-white/10"
@@ -84,10 +84,10 @@ const ChatMessage = ({
                 )}
                 <div className={`flex items-center gap-1 text-[10px] text-slate-400 ${msg.type === 'sent' ? 'mr-1' : 'ml-1'}`}>
                     <span>{msg.time}</span>
-                    {msg.status === 'sending' && <span className="material-icons-round text-[10px] animate-spin">sync</span>}
-                    {msg.status === 'sent' && msg.type === 'sent' && <span className="material-icons-round text-[10px]">done</span>}
+                    {msg.status === 'PENDING' && <span className="material-icons-round text-[10px] animate-spin">sync</span>}
+                    {msg.status === 'SENT' && msg.type === 'sent' && <span className="material-icons-round text-[10px]">done</span>}
                 </div>
-                {msg.status === 'error' && msg.type === 'sent' && (
+                {msg.status === 'FAILED' && msg.type === 'sent' && (
                     <button
                         onClick={() => onRetry(msg, index)}
                         className="text-xs text-red-500 hover:text-red-700 dark:hover:text-red-400 flex items-center gap-1.5 mt-2 self-end hover:underline transition-all"

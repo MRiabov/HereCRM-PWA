@@ -76,7 +76,7 @@ describe('ClientProfileScreen', () => {
             email: 'john@example.com',
             phone: '555-1234',
             street: '123 Main St',
-            pipeline_stage: 'not_contacted'
+            pipeline_stage: 'NOT_CONTACTED'
         };
         api.getCustomer.mockResolvedValue(mockCustomer);
         api.listJobs.mockResolvedValue([]);

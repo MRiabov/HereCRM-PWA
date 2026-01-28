@@ -165,11 +165,11 @@ const DataManagementScreen = () => {
                                 <div className="flex items-center gap-3">
                                     <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${
                                         item.type === 'import' 
-                                            ? item.status === 'completed' ? 'bg-green-50 dark:bg-green-900/20 text-green-600' : 'bg-red-50 dark:bg-red-900/20 text-red-600'
-                                            : item.status === 'completed' ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600' : 'bg-gray-50 dark:bg-gray-900/20 text-gray-600'
+                                            ? item.status === 'COMPLETED' ? 'bg-green-50 dark:bg-green-900/20 text-green-600' : 'bg-red-50 dark:bg-red-900/20 text-red-600'
+                                            : item.status === 'COMPLETED' ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-600' : 'bg-gray-50 dark:bg-gray-900/20 text-gray-600'
                                     }`}>
                                         <span className="material-symbols-outlined">
-                                            {item.type === 'import' ? 'upload_file' : (item.status === 'completed' ? 'download_for_offline' : 'sync')}
+                                            {item.type === 'import' ? 'upload_file' : (item.status === 'COMPLETED' ? 'download_for_offline' : 'sync')}
                                         </span>
                                     </div>
                                     <div>
@@ -182,14 +182,14 @@ const DataManagementScreen = () => {
                                     </div>
                                 </div>
                                 <div className="flex items-center gap-2">
-                                    {item.type === 'export' && item.status === 'completed' && item.public_url && (
+                                    {item.type === 'export' && item.status === 'COMPLETED' && item.public_url && (
                                         <a href={item.public_url} target="_blank" rel="noopener noreferrer" className="p-1.5 bg-primary/10 text-primary rounded-md">
                                             <span className="material-symbols-outlined text-sm">download</span>
                                         </a>
                                     )}
                                     <span className={`text-[10px] font-bold px-2 py-1 rounded-md uppercase ${
-                                        item.status === 'completed' ? 'bg-green-100 text-green-700 dark:bg-green-900/30' : 
-                                        item.status === 'failed' ? 'bg-red-100 text-red-700 dark:bg-red-900/30' : 
+                                        item.status === 'COMPLETED' ? 'bg-green-100 text-green-700 dark:bg-green-900/30' : 
+                                        item.status === 'FAILED' ? 'bg-red-100 text-red-700 dark:bg-red-900/30' : 
                                         'bg-blue-100 text-blue-700 dark:bg-blue-900/30'
                                     }`}>
                                         {item.status}

@@ -137,7 +137,7 @@ describe('ScheduleScreen', () => {
             {
                 id: 'job1',
                 description: 'Fix the sink',
-                status: 'pending',
+                status: 'PENDING',
                 scheduled_at: '2026-01-26T10:00:00Z',
                 location: '123 Fake St',
                 employee: { name: 'John' }
@@ -145,7 +145,7 @@ describe('ScheduleScreen', () => {
             {
                 id: 'job2',
                 description: 'Paint the wall',
-                status: 'in_progress',
+                status: 'IN_PROGRESS',
                 scheduled_at: '2026-01-26T14:00:00Z',
                 location: '456 Real Ave',
                 employee: { name: 'Jane' }
@@ -171,12 +171,12 @@ describe('ScheduleScreen', () => {
             {
                 id: 'job1',
                 description: 'Pending Job',
-                status: 'pending',
+                status: 'PENDING',
                 scheduled_at: new Date().toISOString(),
             }
         ];
         api.listJobs.mockResolvedValue([{ jobs: mockJobs }]);
-        api.updateJob.mockResolvedValue({ status: 'in_progress', begun_at: new Date().toISOString() });
+        api.updateJob.mockResolvedValue({ status: 'IN_PROGRESS', begun_at: new Date().toISOString() });
 
         renderWithRouter();
 
@@ -188,7 +188,7 @@ describe('ScheduleScreen', () => {
         fireEvent.click(startBtn);
 
         await waitFor(() => {
-            expect(api.updateJob).toHaveBeenCalledWith('job1', { status: 'in_progress' });
+            expect(api.updateJob).toHaveBeenCalledWith('job1', { status: 'IN_PROGRESS' });
             // Should NOT call listJobs again (optimized)
             expect(api.listJobs).toHaveBeenCalledTimes(1);
         });
@@ -257,7 +257,7 @@ describe('ScheduleScreen', () => {
             {
                 id: 'un1',
                 description: 'Unscheduled Backlog Job',
-                status: 'pending',
+                status: 'PENDING',
                 customer: { name: 'Backlog Customer' }
             }
         ];

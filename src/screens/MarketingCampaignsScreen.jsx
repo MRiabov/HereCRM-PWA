@@ -58,8 +58,8 @@ const MarketingCampaignsScreen = () => {
                             </div>
                             <div className="flex items-center gap-2">
                                 <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
-                                    campaign.status === 'completed' ? 'bg-green-100 dark:bg-green-900/30 text-green-600' : 
-                                    campaign.status === 'sending' ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-600' :
+                                    campaign.status === 'COMPLETED' ? 'bg-green-100 dark:bg-green-900/30 text-green-600' : 
+                                    campaign.status === 'SENDING' ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-600' :
                                     'bg-gray-100 dark:bg-gray-700 text-gray-500'
                                 }`}>
                                     {campaign.status.toUpperCase()}

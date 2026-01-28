@@ -58,7 +58,7 @@ const ScheduleCard = ({ data, onExecute }) => {
                 title: job.title || job.description || 'Untitled Job',
                 employee: job.employee || job.assigned_to || 'Unassigned',
                 address: job.location || job.address || 'Location not set',
-                status: job.status || 'pending',
+                status: job.status || 'PENDING',
                 sortTime
             };
         }).sort((a, b) => a.sortTime - b.sortTime);

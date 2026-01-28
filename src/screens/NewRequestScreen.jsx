@@ -18,7 +18,7 @@ const NewRequestScreen = () => {
         phone: '',
         address: '',
         description: '',
-        urgency: 'Medium',
+        urgency: 'MEDIUM',
         expectedValue: '',
         followUpDate: new Date().toISOString().split('T')[0]
     });
@@ -65,7 +65,7 @@ const NewRequestScreen = () => {
                         phone: data.customer?.phone || data.customer_details?.phone || '',
                         address: data.customer?.street || data.customer_details?.address || '',
                         description: data.description || '',
-                        urgency: data.urgency || 'Medium',
+                        urgency: data.urgency || 'MEDIUM',
                         expectedValue: data.expected_value || '',
                         followUpDate: data.follow_up_date ? data.follow_up_date.split('T')[0] : new Date().toISOString().split('T')[0]
                     });
@@ -218,7 +218,7 @@ const NewRequestScreen = () => {
                     last_name: formData.lastName,
                     phone: formData.phone,
                     street: formData.address,
-                    pipeline_stage: 'not_contacted'
+                    pipeline_stage: 'NOT_CONTACTED'
                 });
                 customerId = newCustomer.id;
             }
@@ -394,7 +394,7 @@ const NewRequestScreen = () => {
                         <div>
                             <label className="block text-xs font-bold text-gray-500 uppercase mb-2 ml-1">Urgency</label>
                             <div className="grid grid-cols-3 gap-3">
-                                {['Low', 'Medium', 'High'].map((u) => (
+                                {['LOW', 'MEDIUM', 'HIGH'].map((u) => (
                                     <button 
                                         key={u}
                                         onClick={() => handleUrgencyChange(u)}

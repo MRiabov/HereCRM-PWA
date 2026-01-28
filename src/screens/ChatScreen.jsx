@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { api } from '../services/api';
 import Header from '../components/Header';
 import ChatMessage from '../components/chat/ChatMessage';
+import HelpModal from '../components/HelpModal';
 
 const parseResponse = (content) => {
     let parsed = content;
@@ -66,6 +67,7 @@ const ChatScreen = () => {
     const navigate = useNavigate();
     const { id } = useParams(); // customer_id
     const [message, setMessage] = useState("");
+    const [showHelp, setShowHelp] = useState(false);
     const [chatHistory, setChatHistory] = useState([]);
     const [customer, setCustomer] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -115,14 +117,14 @@ const ChatScreen = () => {
                 const formattedHistory = historyData.map(msg => {
                     const parsed = parseResponse(msg.content);
                     return {
-                        type: msg.role === 'user' ? 'sent' : 'received',
+                        type: (msg.role && msg.role.toUpperCase() === 'USER') ? 'sent' : 'received',
                         text: parsed.text,
                         time: new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
                         isCard: parsed.isCard,
                         tool: parsed.tool,
                         cardData: parsed.cardData,
                                                 isExecuted: msg.is_executed,
-                                                status: 'sent'
+                                                status: 'SENT'
                         ,
                         id: msg.id
                     };
@@ -132,13 +134,13 @@ const ChatScreen = () => {
                     setChatHistory(formattedHistory);
                 } else if (!id) {
                      // fall back to mock welcome message ONLY if history is empty and it's AI chat
-                     setChatHistory([{ type: 'received', text: "Welcome to HereCRM! I am ready to manage your day. Just text me the details when you finish a job or need to schedule one.", time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), status: 'sent' }]);
+                     setChatHistory([{ type: 'received', text: "Welcome to HereCRM! I am ready to manage your day. Just text me the details when you finish a job or need to schedule one.", time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), status: 'SENT' }]);
                 }
                 setCustomer(customerData);
              } catch (err) {
                  console.error("Failed to load chat:", err);
                  // Don't show generic error if it's just a 401 we're about to retry (unlikely now with render-time registration)
-                 setChatHistory([{ type: 'received', text: "Error loading chat history. Please try again or refresh.", time: 'Now', status: 'error' }]);
+                 setChatHistory([{ type: 'received', text: "Error loading chat history. Please try again or refresh.", time: 'Now', status: 'FAILED' }]);
              } finally {
                  setLoading(false);
              }
@@ -161,7 +163,7 @@ const ChatScreen = () => {
             type: 'sent',
             text: text,
             time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-            status: 'sending'
+            status: 'PENDING'
         };
 
         setChatHistory(prev => [...prev, optimisticMsg]);
@@ -177,14 +179,14 @@ const ChatScreen = () => {
                 // Replace optimistic message with real one
                 setChatHistory(prev => {
                     const newHistory = [...prev];
-                    const index = newHistory.findLastIndex(m => m.text === text && m.status === 'sending');
+                    const index = newHistory.findLastIndex(m => m.text === text && m.status === 'PENDING');
                     if (index !== -1) {
                          const parsed = parseResponse(response);
                          newHistory[index] = {
                             type: response.is_outbound ? 'sent' : 'received',
                             text: parsed.text,
                             time: new Date(response.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-                            status: 'sent',
+                            status: 'SENT',
                             isCard: parsed.isCard,
                             isExecuted: parsed.isExecuted,
                             tool: parsed.tool,
@@ -197,9 +199,9 @@ const ChatScreen = () => {
                  console.error("Failed to send message:", err);
                  setChatHistory(prev => {
                     const newHistory = [...prev];
-                    const index = newHistory.findLastIndex(m => m.text === text && m.status === 'sending');
+                    const index = newHistory.findLastIndex(m => m.text === text && m.status === 'PENDING');
                     if (index !== -1) {
-                        newHistory[index] = { ...newHistory[index], status: 'error', error: true };
+                        newHistory[index] = { ...newHistory[index], status: 'FAILED', error: true };
                     }
                     return newHistory;
                  });
@@ -218,9 +220,9 @@ const ChatScreen = () => {
                 setChatHistory(prev => {
                     const newHistory = [...prev];
                     // Update user message status
-                    const index = newHistory.findLastIndex(m => m.text === text && m.status === 'sending');
+                    const index = newHistory.findLastIndex(m => m.text === text && m.status === 'PENDING');
                     if (index !== -1) {
-                        newHistory[index] = { ...newHistory[index], status: 'sent' };
+                        newHistory[index] = { ...newHistory[index], status: 'SENT' };
                     }
                     
                     const parsed = parseResponse(response);
@@ -231,7 +233,7 @@ const ChatScreen = () => {
                             type: 'received',
                             text: parsed.text,
                             time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-                            status: 'sent',
+                            status: 'SENT',
                             isCard: parsed.isCard,
                             isExecuted: parsed.isExecuted,
                             tool: parsed.tool,
@@ -245,9 +247,9 @@ const ChatScreen = () => {
                 setIsThinking(false);
                 setChatHistory(prev => {
                     const newHistory = [...prev];
-                    const index = newHistory.findLastIndex(m => m.text === text && m.status === 'sending');
+                    const index = newHistory.findLastIndex(m => m.text === text && m.status === 'PENDING');
                     if (index !== -1) {
-                        newHistory[index] = { ...newHistory[index], status: 'error', error: true };
+                        newHistory[index] = { ...newHistory[index], status: 'FAILED', error: true };
                     }
                     return newHistory;
                  });
@@ -258,7 +260,7 @@ const ChatScreen = () => {
                         type: 'received',
                         text: "I'm having trouble connecting to the server right now. Please try again.",
                         time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-                        status: 'error'
+                        status: 'FAILED'
                     }
                  ]);
             }
@@ -293,7 +295,7 @@ const ChatScreen = () => {
                     type: 'received',
                     text: parsed.text,
                     time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-                    status: 'sent',
+                    status: 'SENT',
                     isCard: parsed.isCard,
                     isExecuted: parsed.isExecuted,
                     tool: parsed.tool,
@@ -336,7 +338,7 @@ const ChatScreen = () => {
                                 type: 'received',
                                 text: parsedRetry.text,
                                 time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-                                status: 'sent',
+                                status: 'SENT',
                                 isCard: parsedRetry.isCard,
                                 isExecuted: parsedRetry.isExecuted,
                                 tool: parsedRetry.tool,
@@ -358,7 +360,7 @@ const ChatScreen = () => {
                     type: 'received',
                     text: `Error executing ${toolName}: ${err.message}`,
                     time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-                    status: 'error'
+                    status: 'FAILED'
                 }
             ]);
         }
@@ -370,7 +372,7 @@ const ChatScreen = () => {
         setChatHistory(prev => {
             const newHistory = [...prev];
             if (newHistory[index]) {
-                newHistory[index] = { ...newHistory[index], status: 'sending', error: false };
+                newHistory[index] = { ...newHistory[index], status: 'PENDING', error: false };
             }
             return newHistory;
         });
@@ -395,7 +397,7 @@ const ChatScreen = () => {
                             type: response.is_outbound ? 'sent' : 'received',
                             text: parsed.text,
                             time: new Date(response.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-                            status: 'sent',
+                            status: 'SENT',
                             isCard: parsed.isCard,
                             isExecuted: parsed.isExecuted,
                             tool: parsed.tool,
@@ -409,7 +411,7 @@ const ChatScreen = () => {
                  setChatHistory(prev => {
                     const newHistory = [...prev];
                     if (newHistory[index]) {
-                        newHistory[index] = { ...newHistory[index], status: 'error', error: true };
+                        newHistory[index] = { ...newHistory[index], status: 'FAILED', error: true };
                     }
                     return newHistory;
                  });
@@ -430,7 +432,7 @@ const ChatScreen = () => {
                     const newHistory = [...prev];
                     // Update user message status
                     if (newHistory[index]) {
-                        newHistory[index] = { ...newHistory[index], status: 'sent' };
+                        newHistory[index] = { ...newHistory[index], status: 'SENT' };
                     }
                     
                     const parsed = parseResponse(response);
@@ -441,7 +443,7 @@ const ChatScreen = () => {
                             type: 'received',
                             text: parsed.text,
                             time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-                            status: 'sent',
+                            status: 'SENT',
                             isCard: parsed.isCard,
                             isExecuted: parsed.isExecuted,
                             tool: parsed.tool,
@@ -456,7 +458,7 @@ const ChatScreen = () => {
                 setChatHistory(prev => {
                     const newHistory = [...prev];
                     if (newHistory[index]) {
-                        newHistory[index] = { ...newHistory[index], status: 'error', error: true };
+                        newHistory[index] = { ...newHistory[index], status: 'FAILED', error: true };
                     }
                     return newHistory;
                  });
@@ -505,7 +507,7 @@ const ChatScreen = () => {
                 type: 'sent',
                 text: `📎 Attached: ${file.name}`,
                 time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-                status: 'sent'
+                status: 'SENT'
             };
             setChatHistory(prev => [...prev, optimisticMsg]);
         }
@@ -629,24 +631,33 @@ const ChatScreen = () => {
                             rows={message.split('\n').length > 1 ? Math.min(message.split('\n').length, 4) : 1}
                         />
                     </div>
-                    {message.trim().length > 0 ? (
+                     {message.trim().length > 0 ? (
                         <button onClick={handleSend} disabled={loading} className="p-2.5 rounded-full bg-primary hover:bg-green-600 text-white shadow-md hover:shadow-lg transition-all active:scale-95 disabled:opacity-50 disabled:scale-100 animate-in fade-in zoom-in duration-200 shrink-0">
                             <span className="material-icons-round text-xl flex items-center justify-center">send</span>
                         </button>
                     ) : (
-                        <button 
-                            type="button"
-                            onClick={() => {
-
-                                window.dispatchEvent(new CustomEvent('toggle-quick-actions'));
-                            }}
-                            className="w-11 h-11 shrink-0 rounded-full bg-primary text-white shadow-md hover:shadow-lg transition-all active:scale-95 flex items-center justify-center p-0 overflow-hidden"
-                        >
-                            <span className="material-icons-round text-2xl leading-none flex items-center justify-center">add</span>
-                        </button>
+                        <div className="relative flex-none">
+                             <button 
+                                type="button"
+                                onClick={() => setShowHelp(true)}
+                                className="absolute bottom-full left-1/2 -translate-x-1/2 mb-3 bg-slate-100 dark:bg-slate-800 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 w-8 h-8 rounded-full flex items-center justify-center shadow-sm border border-slate-200 dark:border-slate-700 transition-all hover:scale-110 z-10"
+                            >
+                                <span className="material-icons-round text-base">question_mark</span>
+                            </button>
+                            <button 
+                                type="button"
+                                onClick={() => {
+                                    window.dispatchEvent(new CustomEvent('toggle-quick-actions'));
+                                }}
+                                className="w-11 h-11 shrink-0 rounded-full bg-primary text-white shadow-md hover:shadow-lg transition-all active:scale-95 flex items-center justify-center p-0 overflow-hidden"
+                            >
+                                <span className="material-icons-round text-2xl leading-none flex items-center justify-center">add</span>
+                            </button>
+                        </div>
                     )}
                 </div>
             </footer>
+            {showHelp && <HelpModal onClose={() => setShowHelp(false)} />}
         </div>
     );
 };

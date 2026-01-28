@@ -323,7 +323,7 @@ const NewJobScreen = () => {
                     phone: formData.phone,
                     email: formData.email,
                     street: formData.propertyAddress,
-                    pipeline_stage: 'not_contacted'
+                    pipeline_stage: 'NOT_CONTACTED'
                 });
                 customerId = newCustomer.id;
                 setSelectedCustomerId(customerId);
@@ -347,7 +347,7 @@ const NewJobScreen = () => {
 
             if (formData.scheduledDate && formData.scheduledTime) {
                 jobPayload.scheduled_at = `${formData.scheduledDate}T${formData.scheduledTime}:00`;
-                jobPayload.status = "scheduled";
+                jobPayload.status = "SCHEDULED";
             }
 
             if (isEditing) {

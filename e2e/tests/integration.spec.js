@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { clerk } from '@clerk/testing/playwright';
+import { clerk, setupClerkTestingToken } from '@clerk/testing/playwright';
 
 test.describe('Integration Test', () => {
   test('should sign in and load dashboard', async ({ page }) => {
@@ -8,13 +8,12 @@ test.describe('Integration Test', () => {
     await page.waitForURL(/.*sign-in/);
 
     // 2. Sign in using Clerk Testing helper
-    // Note: This requires CLERK_PUBLISHABLE_KEY and CLERK_SECRET_KEY to be set
-    // and the user must be a valid test user in Clerk Dashboard.
+    await setupClerkTestingToken({ page });
     await clerk.signIn({
       page,
       signInParams: {
         strategy: 'email_code',
-        identifier: 'test+clerk_test@example.com',
+        identifier: 'debug+clerk_test@example.com',
       },
     });
 

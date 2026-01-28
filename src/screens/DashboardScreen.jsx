@@ -74,14 +74,14 @@ const DashboardScreen = () => {
     // Helper to extract numeric value from string if needed, mostly ready to use though
     // Assuming backend returns numbers or string numbers
     const pipelineData = [
-        { label: 'Not Contacted', count: pipeline_breakdown['not_contacted']?.count || 0, value: pipeline_breakdown['not_contacted']?.value || 0, color: 'bg-blue-600' },
-        { label: 'Lead', count: pipeline_breakdown['contacted']?.count || 0, value: pipeline_breakdown['contacted']?.value || 0, color: 'bg-blue-500' },
+        { label: 'Not Contacted', count: pipeline_breakdown['NOT_CONTACTED']?.count || 0, value: pipeline_breakdown['NOT_CONTACTED']?.value || 0, color: 'bg-blue-600' },
+        { label: 'Lead', count: pipeline_breakdown['CONTACTED']?.count || 0, value: pipeline_breakdown['CONTACTED']?.value || 0, color: 'bg-blue-500' },
         ...(settings?.workflow_pipeline_quoted_stage ? [
-            { label: 'Quoted', count: pipeline_breakdown['quoted']?.count || 0, value: pipeline_breakdown['quoted']?.value || 0, color: 'bg-blue-450' }
+            { label: 'Quoted', count: pipeline_breakdown['QUOTED']?.count || 0, value: pipeline_breakdown['QUOTED']?.value || 0, color: 'bg-blue-450' }
         ] : []),
-        { label: 'Converted', count: pipeline_breakdown['converted_once']?.count || 0, value: pipeline_breakdown['converted_once']?.value || 0, color: 'bg-blue-400', textColor: 'text-blue-50' },
-        { label: 'Returning', count: pipeline_breakdown['converted_recurrent']?.count || 0, value: pipeline_breakdown['converted_recurrent']?.value || 0, color: 'bg-blue-300', textColor: 'text-blue-900/60' },
-        { label: 'Lost', count: pipeline_breakdown['lost']?.count || 0, value: 0, color: 'bg-gray-200 dark:bg-gray-700', isLost: true }
+        { label: 'Converted', count: pipeline_breakdown['CONVERTED_ONCE']?.count || 0, value: pipeline_breakdown['CONVERTED_ONCE']?.value || 0, color: 'bg-blue-400', textColor: 'text-blue-50' },
+        { label: 'Returning', count: pipeline_breakdown['CONVERTED_RECURRENT']?.count || 0, value: pipeline_breakdown['CONVERTED_RECURRENT']?.value || 0, color: 'bg-blue-300', textColor: 'text-blue-900/60' },
+        { label: 'Lost', count: pipeline_breakdown['LOST']?.count || 0, value: 0, color: 'bg-gray-200 dark:bg-gray-700', isLost: true }
     ];
 
     return (

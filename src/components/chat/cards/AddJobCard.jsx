@@ -344,7 +344,7 @@ const AddJobCard = ({ tool = 'AddJobTool', data, onExecute, isExecuted = false }
                             line_items: editableData.lineItems.length > 0 ? editableData.lineItems : undefined,
                             
                             // Map other fields if necessary, or just spread standard defaults
-                            status: data?.status || (tool === 'ScheduleJobTool' ? 'scheduled' : 'pending'),
+                            status: data?.status || (tool === 'ScheduleJobTool' ? 'SCHEDULED' : 'PENDING'),
                             city: data?.city,
                             country: data?.country,
                             customer_phone: data?.customer_phone,

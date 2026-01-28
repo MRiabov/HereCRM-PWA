@@ -7,7 +7,7 @@ const NewCampaignScreen = () => {
     const [selectedChannel, setSelectedChannel] = useState('WHATSAPP');
     const [selectedTemplate, setSelectedTemplate] = useState('service_reminder');
     const [confirmationText, setConfirmationText] = useState('');
-    const [recipientQuery, setRecipientQuery] = useState('all');
+    const [recipientQuery, setRecipientQuery] = useState('ALL');
     const [customQuery, setCustomQuery] = useState('');
     const [audience, setAudience] = useState({ count: 0, samples: [] });
     const [loading, setLoading] = useState(false);
@@ -16,8 +16,8 @@ const NewCampaignScreen = () => {
     useEffect(() => {
         const fetchPreview = async () => {
             try {
-                const query = recipientQuery === 'custom' ? customQuery : recipientQuery;
-                if (recipientQuery === 'custom' && !customQuery) {
+                const query = recipientQuery === 'CUSTOM' ? customQuery : recipientQuery;
+                if (recipientQuery === 'CUSTOM' && !customQuery) {
                     setAudience({ count: 0, samples: [] });
                     return;
                 }
@@ -29,7 +29,7 @@ const NewCampaignScreen = () => {
         };
         
         // Debounce for custom query
-        if (recipientQuery === 'custom') {
+        if (recipientQuery === 'CUSTOM') {
             const timeoutId = setTimeout(fetchPreview, 300);
             return () => clearTimeout(timeoutId);
         } else {
@@ -42,7 +42,7 @@ const NewCampaignScreen = () => {
         
         try {
             setSending(true);
-            const query = recipientQuery === 'custom' ? customQuery : recipientQuery;
+            const query = recipientQuery === 'CUSTOM' ? customQuery : recipientQuery;
             const campaign = await api.createCampaign({
                 name: `Campaign: ${selectedTemplate}`,
                 channel: selectedChannel,
@@ -85,26 +85,26 @@ const NewCampaignScreen = () => {
                     <h2 className="text-sm font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-4">1. Recipients</h2>
                     <div className="bg-gray-200/50 dark:bg-gray-800 p-1 rounded-xl flex items-center">
                         <button 
-                            onClick={() => setRecipientQuery('all')}
-                            className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold transition-all ${recipientQuery === 'all' ? 'bg-white dark:bg-surface-dark shadow-sm text-primary' : 'text-gray-500 dark:text-gray-400'}`}
+                            onClick={() => setRecipientQuery('ALL')}
+                            className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold transition-all ${recipientQuery === 'ALL' ? 'bg-white dark:bg-surface-dark shadow-sm text-primary' : 'text-gray-500 dark:text-gray-400'}`}
                         >
                             All Leads
                         </button>
                         <button 
-                            onClick={() => setRecipientQuery('converted')}
-                            className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold transition-all ${recipientQuery === 'converted' ? 'bg-white dark:bg-surface-dark shadow-sm text-primary' : 'text-gray-500 dark:text-gray-400'}`}
+                            onClick={() => setRecipientQuery('CONVERTED')}
+                            className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold transition-all ${recipientQuery === 'CONVERTED' ? 'bg-white dark:bg-surface-dark shadow-sm text-primary' : 'text-gray-500 dark:text-gray-400'}`}
                         >
                             Converted
                         </button>
                         <button 
-                            onClick={() => setRecipientQuery('custom')}
-                            className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold transition-all ${recipientQuery === 'custom' ? 'bg-white dark:bg-surface-dark shadow-sm text-primary' : 'text-gray-500 dark:text-gray-400'}`}
+                            onClick={() => setRecipientQuery('CUSTOM')}
+                            className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold transition-all ${recipientQuery === 'CUSTOM' ? 'bg-white dark:bg-surface-dark shadow-sm text-primary' : 'text-gray-500 dark:text-gray-400'}`}
                         >
                             Custom
                         </button>
                     </div>
 
-                    {recipientQuery === 'custom' && (
+                    {recipientQuery === 'CUSTOM' && (
                         <div className="mt-4 animate-in fade-in slide-in-from-top-2 duration-300">
                             <div className="relative">
                                 <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">search</span>
