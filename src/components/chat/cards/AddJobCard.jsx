@@ -49,14 +49,6 @@ const AddJobCard = ({ tool = 'AddJobTool', data, onExecute, isExecuted = false }
                              editableData.location === "Address not specified" || 
                              editableData.location.trim() === "";
 
-    // Effect to recalculate total when line items change
-    React.useEffect(() => {
-        if (editableData.lineItems.length > 0) {
-            const newTotal = editableData.lineItems.reduce((sum, item) => sum + (item.quantity * item.unit_price), 0);
-            setEditableData(prev => ({ ...prev, total: newTotal }));
-        }
-    }, [editableData.lineItems]);
-
     const handleFieldChange = (field, value) => {
         setEditableData(prev => ({ 
             ...prev, 
@@ -76,25 +68,47 @@ const AddJobCard = ({ tool = 'AddJobTool', data, onExecute, isExecuted = false }
                 newItems[index].total_price = qty * price;
             }
             
-            return { ...prev, lineItems: newItems };
+            // Calculate new total
+            const newTotal = newItems.reduce((sum, item) => sum + (item.quantity * item.unit_price), 0);
+
+            return { ...prev, lineItems: newItems, total: newTotal };
         });
     };
 
     const addLineItem = () => {
-        setEditableData(prev => ({
-            ...prev,
-            lineItems: [
+        setEditableData(prev => {
+            const newItems = [
                 ...prev.lineItems, 
                 { description: "New Item", quantity: 1, unit_price: 0, total_price: 0 }
-            ]
-        }));
+            ];
+            // Calculate new total (sum of existing + 0 for new item, or just sum of all)
+            const newTotal = newItems.reduce((sum, item) => sum + (item.quantity * item.unit_price), 0);
+
+            return {
+                ...prev,
+                lineItems: newItems,
+                total: newTotal
+            };
+        });
     };
 
     const removeLineItem = (index) => {
-        setEditableData(prev => ({
-            ...prev,
-            lineItems: prev.lineItems.filter((_, i) => i !== index)
-        }));
+        setEditableData(prev => {
+            const newItems = prev.lineItems.filter((_, i) => i !== index);
+
+            // Only update total if there are still items left, matching original behavior
+            // where clearing list didn't trigger the effect (length > 0 check)
+            let newTotal = prev.total;
+            if (newItems.length > 0) {
+                newTotal = newItems.reduce((sum, item) => sum + (item.quantity * item.unit_price), 0);
+            }
+
+            return {
+                ...prev,
+                lineItems: newItems,
+                total: newTotal
+            };
+        });
     };
 
     return (
