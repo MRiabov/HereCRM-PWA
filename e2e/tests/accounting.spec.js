@@ -8,7 +8,7 @@ test.describe('Accounting & Quotes', () => {
 
     test('Accounting Settings - Taxes & Payments', async ({ page }) => {
         // Mock Accounting Settings
-        await page.route('**/api/v1/pwa/settings/workflow', async (route) => {
+        await page.route(/\/settings\/workflow/, async (route) => {
             if (route.request().method() === 'GET') {
                 await route.fulfill({
                     status: 200,
@@ -25,9 +25,9 @@ test.describe('Accounting & Quotes', () => {
 
         await page.goto('/settings/accounting');
         
-        await expect(page.getByText('Accounting', { exact: true })).toBeVisible();
-        // The label is "Default Tax Rate (%)"
-        const taxInput = page.locator('input[type="number"]');
+        await expect(page.getByRole('heading', { name: 'Accounting', exact: true })).toBeVisible();
+        // Use the id-based selector I added to AccountingSettingsScreen.jsx
+        const taxInput = page.locator('#tax-rate-input');
         await expect(taxInput).toHaveValue('8.5');
         
         await taxInput.fill('9.0');
@@ -38,7 +38,7 @@ test.describe('Accounting & Quotes', () => {
 
     test('Create New Quote - Line Items', async ({ page }) => {
         // Mock Customer Search
-        await page.route('**/api/v1/pwa/customers/?search=John', async (route) => {
+        await page.route(/\/customers\/\?search=John/, async (route) => {
              await route.fulfill({
                 status: 200,
                 contentType: 'application/json',
@@ -47,7 +47,7 @@ test.describe('Accounting & Quotes', () => {
         });
 
         // Mock Quote Creation
-        await page.route('**/api/v1/pwa/quotes/', async (route) => {
+        await page.route(/\/quotes\//, async (route) => {
              if (route.request().method() === 'POST') {
                 await route.fulfill({
                     status: 201,

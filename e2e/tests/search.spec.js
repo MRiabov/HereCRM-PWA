@@ -10,7 +10,7 @@ test.describe('Search Functionality', () => {
 
   test('Global Search Screen - Basic Search and Results', async ({ page }) => {
     // Mock API for customers
-    await page.route('**/api/customers?search=John', async (route) => {
+    await page.route(/\/customers\/\?search=John/, async (route) => {
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -22,7 +22,7 @@ test.describe('Search Functionality', () => {
     });
 
     // Mock API for jobs
-    await page.route('**/api/jobs?search=John', async (route) => {
+    await page.route(/\/jobs\/\?search=John/, async (route) => {
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -38,10 +38,10 @@ test.describe('Search Functionality', () => {
     });
 
     // Mock other categories to be empty
-    await page.route('**/api/invoices?search=John', async (route) => await route.fulfill({ body: JSON.stringify([]) }));
-    await page.route('**/api/quotes?search=John', async (route) => await route.fulfill({ body: JSON.stringify([]) }));
-    await page.route('**/api/addresses?search=John', async (route) => await route.fulfill({ body: JSON.stringify([]) }));
-    await page.route('**/api/expenses?search=John', async (route) => await route.fulfill({ body: JSON.stringify([]) }));
+    await page.route(/\/invoices\/\?search=John/, async (route) => await route.fulfill({ body: JSON.stringify([]) }));
+    await page.route(/\/quotes\/\?search=John/, async (route) => await route.fulfill({ body: JSON.stringify([]) }));
+    await page.route(/\/addresses\/\?search=John/, async (route) => await route.fulfill({ body: JSON.stringify([]) }));
+    await page.route(/\/expenses\/\?search=John/, async (route) => await route.fulfill({ body: JSON.stringify([]) }));
 
     await page.goto('/search');
 
@@ -63,7 +63,7 @@ test.describe('Search Functionality', () => {
 
   test('Global Search Screen - Category Filtering', async ({ page }) => {
     // Mock API for customers
-    await page.route('**/api/customers?search=Test', async (route) => {
+    await page.route(/\/customers\/\?search=Test/, async (route) => {
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -72,7 +72,7 @@ test.describe('Search Functionality', () => {
     });
 
     // Mock API for jobs
-    await page.route('**/api/jobs?search=Test', async (route) => {
+    await page.route(/\/jobs\/\?search=Test/, async (route) => {
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -101,7 +101,7 @@ test.describe('Search Functionality', () => {
 
   test('New Invoice Screen - Inline Job Search', async ({ page }) => {
     // Mock API for listing jobs
-    await page.route('**/api/jobs', async (route) => {
+    await page.route(/\/jobs\//, async (route) => {
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -161,7 +161,7 @@ test.describe('Search Functionality', () => {
   });
 
   test('Global Search - Navigation to Customer Profile', async ({ page }) => {
-     await page.route('**/api/customers?search=John', async (route) => {
+     await page.route(/\/customers\/\?search=John/, async (route) => {
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -182,7 +182,7 @@ test.describe('Search Functionality', () => {
   });
 
   test('Global Search - Selection Mode (Customer Selection)', async ({ page }) => {
-    await page.route('**/api/customers?search=John', async (route) => {
+    await page.route(/\/customers\/\?search=John/, async (route) => {
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -205,12 +205,12 @@ test.describe('Search Functionality', () => {
 
   test('Global Search - Empty Results', async ({ page }) => {
     // Mock all APIs to return empty
-    await page.route('**/api/customers?search=NonExistent', async (route) => await route.fulfill({ body: JSON.stringify([]) }));
-    await page.route('**/api/jobs?search=NonExistent', async (route) => await route.fulfill({ body: JSON.stringify([]) }));
-    await page.route('**/api/invoices?search=NonExistent', async (route) => await route.fulfill({ body: JSON.stringify([]) }));
-    await page.route('**/api/quotes?search=NonExistent', async (route) => await route.fulfill({ body: JSON.stringify([]) }));
-    await page.route('**/api/addresses?search=NonExistent', async (route) => await route.fulfill({ body: JSON.stringify([]) }));
-    await page.route('**/api/expenses?search=NonExistent', async (route) => await route.fulfill({ body: JSON.stringify([]) }));
+    await page.route(/\/customers\/\?search=NonExistent/, async (route) => await route.fulfill({ body: JSON.stringify([]) }));
+    await page.route(/\/jobs\/\?search=NonExistent/, async (route) => await route.fulfill({ body: JSON.stringify([]) }));
+    await page.route(/\/invoices\/\?search=NonExistent/, async (route) => await route.fulfill({ body: JSON.stringify([]) }));
+    await page.route(/\/quotes\/\?search=NonExistent/, async (route) => await route.fulfill({ body: JSON.stringify([]) }));
+    await page.route(/\/addresses\/\?search=NonExistent/, async (route) => await route.fulfill({ body: JSON.stringify([]) }));
+    await page.route(/\/expenses\/\?search=NonExistent/, async (route) => await route.fulfill({ body: JSON.stringify([]) }));
 
     await page.goto('/search');
     await page.getByPlaceholder('Search...').fill('NonExistent');
@@ -219,7 +219,7 @@ test.describe('Search Functionality', () => {
   });
 
   test('Global Search - Update Customer Status', async ({ page }) => {
-    await page.route('**/api/customers?search=John', async (route) => {
+    await page.route(/\/customers\/\?search=John/, async (route) => {
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -229,10 +229,10 @@ test.describe('Search Functionality', () => {
 
     // Mock the update API
     let updateCalled = false;
-    await page.route('**/api/customers/1', async (route) => {
+    await page.route(/\/customers\/1/, async (route) => {
       if (route.request().method() === 'PUT' || route.request().method() === 'PATCH') {
         const payload = route.request().postDataJSON();
-        if (payload.pipeline_stage === 'contacted') {
+        if (payload.pipeline_stage === 'CONTACTED') {
           updateCalled = true;
           await route.fulfill({ status: 200, body: JSON.stringify({ ...payload, id: 1 }) });
           return;
@@ -248,12 +248,12 @@ test.describe('Search Functionality', () => {
     
     // Select a new status
     const statusSelect = page.locator('select');
-    await statusSelect.selectOption('contacted');
+    await statusSelect.selectOption('CONTACTED');
     
     // Verify API call
     expect(updateCalled).toBe(true);
     
-    // Verify local state update (the select value should remain 'contacted')
-    await expect(statusSelect).toHaveValue('contacted');
+    // Verify local state update (the select value should remain 'CONTACTED')
+    await expect(statusSelect).toHaveValue('CONTACTED');
   });
 });

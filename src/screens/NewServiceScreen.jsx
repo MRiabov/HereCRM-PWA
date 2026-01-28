@@ -60,8 +60,9 @@ const NewServiceScreen = () => {
                         <label className="form-section-title">Service Details</label>
                         <div className="space-y-4">
                             <div>
-                                <label className="form-label">Service Name *</label>
+                                <label className="form-label" htmlFor="service-name">Service Name *</label>
                                 <input 
+                                    id="service-name"
                                     name="name"
                                     value={formData.name}
                                     onChange={handleInputChange}
@@ -75,8 +76,9 @@ const NewServiceScreen = () => {
 
                             <div className="grid grid-cols-2 gap-4">
                                 <div>
-                                    <label className="form-label">Price ($) *</label>
+                                    <label className="form-label" htmlFor="service-price">Price ($) *</label>
                                     <input 
+                                        id="service-price"
                                         name="default_price"
                                         value={formData.default_price}
                                         onChange={handleInputChange}

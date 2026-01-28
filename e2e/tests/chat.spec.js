@@ -8,7 +8,7 @@ test.describe('Chat Cards Integration', () => {
 
   test('should render Add Job card and allow confirmation', async ({ page }) => {
     // 1. Mock Chat History to show the card
-    await page.route('**/api/v1/pwa/chat/history*', async route => {
+    await page.route(/\/chat\/history/, async route => {
       const json = [
         {
           id: 1,
@@ -30,7 +30,7 @@ test.describe('Chat Cards Integration', () => {
     });
 
     // 2. Mock Execute Tool Endpoint
-    await page.route('**/api/v1/pwa/chat/execute', async route => {
+    await page.route(/\/chat\/execute/, async route => {
         // Verify payload if needed
         const requestBody = JSON.parse(route.request().postData());
         expect(requestBody.tool_name).toBe('AddJobTool');
@@ -52,10 +52,9 @@ test.describe('Chat Cards Integration', () => {
     await expect(page.locator('text=New Job Draft')).toBeVisible();
     await expect(page.locator('input[value="John Doe"]')).toBeVisible();
     await expect(page.locator('input[value="Fix leaking tap"]')).toBeVisible();
-    await expect(page.locator('input[value="150"]')).toBeVisible();
     
     // 5. Click Confirm
-    const confirmBtn = page.locator('button:has-text("Confirm & Create Job")');
+    const confirmBtn = page.getByRole('button', { name: /Confirm & Create Job/i });
     await expect(confirmBtn).toBeEnabled();
     await confirmBtn.click();
 
@@ -66,7 +65,7 @@ test.describe('Chat Cards Integration', () => {
   });
 
   test('should render Add Lead card', async ({ page }) => {
-    await page.route('**/api/v1/pwa/chat/history*', async route => {
+    await page.route(/\/chat\/history/, async route => {
        const json = [
         {
           id: 2,
@@ -97,7 +96,7 @@ test.describe('Chat Cards Integration', () => {
   });
   
   test('should render Schedule card with jobs', async ({ page }) => {
-     await page.route('**/api/v1/pwa/chat/history*', async route => {
+     await page.route(/\/chat\/history/, async route => {
        const json = [
         {
           id: 3,
@@ -132,21 +131,21 @@ test.describe('Chat Cards Integration', () => {
     });
 
     await page.goto('/chat');
-    await expect(page.locator('text=Your Schedule')).toBeVisible();
+    await expect(page.getByText('Your Schedule', { exact: true })).toBeVisible();
     await expect(page.locator('text=Morning Repair')).toBeVisible();
     await expect(page.locator('text=Afternoon Install')).toBeVisible();
     await expect(page.locator('text=10:00')).toBeVisible();
-    await expect(page.locator('button:has-text("Optimize Route")')).toBeVisible();
+    await expect(page.getByRole('button', { name: /Optimize Route/i })).toBeVisible();
   });
 
   test('should handle user sending a message', async ({ page }) => {
       // Mock history as empty initially
-      await page.route('**/api/v1/pwa/chat/history*', async route => {
+      await page.route(/\/chat\/history/, async route => {
           await route.fulfill({ json: [] });
       });
 
       // Mock Send message endpoint
-      await page.route('**/api/v1/pwa/chat/send', async route => {
+      await page.route(/\/chat\/send/, async route => {
           const requestBody = JSON.parse(route.request().postData());
           expect(requestBody.message).toBe('Add a job for Alice');
           

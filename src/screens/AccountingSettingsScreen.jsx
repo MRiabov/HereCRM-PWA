@@ -6,9 +6,7 @@ import Header from '../components/Header';
 
 const AccountingSettingsScreen = () => {
     const navigate = useNavigate();
-    const { settings: contextSettings, loading, updateSettings, fetchSettings } = useSettings();
-    const { user } = useClerk();
-    const isOwner = user?.publicMetadata?.role?.toUpperCase() === 'OWNER';
+    const { settings: contextSettings, loading, updateSettings, fetchSettings, isOwner } = useSettings();
 
     const [taxRate, setTaxRate] = useState(0);
     const [saving, setSaving] = useState(false);

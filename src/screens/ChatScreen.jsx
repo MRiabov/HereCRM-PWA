@@ -114,8 +114,10 @@ const ChatScreen = () => {
                 ]);
                 
                 // Transform API history to UI format
+                console.log('ChatScreen: historyData received:', historyData);
                 const formattedHistory = historyData.map(msg => {
                     const parsed = parseResponse(msg.content);
+                    console.log('ChatScreen: Parsed msg:', msg.id, parsed);
                     return {
                         type: (msg.role && msg.role.toUpperCase() === 'USER') ? 'sent' : 'received',
                         text: parsed.text,

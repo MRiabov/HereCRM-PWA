@@ -35,6 +35,32 @@ const getIntegrationsData = async () => {
 export const SettingsProvider = ({ children }) => {
     const { getToken, isSignedIn, isLoaded } = useAuth();
     const { user } = useUser();
+    
+    // E2E Mocking Logic
+    const isE2E = import.meta.env.VITE_E2E_TEST_MODE === 'true';
+    const effectiveUser = useMemo(() => {
+        if (isE2E && user) {
+            return {
+                ...user,
+                publicMetadata: {
+                    ...user.publicMetadata,
+                    business_id: user.publicMetadata?.business_id || 'e2e_business_123',
+                    role: user.publicMetadata?.role || 'OWNER'
+                }
+            };
+        }
+        return user;
+    }, [isE2E, user]);
+
+    const userRole = useMemo(() => {
+        return effectiveUser?.publicMetadata?.role?.toUpperCase() || 
+               (effectiveUser?.publicMetadata?.business_id ? 'EMPLOYEE' : null);
+    }, [effectiveUser]);
+
+    const isOwner = userRole === 'OWNER';
+    const isManager = userRole === 'MANAGER';
+    const isAtLeastManager = isOwner || isManager;
+
     const [settings, setSettings] = useState({
         workflow_invoicing: 'manual',
         workflow_quoting: 'manual',
@@ -151,13 +177,13 @@ export const SettingsProvider = ({ children }) => {
     useEffect(() => {
         if (isLoaded) {
             // Only fetch if we have a business_id, otherwise we're in onboarding
-            if (isSignedIn && user?.publicMetadata?.business_id) {
+            if (isSignedIn && (effectiveUser?.publicMetadata?.business_id)) {
                 fetchAll();
             } else if (isLoaded) {
                 setLoading(false);
             }
         }
-    }, [isLoaded, isSignedIn, user?.publicMetadata?.business_id, fetchAll]);
+    }, [isLoaded, isSignedIn, effectiveUser?.publicMetadata?.business_id, fetchAll]);
 
     const isSingleUserBusiness = useMemo(() => {
         return employees.length <= 1;
@@ -188,11 +214,16 @@ export const SettingsProvider = ({ children }) => {
         isDevMode,
         loading,
         error,
+        user: effectiveUser,
+        userRole,
+        isOwner,
+        isManager,
+        isAtLeastManager,
         updateSettings,
         fetchSettings,
         fetchIntegrations,
         mockMultiUser
-    }), [settings, integrations, employees, isSingleUserBusiness, isDevMode, loading, error, updateSettings, fetchSettings, fetchIntegrations, mockMultiUser]);
+    }), [settings, integrations, employees, isSingleUserBusiness, isDevMode, loading, error, effectiveUser, userRole, isOwner, isManager, isAtLeastManager, updateSettings, fetchSettings, fetchIntegrations, mockMultiUser]);
 
     return (
         <SettingsContext.Provider value={value}>

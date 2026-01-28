@@ -4,6 +4,7 @@ test.describe('Chat Cards Extended Integration', () => {
 
   // Common setup: Navigate to chat and ensure we are ready
   test.beforeEach(async ({ page }) => {
+    page.on('console', msg => console.log(`BROWSER: ${msg.text()}`));
     // Reset history to empty by default
     await page.route('**/api/v1/pwa/chat/history*', async route => {
       await route.fulfill({ json: [] });
@@ -62,7 +63,12 @@ test.describe('Chat Cards Extended Integration', () => {
 
     await page.goto('/chat');
     console.log('Current URL:', page.url());
-    console.log('Is "Shift Started" visible?', await page.locator('text=Shift Started').isVisible());
+    const isVisible = await page.locator('text=Shift Started').isVisible();
+    console.log('Is "Shift Started" visible?', isVisible);
+    
+    if (!isVisible) {
+        console.log('PAGE CONTENT:', await page.content());
+    }
 
     // 3. Verify Card Rendering
     await expect(page.locator('text=Shift Started')).toBeVisible();

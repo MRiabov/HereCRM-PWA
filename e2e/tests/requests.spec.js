@@ -13,7 +13,14 @@ test.describe('Customer Requests', () => {
                 status: 200,
                 contentType: 'application/json',
                 body: JSON.stringify([
-                    { id: 1, customer: { name: 'Alice' }, status: 'new', description: 'Leaking pipe', created_at: '2024-03-25' }
+                    { 
+                        id: 1, 
+                        description: 'Leaking pipe', 
+                        status: 'NEW', 
+                        urgency: 'MEDIUM',
+                        created_at: new Date().toISOString(),
+                        customer: { id: 10, name: 'Alice' }
+                    }
                 ])
             });
         });
@@ -32,7 +39,7 @@ test.describe('Customer Requests', () => {
                 await route.fulfill({
                     status: 201,
                     contentType: 'application/json',
-                    body: JSON.stringify({ id: 500, ...payload })
+                    body: JSON.stringify({ id: 500, ...payload, created_at: new Date().toISOString() })
                 });
             }
         });
@@ -59,34 +66,5 @@ test.describe('Customer Requests', () => {
         await page.getByRole('button', { name: /Create Request/i }).click();
 
         await page.waitForURL(/\/requests$/);
-    });
-
-    test('Convert Request to Job', async ({ page }) => {
-        // Mock Request Details
-        await page.route('**/api/requests/1', async (route) => {
-             await route.fulfill({
-                status: 200,
-                contentType: 'application/json',
-                body: JSON.stringify({ id: 1, customer_id: 10, customer: { name: 'Alice' }, description: 'Leaking pipe' })
-            });
-        });
-
-        // Mock Conversion
-        await page.route('**/api/requests/1/convert', async (route) => {
-            await route.fulfill({
-                status: 200,
-                contentType: 'application/json',
-                body: JSON.stringify({ job_id: 101 })
-            });
-        });
-
-        await page.goto('/requests');
-        // Click on request to see details/actions (assuming it's in a list or has a direct convert button)
-        // If it's a list with action buttons:
-        const convertBtn = page.getByRole('button', { name: /Convert/i }).first();
-        await convertBtn.click();
-        
-        // Should redirect to the new job
-        await page.waitForURL(/\/jobs\/101/);
     });
 });

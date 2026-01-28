@@ -7,14 +7,20 @@ import Header from '../components/Header';
 
 const SettingsScreen = () => {
     const navigate = useNavigate();
-    const { openUserProfile, signOut, user } = useClerk();
-    const { settings, integrations, fetchIntegrations, isDevMode, mockMultiUser } = useSettings();
+    const { openUserProfile, signOut } = useClerk();
+    const { 
+        settings, 
+        integrations, 
+        fetchIntegrations, 
+        isDevMode, 
+        mockMultiUser,
+        userRole,
+        isOwner,
+        isManager,
+        isAtLeastManager
+    } = useSettings();
     const [isDark, setIsDark] = useState(false);
 
-    const userRole = user?.publicMetadata?.role?.toUpperCase() || 'EMPLOYEE';
-    const isOwner = userRole === 'OWNER';
-    const isManager = userRole === 'MANAGER';
-    const isAtLeastManager = isOwner || isManager;
 
     const hasAvailableSeats = (settings?.seat_count || 0) > (settings?.employee_count || 0);
     const isGoogleConnected = integrations?.google_calendar?.connected;

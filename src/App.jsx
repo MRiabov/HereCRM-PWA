@@ -61,26 +61,18 @@ const PostHogPageView = () => {
 };
 
 const AppContent = () => {
-    const { settings, isSingleUserBusiness } = useSettings();
-    const { user } = useUser();
+    const { 
+        settings, 
+        isSingleUserBusiness, 
+        user: effectiveUser, 
+        userRole,
+        isOwner,
+        isManager,
+        isAtLeastManager 
+    } = useSettings();
     const posthog = usePostHog();
     const showInvoices = settings?.workflow_invoicing !== 'never';
     const showQuotes = settings?.workflow_quoting !== 'never';
-
-    const isE2E = import.meta.env.VITE_E2E_TEST_MODE === 'true';
-    const effectiveUser = isE2E && user ? { 
-        ...user, 
-        publicMetadata: { 
-            ...user.publicMetadata,
-            business_id: 'e2e_business_123', 
-            role: 'OWNER' 
-        } 
-    } : user;
-
-    const userRole = effectiveUser?.publicMetadata?.role?.toUpperCase() || (effectiveUser?.publicMetadata?.business_id ? 'EMPLOYEE' : null);
-    const isOwner = userRole === 'OWNER';
-    const isManager = userRole === 'MANAGER';
-    const isAtLeastManager = isOwner || isManager;
 
     useEffect(() => {
         if (effectiveUser && posthog) {

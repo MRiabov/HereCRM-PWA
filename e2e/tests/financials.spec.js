@@ -6,7 +6,7 @@ test.describe('Financials (Invoices & Quotes)', () => {
     });
 
     test('Invoices List', async ({ page }) => {
-        await page.route('**/api/invoices*', async (route) => {
+        await page.route(/\/invoices\//, async (route) => {
              await route.fulfill({
                 status: 200,
                 contentType: 'application/json',
@@ -25,7 +25,7 @@ test.describe('Financials (Invoices & Quotes)', () => {
     });
 
     test('Quotes List', async ({ page }) => {
-        await page.route('**/api/quotes*', async (route) => {
+        await page.route(/\/quotes\//, async (route) => {
              await route.fulfill({
                 status: 200,
                 contentType: 'application/json',
@@ -43,7 +43,7 @@ test.describe('Financials (Invoices & Quotes)', () => {
 
     test('Create New Invoice', async ({ page }) => {
         // Mock Job Search for Invoice selection
-        await page.route('**/api/jobs*', async (route) => {
+        await page.route(/\/jobs\//, async (route) => {
             await route.fulfill({
                 status: 200,
                 contentType: 'application/json',
@@ -57,7 +57,7 @@ test.describe('Financials (Invoices & Quotes)', () => {
         });
 
         // Mock Invoice Creation
-        await page.route('**/api/invoices', async (route) => {
+        await page.route(/\/invoices\//, async (route) => {
              if (route.request().method() === 'POST') {
                 await route.fulfill({
                     status: 201,
