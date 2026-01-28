@@ -1,5 +1,9 @@
 import { defineConfig, devices } from '@playwright/test';
 import { clerkSetup } from '@clerk/testing/playwright';
+import dotenv from 'dotenv';
+
+// Load testing environment variables
+dotenv.config({ path: '.env.testing' });
 
 /**
  * @see https://playwright.dev/docs/test-configuration

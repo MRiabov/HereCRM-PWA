@@ -28,6 +28,16 @@ setup('authenticate', async ({ page }) => {
   
   console.log('Clerk SDK loaded, attempting sign in...');
   
+  // Get credentials from environment variables
+  const testUsername = process.env.E2E_CLERK_USER_USERNAME;
+  const testPassword = process.env.E2E_CLERK_USER_PASSWORD;
+  
+  if (!testUsername || !testPassword) {
+    throw new Error(
+      'E2E_CLERK_USER_USERNAME and E2E_CLERK_USER_PASSWORD must be set in .env.testing'
+    );
+  }
+  
   // 5. Sign in with password and handle 2FA if needed
   const signInResult = await page.evaluate(async (params) => {
     try {
@@ -46,8 +56,8 @@ setup('authenticate', async ({ page }) => {
     }
   }, {
     strategy: 'password',
-    identifier: 'debug+clerk_test@example.com',
-    password: 'SecureTestPass123!@#',
+    identifier: testUsername,
+    password: testPassword,
   });
   
   console.log('SignIn result:', JSON.stringify(signInResult, null, 2));
