@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useUser } from '@clerk/clerk-react';
 import { api } from '../services/api';
@@ -48,6 +48,13 @@ const JobTimer = ({ begunAt, totalDurationSeconds, status }) => {
     );
 };
 
+const formatDate = (date) => {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+};
+
 const ScheduleScreen = () => {
     const navigate = useNavigate();
     const location = useLocation();
@@ -80,13 +87,6 @@ const ScheduleScreen = () => {
         }
     }, [initialEmployeeId]);
 
-    const formatDate = (date) => {
-        const year = date.getFullYear();
-        const month = String(date.getMonth() + 1).padStart(2, '0');
-        const day = String(date.getDate()).padStart(2, '0');
-        return `${year}-${month}-${day}`;
-    };
-
     // Generate next 5 days for the calendar strip based on viewDate
     const generateCalendarDays = () => {
         const days = [];
@@ -107,7 +107,7 @@ const ScheduleScreen = () => {
     const calendarDays = generateCalendarDays();
     const currentFullDate = formatDate(selectedDate);
 
-    const fetchJobs = async () => {
+    const fetchJobs = useCallback(async () => {
         setLoading(true);
         try {
             // Fetch for the specific selected date and employee
@@ -141,11 +141,11 @@ const ScheduleScreen = () => {
                 setUnscheduledError("Failed to fetch backlog jobs");
             }
         }
-    };
+    }, [currentFullDate, selectedEmployeeId, isManager]);
 
     useEffect(() => {
         fetchJobs();
-    }, [currentFullDate, selectedEmployeeId]);
+    }, [fetchJobs]);
 
     const handleStartJob = async (jobId) => {
         try {
@@ -333,7 +333,7 @@ const ScheduleScreen = () => {
                 {error && !loading && (
                     <ErrorState 
                         message={error} 
-                        onRetry={() => fetchJobs()} 
+                        onRetry={fetchJobs}
                     />
                 )}
                 
