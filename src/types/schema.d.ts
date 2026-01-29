@@ -1195,6 +1195,8 @@ export interface components {
             first_name?: string | null;
             /** Last Name */
             last_name?: string | null;
+            /** Company Name */
+            company_name?: string | null;
             /** Phone */
             phone?: string | null;
             /** Email */
@@ -1232,6 +1234,8 @@ export interface components {
             first_name?: string | null;
             /** Last Name */
             last_name?: string | null;
+            /** Company Name */
+            company_name?: string | null;
             /** Phone */
             phone?: string | null;
             /** Email */
@@ -1266,6 +1270,8 @@ export interface components {
             first_name?: string | null;
             /** Last Name */
             last_name?: string | null;
+            /** Company Name */
+            company_name?: string | null;
             /** Phone */
             phone?: string | null;
             /** Email */

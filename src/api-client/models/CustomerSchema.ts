@@ -8,6 +8,7 @@ export type CustomerSchema = {
     name?: (string | null);
     first_name?: (string | null);
     last_name?: (string | null);
+    company_name?: (string | null);
     phone?: (string | null);
     email?: (string | null);
     street?: (string | null);
