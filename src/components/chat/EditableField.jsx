@@ -34,7 +34,11 @@ const EditableField = ({ value, onChange, type = "text", className = "", formatD
             className={`cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50 rounded transition-colors whitespace-pre-wrap ${className}`}
             onClick={() => setIsEditing(true)}
         >
-            {formatDisplay ? formatDisplay(value) : (value || <span className="text-gray-400 italic">{props.placeholder}</span>)}
+            {formatDisplay ? formatDisplay(value) : (
+                (value !== undefined && value !== null && value !== "") 
+                    ? value 
+                    : <span className="text-gray-400 italic">{props.placeholder}</span>
+            )}
         </div>
     );
 };
