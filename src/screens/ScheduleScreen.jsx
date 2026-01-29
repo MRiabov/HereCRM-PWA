@@ -110,37 +110,57 @@ const ScheduleScreen = () => {
 
     const fetchJobs = async () => {
         setLoading(true);
-        try {
-            // Fetch for the specific selected date and employee
-            const params = { 
-                date_from: currentFullDate,
-                date_to: currentFullDate 
-            };
-            setError(null);
-            if (selectedEmployeeId) {
-                params.employee_id = selectedEmployeeId;
-            }
-            const data = await api.listJobs(params);
-            // Backend returns List[JobListResponse], so we take the first one
-            setJobs(data && data.length > 0 ? data[0].jobs : []);
-        } catch (err) {
-            console.error("Failed to fetch jobs:", err);
-            setError(err.message);
-        } finally {
-            setLoading(false);
+
+        // Prepare params
+        const params = {
+            date_from: currentFullDate,
+            date_to: currentFullDate
+        };
+        if (selectedEmployeeId) {
+            params.employee_id = selectedEmployeeId;
         }
 
-        // Fetch unscheduled jobs regardless of selected date (only hide if it's too many or filter by employee)
-        // Usually unscheduled backlog is shown to everyone or just managers.
-        if (isManager) {
-            try {
-                setUnscheduledError(null);
-                const data = await api.listJobs({ unscheduled: true });
+        // Reset errors
+        setError(null);
+        if (isManager) setUnscheduledError(null);
+
+        // Initiate promises
+        const scheduledPromise = api.listJobs(params)
+            .then(data => ({ status: 'fulfilled', value: data }))
+            .catch(err => ({ status: 'rejected', reason: err }));
+
+        const unscheduledPromise = isManager
+            ? api.listJobs({ unscheduled: true })
+                .then(data => ({ status: 'fulfilled', value: data }))
+                .catch(err => ({ status: 'rejected', reason: err }))
+            : Promise.resolve({ status: 'skipped' });
+
+        try {
+            const [scheduledResult, unscheduledResult] = await Promise.all([scheduledPromise, unscheduledPromise]);
+
+            // Handle Scheduled Jobs
+            if (scheduledResult.status === 'fulfilled') {
+                const data = scheduledResult.value;
+                setJobs(data && data.length > 0 ? data[0].jobs : []);
+            } else {
+                console.error("Failed to fetch jobs:", scheduledResult.reason);
+                setError(scheduledResult.reason.message);
+            }
+
+            // Handle Unscheduled Jobs
+            if (unscheduledResult.status === 'fulfilled') {
+                const data = unscheduledResult.value;
                 setUnscheduledJobs(data && data.length > 0 ? data[0].jobs : []);
-            } catch (err) {
-                console.error("Failed to fetch unscheduled jobs:", err);
+            } else if (unscheduledResult.status === 'rejected') {
+                console.error("Failed to fetch unscheduled jobs:", unscheduledResult.reason);
                 setUnscheduledError("Failed to fetch backlog jobs");
             }
+            // else status is 'skipped', do nothing
+
+        } catch (err) {
+            console.error("Unexpected error in fetchJobs:", err);
+        } finally {
+            setLoading(false);
         }
     };
 
