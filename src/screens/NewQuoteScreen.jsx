@@ -410,6 +410,7 @@ const NewQuoteScreen = () => {
                                     list="service-catalog"
                                     value={item.description}
                                     onChange={(e) => updateLineItem(item.id, 'description', e.target.value)}
+                                    onBlur={(e) => updateLineItem(item.id, 'description', e.target.value)}
                                     autoComplete="off"
                                     className="w-full px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-gray-900 dark:text-white"
                                  />
