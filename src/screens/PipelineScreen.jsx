@@ -145,35 +145,54 @@ const PipelineScreen = () => {
                             const opacityClass = isDimmed ? 'opacity-40 grayscale' : 'opacity-100';
                             const cursorClass = 'cursor-pointer hover:opacity-90 transition-all';
 
+                            // DESIGN-MATCHED STRAIGHT GEOMETRY
+                            const N = pipelineData.length;
+                            const designBaseWidth = 60; // trapezoid base at 60% width
+                            const totalTrapezoids = N - 1;
+                            const step = (100 - designBaseWidth) / totalTrapezoids;
+
+                            let clipPath, stageWidth;
+
                             if (stage.isLost) {
-                                return (
-                                    <div 
-                                        key={stage.key} 
-                                        onClick={() => handleStageClick(stage.key)}
-                                        className={`w-[60%] max-w-[168px] h-20 ${stage.color} ${opacityClass} ${cursorClass} text-gray-500 dark:text-gray-400 flex flex-col items-center justify-start pt-3 funnel-stage-last shadow-inner border-2 ${isSelected ? 'border-primary ring-2 ring-primary/20' : 'border-transparent'}`}
-                                    >
-                                        <span className="text-[10px] font-bold uppercase tracking-wider">{stage.label}</span>
-                                        <div className="text-center mt-1">
-                                            <div className="text-sm font-bold leading-none">{stage.count}</div>
-                                        </div>
-                                    </div>
-                                );
+                                // Final triangular stage
+                                stageWidth = designBaseWidth;
+                                clipPath = 'polygon(0% 0%, 100% 0%, 50% 100%)';
+                            } else {
+                                // Trapezoid stage
+                                const topW = 100 - (index * step);
+                                const bottomW = 100 - ((index + 1) * step);
+                                stageWidth = topW;
+                                // Shrinkage is relative to this stage's top width
+                                const S = ((topW - bottomW) / (2 * topW)) * 100;
+                                clipPath = `polygon(0% 0%, 100% 0%, ${100 - S}% 100%, ${S}% 100%)`;
                             }
-                            const widthPercent = 100 - (index * 10);
+
                             return (
                                 <div 
                                     key={stage.key} 
                                     onClick={() => handleStageClick(stage.key)}
-                                    className={`h-14 ${stage.color} ${opacityClass} ${cursorClass} text-white flex items-center justify-between px-8 funnel-stage shadow-sm border-2 ${isSelected ? 'border-yellow-400 ring-2 ring-yellow-400/30' : 'border-transparent'}`}
-                                    style={{ width: `${widthPercent}%`, maxWidth: `${280 - (index * 28)}px`, zIndex: 10 - index }}
+                                    className={`h-14 ${stage.color} ${opacityClass} ${cursorClass} text-white flex items-center justify-between px-8 funnel-stage shadow-sm border-2 ${isSelected ? 'border-yellow-400 ring-2 ring-yellow-400/30' : 'border-transparent'} ${stage.isLost ? 'h-20 pt-3 text-gray-500 dark:text-gray-400 funnel-stage-last shadow-inner' : ''}`}
+                                    style={{ 
+                                        width: `${stageWidth}%`, 
+                                        maxWidth: `${320 * stageWidth / 100}px`, 
+                                        zIndex: 10 - index,
+                                        clipPath
+                                    }}
                                 >
-                                    <span className={`text-xs font-bold uppercase tracking-wider ${stage.textColor || ''}`}>{stage.label}</span>
-                                    <div className="text-right">
-                                        <div className={`text-sm font-bold leading-none ${stage.textColor ? stage.textColor.replace('/60', '/80') : ''}`}>{stage.count}</div>
-                                        {!stage.hideValue && (
-                                            <div className={`text-[10px] ${stage.textColor || 'opacity-80'}`}>${(stage.value / 1000).toFixed(1)}k</div>
+                                    <div className={`flex flex-col ${stage.isLost ? 'items-center w-full' : ''}`}>
+                                        <span className={`${stage.isLost ? 'text-[10px]' : 'text-xs'} font-bold uppercase tracking-wider ${stage.textColor || ''}`}>{stage.label}</span>
+                                        {stage.isLost && (
+                                             <div className="text-sm font-bold leading-none mt-1">{stage.count}</div>
                                         )}
                                     </div>
+                                    {!stage.isLost && (
+                                        <div className="text-right">
+                                            <div className={`text-sm font-bold leading-none ${stage.textColor ? stage.textColor.replace('/60', '/80') : ''}`}>{stage.count}</div>
+                                            {!stage.hideValue && (
+                                                <div className={`text-[10px] ${stage.textColor || 'opacity-80'}`}>${(stage.value / 1000).toFixed(1)}k</div>
+                                            )}
+                                        </div>
+                                    )}
 
                                 </div>
                             );
