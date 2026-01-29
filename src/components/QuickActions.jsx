@@ -87,6 +87,9 @@ const QuickActions = () => {
             {!isChatScreen && (
                 <button
                     onClick={toggleMenu}
+                    aria-label="Open quick actions"
+                    aria-haspopup="true"
+                    aria-expanded={isOpen}
                     className={`w-14 h-14 rounded-full flex items-center justify-center shadow-2xl transition-all duration-500 cubic-bezier(0.34,1.56,0.64,1) active:scale-90 pointer-events-auto ${
                         isOpen 
                             ? 'bg-slate-800 dark:bg-slate-700 text-white rotate-[135deg] shadow-slate-900/30' 
