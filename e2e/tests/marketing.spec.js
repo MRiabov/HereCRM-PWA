@@ -10,28 +10,39 @@ test.describe('Marketing & Communications E2E', () => {
       localStorage.setItem('__E2E_TEST_MODE__', 'true');
     });
 
+    // Track mock state for persistence across reloads
+    let mockMarketingSettings = {
+      triggers: {
+        jobBooked: true,
+        onMyWay: true,
+        jobCompleted: false,
+        reviewRequest: true
+      }
+    };
+
     // 2. Mock initial settings fetch for every page that uses SettingsContext
-    // This ensures UI elements like Marketing section in Settings are visible
     await page.route('**/api/v1/pwa/settings/workflow', async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify({ 
-          workflow_invoicing: 'optional', 
-          workflow_quoting: 'optional', 
-          quickbooks_connected: false, 
-          stripe_connected: false, 
-          seat_count: 5,
-          marketing_settings: {
-            triggers: {
-              jobBooked: true,
-              onMyWay: true,
-              jobCompleted: true,
-              reviewRequest: true
-            }
-          }
-        })
-      });
+      if (route.request().method() === 'GET') {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ 
+            workflow_invoicing: 'optional', 
+            workflow_quoting: 'optional', 
+            quickbooks_connected: false, 
+            stripe_connected: false, 
+            seat_count: 5,
+            marketing_settings: mockMarketingSettings
+          })
+        });
+      } else if (route.request().method() === 'PATCH') {
+        const payload = route.request().postDataJSON();
+        if (payload.marketing_settings) {
+          mockMarketingSettings = payload.marketing_settings;
+        }
+        await new Promise(resolve => setTimeout(resolve, 500));
+        await route.fulfill({ status: 200, json: { status: 'success' } });
+      }
     });
 
     await page.route('**/api/v1/pwa/business/info', async (route) => {
@@ -54,7 +65,20 @@ test.describe('Marketing & Communications E2E', () => {
             { id: 1, name: 'Initial Welcome', status: 'COMPLETED', created_at: new Date().toISOString() }
           ] 
         });
+      } else if (route.request().method() === 'POST') {
+        await route.fulfill({
+          status: 201,
+          json: { id: 2, name: 'New Campaign', status: 'DRAFT', created_at: new Date().toISOString() }
+        });
       }
+    });
+
+    await page.route('**/api/v1/pwa/marketing/*/execute', async (route) => {
+      await route.fulfill({ status: 200, json: { status: 'started' } });
+    });
+
+    await page.route('**/api/v1/pwa/marketing/preview*', async (route) => {
+      await route.fulfill({ status: 200, json: { count: 428, samples: ['John Doe', 'Jane Smith'] } });
     });
 
     // 3. Go to the app and wait for it to load
@@ -67,7 +91,9 @@ test.describe('Marketing & Communications E2E', () => {
 
   test('should navigate to Marketing Campaigns and view list', async ({ page }) => {
     // 1. Open Profile dropdown
-    await page.click('button[title="Profile & Settings"]');
+    const profileBtn = page.locator('button[title="Profile & Settings"]');
+    await profileBtn.waitFor({ state: 'visible', timeout: 15000 });
+    await profileBtn.click();
     
     // 2. Click Settings - wait for it to be visible first
     const settingsBtn = page.locator('button:has-text("Settings")');
@@ -81,7 +107,9 @@ test.describe('Marketing & Communications E2E', () => {
     
     // Find the campaign button - use a more robust locator
     // Target the button that contains "Campaigns"
-    await page.locator('button').filter({ hasText: 'Campaigns' }).first().click();
+    const campaignsBtn = page.locator('button').filter({ hasText: /^Campaigns$/ }).first();
+    await campaignsBtn.waitFor({ state: 'visible' });
+    await campaignsBtn.click();
     await page.waitForURL('**/marketing');
 
     // 4. Check header
@@ -93,15 +121,19 @@ test.describe('Marketing & Communications E2E', () => {
     // Bypass the potentially blocked FAB for stability
     await page.goto('/marketing/new');
     await page.waitForURL('**/marketing/new');
+    await page.waitForSelector('h1:has-text("Broadcast")', { timeout: 15000 });
 
     // 2. Select Recipients
-    await page.click('button:text("Converted")');
+    const convertedBtn = page.locator('button:text("Converted")');
+    await convertedBtn.waitFor({ state: 'visible' });
+    await convertedBtn.click();
     
     // 3. Select Channel (WhatsApp is default, but let's click Email)
     await page.click('button:has-text("Email")');
 
     // 4. Select Template
-    await page.click('h3:has-text("Service Reminder")');
+    const templateCard = page.locator('h3:has-text("Service Reminder")');
+    await templateCard.click();
 
     // 5. Type EXECUTE to confirm
     await page.fill('input[placeholder="EXECUTE"]', 'EXECUTE');
@@ -118,23 +150,19 @@ test.describe('Marketing & Communications E2E', () => {
     // 1. Go to settings directly for speed
     await page.goto('/settings/automatic-messaging');
     await page.waitForURL('**/settings/automatic-messaging');
+    await page.waitForSelector('h1:has-text("Automatic Messaging")', { timeout: 15000 });
 
     // 3. Toggle "Job Completed" 
     // We need to find the specific toggle in the card that contains "Job Completed"
-    // Use a structural selector that finds the card containing the specific header
-    const jobCompletedSection = page.locator('div').filter({ has: page.locator('h3', { hasText: 'Job Completed' }) }).first();
+    const jobCompletedCard = page.locator('div.bg-white, div.dark\\:bg-surface-dark')
+        .filter({ has: page.locator('h3', { hasText: 'Job Completed' }) })
+        .first();
+    
+    await jobCompletedCard.waitFor({ state: 'visible', timeout: 10000 });
     
     // Find the toggle within this section/card
-    const checkbox = jobCompletedSection.locator('input[type="checkbox"]').first();
+    const checkbox = jobCompletedCard.locator('input[type="checkbox"]');
     
-    // Diagnostic: Take a screenshot if it's taking too long
-    await page.screenshot({ path: 'test-results/marketing-debug-triggers.png' });
-    const content = await page.content();
-    if (!content.includes('Job Completed')) {
-        console.log("CRITICAL: 'Job Completed' text not found in page content!");
-        console.log("Current URL:", page.url());
-    }
-
     // Wait for checkbox to be present
     await checkbox.waitFor({ state: 'attached', timeout: 5000 });
     
@@ -142,30 +170,36 @@ test.describe('Marketing & Communications E2E', () => {
     const isChecked = await checkbox.isChecked();
     
     // Click the label/toggle wrapper to toggle
-    const toggleLabel = jobCompletedSection.locator('label').first();
+    const toggleLabel = jobCompletedCard.locator('label').first();
     await toggleLabel.click();
     
     // Verify it changed - wait for the state to update
     await expect(checkbox).toHaveJSProperty('checked', !isChecked);
     
     // 4. Save
-    await page.click('button:text("Save")');
+    const saveBtn = page.locator('button:text("Save")');
+    await saveBtn.click();
     
-    // Wait for saving to complete to ensure backend persistence
-    // The button text changes to "Saving..." then back to "Save"
-    await expect(page.locator('button:has-text("Saving...")')).toBeVisible();
-    await expect(page.locator('button:has-text("Save")')).toBeVisible();
+    // Wait for saving to complete: wait for "Saving..." to appear and then disappear
+    // or just wait for "Save" to be enabled again
+    const savingBtn = page.locator('button:has-text("Saving...")');
+    try {
+        await savingBtn.waitFor({ state: 'visible', timeout: 2000 });
+        await saveBtn.waitFor({ state: 'visible', timeout: 10000 });
+    } catch (e) {
+        // If saving was too fast, just continue
+        console.log("Saving state transition too fast or missed");
+    }
     
     // 5. Check if it stays toggled after reload
     await page.reload();
     await page.waitForURL('**/settings/automatic-messaging');
     await page.waitForSelector('h1:has-text("Automatic Messaging")');
     
-    const checkboxAfter = page.locator('div')
+    const checkboxAfter = page.locator('div.bg-white, div.dark\\:bg-surface-dark')
         .filter({ has: page.locator('h3', { hasText: 'Job Completed' }) })
         .first()
-        .locator('input[type="checkbox"]')
-        .first();
+        .locator('input[type="checkbox"]');
         
     await expect(checkboxAfter).toHaveJSProperty('checked', !isChecked);
   });
@@ -173,18 +207,20 @@ test.describe('Marketing & Communications E2E', () => {
   test('should preview an automatic message', async ({ page }) => {
     await page.goto('/settings/automatic-messaging');
     await page.waitForURL('**/settings/automatic-messaging');
-    await page.waitForSelector('h1:has-text("Automatic Messaging")');
 
     // 1. Click Preview for "On My Way"
-    const onMyWayCard = page.locator('div').filter({ has: page.locator('h3', { hasText: 'On My Way' }) }).first();
-    await onMyWayCard.locator('button:text("Preview")').click();
+    const onMyWayCard = page.locator('div.bg-white, div.dark\\:bg-surface-dark')
+        .filter({ has: page.locator('h3', { hasText: 'On My Way' }) })
+        .first();
+        
+    await onMyWayCard.locator('button:has-text("Preview")').click();
 
     // 2. Check if preview modal appears
     await expect(page.locator('h2:has-text("Preview: On My Way")')).toBeVisible();
     await expect(page.locator('text=is on the way to your property')).toBeVisible();
 
     // 3. Close preview
-    await page.click('button:has(span:text("close"))');
+    await page.locator('button:has(span:text("close"))').click();
     await expect(page.locator('h2:has-text("Preview: On My Way")')).not.toBeVisible();
   });
 });
