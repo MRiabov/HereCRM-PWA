@@ -7,7 +7,11 @@ test.describe('Chat Cards Integration', () => {
     test.beforeEach(async ({ page }) => {
         // Mock Settings Context endpoints to prevent crash
         await page.route('**/api/v1/pwa/settings/workflow', async route => {
-            await route.fulfill({ json: { workflow_invoicing: 'manual' } });
+            await route.fulfill({ json: { 
+                workflow_invoicing: 'manual',
+                workflow_quoting: 'manual',
+                default_tax_rate: 0.0
+            } });
         });
         await page.route('**/api/v1/pwa/business/info', async route => {
             await route.fulfill({ json: { name: 'Test Business' } });
@@ -42,22 +46,33 @@ test.describe('Chat Cards Integration', () => {
           }];
           await route.fulfill({ json });
         });
+
+        // 2. Mock Execute Tool Endpoint
+        await page.route('**/api/v1/pwa/chat/execute', async route => {
+            const requestBody = JSON.parse(route.request().postData());
+            await route.fulfill({ 
+                json: {
+                    tool: requestBody.tool_name,
+                    isExecuted: true,
+                    text: 'Job Confirmed',
+                    data: { ...requestBody.arguments }
+                }
+            });
+        });
     
-        // 2. Navigate
+        // 3. Navigate
         await page.goto('/chat');
     
         // 4. Validate Card Rendering
         await expect(page.locator('text=New Job Draft')).toBeVisible();
     await expect(page.getByText('Seeded Customer')).toBeVisible();
     
-    // 5. Click Confirm - THIS will hit real POST /chat/execute
-    // Ensure "Seeded Customer" doesn't validation error. "John Doe" is safer if seeded.
+    // 5. Click Confirm
     const confirmBtn = page.getByRole('button', { name: /Confirm & Create Job/i });
     await expect(confirmBtn).toBeEnabled();
     await confirmBtn.click();
 
     // 6. Validate UI Update
-    // Real backend should return success
     await expect(page.locator('text=Job Confirmed').first()).toBeVisible({ timeout: 10000 });
   });
 

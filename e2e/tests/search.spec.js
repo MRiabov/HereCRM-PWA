@@ -55,7 +55,7 @@ test.describe('Search Functionality', () => {
     await page.waitForResponse(response => response.url().includes('customers') && response.url().includes('John'));
 
     // Wait for display
-    await expect(page.getByText('John Doe')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'John Doe' })).toBeVisible();
     await expect(page.getByText('John Smith')).toBeVisible();
     await expect(page.getByText('John Boiler Repair')).toBeVisible();
 

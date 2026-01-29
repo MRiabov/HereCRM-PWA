@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "test:e2e:isolated": "./scripts/run-e2e-isolated.sh",
     "test:e2e:docker": "./scripts/test-e2e-docker.sh",
     "gen:types": "openapi-typescript herecrm-pwa-openapi.yaml -o src/types/schema.d.ts",
     "gen:client": "openapi --input herecrm-pwa-openapi.yaml --output src/api-client --client fetch --name ApiClient",
