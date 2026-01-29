@@ -55,7 +55,7 @@ const ChatMessage = ({
                                         Cancel
                                     </button>
                                     <button
-                                        onClick={onSaveEdit}
+                                        onClick={() => onSaveEdit(msg.id, editContent)}
                                         className="px-2 py-1 text-xs bg-white text-primary font-bold rounded shadow-sm hover:bg-slate-100 transition-colors"
                                     >
                                         Save
