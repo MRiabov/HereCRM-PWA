@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../services/api';
 import { useToast } from '../context/ToastContext';
+import ActionModal from '../components/ActionModal';
 
 const NewServiceScreen = () => {
     const navigate = useNavigate();
