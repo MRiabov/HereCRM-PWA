@@ -96,6 +96,7 @@ export { WhatsAppTemplateStatus } from './models/WhatsAppTemplateStatus';
 
 export { PwaAddressesService } from './services/PwaAddressesService';
 export { PwaAnalyticsService } from './services/PwaAnalyticsService';
+export { PwaBackupService } from './services/PwaBackupService';
 export { PwaBillingService } from './services/PwaBillingService';
 export { PwaBusinessService } from './services/PwaBusinessService';
 export { PwaChatService } from './services/PwaChatService';

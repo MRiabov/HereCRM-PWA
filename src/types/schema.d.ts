@@ -4,6 +4,63 @@
  */
 
 export interface paths {
+    "/api/v1/pwa/analytics/proxy/{path}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Proxy Posthog
+         * @description Proxies requests to PostHog to bypass ad-blockers and avoid console errors.
+         */
+        get: operations["proxy_posthog_api_v1_pwa_analytics_proxy__path__get"];
+        /**
+         * Proxy Posthog
+         * @description Proxies requests to PostHog to bypass ad-blockers and avoid console errors.
+         */
+        put: operations["proxy_posthog_api_v1_pwa_analytics_proxy__path__put"];
+        /**
+         * Proxy Posthog
+         * @description Proxies requests to PostHog to bypass ad-blockers and avoid console errors.
+         */
+        post: operations["proxy_posthog_api_v1_pwa_analytics_proxy__path__post"];
+        /**
+         * Proxy Posthog
+         * @description Proxies requests to PostHog to bypass ad-blockers and avoid console errors.
+         */
+        delete: operations["proxy_posthog_api_v1_pwa_analytics_proxy__path__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Proxy Posthog
+         * @description Proxies requests to PostHog to bypass ad-blockers and avoid console errors.
+         */
+        patch: operations["proxy_posthog_api_v1_pwa_analytics_proxy__path__patch"];
+        trace?: never;
+    };
+    "/api/v1/pwa/backup/trigger": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Trigger Backup
+         * @description Endpoint for automated backups.
+         *     Protected by a secret header instead of Clerk auth.
+         */
+        post: operations["trigger_backup_api_v1_pwa_backup_trigger_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pwa/onboarding/choice/": {
         parameters: {
             query?: never;
@@ -891,42 +948,6 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
-        trace?: never;
-    };
-    "/api/v1/pwa/analytics/proxy/{path}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Proxy Posthog
-         * @description Proxies requests to PostHog to bypass ad-blockers and avoid console errors.
-         */
-        get: operations["proxy_posthog_api_v1_pwa_analytics_proxy__path__get"];
-        /**
-         * Proxy Posthog
-         * @description Proxies requests to PostHog to bypass ad-blockers and avoid console errors.
-         */
-        put: operations["proxy_posthog_api_v1_pwa_analytics_proxy__path__put"];
-        /**
-         * Proxy Posthog
-         * @description Proxies requests to PostHog to bypass ad-blockers and avoid console errors.
-         */
-        post: operations["proxy_posthog_api_v1_pwa_analytics_proxy__path__post"];
-        /**
-         * Proxy Posthog
-         * @description Proxies requests to PostHog to bypass ad-blockers and avoid console errors.
-         */
-        delete: operations["proxy_posthog_api_v1_pwa_analytics_proxy__path__delete"];
-        options?: never;
-        head?: never;
-        /**
-         * Proxy Posthog
-         * @description Proxies requests to PostHog to bypass ad-blockers and avoid console errors.
-         */
-        patch: operations["proxy_posthog_api_v1_pwa_analytics_proxy__path__patch"];
         trace?: never;
     };
 }
@@ -2061,6 +2082,194 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    proxy_posthog_api_v1_pwa_analytics_proxy__path__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                path: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    proxy_posthog_api_v1_pwa_analytics_proxy__path__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                path: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    proxy_posthog_api_v1_pwa_analytics_proxy__path__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                path: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    proxy_posthog_api_v1_pwa_analytics_proxy__path__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                path: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    proxy_posthog_api_v1_pwa_analytics_proxy__path__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                path: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    trigger_backup_api_v1_pwa_backup_trigger_post: {
+        parameters: {
+            query?: {
+                request?: unknown | null;
+            };
+            header?: {
+                "x-cron-secret"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     process_onboarding_choice_api_v1_pwa_onboarding_choice__post: {
         parameters: {
             query?: {
@@ -4136,161 +4345,6 @@ export interface operations {
             };
             header?: never;
             path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    proxy_posthog_api_v1_pwa_analytics_proxy__path__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                path: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    proxy_posthog_api_v1_pwa_analytics_proxy__path__put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                path: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    proxy_posthog_api_v1_pwa_analytics_proxy__path__post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                path: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    proxy_posthog_api_v1_pwa_analytics_proxy__path__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                path: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    proxy_posthog_api_v1_pwa_analytics_proxy__path__patch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                path: string;
-            };
             cookie?: never;
         };
         requestBody?: never;

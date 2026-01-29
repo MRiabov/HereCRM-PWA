@@ -7,6 +7,7 @@ import type { OpenAPIConfig } from './core/OpenAPI';
 import { FetchHttpRequest } from './core/FetchHttpRequest';
 import { PwaAddressesService } from './services/PwaAddressesService';
 import { PwaAnalyticsService } from './services/PwaAnalyticsService';
+import { PwaBackupService } from './services/PwaBackupService';
 import { PwaBillingService } from './services/PwaBillingService';
 import { PwaBusinessService } from './services/PwaBusinessService';
 import { PwaChatService } from './services/PwaChatService';
@@ -30,6 +31,7 @@ type HttpRequestConstructor = new (config: OpenAPIConfig) => BaseHttpRequest;
 export class ApiClient {
     public readonly pwaAddresses: PwaAddressesService;
     public readonly pwaAnalytics: PwaAnalyticsService;
+    public readonly pwaBackup: PwaBackupService;
     public readonly pwaBilling: PwaBillingService;
     public readonly pwaBusiness: PwaBusinessService;
     public readonly pwaChat: PwaChatService;
@@ -64,6 +66,7 @@ export class ApiClient {
         });
         this.pwaAddresses = new PwaAddressesService(this.request);
         this.pwaAnalytics = new PwaAnalyticsService(this.request);
+        this.pwaBackup = new PwaBackupService(this.request);
         this.pwaBilling = new PwaBillingService(this.request);
         this.pwaBusiness = new PwaBusinessService(this.request);
         this.pwaChat = new PwaChatService(this.request);
