@@ -12,15 +12,20 @@ export class PwaOnboardingService {
      * Handle the user's choice to either keep their auto-created business
      * or join an existing one via invite code.
      * @param requestBody
+     * @param request
      * @returns any Successful Response
      * @throws ApiError
      */
     public processOnboardingChoiceApiV1PwaOnboardingChoicePost(
         requestBody: OnboardingChoice,
+        request?: null,
     ): CancelablePromise<any> {
         return this.httpRequest.request({
             method: 'POST',
             url: '/api/v1/pwa/onboarding/choice/',
+            query: {
+                'request': request,
+            },
             body: requestBody,
             mediaType: 'application/json',
             errors: {
@@ -33,15 +38,20 @@ export class PwaOnboardingService {
      * Handle the user's choice to either keep their auto-created business
      * or join an existing one via invite code.
      * @param requestBody
+     * @param request
      * @returns any Successful Response
      * @throws ApiError
      */
     public processOnboardingChoiceApiV1PwaOnboardingChoicePost1(
         requestBody: OnboardingChoice,
+        request?: null,
     ): CancelablePromise<any> {
         return this.httpRequest.request({
             method: 'POST',
             url: '/api/v1/pwa/onboarding/choice',
+            query: {
+                'request': request,
+            },
             body: requestBody,
             mediaType: 'application/json',
             errors: {

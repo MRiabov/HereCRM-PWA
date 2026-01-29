@@ -11,13 +11,22 @@ export class PwaBusinessService {
     /**
      * List Employees
      * Returns a list of all employees in the business, including their wage configurations.
+     * @param request
      * @returns UserSchema Successful Response
      * @throws ApiError
      */
-    public listEmployeesApiV1PwaBusinessEmployeesGet(): CancelablePromise<Array<UserSchema>> {
+    public listEmployeesApiV1PwaBusinessEmployeesGet(
+        request?: null,
+    ): CancelablePromise<Array<UserSchema>> {
         return this.httpRequest.request({
             method: 'GET',
             url: '/api/v1/pwa/business/employees',
+            query: {
+                'request': request,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
         });
     }
     /**
@@ -26,18 +35,23 @@ export class PwaBusinessService {
      * Only owners and managers can update other employees' configs.
      * @param employeeId
      * @param requestBody
+     * @param request
      * @returns any Successful Response
      * @throws ApiError
      */
     public updateWageConfigApiV1PwaBusinessEmployeesEmployeeIdWageConfigPatch(
         employeeId: number,
         requestBody: WageConfigurationUpdate,
+        request?: null,
     ): CancelablePromise<any> {
         return this.httpRequest.request({
             method: 'PATCH',
             url: '/api/v1/pwa/business/employees/{employee_id}/wage-config',
             path: {
                 'employee_id': employeeId,
+            },
+            query: {
+                'request': request,
             },
             body: requestBody,
             mediaType: 'application/json',
@@ -49,13 +63,22 @@ export class PwaBusinessService {
     /**
      * Get Business Info
      * Returns general business information including seat counts.
+     * @param request
      * @returns any Successful Response
      * @throws ApiError
      */
-    public getBusinessInfoApiV1PwaBusinessInfoGet(): CancelablePromise<any> {
+    public getBusinessInfoApiV1PwaBusinessInfoGet(
+        request?: null,
+    ): CancelablePromise<any> {
         return this.httpRequest.request({
             method: 'GET',
             url: '/api/v1/pwa/business/info',
+            query: {
+                'request': request,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
         });
     }
 }

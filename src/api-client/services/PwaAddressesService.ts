@@ -10,17 +10,20 @@ export class PwaAddressesService {
     /**
      * Search Addresses
      * @param search
+     * @param request
      * @returns AddressSearchResult Successful Response
      * @throws ApiError
      */
     public searchAddressesApiV1PwaAddressesGet(
         search?: (string | null),
+        request?: null,
     ): CancelablePromise<Array<AddressSearchResult>> {
         return this.httpRequest.request({
             method: 'GET',
             url: '/api/v1/pwa/addresses/',
             query: {
                 'search': search,
+                'request': request,
             },
             errors: {
                 422: `Validation Error`,

@@ -13,29 +13,43 @@ export class PwaChatService {
     /**
      * Get Assistant History
      * Returns AI Assistant history for the current user (where from_number/to_number is 'system').
+     * @param request
      * @returns ChatMessage Successful Response
      * @throws ApiError
      */
-    public getAssistantHistoryApiV1PwaChatHistoryGet(): CancelablePromise<Array<ChatMessage>> {
+    public getAssistantHistoryApiV1PwaChatHistoryGet(
+        request?: null,
+    ): CancelablePromise<Array<ChatMessage>> {
         return this.httpRequest.request({
             method: 'GET',
             url: '/api/v1/pwa/chat/history',
+            query: {
+                'request': request,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
         });
     }
     /**
      * Get Chat History
      * @param customerId
+     * @param request
      * @returns ChatMessage Successful Response
      * @throws ApiError
      */
     public getChatHistoryApiV1PwaChatHistoryCustomerIdGet(
         customerId: number,
+        request?: null,
     ): CancelablePromise<Array<ChatMessage>> {
         return this.httpRequest.request({
             method: 'GET',
             url: '/api/v1/pwa/chat/history/{customer_id}',
             path: {
                 'customer_id': customerId,
+            },
+            query: {
+                'request': request,
             },
             errors: {
                 422: `Validation Error`,
@@ -45,15 +59,20 @@ export class PwaChatService {
     /**
      * Send Message
      * @param requestBody
+     * @param request
      * @returns any Successful Response
      * @throws ApiError
      */
     public sendMessageApiV1PwaChatSendPost(
         requestBody: ChatSendRequest,
+        request?: null,
     ): CancelablePromise<any> {
         return this.httpRequest.request({
             method: 'POST',
             url: '/api/v1/pwa/chat/send',
+            query: {
+                'request': request,
+            },
             body: requestBody,
             mediaType: 'application/json',
             errors: {
@@ -64,15 +83,20 @@ export class PwaChatService {
     /**
      * Execute Tool
      * @param requestBody
+     * @param request
      * @returns any Successful Response
      * @throws ApiError
      */
     public executeToolApiV1PwaChatExecutePost(
         requestBody: ChatExecuteRequest,
+        request?: null,
     ): CancelablePromise<any> {
         return this.httpRequest.request({
             method: 'POST',
             url: '/api/v1/pwa/chat/execute',
+            query: {
+                'request': request,
+            },
             body: requestBody,
             mediaType: 'application/json',
             errors: {
@@ -84,18 +108,23 @@ export class PwaChatService {
      * Update Message
      * @param messageId
      * @param requestBody
+     * @param request
      * @returns any Successful Response
      * @throws ApiError
      */
     public updateMessageApiV1PwaChatMessageMessageIdPatch(
         messageId: number,
         requestBody: ChatMessageUpdate,
+        request?: null,
     ): CancelablePromise<any> {
         return this.httpRequest.request({
             method: 'PATCH',
             url: '/api/v1/pwa/chat/message/{message_id}',
             path: {
                 'message_id': messageId,
+            },
+            query: {
+                'request': request,
             },
             body: requestBody,
             mediaType: 'application/json',

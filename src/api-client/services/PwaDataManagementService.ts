@@ -12,15 +12,20 @@ export class PwaDataManagementService {
     /**
      * Trigger Export
      * @param requestBody
+     * @param request
      * @returns ExportRequestSchema Successful Response
      * @throws ApiError
      */
     public triggerExportApiV1PwaDataManagementExportPost(
         requestBody: ExportCreateRequest,
+        request?: null,
     ): CancelablePromise<ExportRequestSchema> {
         return this.httpRequest.request({
             method: 'POST',
             url: '/api/v1/pwa/data-management/export',
+            query: {
+                'request': request,
+            },
             body: requestBody,
             mediaType: 'application/json',
             errors: {
@@ -30,13 +35,22 @@ export class PwaDataManagementService {
     }
     /**
      * Get Data Activity
+     * @param request
      * @returns DataActivitySchema Successful Response
      * @throws ApiError
      */
-    public getDataActivityApiV1PwaDataManagementActivityGet(): CancelablePromise<DataActivitySchema> {
+    public getDataActivityApiV1PwaDataManagementActivityGet(
+        request?: null,
+    ): CancelablePromise<DataActivitySchema> {
         return this.httpRequest.request({
             method: 'GET',
             url: '/api/v1/pwa/data-management/activity',
+            query: {
+                'request': request,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
         });
     }
 }

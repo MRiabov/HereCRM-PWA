@@ -16,6 +16,7 @@ export class PwaCustomersService {
      * @param pipelineStage
      * @param page
      * @param limit
+     * @param request
      * @returns CustomerSchema Successful Response
      * @throws ApiError
      */
@@ -24,6 +25,7 @@ export class PwaCustomersService {
         pipelineStage?: (PipelineStage | null),
         page: number = 1,
         limit: number = 50,
+        request?: null,
     ): CancelablePromise<Array<CustomerSchema>> {
         return this.httpRequest.request({
             method: 'GET',
@@ -33,6 +35,7 @@ export class PwaCustomersService {
                 'pipeline_stage': pipelineStage,
                 'page': page,
                 'limit': limit,
+                'request': request,
             },
             errors: {
                 422: `Validation Error`,
@@ -42,15 +45,20 @@ export class PwaCustomersService {
     /**
      * Create Customer
      * @param requestBody
+     * @param request
      * @returns CustomerSchema Successful Response
      * @throws ApiError
      */
     public createCustomerApiV1PwaCustomersPost(
         requestBody: CustomerCreate,
+        request?: null,
     ): CancelablePromise<CustomerSchema> {
         return this.httpRequest.request({
             method: 'POST',
             url: '/api/v1/pwa/customers/',
+            query: {
+                'request': request,
+            },
             body: requestBody,
             mediaType: 'application/json',
             errors: {
@@ -61,17 +69,22 @@ export class PwaCustomersService {
     /**
      * Get Customer
      * @param customerId
+     * @param request
      * @returns CustomerSchema Successful Response
      * @throws ApiError
      */
     public getCustomerApiV1PwaCustomersCustomerIdGet(
         customerId: number,
+        request?: null,
     ): CancelablePromise<CustomerSchema> {
         return this.httpRequest.request({
             method: 'GET',
             url: '/api/v1/pwa/customers/{customer_id}',
             path: {
                 'customer_id': customerId,
+            },
+            query: {
+                'request': request,
             },
             errors: {
                 422: `Validation Error`,
@@ -82,18 +95,23 @@ export class PwaCustomersService {
      * Update Customer
      * @param customerId
      * @param requestBody
+     * @param request
      * @returns CustomerSchema Successful Response
      * @throws ApiError
      */
     public updateCustomerApiV1PwaCustomersCustomerIdPatch(
         customerId: number,
         requestBody: CustomerUpdate,
+        request?: null,
     ): CancelablePromise<CustomerSchema> {
         return this.httpRequest.request({
             method: 'PATCH',
             url: '/api/v1/pwa/customers/{customer_id}',
             path: {
                 'customer_id': customerId,
+            },
+            query: {
+                'request': request,
             },
             body: requestBody,
             mediaType: 'application/json',

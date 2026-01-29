@@ -10,27 +10,41 @@ export class PwaTemplatesService {
     constructor(public readonly httpRequest: BaseHttpRequest) {}
     /**
      * List Templates
+     * @param request
      * @returns WhatsAppTemplateSchema Successful Response
      * @throws ApiError
      */
-    public listTemplatesApiV1PwaTemplatesGet(): CancelablePromise<Array<WhatsAppTemplateSchema>> {
+    public listTemplatesApiV1PwaTemplatesGet(
+        request?: null,
+    ): CancelablePromise<Array<WhatsAppTemplateSchema>> {
         return this.httpRequest.request({
             method: 'GET',
             url: '/api/v1/pwa/templates/',
+            query: {
+                'request': request,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
         });
     }
     /**
      * Create Template
      * @param requestBody
+     * @param request
      * @returns WhatsAppTemplateSchema Successful Response
      * @throws ApiError
      */
     public createTemplateApiV1PwaTemplatesPost(
         requestBody: WhatsAppTemplateCreate,
+        request?: null,
     ): CancelablePromise<WhatsAppTemplateSchema> {
         return this.httpRequest.request({
             method: 'POST',
             url: '/api/v1/pwa/templates/',
+            query: {
+                'request': request,
+            },
             body: requestBody,
             mediaType: 'application/json',
             errors: {
@@ -40,13 +54,22 @@ export class PwaTemplatesService {
     }
     /**
      * Sync Templates
+     * @param request
      * @returns any Successful Response
      * @throws ApiError
      */
-    public syncTemplatesApiV1PwaTemplatesSyncPost(): CancelablePromise<any> {
+    public syncTemplatesApiV1PwaTemplatesSyncPost(
+        request?: null,
+    ): CancelablePromise<any> {
         return this.httpRequest.request({
             method: 'POST',
             url: '/api/v1/pwa/templates/sync',
+            query: {
+                'request': request,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
         });
     }
 }

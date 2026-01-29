@@ -11,7 +11,6 @@ import { PwaBillingService } from './services/PwaBillingService';
 import { PwaBusinessService } from './services/PwaBusinessService';
 import { PwaChatService } from './services/PwaChatService';
 import { PwaCustomersService } from './services/PwaCustomersService';
-import { PwaDashboardService } from './services/PwaDashboardService';
 import { PwaDataManagementService } from './services/PwaDataManagementService';
 import { PwaDevService } from './services/PwaDevService';
 import { PwaExpensesService } from './services/PwaExpensesService';
@@ -35,7 +34,6 @@ export class ApiClient {
     public readonly pwaBusiness: PwaBusinessService;
     public readonly pwaChat: PwaChatService;
     public readonly pwaCustomers: PwaCustomersService;
-    public readonly pwaDashboard: PwaDashboardService;
     public readonly pwaDataManagement: PwaDataManagementService;
     public readonly pwaDev: PwaDevService;
     public readonly pwaExpenses: PwaExpensesService;
@@ -70,7 +68,6 @@ export class ApiClient {
         this.pwaBusiness = new PwaBusinessService(this.request);
         this.pwaChat = new PwaChatService(this.request);
         this.pwaCustomers = new PwaCustomersService(this.request);
-        this.pwaDashboard = new PwaDashboardService(this.request);
         this.pwaDataManagement = new PwaDataManagementService(this.request);
         this.pwaDev = new PwaDevService(this.request);
         this.pwaExpenses = new PwaExpensesService(this.request);

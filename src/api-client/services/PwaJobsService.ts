@@ -24,6 +24,7 @@ export class PwaJobsService {
      * @param unscheduled
      * @param page
      * @param limit
+     * @param request
      * @returns JobListResponse Successful Response
      * @throws ApiError
      */
@@ -35,6 +36,7 @@ export class PwaJobsService {
         unscheduled: boolean = false,
         page: number = 1,
         limit: number = 50,
+        request?: null,
     ): CancelablePromise<Array<JobListResponse>> {
         return this.httpRequest.request({
             method: 'GET',
@@ -47,6 +49,7 @@ export class PwaJobsService {
                 'unscheduled': unscheduled,
                 'page': page,
                 'limit': limit,
+                'request': request,
             },
             errors: {
                 422: `Validation Error`,
@@ -56,15 +59,20 @@ export class PwaJobsService {
     /**
      * Create Job
      * @param requestBody
+     * @param request
      * @returns JobSchema Successful Response
      * @throws ApiError
      */
     public createJobApiV1PwaJobsPost(
         requestBody: JobCreate,
+        request?: null,
     ): CancelablePromise<JobSchema> {
         return this.httpRequest.request({
             method: 'POST',
             url: '/api/v1/pwa/jobs/',
+            query: {
+                'request': request,
+            },
             body: requestBody,
             mediaType: 'application/json',
             errors: {
@@ -75,17 +83,22 @@ export class PwaJobsService {
     /**
      * Get Job
      * @param jobId
+     * @param request
      * @returns JobSchema Successful Response
      * @throws ApiError
      */
     public getJobApiV1PwaJobsJobIdGet(
         jobId: number,
+        request?: null,
     ): CancelablePromise<JobSchema> {
         return this.httpRequest.request({
             method: 'GET',
             url: '/api/v1/pwa/jobs/{job_id}',
             path: {
                 'job_id': jobId,
+            },
+            query: {
+                'request': request,
             },
             errors: {
                 422: `Validation Error`,
@@ -96,18 +109,23 @@ export class PwaJobsService {
      * Update Job
      * @param jobId
      * @param requestBody
+     * @param request
      * @returns JobSchema Successful Response
      * @throws ApiError
      */
     public updateJobApiV1PwaJobsJobIdPatch(
         jobId: number,
         requestBody: JobUpdate,
+        request?: null,
     ): CancelablePromise<JobSchema> {
         return this.httpRequest.request({
             method: 'PATCH',
             url: '/api/v1/pwa/jobs/{job_id}',
             path: {
                 'job_id': jobId,
+            },
+            query: {
+                'request': request,
             },
             body: requestBody,
             mediaType: 'application/json',

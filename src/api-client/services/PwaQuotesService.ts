@@ -11,17 +11,20 @@ export class PwaQuotesService {
     /**
      * List Quotes
      * @param search
+     * @param request
      * @returns QuoteSchema Successful Response
      * @throws ApiError
      */
     public listQuotesApiV1PwaQuotesGet(
         search?: (string | null),
+        request?: null,
     ): CancelablePromise<Array<QuoteSchema>> {
         return this.httpRequest.request({
             method: 'GET',
             url: '/api/v1/pwa/quotes/',
             query: {
                 'search': search,
+                'request': request,
             },
             errors: {
                 422: `Validation Error`,
@@ -31,15 +34,20 @@ export class PwaQuotesService {
     /**
      * Create Quote
      * @param requestBody
+     * @param request
      * @returns QuoteSchema Successful Response
      * @throws ApiError
      */
     public createQuoteApiV1PwaQuotesPost(
         requestBody: QuoteCreate,
+        request?: null,
     ): CancelablePromise<QuoteSchema> {
         return this.httpRequest.request({
             method: 'POST',
             url: '/api/v1/pwa/quotes/',
+            query: {
+                'request': request,
+            },
             body: requestBody,
             mediaType: 'application/json',
             errors: {
@@ -50,17 +58,22 @@ export class PwaQuotesService {
     /**
      * Get Quote
      * @param quoteId
+     * @param request
      * @returns QuoteSchema Successful Response
      * @throws ApiError
      */
     public getQuoteApiV1PwaQuotesQuoteIdGet(
         quoteId: number,
+        request?: null,
     ): CancelablePromise<QuoteSchema> {
         return this.httpRequest.request({
             method: 'GET',
             url: '/api/v1/pwa/quotes/{quote_id}',
             path: {
                 'quote_id': quoteId,
+            },
+            query: {
+                'request': request,
             },
             errors: {
                 422: `Validation Error`,

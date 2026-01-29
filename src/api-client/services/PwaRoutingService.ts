@@ -13,6 +13,7 @@ export class PwaRoutingService {
      * @param address
      * @param city
      * @param country
+     * @param request
      * @returns GeocodeResponse Successful Response
      * @throws ApiError
      */
@@ -20,6 +21,7 @@ export class PwaRoutingService {
         address: string,
         city?: (string | null),
         country?: (string | null),
+        request?: null,
     ): CancelablePromise<GeocodeResponse> {
         return this.httpRequest.request({
             method: 'GET',
@@ -28,6 +30,7 @@ export class PwaRoutingService {
                 'address': address,
                 'city': city,
                 'country': country,
+                'request': request,
             },
             errors: {
                 422: `Validation Error`,
@@ -37,17 +40,20 @@ export class PwaRoutingService {
     /**
      * Get Routing Preview
      * @param date
+     * @param request
      * @returns RoutingResponse Successful Response
      * @throws ApiError
      */
     public getRoutingPreviewApiV1PwaRoutingGet(
         date?: (string | null),
+        request?: null,
     ): CancelablePromise<RoutingResponse> {
         return this.httpRequest.request({
             method: 'GET',
             url: '/api/v1/pwa/routing/',
             query: {
                 'date': date,
+                'request': request,
             },
             errors: {
                 422: `Validation Error`,
@@ -58,12 +64,14 @@ export class PwaRoutingService {
      * Apply Routing
      * @param date
      * @param notify
+     * @param request
      * @returns any Successful Response
      * @throws ApiError
      */
     public applyRoutingApiV1PwaRoutingApplyPost(
         date?: (string | null),
         notify: boolean = true,
+        request?: null,
     ): CancelablePromise<any> {
         return this.httpRequest.request({
             method: 'POST',
@@ -71,6 +79,7 @@ export class PwaRoutingService {
             query: {
                 'date': date,
                 'notify': notify,
+                'request': request,
             },
             errors: {
                 422: `Validation Error`,

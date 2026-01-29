@@ -12,17 +12,20 @@ export class PwaExpensesService {
      * List Expenses
      * List expenses for the current business.
      * @param search
+     * @param request
      * @returns ExpenseSchema Successful Response
      * @throws ApiError
      */
     public listExpensesApiV1PwaExpensesGet(
         search?: (string | null),
+        request?: null,
     ): CancelablePromise<Array<ExpenseSchema>> {
         return this.httpRequest.request({
             method: 'GET',
             url: '/api/v1/pwa/expenses/',
             query: {
                 'search': search,
+                'request': request,
             },
             errors: {
                 422: `Validation Error`,
@@ -33,15 +36,20 @@ export class PwaExpensesService {
      * Create Expense
      * Create a new expense.
      * @param requestBody
+     * @param request
      * @returns ExpenseSchema Successful Response
      * @throws ApiError
      */
     public createExpenseApiV1PwaExpensesPost(
         requestBody: ExpenseCreate,
+        request?: null,
     ): CancelablePromise<ExpenseSchema> {
         return this.httpRequest.request({
             method: 'POST',
             url: '/api/v1/pwa/expenses/',
+            query: {
+                'request': request,
+            },
             body: requestBody,
             mediaType: 'application/json',
             errors: {
