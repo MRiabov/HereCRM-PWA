@@ -5,6 +5,9 @@ import dotenv from 'dotenv';
 // Load testing environment variables
 dotenv.config({ path: '.env.testing', quiet: true });
 
+const BACKEND_PORT = process.env.BACKEND_PORT || '8000';
+const FRONTEND_PORT = process.env.FRONTEND_PORT || '4173';
+
 /**
  * @see https://playwright.dev/docs/test-configuration
  */
@@ -24,7 +27,7 @@ export default defineConfig({
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
     /* Base URL to use in actions like `await page.goto('/')`. */
-    baseURL: 'http://127.0.0.1:4173',
+    baseURL: `http://127.0.0.1:${FRONTEND_PORT}`,
 
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
     trace: 'on-first-retry',
@@ -53,14 +56,14 @@ export default defineConfig({
   /* Run your local dev server before starting the tests */
   webServer: [
     {
-      command: 'npm run build && npm run preview -- --port 4173',
-      url: 'http://127.0.0.1:4173',
+      command: `npm run build && npm run preview -- --port ${FRONTEND_PORT}`,
+      url: `http://127.0.0.1:${FRONTEND_PORT}`,
       reuseExistingServer: !process.env.CI,
       timeout: 120 * 1000,
     },
     {
-      command: 'cd ../HereCRM && GEOAPIFY_KEY=MOCK_GEOAPIFY_KEY MOCK_LLM_MODE=true MOCK_AUTH_MODE=true DEV_MODE=true DATABASE_URL=sqlite+aiosqlite:///:memory: uv run uvicorn src.main:app --host 127.0.0.1 --port 8000',
-      url: 'http://127.0.0.1:8000/health',
+      command: `cd ../HereCRM && GEOAPIFY_KEY=MOCK_GEOAPIFY_KEY MOCK_LLM_MODE=true MOCK_AUTH_MODE=true DEV_MODE=true DATABASE_URL=sqlite+aiosqlite:///:memory: uv run uvicorn src.main:app --host 127.0.0.1 --port ${BACKEND_PORT}`,
+      url: `http://127.0.0.1:${BACKEND_PORT}/health`,
       reuseExistingServer: !process.env.CI,
       timeout: 120 * 1000,
     }

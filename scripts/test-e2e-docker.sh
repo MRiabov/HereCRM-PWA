@@ -1,18 +1,22 @@
 #!/bin/bash
 set -e
 
+# Use a unique project name to avoid clashes with other runs
+PROJECT_NAME="herecrm-e2e-$(python3 -c 'import uuid; print(str(uuid.uuid4())[:8])')"
+echo "Using Docker project name: $PROJECT_NAME"
+
 # Cleanup function to run on exit
 cleanup() {
-    echo "Stopping E2E backend..."
-    docker compose -f ../HereCRM/docker-compose.e2e.yml down
+    echo "Stopping E2E backend (Project: $PROJECT_NAME)..."
+    docker compose -f ../HereCRM/docker-compose.e2e.yml -p "$PROJECT_NAME" down -v
 }
 trap cleanup EXIT
 
 echo "Starting E2E backend..."
-docker compose -f ../HereCRM/docker-compose.e2e.yml up -d --wait --build
+docker compose -f ../HereCRM/docker-compose.e2e.yml -p "$PROJECT_NAME" up -d --wait --build
 
 # Extract the random port assigned to 8000
-RAW_PORT=$(docker compose -f ../HereCRM/docker-compose.e2e.yml port backend-e2e 8000)
+RAW_PORT=$(docker compose -f ../HereCRM/docker-compose.e2e.yml -p "$PROJECT_NAME" port backend-e2e 8000)
 # Format is 0.0.0.0:12345 or ::...
 BACKEND_PORT=$(echo "$RAW_PORT" | awk -F: '{print $NF}')
 

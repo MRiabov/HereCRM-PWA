@@ -4,6 +4,8 @@ import dotenv from 'dotenv';
 // Load testing environment variables
 dotenv.config({ path: '.env.testing', quiet: true });
 
+const FRONTEND_PORT = process.env.FRONTEND_PORT || '4173';
+
 process.env.VITE_E2E_TEST_MODE = 'true';
 
 /**
@@ -24,7 +26,7 @@ export default defineConfig({
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
     /* Base URL to use in actions like `await page.goto('/')`. */
-    baseURL: 'http://127.0.0.1:4173',
+    baseURL: `http://127.0.0.1:${FRONTEND_PORT}`,
 
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
     trace: 'on-first-retry',
@@ -45,8 +47,8 @@ export default defineConfig({
   /* Run your local dev server before starting the tests */
   webServer: [
     {
-      command: 'npm run preview -- --port 4173',
-      url: 'http://127.0.0.1:4173',
+      command: `npm run preview -- --port ${FRONTEND_PORT}`,
+      url: `http://127.0.0.1:${FRONTEND_PORT}`,
       reuseExistingServer: true,
     },
   ],
