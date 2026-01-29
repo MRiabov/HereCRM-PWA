@@ -50,6 +50,25 @@ When you run `npx playwright test`, Playwright automatically starts two servers 
 
 3. **Use Robust Locators**: Since the real UI might be content-heavy, use `getByRole` and `getByText` with regex for flexibility.
 
+4. **Strict Error Enforcement**: To ensure no "silent" backend failures (e.g., logged exceptions that still return 200), wrap your tests in an `afterEach` hook:
+
+    ```javascript
+    test.afterEach(async ({ page }) => {
+        const response = await page.request.get('/api/v1/pwa/dev/errors');
+        if (response.ok()) {
+            const { errors } = await response.json();
+            if (errors && errors.length > 0) {
+                throw new Error(`Backend errors detected: \n${errors.join('\n')}`);
+            }
+        }
+    });
+
+    test.beforeEach(async ({ page }) => {
+        await page.request.delete('/api/v1/pwa/dev/errors');
+        // ... seed data ...
+    });
+    ```
+
 ## Maintenance
 
 - **Mock LLM**: Update `HereCRM/tests/mocks/mock_llm.py` to add new deterministic responses for AI prompts.

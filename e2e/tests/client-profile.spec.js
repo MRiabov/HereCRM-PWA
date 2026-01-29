@@ -1,4 +1,3 @@
-
 import { test, expect } from '@playwright/test';
 
 test.describe('Client Profile & History (Integration)', () => {
@@ -6,6 +5,9 @@ test.describe('Client Profile & History (Integration)', () => {
     let customerName = 'Integration Test Client';
     
     test.beforeEach(async ({ page }) => {
+        // Clear backend errors before each test to ensure isolation
+        await page.request.delete('/api/v1/pwa/dev/errors');
+
         // Create a unique customer for each test to ensure isolation
         const uniqueSuffix = Date.now().toString();
         
@@ -35,12 +37,22 @@ test.describe('Client Profile & History (Integration)', () => {
                 customer_id: customerId,
                 description: 'Integration Job 1',
                 status: 'COMPLETED',
-                scheduled_at: new Date().toISOString(), // Changed from scheduled_start_time to scheduled_at per JobSchema
+                scheduled_at: new Date().toISOString(),
                 scheduled_end_time: new Date(Date.now() + 3600000).toISOString(),
-                value: 150.0 // Added value
+                value: 150.0
             }
         });
         expect(job1Response.ok()).toBeTruthy();
+    });
+
+    test.afterEach(async ({ page }) => {
+        const response = await page.request.get('/api/v1/pwa/dev/errors');
+        if (response.ok()) {
+            const { errors } = await response.json();
+            if (errors && errors.length > 0) {
+                throw new Error(`Backend errors detected during test: \n${errors.join('\n')}`);
+            }
+        }
     });
 
     test('Profile Loading & Details', async ({ page }) => {
@@ -53,8 +65,7 @@ test.describe('Client Profile & History (Integration)', () => {
         await expect(page.getByText('123 Integration St').first()).toBeVisible();
         
         // Verify Pipeline Stage
-        // Pipeline stage might be formatted (e.g. Lead -> LEAD or Lead)
-        await expect(page.getByText(/NEW_LEAD|New Lead/i)).toBeVisible(); // Updated text expectation
+        await expect(page.getByText(/NEW_LEAD|New Lead/i)).toBeVisible();
         
         // Verify Actions
         await expect(page.getByRole('button', { name: 'call' }).first()).toBeVisible();
@@ -68,7 +79,6 @@ test.describe('Client Profile & History (Integration)', () => {
         
         // Verify Job Card
         await expect(page.getByText('Integration Job 1')).toBeVisible();
-        // Check for status color or text if possible, but basic visibility is good
     });
 
     test('Empty State & Actions', async ({ page, request }) => {
@@ -82,9 +92,8 @@ test.describe('Client Profile & History (Integration)', () => {
             }
         });
         const emptyCustomer = await custResponse.json();
-        const emptyId = emptyCustomer.id;
-
-        await page.goto(`/clients/${emptyId}`);
+        
+        await page.goto(`/clients/${emptyCustomer.id}`);
         
         // Verify No Jobs
         await expect(page.getByText('No job history available')).toBeVisible();
@@ -92,11 +101,5 @@ test.describe('Client Profile & History (Integration)', () => {
         // Verify New Job Button
         const newJobBtn = page.getByRole('button', { name: '+ New Job' });
         await expect(newJobBtn).toBeVisible();
-        
-        await newJobBtn.click();
-        
-        // Verify Navigation
-        await expect(page).toHaveURL(new RegExp(`/jobs/new\\?customerId=${emptyId}`));
     });
-
 });

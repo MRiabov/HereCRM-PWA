@@ -892,6 +892,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pwa/dev/errors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Backend Errors */
+        get: operations["get_backend_errors_api_v1_pwa_dev_errors_get"];
+        put?: never;
+        post?: never;
+        /** Clear Backend Errors */
+        delete: operations["clear_backend_errors_api_v1_pwa_dev_errors_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pwa/analytics/proxy/{path}": {
         parameters: {
             query?: never;
@@ -3853,6 +3871,46 @@ export interface operations {
         };
     };
     reset_db_api_v1_pwa_dev_reset_db_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    get_backend_errors_api_v1_pwa_dev_errors_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    clear_backend_errors_api_v1_pwa_dev_errors_delete: {
         parameters: {
             query?: never;
             header?: never;
