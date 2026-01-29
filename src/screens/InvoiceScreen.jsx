@@ -73,10 +73,14 @@ const InvoiceScreen = () => {
                              <div key={inv.id} onClick={() => navigate(`/invoices/${inv.id}`)} className="bg-white dark:bg-surface-dark p-4 rounded-xl shadow-sm border border-gray-100 dark:border-gray-800 flex justify-between items-center cursor-pointer hover:shadow-md transition-shadow">
                                  <div>
                                      <p className="font-bold text-gray-900 dark:text-white">#{inv.invoice_number}</p>
-                                     <p className="text-xs text-gray-500 dark:text-gray-400">{new Date(inv.issued_at).toLocaleDateString()}</p>
+                                     <div className="flex items-center gap-2">
+                                         <p className="text-xs text-gray-900 dark:text-white font-medium">{inv.customer_name || inv.customer?.name || 'Unknown Client'}</p>
+                                         <span className="w-1 h-1 rounded-full bg-gray-300 dark:bg-gray-600"></span>
+                                         <p className="text-[10px] text-gray-500 dark:text-gray-400">{(inv.issued_at || inv.created_at) ? new Date(inv.issued_at || inv.created_at).toLocaleDateString() : 'No Date'}</p>
+                                     </div>
                                  </div>
                                  <div className="text-right">
-                                     <p className="font-bold text-gray-900 dark:text-white">${inv.total_amount}</p>
+                                     <p className="font-bold text-gray-900 dark:text-white">${(inv.total_amount || 0).toFixed(2)}</p>
                                      <span className={`text-[10px] uppercase font-bold px-2 py-0.5 rounded ${inv.status === 'PAID' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'}`}>
                                          {inv.status}
                                      </span>

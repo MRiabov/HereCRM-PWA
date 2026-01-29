@@ -61,14 +61,6 @@ const request = async (url, options = {}, retry = true) => {
 };
 
 export const api = {
-  // Dashboard
-  getDashboardStats: async () => {
-    return request(`${BASE_URL}/dashboard/stats`);
-  },
-
-  getRecentActivity: async () => {
-    return request(`${BASE_URL}/dashboard/recent-activity`);
-  },
 
   // Jobs
   listJobs: async (params = {}) => {
