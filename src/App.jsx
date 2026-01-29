@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Routes, Route, useLocation, Navigate } from 'r
 import { SignedIn, SignedOut, RedirectToSignIn, useUser } from '@clerk/clerk-react';
 import { usePostHog } from 'posthog-js/react';
 import { SettingsProvider, useSettings } from './context/SettingsContext';
+import { ToastProvider } from './context/ToastContext';
 
 import BottomNavigation from './components/BottomNavigation';
 import QuickActions from './components/QuickActions';
@@ -96,12 +97,12 @@ const AppContent = () => {
                             <>
                                 <SignedIn>
                                     {!effectiveUser?.publicMetadata?.business_id ? (
-                                        <div className="w-full h-screen flex flex-col bg-background-light dark:bg-background-dark md:max-w-md md:mx-auto md:shadow-2xl relative overflow-hidden">
+                                        <div className="w-full h-full flex flex-col bg-background-light dark:bg-background-dark md:max-w-md md:mx-auto md:shadow-2xl relative">
                                             <OnboardingScreen />
                                         </div>
                                     ) : (
-                                        <div className="w-full h-screen flex flex-col bg-background-light dark:bg-background-dark md:max-w-md md:mx-auto md:shadow-2xl relative overflow-hidden">
-                                            <div className="flex-1 overflow-hidden relative">
+                                        <div className="w-full h-full flex flex-col bg-background-light dark:bg-background-dark md:max-w-md md:mx-auto md:shadow-2xl relative">
+                                            <div className="flex-1 flex flex-col min-h-0 relative">
                                                 <Routes>
                                                     <Route path="/" element={<Navigate to="/schedule" replace />} />
                                                     <Route path="/chat" element={<ChatScreen />} />
@@ -179,11 +180,13 @@ const AppContent = () => {
 
 const App = () => {
     return (
-        <SettingsProvider>
-            <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-                <AppContent />
-            </Router>
-        </SettingsProvider>
+        <ToastProvider>
+            <SettingsProvider>
+                <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+                    <AppContent />
+                </Router>
+            </SettingsProvider>
+        </ToastProvider>
     );
 };
 

@@ -1,9 +1,13 @@
 @import "tailwindcss";
 @config "../tailwind.config.cjs";
 
+html,
 body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
   -webkit-tap-highlight-color: transparent;
-  min-height: max(884px, 100dvh);
 }
 
 .no-scrollbar::-webkit-scrollbar {

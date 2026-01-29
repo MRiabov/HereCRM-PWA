@@ -35,6 +35,9 @@ module.exports = {
         "status-travel": "#F59E0B",
         "status-job": "#10B981",
         "search-bg": "#F1EFE9",
+        "error-red": "#EF4444",
+        "input-border": "#E5E7EB",
+        "success-green": "#22C55E",
       },
       fontFamily: {
         sans: ["Inter", "sans-serif"],
