@@ -18,6 +18,12 @@ vi.mock('../context/SettingsContext', () => ({
   useSettings: vi.fn(),
 }));
 
+vi.mock('../context/ToastContext', () => ({
+  useToast: vi.fn().mockReturnValue({
+    showToast: vi.fn(),
+  }),
+}));
+
 // Mock API
 vi.mock('../services/api', () => ({
   api: {
@@ -69,6 +75,10 @@ describe('TeamDispatch', () => {
     });
   });
 
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it('renders loading state initially', async () => {
     // API call that doesn't resolve immediately
     api.listJobs.mockReturnValue(new Promise(() => {}));
@@ -95,8 +105,45 @@ describe('TeamDispatch', () => {
     renderWithRouter();
     
     await waitFor(() => {
-      expect(screen.getByText('No jobs scheduled for today.')).toBeInTheDocument();
+      // The component checks isToday(selectedDate), and since selectedDate defaults to new Date() which is today,
+      // it should display "schedule for today".
+      // However, if the component logic changed to show "schedule for {date}", we match that.
+      expect(screen.getByText(/No jobs scheduled for today/)).toBeInTheDocument();
     });
+  });
+
+  it('fetches jobs for the selected date using local date string', async () => {
+    // Mock user being a manager to avoid early returns if logic checks that
+    // The default mock already sets user role to 'owner' (manager)
+
+    // Clear previous calls
+    api.listJobs.mockClear();
+    api.listJobs.mockResolvedValue([]);
+
+    api.listJobs.mockResolvedValue([]);
+
+    // We only fake Date to avoid breaking waitFor which relies on timers
+    vi.useFakeTimers({ toFake: ['Date'] });
+    const mockDate = new Date('2023-10-15T12:00:00'); // Selected date
+    vi.setSystemTime(mockDate);
+
+    renderWithRouter();
+
+    // Verify it fetches for "2023-10-15"
+    // The previous bug was fetching "2023-10-15" if UTC matched, but if we were in a timezone 
+    // where local today != UTC today, it failed.
+    // The new logic strictly uses local date parts.
+    // With system time mocked, getFullYear() etc will work on that time.
+    
+    // Check if called with correct args
+    await waitFor(() => {
+        expect(api.listJobs).toHaveBeenCalledWith(expect.objectContaining({
+            date_from: '2023-10-15',
+            date_to: '2023-10-15'
+        }));
+    });
+
+    vi.useRealTimers();
   });
 
   it('renders assigned jobs for multiple employees', async () => {

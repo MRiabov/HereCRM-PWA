@@ -191,6 +191,15 @@ const NewQuoteScreen = () => {
         error = validateField('propertyAddress', formData.propertyAddress);
         if (error) newErrors.propertyAddress = error;
         
+        // Line item validation
+        const lineItemErrors = lineItems.map(item => {
+            if (!item.description?.trim()) return "Description is required";
+            return null;
+        });
+        if (lineItemErrors.some(e => e !== null)) {
+            newErrors.lineItems = lineItemErrors;
+        }
+
         setErrors(newErrors);
         setTouched({ firstName: true, propertyAddress: true });
         return Object.keys(newErrors).length === 0;
@@ -456,11 +465,27 @@ const NewQuoteScreen = () => {
                                     placeholder="Description"
                                     list="service-catalog"
                                     value={item.description}
-                                    onChange={(e) => updateLineItem(item.id, 'description', e.target.value)}
+                                    onChange={(e) => {
+                                        updateLineItem(item.id, 'description', e.target.value);
+                                        if (errors.lineItems) {
+                                            const newLIErrors = [...errors.lineItems];
+                                            newLIErrors[lineItems.findIndex(li => li.id === item.id)] = null;
+                                            setErrors(prev => ({ ...prev, lineItems: newLIErrors }));
+                                        }
+                                    }}
                                     onBlur={(e) => updateLineItem(item.id, 'description', e.target.value)}
                                     autoComplete="off"
-                                    className="w-full px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-gray-900 dark:text-white"
+                                    className={`w-full px-3 py-2 rounded-lg border bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-gray-900 dark:text-white ${
+                                        errors.lineItems?.[lineItems.findIndex(li => li.id === item.id)] 
+                                            ? 'border-error-red ring-1 ring-error-red' 
+                                            : 'border-gray-200 dark:border-gray-700'
+                                    }`}
                                  />
+                                 {errors.lineItems?.[lineItems.findIndex(li => li.id === item.id)] && (
+                                     <p className="text-[10px] text-error-red font-bold mt-1 ml-1">
+                                         {errors.lineItems[lineItems.findIndex(li => li.id === item.id)]}
+                                     </p>
+                                 )}
                                  <datalist id="service-catalog">
                                      {catalog.map((catItem, idx) => (
                                          <option key={idx} value={catItem.name} />

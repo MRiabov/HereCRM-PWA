@@ -22,7 +22,33 @@ const handleResponse = async (response) => {
     let errorMessage = 'An error occurred';
     try {
       const errorBody = await response.json();
-      errorMessage = errorBody.detail?.[0]?.msg || errorBody.detail || errorBody.message || errorMessage;
+      
+      // Better handling for Pydantic validation errors (FastAPI 422)
+      if (response.status === 422 && Array.isArray(errorBody.detail)) {
+        const firstError = errorBody.detail[0];
+        if (firstError.loc && firstError.msg) {
+          // Extract the actual field name from loc (last element)
+          const fieldName = firstError.loc[firstError.loc.length - 1];
+          
+          // Humanize field name: first_name -> First Name, description -> Description
+          const humanField = typeof fieldName === 'string' 
+            ? fieldName.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())
+            : `Field ${fieldName}`;
+
+          if (firstError.msg.toLowerCase().includes('shorter than') || 
+              firstError.msg.toLowerCase().includes('at least') ||
+              firstError.type === 'string_too_short' ||
+              firstError.type === 'value_error.any_str.min_length') {
+            errorMessage = `${humanField} is required`;
+          } else {
+            errorMessage = `${humanField}: ${firstError.msg}`;
+          }
+        } else {
+          errorMessage = firstError.msg || errorMessage;
+        }
+      } else {
+        errorMessage = errorBody.detail?.[0]?.msg || errorBody.detail || errorBody.message || errorMessage;
+      }
     } catch (e) {
       const text = await response.text().catch(() => '');
       errorMessage = text.substring(0, 100) || response.statusText || errorMessage;

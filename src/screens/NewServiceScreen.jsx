@@ -16,8 +16,8 @@ const NewServiceScreen = () => {
     const [formData, setFormData] = useState({
         name: '',
         description: '',
-        price: '',
-        duration: 60
+        default_price: '',
+        estimated_duration: 60
     });
     const [errors, setErrors] = useState({});
 
@@ -49,7 +49,7 @@ const NewServiceScreen = () => {
             navigate(-1);
         } catch (err) {
             console.error("Failed to create service:", err);
-            showToast("Failed to create service.", "error");
+            showToast("Failed to create service: " + err.message);
         } finally {
             setLoading(false);
         }

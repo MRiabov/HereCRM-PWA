@@ -20,6 +20,7 @@ const TeamDispatch = () => {
   const [unscheduledError, setUnscheduledError] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [selectedDate, setSelectedDate] = useState(new Date());
 
   const userRole = user?.publicMetadata?.role?.toUpperCase();
   const isManager = userRole === 'OWNER' || userRole === 'MANAGER';
@@ -29,9 +30,13 @@ const TeamDispatch = () => {
     setLoading(true);
     setError(null);
     try {
-      // Fetch jobs for today
-      const today = new Date().toISOString().split('T')[0];
-      const data = await api.listJobs({ date_from: today, date_to: today });
+      // Fetch jobs for selected date (local time)
+      const year = selectedDate.getFullYear();
+      const month = String(selectedDate.getMonth() + 1).padStart(2, '0');
+      const day = String(selectedDate.getDate()).padStart(2, '0');
+      const dateStr = `${year}-${month}-${day}`;
+      
+      const data = await api.listJobs({ date_from: dateStr, date_to: dateStr });
       
       // Handle different possible response formats
       if (data && Array.isArray(data)) {
@@ -66,7 +71,7 @@ const TeamDispatch = () => {
         setUnscheduledError("Failed to fetch backlog jobs");
       }
     }
-  }, [isLoaded, isSignedIn, isManager]);
+  }, [isLoaded, isSignedIn, isManager, selectedDate]);
 
   useEffect(() => {
     fetchJobs();
@@ -211,6 +216,19 @@ const TeamDispatch = () => {
     return 'bg-status-idle';
   };
 
+  const changeDate = (days) => {
+    const nextDate = new Date(selectedDate);
+    nextDate.setDate(selectedDate.getDate() + days);
+    setSelectedDate(nextDate);
+  };
+
+  const isToday = (date) => {
+    const today = new Date();
+    return date.getDate() === today.getDate() &&
+      date.getMonth() === today.getMonth() &&
+      date.getFullYear() === today.getFullYear();
+  };
+
   return (
     <div className="flex flex-col h-full bg-background-light dark:bg-background-dark">
       <Header 
@@ -237,10 +255,34 @@ const TeamDispatch = () => {
       />
 
       <main className="flex-1 overflow-y-auto no-scrollbar pb-40">
-        <div className="px-6 py-4 flex items-center justify-between">
-          <span className="text-sm font-semibold text-gray-500 dark:text-gray-400">
-            {new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
-          </span>
+        <div className="px-6 py-4 flex items-center justify-between bg-white dark:bg-gray-800/40 border-b border-gray-100 dark:border-gray-800">
+          <div className="flex items-center gap-1">
+            <button 
+              onClick={() => changeDate(-1)}
+              className="p-1 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-400"
+            >
+              <span className="material-symbols-outlined text-lg">chevron_left</span>
+            </button>
+            <button 
+              onClick={() => setSelectedDate(new Date())}
+              className={`px-2 py-0.5 text-xs font-bold rounded-full transition-colors ${
+                isToday(selectedDate) 
+                  ? 'bg-primary/10 text-primary' 
+                  : 'bg-gray-100 dark:bg-gray-700 text-gray-500'
+              }`}
+            >
+              {isToday(selectedDate) ? 'Today' : selectedDate.toLocaleDateString('en-US', { day: 'numeric', month: 'short' })}
+            </button>
+            <button 
+              onClick={() => changeDate(1)}
+              className="p-1 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-400"
+            >
+              <span className="material-symbols-outlined text-lg">chevron_right</span>
+            </button>
+            <span className="ml-2 text-sm font-semibold text-gray-900 dark:text-white capitalize">
+              {selectedDate.toLocaleDateString('en-US', { weekday: 'long' })}
+            </span>
+          </div>
           <div className="flex gap-2">
             <span className="flex items-center gap-1 text-[10px] font-bold text-status-job uppercase">
               <div className="status-dot bg-status-job"></div> Job
@@ -402,7 +444,7 @@ const TeamDispatch = () => {
             {!loading && assignedEmployees.length === 0 && unassignedJobs.length === 0 && (
               <div className="text-center py-20 bg-white dark:bg-surface-dark rounded-2xl border border-gray-100 dark:border-gray-800 mx-4">
                 <span className="material-symbols-outlined text-4xl text-gray-300 mb-2">event_busy</span>
-                <p className="text-gray-500 dark:text-gray-400">No jobs scheduled for today.</p>
+                <p className="text-gray-500 dark:text-gray-400">No jobs scheduled for {isToday(selectedDate) ? 'today' : 'this date'}.</p>
                 <button 
                   onClick={() => navigate('/jobs/new')}
                   className="mt-4 bg-primary text-white px-6 py-2 rounded-xl font-bold text-sm"

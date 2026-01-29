@@ -11,6 +11,7 @@ const NewCustomerScreen = () => {
     const isEditing = !!id;
     
     const [loading, setLoading] = useState(false);
+    const [submitting, setSubmitting] = useState(false);
     const [errors, setErrors] = useState({});
     const [formData, setFormData] = useState({
         firstName: '',
@@ -82,6 +83,7 @@ const NewCustomerScreen = () => {
     const handleInputChange = (e) => {
         const { name, value } = e.target;
         setFormData(prev => ({ ...prev, [name]: value }));
+        if (errors[name]) setErrors(prev => ({ ...prev, [name]: null }));
     };
 
     const handleSubmit = async () => {
@@ -92,7 +94,7 @@ const NewCustomerScreen = () => {
             return;
         }
 
-        setLoading(true);
+        setSubmitting(true);
         try {
             const payload = {
                 first_name: formData.firstName,
@@ -116,123 +118,131 @@ const NewCustomerScreen = () => {
             console.error("Failed to save customer:", err);
             showToast(`Failed to ${isEditing ? 'update' : 'create'} customer: ` + err.message);
         } finally {
-            setLoading(false);
+            setSubmitting(false);
         }
     };
 
-    const handleCancel = () => {
+    const handleClose = () => {
         navigate(-1);
     };
+
+    if (loading) {
+        return (
+            <div className="form-screen flex items-center justify-center">
+                <div className="flex flex-col items-center gap-4">
+                    <div className="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
+                    <p className="text-gray-500 font-medium">Loading customer data...</p>
+                </div>
+            </div>
+        );
+    }
 
     return (
         <div className="form-screen">
             <header className="form-header">
-                <button onClick={handleCancel} className="text-primary font-medium flex items-center gap-1 hover:opacity-70 transition-opacity">
-                    <span className="material-symbols-outlined text-xl">close</span>
-                    <span>Cancel</span>
-                </button>
-                <h1 className="text-lg font-bold text-gray-900 dark:text-white">{isEditing ? 'Edit Customer' : 'New Customer'}</h1>
-                <div className="w-[70px]"></div>
+                <div className="flex items-center gap-4">
+                    <button onClick={handleClose} className="p-1 -ml-1 text-gray-900 dark:text-white">
+                        <span className="material-symbols-outlined text-2xl font-light">close</span>
+                    </button>
+                    <h1 className="text-xl font-bold text-gray-900 dark:text-white">{isEditing ? 'Edit Customer' : 'New Customer'}</h1>
+                </div>
             </header>
 
             <main className="form-main">
-                <div className="space-y-6">
-                    <div className="grid grid-cols-2 gap-4">
-                        <div>
-                            <label className="form-label" htmlFor="first_name">First Name <span className="text-gray-400 font-normal">(Optional)</span></label>
-                            <input 
-                                name="firstName"
-                                value={formData.firstName}
-                                onChange={handleInputChange}
-                                autoComplete="off"
-                                className={`w-full px-4 py-3.5 rounded-xl bg-white dark:bg-surface-dark focus:ring-2 outline-none transition-all ${
-                                    errors.firstName 
-                                        ? 'border-error-red ring-1 ring-error-red focus:ring-error-red' 
-                                        : 'border-input-border dark:border-gray-700 focus:ring-primary focus:border-transparent border'
-                                }`} 
-                                id="first_name" 
-                                placeholder="e.g. John" 
-                                type="text"
-                            />
-                            {errors.firstName && <p className="text-xs text-error-red mt-1.5 ml-1">{errors.firstName}</p>}
+                <div className="space-y-8">
+                    {/* Basic Info Section */}
+                    <div className="flex gap-4 items-start">
+                        <div className="pt-3.5">
+                            <span className="material-symbols-outlined text-gray-400">person</span>
                         </div>
-                        <div>
-                            <label className="form-label" htmlFor="last_name">Last Name <span className="text-gray-400 font-normal">(Optional)</span></label>
-                            <input 
-                                name="lastName"
-                                value={formData.lastName}
-                                onChange={handleInputChange}
-                                autoComplete="off"
-                                className="w-full px-4 py-3.5 rounded-xl border border-input-border dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none" 
-                                id="last_name" 
-                                placeholder="e.g. Doe" 
-                                type="text"
-                            />
+                        <div className="flex-1 space-y-4">
+                            <div className="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label className="form-label" htmlFor="first_name">First Name</label>
+                                    <input 
+                                        name="firstName"
+                                        value={formData.firstName}
+                                        onChange={handleInputChange}
+                                        autoComplete="off"
+                                        className={`form-input ${errors.firstName ? 'border-error-red ring-1 ring-error-red' : ''}`} 
+                                        id="first_name" 
+                                        placeholder="e.g. John" 
+                                        type="text"
+                                    />
+                                    {errors.firstName && <p className="text-xs text-error-red mt-1.5 ml-1">{errors.firstName}</p>}
+                                </div>
+                                <div>
+                                    <label className="form-label" htmlFor="last_name">Last Name</label>
+                                    <input 
+                                        name="lastName"
+                                        value={formData.lastName}
+                                        onChange={handleInputChange}
+                                        autoComplete="off"
+                                        className="form-input" 
+                                        id="last_name" 
+                                        placeholder="e.g. Doe" 
+                                        type="text"
+                                    />
+                                </div>
+                            </div>
+                            <div>
+                                <label className="form-label" htmlFor="company">Company</label>
+                                <input 
+                                    name="company"
+                                    value={formData.company}
+                                    onChange={handleInputChange}
+                                    autoComplete="off"
+                                    className="form-input" 
+                                    id="company" 
+                                    placeholder="Company Name (Optional)" 
+                                    type="text"
+                                />
+                            </div>
                         </div>
                     </div>
 
-                    <div>
-                        <label className="form-label" htmlFor="company">Company <span className="text-gray-400 font-normal">(Optional)</span></label>
-                        <div className="relative">
-                            <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">business</span>
-                            <input 
-                                name="company"
-                                value={formData.company}
-                                onChange={handleInputChange}
-                                autoComplete="off"
-                                className="form-input pl-11" 
-                                id="company" 
-                                placeholder="Company Name" 
-                                type="text"
-                            />
-                        </div>
-                    </div>
+                    <div className="form-divider !mb-2"></div>
 
-                    <div className="space-y-4">
-                        <div>
-                            <label className="form-label" htmlFor="mobile_phone">Mobile Phone</label>
-                            <div className="relative">
-                                <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">smartphone</span>
+                    {/* Contact Info Section */}
+                    <div className="flex gap-4 items-start">
+                        <div className="pt-3.5">
+                            <span className="material-symbols-outlined text-gray-400">contact_phone</span>
+                        </div>
+                        <div className="flex-1 space-y-4">
+                            <div>
+                                <label className="form-label" htmlFor="mobile_phone">Mobile Phone</label>
                                 <input 
                                     name="mobilePhone"
                                     value={formData.mobilePhone}
                                     onChange={handleInputChange}
                                     autoComplete="off"
-                                    className="form-input pl-11" 
+                                    className="form-input" 
                                     id="mobile_phone" 
                                     placeholder="(555) 000-0000" 
                                     type="tel"
                                 />
                             </div>
-                        </div>
-
-                        <div>
-                            <label className="form-label" htmlFor="home_phone">Home Phone</label>
-                            <div className="relative">
-                                <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">phone</span>
+                            <div>
+                                <label className="form-label" htmlFor="home_phone">Home Phone</label>
                                 <input 
                                     name="homePhone"
                                     value={formData.homePhone}
                                     onChange={handleInputChange}
                                     autoComplete="off"
-                                    className="form-input pl-11" 
+                                    className="form-input" 
                                     id="home_phone" 
                                     placeholder="(555) 000-0000" 
                                     type="tel"
                                 />
                             </div>
-                        </div>
-
-                        <div>
-                            <label className="form-label" htmlFor="email">Email Address</label>
-                            <div className="relative">
-                                <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">mail</span>
+                            <div>
+                                <label className="form-label" htmlFor="email">Email Address</label>
                                 <input 
                                     name="email"
                                     value={formData.email}
                                     onChange={handleInputChange}
                                     autoComplete="off"
-                                    className="form-input pl-11" 
+                                    className="form-input" 
                                     id="email" 
                                     placeholder="john.doe@example.com" 
                                     type="email"
@@ -241,54 +251,59 @@ const NewCustomerScreen = () => {
                         </div>
                     </div>
 
-                    <div>
-                        <label className="form-label" htmlFor="address">Physical Address</label>
-                        <div className="relative">
-                            <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">location_on</span>
-                            <AddressAutocomplete 
-                                value={formData.address}
-                                onChange={(val) => {
-                                    setFormData(prev => ({ ...prev, address: val }));
-                                    if (errors.address) setErrors(prev => ({ ...prev, address: null }));
-                                }}
-                                className={`w-full pl-11 pr-4 py-3.5 rounded-xl bg-white dark:bg-surface-dark focus:ring-2 outline-none transition-all ${
-                                    errors.address 
-                                        ? 'border-error-red ring-1 ring-error-red focus:ring-error-red' 
-                                        : 'border-input-border dark:border-gray-700 focus:ring-primary focus:border-transparent border'
-                                }`}
-                            />
-                            {errors.address && <p className="text-xs text-error-red mt-1.5 ml-1">{errors.address}</p>}
-                            <div className="mt-2 flex justify-between items-center">
-                                <button 
-                                    type="button"
-                                    onClick={handlePreviewAddress}
-                                    disabled={geocoding || !formData.address.trim()}
-                                    className="text-xs font-bold text-primary hover:text-primary-dark disabled:opacity-50 flex items-center gap-1"
-                                >
-                                    {geocoding ? "Checking..." : <><span className="material-symbols-outlined text-sm">map</span> Preview on Map</>}
-                                </button>
-                            </div>
-                            {geocodedData && geocodedData.latitude && (
-                                <div className="mt-3 rounded-xl overflow-hidden border border-gray-100 dark:border-gray-800 shadow-sm">
-                                    <a 
-                                        href={`https://www.google.com/maps?q=${geocodedData.latitude},${geocodedData.longitude}`} 
-                                        target="_blank" 
-                                        rel="noopener noreferrer"
-                                        className="block relative group"
+                    <div className="form-divider !mb-2"></div>
+
+                    {/* Address Section */}
+                    <div className="flex gap-4 items-start">
+                        <div className="pt-3.5">
+                            <span className="material-symbols-outlined text-gray-400">location_on</span>
+                        </div>
+                        <div className="flex-1 space-y-4">
+                            <div>
+                                <label className="form-label" htmlFor="address">Physical Address</label>
+                                <AddressAutocomplete 
+                                    value={formData.address}
+                                    onChange={(val) => {
+                                        setFormData(prev => ({ ...prev, address: val }));
+                                        if (errors.address) setErrors(prev => ({ ...prev, address: null }));
+                                    }}
+                                    hasIcon={false}
+                                    placeholder="Street, City, State, Zip"
+                                    className={errors.address ? 'has-error' : ''}
+                                />
+                                {errors.address && <p className="text-xs text-error-red mt-1.5 ml-1">{errors.address}</p>}
+                                <div className="mt-2">
+                                    <button 
+                                        type="button"
+                                        onClick={handlePreviewAddress}
+                                        disabled={geocoding || !formData.address.trim()}
+                                        className="text-xs font-bold text-primary hover:text-primary-dark disabled:opacity-50 flex items-center gap-1"
                                     >
-                                        <img 
-                                            src={`https://static-maps.yandex.ru/1.x/?ll=${geocodedData.longitude},${geocodedData.latitude}&size=450,150&z=14&l=map&pt=${geocodedData.longitude},${geocodedData.latitude},pm2rdm`}
-                                            alt="Location Preview"
-                                            className="w-full h-[120px] object-cover"
-                                        />
-                                        <div className="absolute inset-0 bg-black/0 group-hover:bg-black/5 transition-colors flex items-center justify-center">
-                                            <span className="bg-white/90 dark:bg-gray-800/90 px-3 py-1.5 rounded-lg text-[10px] font-bold text-gray-600 dark:text-gray-300 opacity-0 group-hover:opacity-100 transition-opacity shadow-md">
-                                                OPEN IN GOOGLE MAPS
-                                            </span>
-                                        </div>
-                                    </a>
+                                        {geocoding ? "Checking..." : <><span className="material-symbols-outlined text-sm">map</span> Preview on Map</>}
+                                    </button>
                                 </div>
-                            )}
+                                {geocodedData && geocodedData.latitude && (
+                                    <div className="mt-3 rounded-xl overflow-hidden border border-gray-100 dark:border-gray-800 shadow-sm">
+                                        <a 
+                                            href={`https://www.google.com/maps?q=${geocodedData.latitude},${geocodedData.longitude}`} 
+                                            target="_blank" 
+                                            rel="noopener noreferrer"
+                                            className="block relative group"
+                                        >
+                                            <img 
+                                                src={`https://static-maps.yandex.ru/1.x/?ll=${geocodedData.longitude},${geocodedData.latitude}&size=450,150&z=14&l=map&pt=${geocodedData.longitude},${geocodedData.latitude},pm2rdm`}
+                                                alt="Location Preview"
+                                                className="w-full h-[120px] object-cover"
+                                            />
+                                            <div className="absolute inset-0 bg-black/0 group-hover:bg-black/5 transition-colors flex items-center justify-center">
+                                                <span className="bg-white/90 dark:bg-gray-800/90 px-3 py-1.5 rounded-lg text-[10px] font-bold text-gray-600 dark:text-gray-300 opacity-0 group-hover:opacity-100 transition-opacity shadow-md">
+                                                    OPEN IN GOOGLE MAPS
+                                                </span>
+                                            </div>
+                                        </a>
+                                    </div>
+                                )}
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -297,10 +312,11 @@ const NewCustomerScreen = () => {
             <div className="form-footer">
                 <button 
                     onClick={handleSubmit}
+                    disabled={submitting}
                     className="form-button-primary"
                 >
                     <span className="material-symbols-outlined">{isEditing ? 'save' : 'person_add'}</span>
-                    {loading ? 'Saving...' : (isEditing ? 'Save Changes' : 'Save Customer')}
+                    {submitting ? 'Saving...' : (isEditing ? 'Save Changes' : 'Save Customer')}
                 </button>
             </div>
         </div>

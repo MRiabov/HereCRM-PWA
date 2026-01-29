@@ -214,6 +214,18 @@ const NewRequestScreen = () => {
         if (!selectedCustomerId && !formData.firstName?.trim() && !formData.lastName?.trim()) {
             newErrors.firstName = "Name is required";
         }
+        if (!formData.description?.trim()) {
+            newErrors.description = "Description is required";
+        }
+
+        // Line item validation
+        const lineItemErrors = lineItems.map(item => {
+            if (!item.description?.trim()) return "Description is required";
+            return null;
+        });
+        if (lineItemErrors.some(e => e !== null)) {
+            newErrors.lineItems = lineItemErrors;
+        }
         
         if (Object.keys(newErrors).length > 0) {
             showToast("Please fix the errors below to continue.");
@@ -410,15 +422,18 @@ const NewRequestScreen = () => {
                 <div className="mb-8">
                     <h2 className="form-section-title">Request details</h2>
                     <div className="space-y-4">
-                        <textarea 
-                            name="description"
-                            value={formData.description}
-                            onChange={handleInputChange}
-                            autoComplete="off"
-                            className="form-textarea" 
-                            placeholder="Problem/Description" 
-                            rows="4"
-                        ></textarea>
+                        <div className="space-y-1">
+                            <textarea 
+                                name="description"
+                                value={formData.description}
+                                onChange={handleInputChange}
+                                autoComplete="off"
+                                className={`form-textarea ${errors.description ? 'border-error-red ring-1 ring-error-red' : ''}`} 
+                                placeholder="Problem/Description" 
+                                rows="4"
+                            ></textarea>
+                            {errors.description && <p className="text-xs text-error-red ml-1">{errors.description}</p>}
+                        </div>
                         
                         <div>
                             <label className="block text-xs font-bold text-gray-500 uppercase mb-2 ml-1">Urgency</label>
@@ -453,10 +468,26 @@ const NewRequestScreen = () => {
                                     placeholder="Description"
                                     list="service-catalog"
                                     value={item.description}
-                                    onChange={(e) => updateLineItem(item.id, 'description', e.target.value)}
+                                    onChange={(e) => {
+                                        updateLineItem(item.id, 'description', e.target.value);
+                                        if (errors.lineItems) {
+                                            const newLIErrors = [...errors.lineItems];
+                                            newLIErrors[lineItems.findIndex(li => li.id === item.id)] = null;
+                                            setErrors(prev => ({ ...prev, lineItems: newLIErrors }));
+                                        }
+                                    }}
                                      autoComplete="off"
-                                     className="w-full px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-gray-900 dark:text-white"
+                                     className={`w-full px-3 py-2 rounded-lg border bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-gray-900 dark:text-white ${
+                                         errors.lineItems?.[lineItems.findIndex(li => li.id === item.id)] 
+                                             ? 'border-error-red ring-1 ring-error-red' 
+                                             : 'border-gray-200 dark:border-gray-700'
+                                     }`}
                                   />
+                                 {errors.lineItems?.[lineItems.findIndex(li => li.id === item.id)] && (
+                                     <p className="text-[10px] text-error-red font-bold mt-1 ml-1">
+                                         {errors.lineItems[lineItems.findIndex(li => li.id === item.id)]}
+                                     </p>
+                                 )}
                                  <datalist id="service-catalog">
                                      {catalog.map((catItem, idx) => (
                                          <option key={idx} value={catItem.name} />
