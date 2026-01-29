@@ -1,12 +1,21 @@
 import { defineConfig, devices } from '@playwright/test';
 import { clerkSetup } from '@clerk/testing/playwright';
 import dotenv from 'dotenv';
+import { execSync } from 'child_process';
 
 // Load testing environment variables
 dotenv.config({ path: '.env.testing', quiet: true });
 
+/**
+ * Simplified port selection to avoid shell escaping hell in JS.
+ * Use environment variables or reasonable defaults.
+ */
 const BACKEND_PORT = process.env.BACKEND_PORT || '8000';
 const FRONTEND_PORT = process.env.FRONTEND_PORT || '4173';
+
+// Set these back to env so vite.config.js (via subprocess) can pick them up if needed
+process.env.BACKEND_PORT = BACKEND_PORT;
+process.env.FRONTEND_PORT = FRONTEND_PORT;
 
 /**
  * @see https://playwright.dev/docs/test-configuration

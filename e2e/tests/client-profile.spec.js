@@ -4,14 +4,23 @@ test.describe('Client Profile & History (Integration)', () => {
     let customerId;
     let customerName = 'Integration Test Client';
     
-    test.beforeEach(async ({ page }) => {
+    test.beforeEach(async ({ page, request }) => {
+        // 1. Get testing token from page (Clerk specific)
+        await page.goto('/');
+        const token = await page.evaluate(async () => {
+            return window.Clerk?.client?.sessions[0]?.lastActiveToken?.getRawToken();
+        });
+
+        const authHeaders = token ? { 'Authorization': `Bearer ${token}` } : {};
+
         // Clear backend errors before each test to ensure isolation
-        await page.request.delete('/api/v1/pwa/dev/errors');
+        await request.delete('/api/v1/pwa/dev/errors', { headers: authHeaders });
 
         // Create a unique customer for each test to ensure isolation
         const uniqueSuffix = Date.now().toString();
         
-        const custResponse = await page.request.post('/api/v1/pwa/customers', {
+        // Use request directly with base URL from config
+        const custResponse = await request.post('/api/v1/pwa/customers', {
             data: {
                 first_name: 'Test',
                 last_name: `Client ${uniqueSuffix}`,
@@ -20,7 +29,8 @@ test.describe('Client Profile & History (Integration)', () => {
                 street: '123 Integration St',
                 city: 'Test City',
                 pipeline_stage: 'NEW_LEAD'
-            }
+            },
+            headers: authHeaders
         });
         
         if (!custResponse.ok()) {
@@ -32,7 +42,7 @@ test.describe('Client Profile & History (Integration)', () => {
         customerName = `${customer.first_name} ${customer.last_name}`;
 
         // Create some jobs for this customer
-        const job1Response = await page.request.post('/api/v1/pwa/jobs', {
+        const job1Response = await request.post('/api/v1/pwa/jobs', {
             data: {
                 customer_id: customerId,
                 description: 'Integration Job 1',
@@ -40,8 +50,13 @@ test.describe('Client Profile & History (Integration)', () => {
                 scheduled_at: new Date().toISOString(),
                 scheduled_end_time: new Date(Date.now() + 3600000).toISOString(),
                 value: 150.0
-            }
+            },
+            headers: authHeaders
         });
+        
+        if (!job1Response.ok()) {
+            console.error('Job Creation Failed:', await job1Response.status(), await job1Response.text());
+        }
         expect(job1Response.ok()).toBeTruthy();
     });
 
@@ -82,14 +97,22 @@ test.describe('Client Profile & History (Integration)', () => {
     });
 
     test('Empty State & Actions', async ({ page, request }) => {
+        // Get testing token from page
+        await page.goto('/');
+        const token = await page.evaluate(async () => {
+            return window.Clerk?.client?.sessions[0]?.lastActiveToken?.getRawToken();
+        });
+        const authHeaders = token ? { 'Authorization': `Bearer ${token}` } : {};
+
         // Create a new empty customer
         const uniqueSuffix = Date.now().toString() + '_empty';
-        const custResponse = await page.request.post('/api/v1/pwa/customers', {
+        const custResponse = await request.post('/api/v1/pwa/customers', {
             data: {
                 first_name: 'Empty',
                 last_name: `Stats ${uniqueSuffix}`,
                 phone: '5550199'
-            }
+            },
+            headers: authHeaders
         });
         const emptyCustomer = await custResponse.json();
         

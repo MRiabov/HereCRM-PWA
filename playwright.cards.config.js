@@ -1,10 +1,21 @@
 import { defineConfig, devices } from '@playwright/test';
 import dotenv from 'dotenv';
+import { execSync } from 'child_process';
 
 // Load testing environment variables
 dotenv.config({ path: '.env.testing', quiet: true });
 
-const FRONTEND_PORT = process.env.FRONTEND_PORT || '4173';
+// Function to find a free port synchronously
+function getFreePort() {
+  try {
+    return execSync('python3 -c "import socket; s=socket.socket(); s.bind((\'\', 0)); print(s.getsockname()[1]); s.close()"').toString().trim();
+  } catch (e) {
+    return Math.floor(Math.random() * (65535 - 10000) + 10000).toString();
+  }
+}
+
+const FRONTEND_PORT = process.env.FRONTEND_PORT || getFreePort();
+process.env.FRONTEND_PORT = FRONTEND_PORT;
 
 process.env.VITE_E2E_TEST_MODE = 'true';
 

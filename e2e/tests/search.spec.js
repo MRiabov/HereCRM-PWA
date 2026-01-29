@@ -60,9 +60,9 @@ test.describe('Search Functionality', () => {
     await expect(page.getByText('John Boiler Repair')).toBeVisible();
 
     // Verify sub-titles
-    await expect(page.getByText('Customer')).toHaveCount(2);
+    await expect(page.getByText('Customer', { exact: true })).toHaveCount(2);
     // The subtitle for job is the customer name
-    await expect(page.getByText('John Doe')).toHaveCount(2); // One as title, one as subtitle of job
+    await expect(page.getByText('John Doe', { exact: true })).toHaveCount(2); // One as title, one as subtitle of job
   });
 
   test('Global Search Screen - Category Filtering', async ({ page }) => {

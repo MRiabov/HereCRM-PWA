@@ -27,6 +27,16 @@ test.describe('Accounting & Quotes', () => {
         });
 
         // Mock other SettingsContext endpoints
+        await page.route('**/api/v1/pwa/settings', async route => {
+            await route.fulfill({
+                json: { 
+                    default_tax_rate: 0.085, 
+                    quickbooks_connected: false,
+                    workflow_quoting: 'manual',
+                    workflow_invoicing: 'manual'
+                }
+            });
+        });
         await page.route('**/api/v1/pwa/business/info', async route => {
             await route.fulfill({ json: { name: 'Test Business' } });
         });

@@ -106,6 +106,6 @@ test.describe('Jobs & Pipeline', () => {
         
         // Submit
         // Ensure we target the Save/Create button correctly
-        await page.click('button:has-text("Save Job")');
+        await page.click('button:has-text("Create Job")');
     });
 });

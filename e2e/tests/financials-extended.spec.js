@@ -69,9 +69,9 @@ test.describe('Financials Extended Integration', () => {
             // Wait for menu to be fully expanded
             await page.waitForTimeout(500); 
             
-            // Target the action buttons specifically
-            await expect(page.locator('button:has-text("Invoice")')).toBeVisible(); 
-            await expect(page.locator('button:has-text("Quote")')).toBeVisible();
+            // Target the action buttons specifically - they are in QuickActions menu
+            await expect(page.locator('button').filter({ hasText: /Invoice/i })).toBeVisible({ timeout: 10000 }); 
+            await expect(page.locator('button').filter({ hasText: /Quote/i })).toBeVisible({ timeout: 10000 });
             
             // Verify Direct Access works
             await page.goto('/invoices');

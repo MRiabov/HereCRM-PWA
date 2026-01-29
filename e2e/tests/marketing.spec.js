@@ -4,9 +4,65 @@ test.describe('Marketing & Communications E2E', () => {
   test.setTimeout(60000);
 
   test.beforeEach(async ({ page }) => {
-    // Go to the app and wait for it to load
+    // 1. Ensure E2E mode is active for mock role/business_id
+    await page.addInitScript(() => {
+      window.__E2E_TEST_MODE__ = true;
+      localStorage.setItem('__E2E_TEST_MODE__', 'true');
+    });
+
+    // 2. Mock initial settings fetch for every page that uses SettingsContext
+    // This ensures UI elements like Marketing section in Settings are visible
+    await page.route('**/api/v1/pwa/settings/workflow', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ 
+          workflow_invoicing: 'optional', 
+          workflow_quoting: 'optional', 
+          quickbooks_connected: false, 
+          stripe_connected: false, 
+          seat_count: 5,
+          marketing_settings: {
+            triggers: {
+              jobBooked: true,
+              onMyWay: true,
+              jobCompleted: true,
+              reviewRequest: true
+            }
+          }
+        })
+      });
+    });
+
+    await page.route('**/api/v1/pwa/business/info', async (route) => {
+      await route.fulfill({ status: 200, body: JSON.stringify({ name: 'Test Marketing Biz' }) });
+    });
+
+    await page.route('**/api/v1/pwa/business/employees', async (route) => {
+      await route.fulfill({ status: 200, body: JSON.stringify([]) });
+    });
+
+    await page.route('**/api/v1/pwa/user/integrations', async (route) => {
+      await route.fulfill({ status: 200, body: JSON.stringify({ google_calendar: { connected: false } }) });
+    });
+
+    await page.route('**/api/v1/pwa/marketing/', async (route) => {
+      if (route.request().method() === 'GET') {
+        await route.fulfill({ 
+          status: 200, 
+          json: [
+            { id: 1, name: 'Initial Welcome', status: 'COMPLETED', created_at: new Date().toISOString() }
+          ] 
+        });
+      }
+    });
+
+    // 3. Go to the app and wait for it to load
     await page.goto('/schedule');
     await page.waitForURL('**/schedule', { timeout: 30000 });
+    
+    // Ensure we are logged in and mock role is applied by waiting for a manager-only element
+    await expect(page.locator('button[title="Profile & Settings"]')).toBeVisible({ timeout: 20000 });
   });
 
   test('should navigate to Marketing Campaigns and view list', async ({ page }) => {
