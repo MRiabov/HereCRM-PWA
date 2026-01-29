@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from '../services/api';
-import ActionModal from '../components/ActionModal';
+import { useToast } from '../context/ToastContext';
 
 const NewInvoiceScreen = () => {
     const navigate = useNavigate();
+    const { showToast } = useToast();
     const [searchParams] = useSearchParams();
     const preSelectedJobId = searchParams.get('jobId');
 
@@ -14,12 +15,6 @@ const NewInvoiceScreen = () => {
     const [loadingJobs, setLoadingJobs] = useState(false);
     const [searchTerm, setSearchTerm] = useState('');
     const [error, setError] = useState(null);
-    const [modalConfig, setModalConfig] = useState({
-        isOpen: false,
-        title: '',
-        message: '',
-        type: 'info'
-    });
 
     const filteredJobs = jobs.filter(job => {
         const search = searchTerm.toLowerCase();
@@ -127,12 +122,7 @@ const NewInvoiceScreen = () => {
             navigate('/invoices'); 
         } catch (err) {
             console.error("Failed to create invoice:", err);
-            setModalConfig({
-                isOpen: true,
-                title: 'Generation Failed',
-                message: 'Error creating invoice: ' + err.message,
-                type: 'error'
-            });
+            showToast("Please fix the errors below to continue.");
         }
     };
 
@@ -331,14 +321,6 @@ const NewInvoiceScreen = () => {
                     Generate & Send Invoice
                 </button>
             </div>
-
-            <ActionModal 
-                isOpen={modalConfig.isOpen}
-                onClose={() => setModalConfig(prev => ({ ...prev, isOpen: false }))}
-                title={modalConfig.title}
-                message={modalConfig.message}
-                type={modalConfig.type}
-            />
         </div>
     );
 };

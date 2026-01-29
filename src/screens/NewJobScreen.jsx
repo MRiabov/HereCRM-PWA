@@ -2,8 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams, useSearchParams, useLocation } from 'react-router-dom';
 import { api } from '../services/api';
 import { useSettings } from '../context/SettingsContext';
+import { useToast } from '../context/ToastContext';
 import AddressAutocomplete from '../components/AddressAutocomplete';
-import ActionModal from '../components/ActionModal';
 
 const NewJobScreen = () => {
     const navigate = useNavigate();
@@ -13,14 +13,9 @@ const NewJobScreen = () => {
     const customerIdParam = searchParams.get('customerId');
     const isEditing = !!id;
     const { settings, employees, isSingleUserBusiness } = useSettings();
+    const { showToast } = useToast();
     
     const [loading, setLoading] = useState(false);
-    const [modalConfig, setModalConfig] = useState({
-        isOpen: false,
-        title: '',
-        message: '',
-        type: 'info'
-    });
     const [formData, setFormData] = useState({
         firstName: '',
         lastName: '',
@@ -108,12 +103,7 @@ const NewJobScreen = () => {
                     }
                 } catch (err) {
                     console.error("Failed to load job:", err);
-                    setModalConfig({
-                        isOpen: true,
-                        title: 'Load Failed',
-                        message: 'Failed to load job details. Please try again.',
-                        type: 'error'
-                    });
+                    showToast("Failed to load job details. Please try again.");
                 } finally {
                     setLoading(false);
                 }
@@ -303,36 +293,44 @@ const NewJobScreen = () => {
         }, 0);
     };
 
+    const [touched, setTouched] = useState({});
+
+    const validateField = (name, value) => {
+        let error = null;
+        if (name === 'firstName' && !selectedCustomerId && !value?.trim() && !formData.lastName?.trim()) {
+            error = "First name is required";
+        }
+        if (name === 'propertyAddress' && !value?.trim()) {
+            error = "Please enter a valid address";
+        }
+        return error;
+    };
+
+    const handleBlur = (e) => {
+        const { name, value } = e.target;
+        setTouched(prev => ({ ...prev, [name]: true }));
+        const error = validateField(name, value);
+        setErrors(prev => ({ ...prev, [name]: error }));
+    };
+
     const validateForm = () => {
         const newErrors = {};
-        const missingFields = [];
-
-        if (!selectedCustomerId && !formData.firstName?.trim() && !formData.lastName?.trim()) {
-            newErrors.firstName = "Client name required";
-            missingFields.push("Client Name");
-        }
-        if (!formData.jobTitle?.trim()) {
-            newErrors.jobTitle = "Job title required";
-            missingFields.push("Job Title");
-        }
         
-        if (missingFields.length > 0) {
-            setModalConfig({
-                isOpen: true,
-                title: 'Missing Information',
-                message: `Please provide the following required information: ${missingFields.join(', ')}.`,
-                type: 'error'
-            });
-            setErrors(newErrors);
-            return false;
-        }
+        let error = validateField('firstName', formData.firstName);
+        if (error) newErrors.firstName = error;
 
-        setErrors({});
-        return true;
+        error = validateField('propertyAddress', formData.propertyAddress);
+        if (error) newErrors.propertyAddress = error;
+
+        setErrors(newErrors);
+        setTouched({ firstName: true, propertyAddress: true });
+        return Object.keys(newErrors).length === 0;
     };
 
     const handleSubmit = async () => {
         if (!validateForm()) {
+            // Scroll to top to see errors if needed, though they are inline
+            window.scrollTo({ top: 0, behavior: 'smooth' });
             return;
         }
         setLoading(true);
@@ -355,7 +353,7 @@ const NewJobScreen = () => {
 
             const jobPayload = {
                 customer_id: isNaN(parseInt(customerId)) ? customerId : parseInt(customerId),
-                description: formData.jobTitle,
+                description: formData.jobTitle || "", // Backend will handle default if empty
                 location: formData.propertyAddress,
                 notes: formData.instructions,
                 employee_id: selectedEmployeeId ? parseInt(selectedEmployeeId) : null,
@@ -382,12 +380,7 @@ const NewJobScreen = () => {
             navigate(-1);
         } catch (err) {
             console.error("Failed to save job:", err);
-            setModalConfig({
-                isOpen: true,
-                title: 'Save Failed',
-                message: `Failed to ${isEditing ? 'update' : 'create'} job: ` + err.message,
-                type: 'error'
-            });
+            showToast(`Failed to ${isEditing ? 'update' : 'create'} job: ` + err.message);
         } finally {
             setLoading(false);
         }
@@ -408,6 +401,13 @@ const NewJobScreen = () => {
                 </div>
             </header>
 
+            {Object.keys(errors).length > 0 && (
+                <div className="bg-red-50 dark:bg-red-900/10 px-6 py-3 flex items-center gap-3 border-b border-red-100 dark:border-red-900/20">
+                    <span className="material-symbols-outlined text-error-red text-xl">error</span>
+                    <p className="text-sm font-medium text-error-red">Please fix the errors below to continue.</p>
+                </div>
+            )}
+
             <main className="form-main no-scrollbar">
                 <div className="mb-8">
                     <h2 className="form-section-title">Client info</h2>
@@ -425,33 +425,46 @@ const NewJobScreen = () => {
                                 <span className="material-symbols-outlined text-gray-400">contact_page</span>
                             </div>
                             <div className="flex-1 space-y-4">
-                                <input 
-                                    name="firstName"
-                                    value={formData.firstName}
-                                    onChange={handleInputChange}
-                                    autoComplete="off"
-                                    className={`form-input ${errors.firstName ? 'border-red-500 ring-1 ring-red-500' : ''}`} 
-                                    placeholder={errors.firstName || "First name (Optional)"} 
-                                    type="text"
-                                />
+                                <div>
+                                    <input 
+                                        name="firstName"
+                                        value={formData.firstName}
+                                        onChange={handleInputChange}
+                                        onBlur={handleBlur}
+                                        autoComplete="off"
+                                        className={`w-full px-4 py-3.5 rounded-xl bg-white dark:bg-surface-dark focus:ring-2 outline-none transition-all ${
+                                            errors.firstName 
+                                                ? 'border-error-red ring-1 ring-error-red focus:ring-error-red' 
+                                                : 'border-input-border dark:border-gray-700 focus:ring-primary focus:border-transparent border'
+                                        }`} 
+                                        placeholder="First name" 
+                                        type="text"
+                                    />
+                                    {errors.firstName && <p className="text-xs text-error-red mt-1.5 ml-1">{errors.firstName}</p>}
+                                </div>
                                 <input 
                                     name="lastName"
                                     value={formData.lastName}
                                     onChange={handleInputChange}
                                     autoComplete="off"
                                     className={`form-input ${errors.lastName ? 'border-red-500 ring-1 ring-red-500' : ''}`} 
-                                    placeholder={errors.lastName || "Last name (Optional)"} 
+                                    placeholder={errors.lastName || "Last name"} 
                                     type="text"
                                 />
                                 <div className="space-y-2">
                                     <AddressAutocomplete
                                         value={formData.propertyAddress}
-                                        onChange={(val) => setFormData(prev => ({ ...prev, propertyAddress: val }))}
-                                        className="w-full"
-                                        placeholder={errors.propertyAddress || "Property address"}
+                                        onChange={(val) => {
+                                            setFormData(prev => ({ ...prev, propertyAddress: val }));
+                                            if (errors.propertyAddress) setErrors(prev => ({ ...prev, propertyAddress: null }));
+                                        }}
+                                        className={`w-full ${errors.propertyAddress ? 'has-error' : ''}`}
+                                        placeholder="Property address"
                                         hasIcon={false}
                                         inputName="propertyAddress"
+                                        onBlur={(e) => handleBlur({ target: { name: 'propertyAddress', value: formData.propertyAddress } })}
                                     />
+                                    {errors.propertyAddress && <p className="text-xs text-error-red mt-1.5 ml-1">{errors.propertyAddress}</p>}
                                     <button 
                                         type="button"
                                         onClick={handlePreviewAddress}
@@ -752,14 +765,6 @@ const NewJobScreen = () => {
                     {loading ? 'Saving...' : (isEditing ? 'Save Changes' : 'Create Job')}
                 </button>
             </div>
-
-            <ActionModal 
-                isOpen={modalConfig.isOpen}
-                onClose={() => setModalConfig(prev => ({ ...prev, isOpen: false }))}
-                title={modalConfig.title}
-                message={modalConfig.message}
-                type={modalConfig.type}
-            />
         </div>
     );
 };

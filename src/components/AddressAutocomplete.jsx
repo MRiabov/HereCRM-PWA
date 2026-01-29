@@ -24,6 +24,11 @@ const AddressAutocomplete = ({
             return;
         }
 
+        // Prevent duplicate inputs by clearing container
+        if (containerRef.current) {
+            containerRef.current.innerHTML = '';
+        }
+
         const autocomplete = new GeocoderAutocomplete(
             containerRef.current,
             apiKey,
@@ -47,6 +52,10 @@ const AddressAutocomplete = ({
                 onSelect && onSelect(location.properties);
                 onChange && onChange(fullAddress);
             }
+        });
+
+        autocomplete.on('input', (val) => {
+            onChange && onChange(val);
         });
 
         // Force autoComplete="off" and set ID/Name on the generated input
@@ -110,6 +119,14 @@ const AddressAutocomplete = ({
                 .autocomplete-container .geoapify-autocomplete-input:focus {
                     border-color: #3b82f6 !important;
                     box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2) !important;
+                }
+                .geoapify-autocomplete-wrapper.has-error .autocomplete-container .geoapify-autocomplete-input {
+                    border-color: #EF4444 !important;
+                    box-shadow: 0 0 0 1px #EF4444 !important;
+                }
+                .geoapify-autocomplete-wrapper.has-error .autocomplete-container .geoapify-autocomplete-input:focus {
+                    border-color: #EF4444 !important;
+                    box-shadow: 0 0 0 2px #EF4444 !important;
                 }
                 .autocomplete-container .geoapify-autocomplete-items {
                     position: absolute;

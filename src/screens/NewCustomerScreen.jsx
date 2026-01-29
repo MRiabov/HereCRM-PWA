@@ -1,21 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { api } from '../services/api';
+import { useToast } from '../context/ToastContext';
 import AddressAutocomplete from '../components/AddressAutocomplete';
-import ActionModal from '../components/ActionModal';
 
 const NewCustomerScreen = () => {
     const navigate = useNavigate();
     const { id } = useParams();
+    const { showToast } = useToast();
     const isEditing = !!id;
     
     const [loading, setLoading] = useState(false);
-    const [modalConfig, setModalConfig] = useState({
-        isOpen: false,
-        title: '',
-        message: '',
-        type: 'info'
-    });
+    const [errors, setErrors] = useState({});
     const [formData, setFormData] = useState({
         firstName: '',
         lastName: '',
@@ -58,12 +54,7 @@ const NewCustomerScreen = () => {
                     });
                 } catch (err) {
                     console.error("Failed to load customer:", err);
-                    setModalConfig({
-                        isOpen: true,
-                        title: 'Load Failed',
-                        message: 'Failed to load customer details. Please try again.',
-                        type: 'error'
-                    });
+                    showToast("Failed to load customer details. Please try again.");
                 } finally {
                     setLoading(false);
                 }
@@ -96,12 +87,8 @@ const NewCustomerScreen = () => {
     const handleSubmit = async () => {
         // Simple validation
         if (!formData.firstName?.trim() && !formData.lastName?.trim() && !formData.company?.trim()) {
-            setModalConfig({
-                isOpen: true,
-                title: 'Missing Information',
-                message: 'Please provide at least a name or company for the customer.',
-                type: 'error'
-            });
+            showToast("Please fix the errors below to continue.");
+            setErrors({ firstName: "Name or Company is required" });
             return;
         }
 
@@ -127,12 +114,7 @@ const NewCustomerScreen = () => {
             navigate(-1);
         } catch (err) {
             console.error("Failed to save customer:", err);
-            setModalConfig({
-                isOpen: true,
-                title: 'Save Failed',
-                message: `Failed to ${isEditing ? 'update' : 'create'} customer: ` + err.message,
-                type: 'error'
-            });
+            showToast(`Failed to ${isEditing ? 'update' : 'create'} customer: ` + err.message);
         } finally {
             setLoading(false);
         }
@@ -163,11 +145,16 @@ const NewCustomerScreen = () => {
                                 value={formData.firstName}
                                 onChange={handleInputChange}
                                 autoComplete="off"
-                                className="form-input" 
+                                className={`w-full px-4 py-3.5 rounded-xl bg-white dark:bg-surface-dark focus:ring-2 outline-none transition-all ${
+                                    errors.firstName 
+                                        ? 'border-error-red ring-1 ring-error-red focus:ring-error-red' 
+                                        : 'border-input-border dark:border-gray-700 focus:ring-primary focus:border-transparent border'
+                                }`} 
                                 id="first_name" 
                                 placeholder="e.g. John" 
                                 type="text"
                             />
+                            {errors.firstName && <p className="text-xs text-error-red mt-1.5 ml-1">{errors.firstName}</p>}
                         </div>
                         <div>
                             <label className="form-label" htmlFor="last_name">Last Name <span className="text-gray-400 font-normal">(Optional)</span></label>
@@ -176,7 +163,7 @@ const NewCustomerScreen = () => {
                                 value={formData.lastName}
                                 onChange={handleInputChange}
                                 autoComplete="off"
-                                className="form-input" 
+                                className="w-full px-4 py-3.5 rounded-xl border border-input-border dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none" 
                                 id="last_name" 
                                 placeholder="e.g. Doe" 
                                 type="text"
@@ -260,9 +247,17 @@ const NewCustomerScreen = () => {
                             <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">location_on</span>
                             <AddressAutocomplete 
                                 value={formData.address}
-                                onChange={(val) => setFormData(prev => ({ ...prev, address: val }))}
-                                className="w-full"
+                                onChange={(val) => {
+                                    setFormData(prev => ({ ...prev, address: val }));
+                                    if (errors.address) setErrors(prev => ({ ...prev, address: null }));
+                                }}
+                                className={`w-full pl-11 pr-4 py-3.5 rounded-xl bg-white dark:bg-surface-dark focus:ring-2 outline-none transition-all ${
+                                    errors.address 
+                                        ? 'border-error-red ring-1 ring-error-red focus:ring-error-red' 
+                                        : 'border-input-border dark:border-gray-700 focus:ring-primary focus:border-transparent border'
+                                }`}
                             />
+                            {errors.address && <p className="text-xs text-error-red mt-1.5 ml-1">{errors.address}</p>}
                             <div className="mt-2 flex justify-between items-center">
                                 <button 
                                     type="button"
@@ -308,14 +303,6 @@ const NewCustomerScreen = () => {
                     {loading ? 'Saving...' : (isEditing ? 'Save Changes' : 'Save Customer')}
                 </button>
             </div>
-
-            <ActionModal 
-                isOpen={modalConfig.isOpen}
-                onClose={() => setModalConfig(prev => ({ ...prev, isOpen: false }))}
-                title={modalConfig.title}
-                message={modalConfig.message}
-                type={modalConfig.type}
-            />
         </div>
     );
 };

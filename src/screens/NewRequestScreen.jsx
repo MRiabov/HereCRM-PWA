@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import { api } from '../services/api';
+import { useToast } from '../context/ToastContext';
 import AddressAutocomplete from '../components/AddressAutocomplete';
 import { useSettings } from '../context/SettingsContext';
 
 const NewRequestScreen = () => {
     const navigate = useNavigate();
+    const { showToast } = useToast();
     const [searchParams] = useSearchParams();
     const location = useLocation();
     const customerIdParam = searchParams.get('customerId');
@@ -81,7 +83,7 @@ const NewRequestScreen = () => {
                     }
                 } catch (err) {
                     console.error("Failed to load request:", err);
-                    alert("Failed to load request: " + err.message);
+                    showToast("Failed to load request: " + err.message);
                 } finally {
                     setLoading(false);
                 }
@@ -208,6 +210,17 @@ const NewRequestScreen = () => {
     };
 
     const handleSubmit = async () => {
+        const newErrors = {};
+        if (!selectedCustomerId && !formData.firstName?.trim() && !formData.lastName?.trim()) {
+            newErrors.firstName = "Name is required";
+        }
+        
+        if (Object.keys(newErrors).length > 0) {
+            showToast("Please fix the errors below to continue.");
+            setErrors(newErrors);
+            return;
+        }
+
         setLoading(true);
         try {
             let customerId = selectedCustomerId;
@@ -253,7 +266,7 @@ const NewRequestScreen = () => {
             navigate('/requests');
         } catch (err) {
             console.error("Failed to save request:", err);
-            alert("Failed to save request: " + err.message);
+            showToast("Failed to save request: " + err.message);
         } finally {
             setLoading(false);
         }
@@ -292,21 +305,28 @@ const NewRequestScreen = () => {
                                 <span className="material-symbols-outlined text-gray-400">person</span>
                             </div>
                             <div className="flex-1 space-y-4">
-                                <input 
-                                    name="firstName"
-                                    value={formData.firstName}
-                                    onChange={handleInputChange}
-                                    autoComplete="off"
-                                    className="form-input" 
-                                    placeholder="First Name" 
-                                    type="text"
-                                />
+                                <div>
+                                    <input 
+                                        name="firstName"
+                                        value={formData.firstName}
+                                        onChange={handleInputChange}
+                                        autoComplete="off"
+                                        className={`w-full px-4 py-3.5 rounded-xl bg-white dark:bg-surface-dark focus:ring-2 outline-none transition-all ${
+                                            errors.firstName 
+                                                ? 'border-error-red ring-1 ring-error-red focus:ring-error-red' 
+                                                : 'border-input-border dark:border-gray-700 focus:ring-primary focus:border-transparent border'
+                                        }`} 
+                                        placeholder="First Name" 
+                                        type="text"
+                                    />
+                                    {errors.firstName && <p className="text-xs text-error-red mt-1.5 ml-1">{errors.firstName}</p>}
+                                </div>
                                 <input 
                                     name="lastName"
                                     value={formData.lastName}
                                     onChange={handleInputChange}
                                     autoComplete="off"
-                                    className="form-input" 
+                                    className="w-full px-4 py-3.5 rounded-xl border border-input-border dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none" 
                                     placeholder="Last Name" 
                                     type="text"
                                 />
@@ -337,10 +357,19 @@ const NewRequestScreen = () => {
                             <div className="flex-1">
                                 <AddressAutocomplete 
                                     value={formData.address}
-                                    onChange={(val) => setFormData(prev => ({ ...prev, address: val }))}
+                                    onChange={(val) => {
+                                        setFormData(prev => ({ ...prev, address: val }));
+                                        if (errors.address) setErrors(prev => ({ ...prev, address: null }));
+                                    }}
                                     placeholder="Property address"
                                     hasIcon={false}
+                                    className={`w-full px-4 py-3.5 rounded-xl bg-white dark:bg-surface-dark focus:ring-2 outline-none transition-all ${
+                                        errors.address 
+                                            ? 'border-error-red ring-1 ring-error-red focus:ring-error-red' 
+                                            : 'border-input-border dark:border-gray-700 focus:ring-primary focus:border-transparent border'
+                                    }`}
                                 />
+                                {errors.address && <p className="text-xs text-error-red mt-1.5 ml-1">{errors.address}</p>}
                                 <button 
                                     type="button"
                                     onClick={handlePreviewAddress}

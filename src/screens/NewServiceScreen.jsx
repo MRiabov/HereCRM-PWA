@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../services/api';
-import ActionModal from '../components/ActionModal';
+import { useToast } from '../context/ToastContext';
 
 const NewServiceScreen = () => {
     const navigate = useNavigate();
+    const { showToast } = useToast();
     const [loading, setLoading] = useState(false);
     const [modalConfig, setModalConfig] = useState({
         isOpen: false,
@@ -13,6 +14,12 @@ const NewServiceScreen = () => {
         type: 'info'
     });
     const [formData, setFormData] = useState({
+        name: '',
+        description: '',
+        price: '',
+        duration: 60
+    });
+    const [errors, setErrors] = useState({});
 
     const handleInputChange = (e) => {
         const { name, value } = e.target;
@@ -25,32 +32,24 @@ const NewServiceScreen = () => {
     const handleSubmit = async (e) => {
         if (e) e.preventDefault();
         
-        const missingFields = [];
-        if (!formData.name?.trim()) missingFields.push("Service Name");
-        if (formData.default_price === '' || formData.default_price === undefined || formData.default_price === null) missingFields.push("Price");
+        const newErrors = {};
+        if (!formData.name?.trim()) newErrors.name = "Service Name is required";
+        if (formData.default_price === '' || formData.default_price === undefined || formData.default_price === null) newErrors.default_price = "Price is required";
 
-        if (missingFields.length > 0) {
-            setModalConfig({
-                isOpen: true,
-                title: 'Missing Information',
-                message: `Please provide the following required information: ${missingFields.join(', ')}.`,
-                type: 'error'
-            });
+        if (Object.keys(newErrors).length > 0) {
+            showToast("Please fix the errors below to continue.");
+            setErrors(newErrors);
             return;
         }
 
         setLoading(true);
         try {
-            await api.createService(formData);
-            navigate('/catalog');
-        } catch (error) {
-            console.error('Error creating service:', error);
-            setModalConfig({
-                isOpen: true,
-                title: 'Save Failed',
-                message: 'Failed to create service: ' + error.message,
-                type: 'error'
-            });
+            await api.createService(formData); // Assuming createService exists in api
+            showToast("Service created successfully!", "success");
+            navigate(-1);
+        } catch (err) {
+            console.error("Failed to create service:", err);
+            showToast("Failed to create service.", "error");
         } finally {
             setLoading(false);
         }
@@ -84,11 +83,16 @@ const NewServiceScreen = () => {
                                     value={formData.name}
                                     onChange={handleInputChange}
                                     autoComplete="off"
-                                    className="form-input" 
+                                    className={`w-full px-4 py-3.5 rounded-xl bg-white dark:bg-surface-dark focus:ring-2 outline-none transition-all ${
+                                        errors.name 
+                                            ? 'border-error-red ring-1 ring-error-red focus:ring-error-red' 
+                                            : 'border-input-border dark:border-gray-700 focus:ring-primary focus:border-transparent border'
+                                    }`} 
                                     placeholder="e.g. Window Cleaning" 
                                     type="text"
                                     required
                                 />
+                                {errors.name && <p className="text-xs text-error-red mt-1.5 ml-1">{errors.name}</p>}
                             </div>
 
                             <div className="grid grid-cols-2 gap-4">
@@ -100,12 +104,17 @@ const NewServiceScreen = () => {
                                         value={formData.default_price}
                                         onChange={handleInputChange}
                                         autoComplete="off"
-                                        className="form-input" 
+                                        className={`w-full px-4 py-3.5 rounded-xl bg-white dark:bg-surface-dark focus:ring-2 outline-none transition-all ${
+                                            errors.default_price 
+                                                ? 'border-error-red ring-1 ring-error-red focus:ring-error-red' 
+                                                : 'border-input-border dark:border-gray-700 focus:ring-primary focus:border-transparent border'
+                                        }`} 
                                         placeholder="0.00" 
                                         step="0.01" 
                                         type="number"
                                         required
                                     />
+                                    {errors.default_price && <p className="text-xs text-error-red mt-1.5 ml-1">{errors.default_price}</p>}
                                 </div>
                                 <div>
                                     <label className="form-label">Duration (min)</label>
