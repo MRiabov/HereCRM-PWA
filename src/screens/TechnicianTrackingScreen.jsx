@@ -83,15 +83,8 @@ const JobMarker = React.memo(({ job, icon, onClick, onNavigate }) => {
 
 const TechnicianTrackingScreen = () => {
     const navigate = useNavigate();
-    const { user } = useUser();
-    const { employees, isSingleUserBusiness } = useSettings();
+    const { employees, isSingleUserBusiness, isAtLeastManager, user } = useSettings();
     const [jobs, setJobs] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
-    const [locations, setLocations] = useState([]);
-    
-    const userRole = user?.publicMetadata?.role?.toUpperCase() || 'EMPLOYEE';
-    const isAtLeastManager = userRole === 'OWNER' || userRole === 'MANAGER';
     
     // User Location & Heading State
     const [userLocation, setUserLocation] = useState(null);

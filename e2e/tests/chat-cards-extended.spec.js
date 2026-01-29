@@ -82,16 +82,22 @@ test.describe('Chat Cards Extended Integration', () => {
     await expect(page.locator('text=ID: EMP-001')).toBeVisible();
 
     // 4. Test Inputs
+    // EditableField renders a div first, need to click it to edit
+    const notePlaceholder = page.locator('text=Add optional note about your morning...');
+    await expect(notePlaceholder).toBeVisible();
+    await notePlaceholder.click();
+    
     const noteInput = page.locator('input[placeholder="Add optional note about your morning..."]');
     await expect(noteInput).toBeVisible();
     await noteInput.fill('Feeling great!');
+    await noteInput.press('Enter');
 
     // 5. Test Buttons
     const viewScheduleBtn = page.locator('button:has-text("View Daily Schedule")');
     await expect(viewScheduleBtn).toBeVisible();
     // We won't click this as it might navigate away or trigger complex logic, just verification is good for now
     
-    const saveBtn = page.locator('button:has-text("Save")');
+    const saveBtn = page.locator('button:has-text("Check In For Shift")');
     await expect(saveBtn).toBeVisible();
     await saveBtn.click();
     
@@ -208,7 +214,7 @@ test.describe('Chat Cards Extended Integration', () => {
             tool: 'SearchTool',
             data: {
               query: 'Smith',
-              entity_type: 'customer'
+              entity_type: 'CUSTOMER'
             },
             text: 'Search for Smith?'
           }),
@@ -229,8 +235,8 @@ test.describe('Chat Cards Extended Integration', () => {
                  data: {
                      ...requestBody.arguments,
                      results: [
-                         { type: 'customer', name: 'John Smith', phone: '555-1111', id: 1 },
-                         { type: 'customer', name: 'Jane Smith', phone: '555-2222', id: 2 }
+                         { type: 'CUSTOMER', name: 'John Smith', phone: '555-1111', id: 1 },
+                         { type: 'CUSTOMER', name: 'Jane Smith', phone: '555-2222', id: 2 }
                      ]
                  }
              }
@@ -273,8 +279,8 @@ test.describe('Chat Cards Extended Integration', () => {
             data: {
               query: 'Smith',
               results: [
-                 { type: 'job', description: 'Fix Roof', customer_name: 'Smith', id: 10 },
-                 { type: 'request', content: 'Leaky Pipe', status: 'new', id: 20 }
+                 { type: 'JOB', description: 'Fix Roof', customer_name: 'Smith', id: 10 },
+                 { type: 'REQUEST', content: 'Leaky Pipe', status: 'new', id: 20 }
               ]
             },
             text: 'Here are the results.'
@@ -335,13 +341,14 @@ test.describe('Chat Cards Extended Integration', () => {
 
     // Verify Fields
     // EditableField renders a div initially, then input on click
-    await expect(page.locator('text=John Doe')).toBeVisible();
+    const nameDisplay = page.locator('text=John Doe');
+    await expect(nameDisplay).toBeVisible();
     await expect(page.locator('text=555-0000')).toBeVisible();
     // Location might be a div or input depending on state
     await expect(page.locator('text=123 Test St')).toBeVisible();
     
     // Edit Name
-    await page.locator('text=John Doe').click();
+    await nameDisplay.click();
     const nameInput = page.locator('input[value="John Doe"]');
     await expect(nameInput).toBeVisible();
     await nameInput.fill('John Doe Updated');

@@ -61,10 +61,12 @@ test.describe('Financials Extended Integration', () => {
 
             await page.goto('/');
 
-            // Verify Menu Items are visible (Quick Actions or Bottom Nav depending on screen size)
-            // We can check Quick Actions presence for "New Invoice" or "New Quote"
-            await expect(page.getByText('Invoices', { exact: true })).toBeVisible(); 
-            // Or specific links if strictly checking nav
+            // Verify Menu Items are visible via Quick Actions
+            const quickActionsBtn = page.locator('button:has(.material-icons-round:text-is("add"))');
+            await expect(quickActionsBtn).toBeVisible();
+            await quickActionsBtn.click();
+            await expect(page.getByText('Invoice', { exact: true })).toBeVisible(); 
+            await expect(page.getByText('Quote', { exact: true })).toBeVisible();
             
             // Verify Direct Access works
             await page.goto('/invoices');
@@ -133,13 +135,16 @@ test.describe('Financials Extended Integration', () => {
             // First item exists by default
             const descInput1 = page.locator('input[placeholder="Description"]').first();
             await descInput1.fill('Premium Service');
-            // Mock auto-price population triggered by blur or selection? 
-            // The code uses `onChange` to match catalog. "Premium Service" matches mock.
-            // Let's verify price filled
-            await expect(page.locator('input[id^="price-"]')).toHaveValue('99.99');
-
+            // Trigger auto-fill if needed (e.g. blur or enter, though change event usually enough for react)
+            // await descInput1.blur(); 
+            
+            // Wait for price to be auto-filled
+            await expect(page.locator('input[id^="price-"]').first()).toHaveValue('99.99');
+            
             // Add second item
-            await page.click('button:has-text("Add Line Item")');
+            // Check if button text is 'Add Line Item' or just icon
+            const addLineItemBtn = page.locator('button:has-text("Add Line Item")');
+            await addLineItemBtn.click();
             const descInput2 = page.locator('input[placeholder="Description"]').nth(1);
             await descInput2.fill('Custom Work');
             const priceInput2 = page.locator('input[id^="price-"]').nth(1);

@@ -94,6 +94,9 @@ test.describe('Dispatch & Logistics', () => {
 
         await page.goto('/dispatch/map');
         
+        // Wait for loading to complete
+        await expect(page.getByText('Tracking team members...')).not.toBeVisible();
+        
         await expect(page.locator('.leaflet-container')).toBeVisible();
         const select = page.locator('select');
         await expect(select).toBeVisible();

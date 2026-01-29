@@ -31,7 +31,7 @@ test.describe('Chat Cards Integration', () => {
 
     // 4. Validate Card Rendering
     await expect(page.locator('text=New Job Draft')).toBeVisible();
-    await expect(page.locator('input[value="Seeded Customer"]')).toBeVisible();
+    await expect(page.getByText('Seeded Customer')).toBeVisible();
     
     // 5. Click Confirm - THIS will hit real POST /chat/execute
     // Ensure "Seeded Customer" doesn't validation error. "John Doe" is safer if seeded.

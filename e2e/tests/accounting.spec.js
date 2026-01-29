@@ -2,12 +2,7 @@ import { test, expect } from '@playwright/test';
 
 test.describe('Accounting & Quotes', () => {
     test.beforeEach(async ({ page }) => {
-        await page.goto('/');
-        await expect(page).not.toHaveURL(/.*sign-in/);
-    });
-
-    test('Accounting Settings - Taxes & Payments', async ({ page }) => {
-        // Mock Accounting Settings
+        // Mock default workflow settings to ensure quoting is enabled
         await page.route(/\/settings\/workflow/, async (route) => {
             if (route.request().method() === 'GET') {
                 await route.fulfill({
@@ -15,13 +10,22 @@ test.describe('Accounting & Quotes', () => {
                     contentType: 'application/json',
                     body: JSON.stringify({ 
                         default_tax_rate: 0.085, 
-                        quickbooks_connected: false
+                        quickbooks_connected: false,
+                        workflow_quoting: 'manual' 
                     })
                 });
-            } else if (route.request().method() === 'PATCH') {
-                await route.fulfill({ status: 200, body: JSON.stringify(route.request().postDataJSON()) });
+            } else {
+                await route.continue();
             }
         });
+
+        await page.goto('/');
+        await expect(page).not.toHaveURL(/.*sign-in/);
+    });
+
+    test('Accounting Settings - Taxes & Payments', async ({ page }) => {
+        // Mock passed to beforeEach
+
 
         await page.goto('/settings/accounting');
         

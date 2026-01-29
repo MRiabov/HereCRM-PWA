@@ -8,7 +8,7 @@ test.describe('Jobs & Pipeline', () => {
 
     test('Pipeline View', async ({ page }) => {
         // Mock Dashboard Stats (Funnel)
-        await page.route(/\/dashboard\/stats/, async (route) => {
+        await page.route('**/api/v1/pwa/dashboard/stats', async (route) => {
             await route.fulfill({
                 status: 200,
                 contentType: 'application/json',
@@ -26,7 +26,7 @@ test.describe('Jobs & Pipeline', () => {
         });
 
         // Mock Customers List for Pipeline
-        await page.route(/\/customers\//, async (route) => {
+        await page.route('**/api/v1/pwa/customers/', async (route) => {
             await route.fulfill({
                 status: 200,
                 contentType: 'application/json',
@@ -66,16 +66,26 @@ test.describe('Jobs & Pipeline', () => {
         });
 
         // Mock Job Creation
-        await page.route(/\/jobs\//, async (route) => {
+        // Mock Job Creation
+        await page.route('**/api/v1/pwa/jobs', async (route) => {
             if (route.request().method() === 'POST') {
                 const payload = route.request().postDataJSON();
-                // Check payload (NewJobScreen might use customerId or customer_id)
                 await route.fulfill({
                     status: 201, 
                     contentType: 'application/json',
                     body: JSON.stringify({ id: 101, ...payload })
                 });
             }
+        });
+        
+        // Mock Customer Creation (since we are creating new one)
+        await page.route('**/api/v1/pwa/customers', async (route) => {
+             if (route.request().method() === 'POST') {
+                 await route.fulfill({
+                    status: 201,
+                    json: { id: 900, name: 'New Client' }
+                 });
+             }
         });
 
         // Fill Job Details (some screens need customer selected first)
