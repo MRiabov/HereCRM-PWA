@@ -24,54 +24,53 @@ const TeamDispatch = () => {
   const userRole = user?.publicMetadata?.role?.toUpperCase();
   const isManager = userRole === 'OWNER' || userRole === 'MANAGER';
 
-  useEffect(() => {
+  const fetchJobs = React.useCallback(async () => {
     if (!isLoaded || !isSignedIn) return;
+    setLoading(true);
+    setError(null);
+    try {
+      // Fetch jobs for today
+      const today = new Date().toISOString().split('T')[0];
+      const data = await api.listJobs({ date_from: today, date_to: today });
+      
+      // Handle different possible response formats
+      if (data && Array.isArray(data)) {
+        // It's List[JobListResponse], so we flatten all jobs from all dates
+        const allJobs = data.reduce((acc, response) => {
+          if (response && Array.isArray(response.jobs)) {
+            return acc.concat(response.jobs);
+          }
+          return acc;
+        }, []);
+        setJobs(allJobs);
+      } else if (data && Array.isArray(data.jobs)) {
+        setJobs(data.jobs);
+      } else {
+        setJobs([]);
+      }
+    } catch (err) {
+      console.error("Failed to fetch jobs:", err);
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
 
-    const fetchJobs = async () => {
-      setLoading(true);
-      setError(null);
+    // Fetch unscheduled jobs
+    if (isManager) {
       try {
-        // Fetch jobs for today
-        const today = new Date().toISOString().split('T')[0];
-        const data = await api.listJobs({ date_from: today, date_to: today });
-        
-        // Handle different possible response formats
-        if (data && Array.isArray(data)) {
-          // It's List[JobListResponse], so we flatten all jobs from all dates
-          const allJobs = data.reduce((acc, response) => {
-            if (response && Array.isArray(response.jobs)) {
-              return acc.concat(response.jobs);
-            }
-            return acc;
-          }, []);
-          setJobs(allJobs);
-        } else if (data && Array.isArray(data.jobs)) {
-          setJobs(data.jobs);
-        } else {
-          setJobs([]);
-        }
+        setUnscheduledError(null);
+        const data = await api.listJobs({ unscheduled: true });
+        setUnscheduledJobs(data && data.length > 0 ? data[0].jobs : []);
       } catch (err) {
-        console.error("Failed to fetch jobs:", err);
-        setError(err.message);
-      } finally {
-        setLoading(false);
+        console.error("Failed to fetch unscheduled jobs:", err);
+        setUnscheduledError("Failed to fetch backlog jobs");
       }
-
-      // Fetch unscheduled jobs
-      if (isManager) {
-        try {
-          setUnscheduledError(null);
-          const data = await api.listJobs({ unscheduled: true });
-          setUnscheduledJobs(data && data.length > 0 ? data[0].jobs : []);
-        } catch (err) {
-          console.error("Failed to fetch unscheduled jobs:", err);
-          setUnscheduledError("Failed to fetch backlog jobs");
-        }
-      }
-    };
-
-    fetchJobs();
+    }
   }, [isLoaded, isSignedIn, isManager]);
+
+  useEffect(() => {
+    fetchJobs();
+  }, [fetchJobs]);
 
   // Group jobs by employee
   const groupedJobs = jobs.reduce((acc, job) => {
@@ -417,7 +416,7 @@ const TeamDispatch = () => {
         
         {isManager && (
           <div className="px-4">
-            <UnscheduledJobs jobs={unscheduledJobs} error={unscheduledError} />
+            <UnscheduledJobs jobs={unscheduledJobs} error={unscheduledError} onRefresh={fetchJobs} />
           </div>
         )}
       </main>
