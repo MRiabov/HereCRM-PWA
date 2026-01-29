@@ -168,4 +168,97 @@ describe('NewInvoiceScreen', () => {
 
         expect(screen.getByText('Select Job to Invoice')).toBeInTheDocument();
     });
+
+    it('allows editing line items', async () => {
+        const mockJobs = [
+            {
+                group_name: 'Recent',
+                jobs: [
+                    {
+                        id: 1,
+                        title: 'Fix Leak',
+                        customer: { name: 'Bob Jones' },
+                        status: 'Completed',
+                        items: [{ description: 'Labor', quantity: 1, unitPrice: 100 }]
+                    }
+                ]
+            }
+        ];
+        api.listJobs.mockResolvedValue(mockJobs);
+
+        renderWithRouter();
+
+        await waitFor(() => {
+            fireEvent.click(screen.getByText('Fix Leak').closest('button'));
+        });
+
+        // Check initial total
+        // Note: The total appears at the bottom. The item row also shows the calculated amount.
+        // We look for the total specifically.
+        const totalElements = screen.getAllByText('$100.00');
+        expect(totalElements.length).toBeGreaterThan(0);
+
+        // Edit quantity
+        // Note: inputs might have values already, so placeholders might not work for selection if value is set.
+        // But in our implementation, we use `value` prop.
+        // Let's find by display value or type.
+        const qtyInputs = screen.getAllByDisplayValue('1');
+        fireEvent.change(qtyInputs[0], { target: { value: '2' } });
+
+        // Check updated total
+        // 2 * 100 = 200
+        // Expect at least one (likely two: item subtotal and grand total)
+        expect(screen.getAllByText('$200.00').length).toBeGreaterThan(0);
+
+        // Edit price
+        const priceInputs = screen.getAllByDisplayValue('100');
+        fireEvent.change(priceInputs[0], { target: { value: '150' } });
+
+        // Check updated total (2 * 150 = 300)
+        expect(screen.getAllByText('$300.00').length).toBeGreaterThan(0);
+    });
+
+    it('allows adding and removing items', async () => {
+        const mockJobs = [
+            {
+                group_name: 'Recent',
+                jobs: [
+                    {
+                        id: 1,
+                        title: 'Fix Leak',
+                        customer: { name: 'Bob Jones' },
+                        status: 'Completed',
+                        items: []
+                    }
+                ]
+            }
+        ];
+        api.listJobs.mockResolvedValue(mockJobs);
+
+        renderWithRouter();
+
+        await waitFor(() => {
+            fireEvent.click(screen.getByText('Fix Leak').closest('button'));
+        });
+
+        // Add Item
+        fireEvent.click(screen.getByText('Add Line Item'));
+
+        const descInputs = screen.getAllByPlaceholderText('Item description');
+        expect(descInputs).toHaveLength(1);
+        fireEvent.change(descInputs[0], { target: { value: 'New Item' } });
+
+        // Default quantity is 1, price 0
+        const priceInputs = screen.getAllByPlaceholderText('0.00');
+        fireEvent.change(priceInputs[0], { target: { value: '50' } });
+
+        expect(screen.getAllByText('$50.00').length).toBeGreaterThan(0);
+
+        // Remove Item
+        const removeBtns = screen.getAllByTitle('Remove Item');
+        fireEvent.click(removeBtns[0]);
+
+        expect(screen.queryByPlaceholderText('Item description')).not.toBeInTheDocument();
+        expect(screen.getByText('$0.00')).toBeInTheDocument();
+    });
 });
