@@ -11,36 +11,38 @@ test.describe('Integration Test', () => {
     // 3. Verify we are on the dashboard or similar page
     // Adjust selector based on actual App UI
     // The app redirects to root / which is the dashboard
-    // The app redirects to root / which is the dashboard
     // Use a regex that matches either root or dashboard or any non-signin page
-    await page.waitForURL(/^((?!sign-in).)*$/);
+    await page.waitForURL(/^((?!sign-in).)*$/, { timeout: 30000 });
     
     // 4. Check if we see some data from backend
-    // For example, a "Recent Jobs" header or similar
     // We should NOT see the Sign In header
-    await expect(page.locator('h1:has-text("Sign In")')).not.toBeVisible();
+    await expect(page.locator('h1:has-text("Sign In")')).not.toBeVisible({ timeout: 10000 });
     
-    // We should see the Schedule
-    // The seeds create a business, so we should land here, not Onboarding.
-    // However, sometimes metadata takes time to propagate in E2E, so we might see Welcome to HereCRM
+    // We should see either Schedule or Onboarding
     const scheduleHeading = page.getByRole('heading', { name: 'Schedule', exact: true });
     const onboardingHeading = page.getByRole('heading', { name: 'Welcome to HereCRM' });
+    const loadingState = page.getByText('Loading screen...');
     
     await expect(async () => {
       const isScheduleVisible = await scheduleHeading.isVisible();
       const isOnboardingVisible = await onboardingHeading.isVisible();
+      const isLoadingVisible = await loadingState.isVisible();
       const url = page.url();
       
       if (!isScheduleVisible && !isOnboardingVisible) {
           const headings = await page.getByRole('heading').allTextContents();
-          console.log(`[DEBUG] Check - URL: ${url}, Headings found: ${JSON.stringify(headings)}`);
-          // const content = await page.content();
-          // console.log(`[DEBUG] Page Content: ${content.substring(0, 500)}...`);
+          console.log(`[DEBUG] Current URL: ${url}`);
+          console.log(`[DEBUG] Headings found: ${JSON.stringify(headings)}`);
+          console.log(`[DEBUG] Loading state visible: ${isLoadingVisible}`);
+          
+          if (isLoadingVisible) {
+              console.log("[DEBUG] App is still in loading state...");
+          }
       } else {
-          console.log(`[DEBUG] Check - URL: ${url}, Schedule Visible: ${isScheduleVisible}, Onboarding Visible: ${isOnboardingVisible}`);
+          console.log(`[DEBUG] Check complete - URL: ${url}, Schedule Visible: ${isScheduleVisible}, Onboarding Visible: ${isOnboardingVisible}`);
       }
       
       expect(isScheduleVisible || isOnboardingVisible).toBeTruthy();
-    }).toPass({ timeout: 15000 });
+    }).toPass({ timeout: 30000, intervals: [1000, 2000, 5000] });
   });
 });

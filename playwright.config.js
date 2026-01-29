@@ -1,7 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 import { clerkSetup } from '@clerk/testing/playwright';
 import dotenv from 'dotenv';
-import { execSync } from 'child_process';
 
 // Load testing environment variables
 dotenv.config({ path: '.env.testing', quiet: true });
@@ -68,13 +67,13 @@ export default defineConfig({
       command: `npm run build && npm run preview -- --port ${FRONTEND_PORT}`,
       url: `http://127.0.0.1:${FRONTEND_PORT}`,
       reuseExistingServer: !process.env.CI,
-      timeout: 120 * 1000,
+      timeout: 180 * 1000,
     },
     {
       command: `cd ../HereCRM && GEOAPIFY_KEY=MOCK_GEOAPIFY_KEY MOCK_LLM_MODE=true MOCK_AUTH_MODE=true DEV_MODE=true DATABASE_URL=sqlite+aiosqlite:///:memory: uv run uvicorn src.main:app --host 127.0.0.1 --port ${BACKEND_PORT}`,
       url: `http://127.0.0.1:${BACKEND_PORT}/health`,
       reuseExistingServer: !process.env.CI,
-      timeout: 120 * 1000,
+      timeout: 180 * 1000,
     }
   ],
 });

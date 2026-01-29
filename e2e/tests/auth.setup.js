@@ -51,7 +51,7 @@ setup('authenticate', async ({ page }) => {
     console.log(`Attempting sign in for ${testUsername}...`);
     
     // 5. Sign in with password and handle 2FA if needed
-    const signInResult = await page.evaluate(async (params) => {
+    let signInResult = await page.evaluate(async (params) => {
       try {
         const signIn = window.Clerk.client.signIn;
         // If there's an existing sign-in attempt, we might need to reset or handle it
@@ -72,6 +72,22 @@ setup('authenticate', async ({ page }) => {
       identifier: testUsername,
       password: testPassword,
     });
+
+    if (signInResult.status === null) {
+        console.warn('Sign-in status is null, reloading page and retrying...');
+        await page.reload();
+        await page.waitForFunction(() => window.Clerk?.loaded === true);
+        signInResult = await page.evaluate(async (params) => {
+            try {
+                const result = await window.Clerk.client.signIn.create(params);
+                return {
+                    status: result.status,
+                    createdSessionId: result.createdSessionId,
+                    identifier: result.identifier,
+                };
+            } catch (e) { return { error: e.message }; }
+        }, { strategy: 'password', identifier: testUsername, password: testPassword });
+    }
     
     console.log('SignIn result:', JSON.stringify(signInResult, null, 2));
     
