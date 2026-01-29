@@ -118,4 +118,75 @@ test.describe('Financials (Invoices & Quotes)', () => {
         // await page.getByRole('button', { name: 'Create' }).click();
         // await page.waitForURL(/\/invoices\/900/);
     });
+
+    test('Create New Quote (Enhanced Flow)', async ({ page }) => {
+        // Mock Service Catalog
+        await page.route('**/api/v1/pwa/business/settings', async (route) => {
+             await route.fulfill({
+                status: 200,
+                json: {
+                    service_catalog: [
+                        { id: 1, name: 'Window Cleaning', price: 85.00 },
+                        { id: 2, name: 'Gutter Cleaning', price: 120.00 }
+                    ]
+                }
+            });
+        });
+
+        // Mock Post request to capture payload
+        let capturedPayload = null;
+        await page.route('**/api/v1/pwa/quotes/', async (route) => {
+             if (route.request().method() === 'POST') {
+                capturedPayload = route.request().postDataJSON();
+                await route.fulfill({ status: 201, json: { id: 999, status: 'DRAFT' } });
+             }
+        });
+
+        // Navigate to new quote (bypassing job selection logic for this test if we can test form directly)
+        // Adjusting navigation to direct form if possible, or mocking the "Start from scratch" flow.
+        // Based on NewQuoteScreen code: "If no customer is selected, create a new one first". 
+        // We can go to /quotes/new directly without params to simulate "New Quote" from scratch.
+        await page.goto('/quotes/new');
+        
+        // 1. Fill Client Info
+        await page.fill('input[name="firstName"]', 'John');
+        await page.fill('input[name="lastName"]', 'Doe');
+        
+        // Address - might need to handle autocomplete or just type
+        await page.fill('input[name="propertyAddress"]', '123 Main St');
+        // Trigger blur/validation or autocomplete selection if needed. 
+        // For now, simple fill. component uses onBlur.
+        await page.locator('input[name="propertyAddress"]').blur();
+
+        // 2. Add Line Item
+        // Existing line item should be there (empty). 
+        // Select from catalog.
+        const descInput = page.locator('input[list="service-catalog"]').first();
+        await descInput.fill('Window Cleaning');
+        await descInput.blur(); // Trigger price auto-fill
+        
+        // Verify price auto-filled
+        await expect(page.locator('input[type="number"]').nth(1)).toHaveValue('85'); 
+
+        // Update Quantity
+        const qtyInput = page.locator('input[type="number"]').first(); // Assuming first number input is qty based on layout
+        await qtyInput.fill('2');
+        
+        // Verify Total in UI
+        // 2 * 85 = 170
+        await expect(page.locator('span.text-2xl.font-black')).toContainText('170.00');
+
+        // 3. Submit
+        await page.click('button:has-text("Create Quote")');
+
+        // 4. Verify Payload
+        // We need to wait for the route handler to capture it
+        await page.waitForTimeout(500); // Small wait to ensure request processing
+        expect(capturedPayload).toBeTruthy();
+        expect(capturedPayload.items).toHaveLength(1);
+        expect(capturedPayload.items[0].description).toBe('Window Cleaning');
+        expect(capturedPayload.items[0].quantity).toBe(2);
+        expect(capturedPayload.items[0].unit_price).toBe(85);
+        expect(capturedPayload.total_amount).toBe(170);
+    });
 });
