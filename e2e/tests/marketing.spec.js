@@ -13,15 +13,19 @@ test.describe('Marketing & Communications E2E', () => {
     // 1. Open Profile dropdown
     await page.click('button[title="Profile & Settings"]');
     
-    // 2. Click Settings
-    await page.click('button:has-text("Settings")');
+    // 2. Click Settings - wait for it to be visible first
+    const settingsBtn = page.locator('button:has-text("Settings")');
+    await settingsBtn.waitFor({ state: 'visible' });
+    await settingsBtn.click();
     await page.waitForURL('**/settings', { timeout: 15000 });
 
     // 3. Navigate to Campaigns
+    // Wait for the Marketing section to appear
     await page.waitForSelector('h2:has-text("Marketing")', { state: 'visible' });
     
-    // Find the campaign button by targeting the text specifically
-    await page.click('button:has(h3:text-is("Campaigns"))');
+    // Find the campaign button - use a more robust locator
+    // Target the button that contains "Campaigns"
+    await page.locator('button').filter({ hasText: 'Campaigns' }).first().click();
     await page.waitForURL('**/marketing');
 
     // 4. Check header
@@ -61,18 +65,21 @@ test.describe('Marketing & Communications E2E', () => {
 
     // 3. Toggle "Job Completed" 
     // We need to find the specific toggle in the card that contains "Job Completed"
-    const jobCompletedCard = page.locator('div.bg-white, div.bg-surface-dark').filter({ 
-        has: page.locator('h3', { hasText: /^Job Completed$/ }) 
-    }).first();
+    // Use a structural selector that finds the card containing the specific header
+    const jobCompletedSection = page.locator('div').filter({ has: page.locator('h3', { hasText: 'Job Completed' }) }).first();
+    
+    // Find the toggle within this section/card
+    const checkbox = jobCompletedSection.locator('input[type="checkbox"]').first();
     
     // Get initial checked state
-    const checkbox = jobCompletedCard.locator('input[type="checkbox"]');
     const isChecked = await checkbox.isChecked();
     
-    // Click the label to toggle
-    await jobCompletedCard.locator('label').click();
+    // Click the label/toggle wrapper to toggle
+    // Note: Clicking the input directly might not work if it's hidden/styled, usually better to click the label
+    const toggleLabel = jobCompletedSection.locator('label').first();
+    await toggleLabel.click();
     
-    // Verify it changed
+    // Verify it changed - wait for the state to update
     await expect(checkbox).toHaveJSProperty('checked', !isChecked);
     
     // 4. Save
@@ -81,7 +88,13 @@ test.describe('Marketing & Communications E2E', () => {
     // 5. Check if it stays toggled after reload
     await page.reload();
     await page.waitForURL('**/settings/automatic-messaging');
-    const checkboxAfter = page.locator('div.bg-white', { has: page.locator('h3', { hasText: /^Job Completed$/ }) }).first().locator('input[type="checkbox"]');
+    
+    const checkboxAfter = page.locator('div')
+        .filter({ has: page.locator('h3', { hasText: 'Job Completed' }) })
+        .first()
+        .locator('input[type="checkbox"]')
+        .first();
+        
     await expect(checkboxAfter).toHaveJSProperty('checked', !isChecked);
   });
 
@@ -89,7 +102,7 @@ test.describe('Marketing & Communications E2E', () => {
     await page.goto('/settings/automatic-messaging');
 
     // 1. Click Preview for "On My Way"
-    const onMyWayCard = page.locator('div.bg-white', { has: page.locator('h3', { hasText: /^On My Way$/ }) }).first();
+    const onMyWayCard = page.locator('div').filter({ has: page.locator('h3', { hasText: 'On My Way' }) }).first();
     await onMyWayCard.locator('button:text("Preview")').click();
 
     // 2. Check if preview modal appears

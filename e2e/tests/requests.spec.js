@@ -53,6 +53,15 @@ test.describe('Customer Requests', () => {
             });
         });
 
+        // Mock Get Customer by ID (for pre-filling form)
+        await page.route('**/api/v1/pwa/customers/1', async (route) => {
+             await route.fulfill({
+                status: 200,
+                contentType: 'application/json',
+                body: JSON.stringify({ id: 1, name: 'Alice Smith', first_name: 'Alice', last_name: 'Smith' })
+            });
+        });
+
         await page.goto('/requests/new');
 
         // Select Customer via Search Screen
@@ -65,12 +74,16 @@ test.describe('Customer Requests', () => {
         
         // Should be back on new request screen
         await expect(page).toHaveURL(/\/requests\/new.*/);
-        await expect(page.getByDisplayValue('Alice')).toBeVisible();
+        
+        // Check that the customer data was pre-filled
+        await expect(page.getByPlaceholder('First Name')).toHaveValue('Alice');
+        await expect(page.getByPlaceholder('Last Name')).toHaveValue('Smith');
 
         // Fill details
-        await page.getByLabel(/Description/i).fill('Test Request');
+        // Fill details
+        await page.locator('textarea[name="description"]').fill('Test Request');
         
-        await page.getByRole('button', { name: /Create Request/i }).click();
+        await page.getByRole('button', { name: /Save Request/i }).click();
 
         await page.waitForURL(/\/requests$/);
     });

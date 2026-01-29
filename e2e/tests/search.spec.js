@@ -10,7 +10,7 @@ test.describe('Search Functionality', () => {
 
   test('Global Search Screen - Basic Search and Results', async ({ page }) => {
     // Mock API for customers
-    await page.route(/\/customers\/\?search=John/, async (route) => {
+    await page.route(/\/customers\/\?.*search=John.*/, async (route) => {
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -161,7 +161,7 @@ test.describe('Search Functionality', () => {
   });
 
   test('Global Search - Navigation to Customer Profile', async ({ page }) => {
-     await page.route(/\/customers\/\?search=John/, async (route) => {
+     await page.route(/\/customers\/\?.*search=John.*/, async (route) => {
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -182,7 +182,7 @@ test.describe('Search Functionality', () => {
   });
 
   test('Global Search - Selection Mode (Customer Selection)', async ({ page }) => {
-    await page.route(/\/customers\/\?search=John/, async (route) => {
+    await page.route(/\/customers\/\?.*search=John.*/, async (route) => {
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -219,7 +219,7 @@ test.describe('Search Functionality', () => {
   });
 
   test('Global Search - Update Customer Status', async ({ page }) => {
-    await page.route(/\/customers\/\?search=John/, async (route) => {
+    await page.route(/\/customers\/\?.*search=John.*/, async (route) => {
       await route.fulfill({
         status: 200,
         contentType: 'application/json',

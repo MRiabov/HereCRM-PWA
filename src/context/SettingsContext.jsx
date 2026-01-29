@@ -39,18 +39,18 @@ export const SettingsProvider = ({ children }) => {
     // E2E Mocking Logic
     const isE2E = import.meta.env.VITE_E2E_TEST_MODE === 'true';
     const effectiveUser = useMemo(() => {
-        if (isE2E && user) {
-            // Check for explicit force no-business flag set by E2E tests
-            if (window.__FORCE_NO_BUSINESS__) {
-                return {
-                    ...user,
-                    publicMetadata: {
-                        ...user.publicMetadata,
-                        business_id: null
-                    }
-                };
-            }
+        // Always respect the force-no-business flag from E2E tests, regardless of build env
+        if (window.__FORCE_NO_BUSINESS__ && user) {
+            return {
+                ...user,
+                publicMetadata: {
+                    ...user.publicMetadata,
+                    business_id: null
+                }
+            };
+        }
 
+        if (isE2E && user) {
             return {
                 ...user,
                 publicMetadata: {

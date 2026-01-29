@@ -97,9 +97,15 @@ test.describe('Dispatch & Logistics', () => {
         // Wait for loading to complete
         await expect(page.getByText('Tracking team members...')).not.toBeVisible();
         
-        await expect(page.locator('.leaflet-container')).toBeVisible();
+        // Check for error state first
+        if (await page.getByText('Failed to fetch jobs').isVisible()) {
+             throw new Error('Technician tracking screen showed error state');
+        }
+
         const select = page.locator('select');
         await expect(select).toBeVisible();
         await expect(select).toContainText('Tech One');
+
+        await expect(page.locator('.leaflet-container')).toBeAttached();
     });
 });

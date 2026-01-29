@@ -88,16 +88,20 @@ test.describe('Jobs & Pipeline', () => {
              }
         });
 
-        // Fill Job Details (some screens need customer selected first)
-        const customerInput = page.getByPlaceholder(/search.*customer/i);
-        if (await customerInput.isVisible()) {
-            await customerInput.fill('Bob');
-            await page.getByText('Bob Builder').click();
-        }
-
-        await page.getByLabel(/Description/i).fill('Fix the roof');
+        // Fill New Customer Details
+        await page.fill('input[name="firstName"]', 'Bob');
+        await page.fill('input[name="lastName"]', 'Builder');
+        // Use exact name for AddressAutocomplete check
+        await page.fill('input[name="propertyAddress"]', '123 Sol Rd');
+        
+        // Fill Job Details
+        await page.fill('input[name="jobTitle"]', 'Fix the roof');
+        
+        // Add Line Item
+        await page.locator('input[placeholder="Description"]').first().fill('Roofing');
         
         // Submit
-        await page.getByRole('button', { name: /save|create/i }).click();
+        // Ensure we target the Save/Create button correctly
+        await page.click('button:has-text("Save Job")');
     });
 });
