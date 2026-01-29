@@ -242,7 +242,6 @@ const EmployeeSettingsScreen = () => {
                                         />
                                         <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 font-medium">%</span>
                                     </div>
-                                    <p className="text-[10px] text-gray-400 leading-tight">Amount automatically calculated for 1099 tax reserves.</p>
                                 </div>
 
                                 <div className="flex items-center justify-between py-2 border-t border-gray-100 dark:border-gray-800 pt-4">
