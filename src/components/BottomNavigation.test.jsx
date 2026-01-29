@@ -43,7 +43,7 @@ describe('BottomNavigation', () => {
         expect(screen.getByText('Map')).toBeInTheDocument();
         expect(screen.queryByText('Pipeline')).not.toBeInTheDocument();
         expect(screen.queryByText('Search')).not.toBeInTheDocument();
-        expect(screen.getByRole('link', { name: /chat_bubble/ })).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: /Chat/i })).toBeInTheDocument();
     });
 
     it('renders all nav items for an owner', () => {
@@ -51,6 +51,10 @@ describe('BottomNavigation', () => {
             user: { publicMetadata: { role: 'OWNER' } }
         });
         useSettings.mockReturnValue({ 
+            isSingleUserBusiness: false,
+            isAtLeastManager: true
+        });
+        useSettings.mockReturnValue({
             isSingleUserBusiness: false,
             isAtLeastManager: true
         });
@@ -70,6 +74,6 @@ describe('BottomNavigation', () => {
 
         renderWithRouter(['/chat']);
 
-        expect(screen.queryByRole('link', { name: /chat_bubble/ })).not.toBeInTheDocument();
+        expect(screen.queryByRole('link', { name: /Chat/i })).not.toBeInTheDocument();
     });
 });
