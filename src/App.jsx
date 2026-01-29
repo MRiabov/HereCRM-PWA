@@ -9,7 +9,6 @@ import QuickActions from './components/QuickActions';
 import LoadingState from './components/LoadingState';
 
 // Lazy load screens
-const DashboardScreen = lazy(() => import('./screens/DashboardScreen'));
 const ChatScreen = lazy(() => import('./screens/ChatScreen'));
 const ScheduleScreen = lazy(() => import('./screens/ScheduleScreen'));
 const ClientProfileScreen = lazy(() => import('./screens/ClientProfileScreen'));
@@ -108,21 +107,21 @@ const AppContent = () => {
                                                     <Route path="/chat" element={<ChatScreen />} />
                                                     <Route path="/chat/:id" element={<ChatScreen />} />
                                                     <Route path="/schedule" element={<ScheduleScreen />} />
-                                                    <Route path="/pipeline" element={isAtLeastManager ? <PipelineScreen /> : <DashboardScreen />} />
+                                                    <Route path="/pipeline" element={isAtLeastManager ? <PipelineScreen /> : <ScheduleScreen />} />
                                                     <Route path="/clients" element={<ClientProfileScreen />} />
                                                     <Route path="/clients/:id" element={<ClientProfileScreen />} />
                                                     <Route path="/search" element={<SearchScreen />} />
                                                     <Route path="/proximity-search" element={<ProximitySearchScreen />} />
-                                                    <Route path="/route-preview" element={isAtLeastManager ? <RoutePreviewScreen /> : <DashboardScreen />} />
-                                                    <Route path="/dispatch" element={isAtLeastManager ? <TeamDispatch /> : <DashboardScreen />} />
-                                                    <Route path="/catalog" element={isAtLeastManager ? <ServiceCatalogScreen /> : <DashboardScreen />} />
-                                                    <Route path="/catalog/new" element={isAtLeastManager ? <NewServiceScreen /> : <DashboardScreen />} />
+                                                    <Route path="/route-preview" element={isAtLeastManager ? <RoutePreviewScreen /> : <ScheduleScreen />} />
+                                                    <Route path="/dispatch" element={isAtLeastManager ? <TeamDispatch /> : <ScheduleScreen />} />
+                                                    <Route path="/catalog" element={isAtLeastManager ? <ServiceCatalogScreen /> : <ScheduleScreen />} />
+                                                    <Route path="/catalog/new" element={isAtLeastManager ? <NewServiceScreen /> : <ScheduleScreen />} />
                                                     
                                                     {showInvoices && (
                                                         <>
-                                                            <Route path="/invoices" element={isAtLeastManager ? <InvoiceScreen /> : <DashboardScreen />} />
+                                                            <Route path="/invoices" element={isAtLeastManager ? <InvoiceScreen /> : <ScheduleScreen />} />
                                                             <Route path="/invoices/new" element={isAtLeastManager ? <NewInvoiceScreen /> : <InvoiceScreen />} />
-                                                            <Route path="/invoices/:id" element={isAtLeastManager ? <InvoiceScreen /> : <DashboardScreen />} />
+                                                            <Route path="/invoices/:id" element={isAtLeastManager ? <InvoiceScreen /> : <ScheduleScreen />} />
                                                         </>
                                                     )}
                                                     
@@ -130,12 +129,12 @@ const AppContent = () => {
                                                     
                                                     {showQuotes && (
                                                         <>
-                                                            <Route path="/quotes" element={isAtLeastManager ? <QuotesScreen /> : <DashboardScreen />} />
+                                                            <Route path="/quotes" element={isAtLeastManager ? <QuotesScreen /> : <ScheduleScreen />} />
                                                             <Route path="/quotes/new" element={isAtLeastManager ? <NewQuoteScreen /> : <QuotesScreen />} />
                                                         </>
                                                     )}
                                                     
-                                                    <Route path="/requests" element={isAtLeastManager ? <RequestsScreen /> : <DashboardScreen />} />
+                                                    <Route path="/requests" element={isAtLeastManager ? <RequestsScreen /> : <ScheduleScreen />} />
                                                     <Route path="/dispatch/map" element={<TechnicianTrackingScreen />} />
                                                     <Route path="/jobs/new" element={<NewJobScreen />} />
                                                     <Route path="/jobs/:id/edit" element={<NewJobScreen />} />
@@ -148,16 +147,16 @@ const AppContent = () => {
                                                     <Route path="/settings/workflow" element={isOwner ? <WorkflowSettingsScreen /> : <SettingsScreen />} />
                                                     <Route path="/settings/quickbooks" element={isOwner ? <QuickBooksSettingsScreen /> : <SettingsScreen />} />
                                                     <Route path="/settings/accounting" element={isAtLeastManager ? <AccountingSettingsScreen /> : <SettingsScreen />} />
-                                                    <Route path="/ledger" element={isAtLeastManager ? <LedgerScreen /> : <DashboardScreen />} />
-                                                    <Route path="/marketing" element={isAtLeastManager ? <MarketingCampaignsScreen /> : <DashboardScreen />} />
-                                                    <Route path="/marketing/new" element={isAtLeastManager ? <NewCampaignScreen /> : <DashboardScreen />} />
-                                                    <Route path="/marketing/templates/new" element={isAtLeastManager ? <MessageTemplateScreen /> : <DashboardScreen />} />
-                                                    <Route path="/marketing/templates/:templateId" element={isAtLeastManager ? <MessageTemplateScreen /> : <DashboardScreen />} />
-                                                    <Route path="/marketing/:id" element={isAtLeastManager ? <MarketingCampaignsScreen /> : <DashboardScreen />} />
+                                                    <Route path="/ledger" element={isAtLeastManager ? <LedgerScreen /> : <ScheduleScreen />} />
+                                                    <Route path="/marketing" element={isAtLeastManager ? <MarketingCampaignsScreen /> : <ScheduleScreen />} />
+                                                    <Route path="/marketing/new" element={isAtLeastManager ? <NewCampaignScreen /> : <ScheduleScreen />} />
+                                                    <Route path="/marketing/templates/new" element={isAtLeastManager ? <MessageTemplateScreen /> : <ScheduleScreen />} />
+                                                    <Route path="/marketing/templates/:templateId" element={isAtLeastManager ? <MessageTemplateScreen /> : <ScheduleScreen />} />
+                                                    <Route path="/marketing/:id" element={isAtLeastManager ? <MarketingCampaignsScreen /> : <ScheduleScreen />} />
                                                     <Route path="/settings/invite" element={isAtLeastManager ? <InviteEmployeeScreen /> : <SettingsScreen />} />
                                                     <Route path="/settings/employees" element={isAtLeastManager ? <EmployeeSettingsScreen /> : <SettingsScreen />} />
-                                                    <Route path="/settings/data-management" element={isAtLeastManager ? <DataManagementScreen /> : <DashboardScreen />} />
-                                                    <Route path="/import-mapping" element={isAtLeastManager ? <ImportMappingScreen /> : <DashboardScreen />} />
+                                                    <Route path="/settings/data-management" element={isAtLeastManager ? <DataManagementScreen /> : <ScheduleScreen />} />
+                                                    <Route path="/import-mapping" element={isAtLeastManager ? <ImportMappingScreen /> : <ScheduleScreen />} />
                                                     <Route path="/settings" element={<SettingsScreen />} />
                                                 </Routes>
                                                 <QuickActions />

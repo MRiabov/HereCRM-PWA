@@ -7,13 +7,8 @@ import NavLink from './NavLink';
 const BottomNavigation = () => {
     const location = useLocation();
     const { user } = useUser();
-    const { isSingleUserBusiness } = useSettings();
+    const { isSingleUserBusiness, userRole, isOwner, isManager, isAtLeastManager } = useSettings();
     const currentPath = location.pathname;
-
-    const userRole = user?.publicMetadata?.role?.toUpperCase() || 'EMPLOYEE';
-    const isOwner = userRole === 'OWNER';
-    const isManager = userRole === 'MANAGER';
-    const isAtLeastManager = isOwner || isManager;
 
     const isChatScreen = currentPath.startsWith('/chat');
 
