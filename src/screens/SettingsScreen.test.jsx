@@ -81,7 +81,10 @@ describe('SettingsScreen', () => {
         useSettings.mockReturnValue({
             settings: mockSettings,
             integrations: mockIntegrations,
-            fetchIntegrations: mockFetchIntegrations
+            fetchIntegrations: mockFetchIntegrations,
+            isOwner: true,
+            isManager: false,
+            isAtLeastManager: true
         });
 
         // Mock window.confirm
@@ -110,6 +113,15 @@ describe('SettingsScreen', () => {
             user: { publicMetadata: { role: 'EMPLOYEE' } },
             openUserProfile: mockOpenUserProfile,
             signOut: mockSignOut
+        });
+
+        useSettings.mockReturnValue({
+            settings: mockSettings,
+            integrations: mockIntegrations,
+            fetchIntegrations: mockFetchIntegrations,
+            isOwner: false,
+            isManager: false,
+            isAtLeastManager: false
         });
 
         render(

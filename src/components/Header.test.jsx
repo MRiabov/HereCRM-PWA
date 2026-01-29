@@ -44,7 +44,7 @@ describe('Header', () => {
 
     it('renders back button and handles click', () => {
         renderHeader({ title: 'Back Test', backButton: true });
-        const backBtn = screen.getByText('arrow_back').closest('button');
+        const backBtn = screen.getByRole('button', { name: /go back/i });
         fireEvent.click(backBtn);
         expect(mockNavigate).toHaveBeenCalledWith(-1);
     });

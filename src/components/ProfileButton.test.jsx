@@ -25,13 +25,13 @@ const renderWithRouter = (ui) => {
 describe('ProfileButton', () => {
     it('renders the profile icon', () => {
         renderWithRouter(<ProfileButton />);
-        expect(screen.getByTitle('Profile & Settings')).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: /profile and settings/i })).toBeInTheDocument();
     });
 
     it('toggles dropdown on click', () => {
         renderWithRouter(<ProfileButton />);
         
-        const button = screen.getByTitle('Profile & Settings');
+        const button = screen.getByRole('button', { name: /profile and settings/i });
         fireEvent.click(button);
         
         expect(screen.getByText('Settings')).toBeInTheDocument();
@@ -44,7 +44,7 @@ describe('ProfileButton', () => {
     it('navigates to ledger when Accounting is clicked', () => {
         renderWithRouter(<ProfileButton />);
         
-        fireEvent.click(screen.getByTitle('Profile & Settings'));
+        fireEvent.click(screen.getByRole('button', { name: /profile and settings/i }));
         
         const accountingBtn = screen.getByText('Accounting');
         fireEvent.click(accountingBtn);
@@ -56,7 +56,7 @@ describe('ProfileButton', () => {
     it('navigates to settings when Settings is clicked', () => {
         renderWithRouter(<ProfileButton />);
         
-        fireEvent.click(screen.getByTitle('Profile & Settings'));
+        fireEvent.click(screen.getByRole('button', { name: /profile and settings/i }));
         
         const settingsBtn = screen.getByText('Settings');
         fireEvent.click(settingsBtn);
