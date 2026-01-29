@@ -6,6 +6,7 @@ import type { InvoiceStatus } from './InvoiceStatus';
 export type InvoiceSchema = {
     id: number;
     job_id: number;
+    invoice_number?: (string | null);
     total_amount: number;
     status: InvoiceStatus;
     created_at: string;

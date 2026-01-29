@@ -421,6 +421,7 @@ const NewJobScreen = () => {
                                         className="w-full"
                                         placeholder={errors.propertyAddress || "Property address"}
                                         hasIcon={false}
+                                        inputName="propertyAddress"
                                     />
                                     <button 
                                         type="button"

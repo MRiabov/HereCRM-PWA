@@ -8,6 +8,7 @@ import type { QuoteStatus } from './QuoteStatus';
 export type QuoteSchema = {
     id: number;
     customer_id: number;
+    quote_number?: (string | null);
     total_amount: number;
     status: QuoteStatus;
     external_token: string;

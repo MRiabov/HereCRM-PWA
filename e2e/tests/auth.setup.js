@@ -23,53 +23,83 @@ setup('authenticate', async ({ page }) => {
     return window.Clerk !== undefined && window.Clerk.loaded === true;
   }, { timeout: 8000 });
   
-  console.log('Clerk SDK loaded, attempting sign in...');
+  console.log('Clerk SDK loaded, checking current session...');
   
-  // Get credentials from environment variables
-  const testUsername = process.env.E2E_CLERK_USER_USERNAME;
-  const testPassword = process.env.E2E_CLERK_USER_PASSWORD;
-  
-  if (!testUsername || !testPassword) {
-    throw new Error(
-      'E2E_CLERK_USER_USERNAME and E2E_CLERK_USER_PASSWORD must be set in .env.testing'
-    );
-  }
-  
-  // 5. Sign in with password and handle 2FA if needed
-  const signInResult = await page.evaluate(async (params) => {
-    try {
-      const signIn = window.Clerk.client.signIn;
-      const result = await signIn.create(params);
-      return {
-        status: result.status,
-        createdSessionId: result.createdSessionId,
-        firstFactorVerification: result.firstFactorVerification?.status,
-        secondFactorVerification: result.secondFactorVerification?.status,
-        supportedSecondFactors: result.supportedSecondFactors?.map(f => f.strategy),
-        identifier: result.identifier,
-      };
-    } catch (e) {
-      return { error: e.message, errors: e.errors?.map(err => err.message) };
-    }
-  }, {
-    strategy: 'password',
-    identifier: testUsername,
-    password: testPassword,
+  // Check if we are already signed in
+  const currentStatus = await page.evaluate(() => {
+    return {
+      user: window.Clerk.user ? window.Clerk.user.id : null,
+      signInStatus: window.Clerk.client.signIn.status,
+    };
   });
   
-  console.log('SignIn result:', JSON.stringify(signInResult, null, 2));
+  console.log('Current Clerk status:', JSON.stringify(currentStatus, null, 2));
   
-  if (signInResult.error) {
-    throw new Error(`Sign in failed: ${signInResult.error} - ${signInResult.errors?.join(', ')}`);
+  if (currentStatus.user) {
+    console.log('Already signed in as:', currentStatus.user);
+  } else {
+    // Get credentials from environment variables
+    const testUsername = process.env.E2E_CLERK_USER_USERNAME;
+    const testPassword = process.env.E2E_CLERK_USER_PASSWORD;
+    
+    if (!testUsername || !testPassword) {
+      throw new Error(
+        'E2E_CLERK_USER_USERNAME and E2E_CLERK_USER_PASSWORD must be set in .env.testing'
+      );
+    }
+    
+    console.log(`Attempting sign in for ${testUsername}...`);
+    
+    // 5. Sign in with password and handle 2FA if needed
+    const signInResult = await page.evaluate(async (params) => {
+      try {
+        const signIn = window.Clerk.client.signIn;
+        // If there's an existing sign-in attempt, we might need to reset or handle it
+        const result = await signIn.create(params);
+        return {
+          status: result.status,
+          createdSessionId: result.createdSessionId,
+          firstFactorVerification: result.firstFactorVerification?.status,
+          secondFactorVerification: result.secondFactorVerification?.status,
+          supportedSecondFactors: result.supportedSecondFactors?.map(f => f.strategy),
+          identifier: result.identifier,
+        };
+      } catch (e) {
+        return { error: e.message, errors: e.errors?.map(err => err.message) };
+      }
+    }, {
+      strategy: 'password',
+      identifier: testUsername,
+      password: testPassword,
+    });
+    
+    console.log('SignIn result:', JSON.stringify(signInResult, null, 2));
+    
+    if (signInResult.error) {
+      throw new Error(`Sign in failed: ${signInResult.error} - ${signInResult.errors?.join(', ')}`);
+    }
+    
+    if (signInResult.createdSessionId) {
+      console.log('Session created:', signInResult.createdSessionId);
+      await page.evaluate(async (sessionId) => {
+        await window.Clerk.setActive({ session: sessionId });
+      }, signInResult.createdSessionId);
+    } else if (signInResult.status !== 'needs_second_factor') {
+      throw new Error(`Unexpected sign-in status: ${signInResult.status}`);
+    }
   }
   
   // Handle 2FA if required
-  if (signInResult.status === 'needs_second_factor') {
-    console.log('2FA required. Supported factors:', signInResult.supportedSecondFactors);
+  // Need to make signInResult available here if we were ALREADY signed in
+  const finalSignInStatus = await page.evaluate(() => window.Clerk.client.signIn.status);
+  
+  if (finalSignInStatus === 'needs_second_factor') {
+    const supportedFactors = await page.evaluate(() => window.Clerk.client.signIn.supportedSecondFactors?.map(f => f.strategy));
+    console.log('2FA required. Supported factors:', supportedFactors);
     
     // For test emails with +clerk_test, we can use the magic code 424242
     // Try TOTP first, then phone_code, then email_code
-    const strategies = signInResult.supportedSecondFactors || [];
+    const strategies = supportedFactors || [];
     
     let secondFactorComplete = false;
     

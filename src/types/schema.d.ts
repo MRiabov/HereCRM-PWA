@@ -1443,6 +1443,8 @@ export interface components {
             id: number;
             /** Job Id */
             job_id: number;
+            /** Invoice Number */
+            invoice_number?: string | null;
             /** Total Amount */
             total_amount: number;
             status: components["schemas"]["InvoiceStatus"];
@@ -1711,6 +1713,8 @@ export interface components {
             id: number;
             /** Customer Id */
             customer_id: number;
+            /** Quote Number */
+            quote_number?: string | null;
             /** Total Amount */
             total_amount: number;
             status: components["schemas"]["QuoteStatus"];

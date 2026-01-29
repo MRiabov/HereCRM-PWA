@@ -6,13 +6,31 @@ test.describe('Financials (Invoices & Quotes)', () => {
     });
 
     test('Invoices List', async ({ page }) => {
-        await page.route(/\/invoices\//, async (route) => {
+        await page.route('**/api/v1/pwa/invoices/', async (route) => {
              await route.fulfill({
                 status: 200,
                 contentType: 'application/json',
                 body: JSON.stringify([
-                    { id: 1, number: 'INV-001', customer: { name: 'Alice' }, total: 100.00, status: 'paid' },
-                    { id: 2, number: 'INV-002', customer: { name: 'Bob' }, total: 250.50, status: 'pending' }
+                    { 
+                        id: 1, 
+                        invoice_number: 'INV-001', 
+                        customer_name: 'Alice', 
+                        total_amount: 100.00, 
+                        status: 'PAID',
+                        created_at: new Date().toISOString(),
+                        public_url: 'http://example.com/inv1',
+                        job_id: 101
+                    },
+                    { 
+                        id: 2, 
+                        invoice_number: 'INV-002', 
+                        customer_name: 'Bob', 
+                        total_amount: 250.50, 
+                        status: 'PENDING',
+                        created_at: new Date().toISOString(),
+                        public_url: 'http://example.com/inv2',
+                        job_id: 102
+                    }
                 ])
             });
         });
@@ -25,12 +43,20 @@ test.describe('Financials (Invoices & Quotes)', () => {
     });
 
     test('Quotes List', async ({ page }) => {
-        await page.route(/\/quotes\//, async (route) => {
+        await page.route('**/api/v1/pwa/quotes/', async (route) => {
              await route.fulfill({
                 status: 200,
                 contentType: 'application/json',
                 body: JSON.stringify([
-                    { id: 1, number: 'QT-001', customer: { name: 'Charlie' }, total: 500.00, status: 'draft' }
+                    { 
+                        id: 1, 
+                        quote_number: 'QT-001', 
+                        customer: { name: 'Charlie' }, 
+                        total_amount: 500.00, 
+                        status: 'DRAFT',
+                        external_token: 'test_token',
+                        created_at: new Date().toISOString()
+                    }
                 ])
             });
         });

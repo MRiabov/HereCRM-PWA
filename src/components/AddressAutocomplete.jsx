@@ -8,7 +8,9 @@ const AddressAutocomplete = ({
     placeholder = "Street, City, State, Zip",
     className = "",
     onSelect,
-    hasIcon = true
+    hasIcon = true,
+    inputId = "",
+    inputName = ""
 }) => {
     const containerRef = useRef(null);
     const autocompleteRef = useRef(null);
@@ -47,10 +49,12 @@ const AddressAutocomplete = ({
             }
         });
 
-        // Force autoComplete="off" on the generated input
+        // Force autoComplete="off" and set ID/Name on the generated input
         const inputElement = containerRef.current.querySelector('input');
         if (inputElement) {
             inputElement.setAttribute('autocomplete', 'off');
+            if (inputId) inputElement.id = inputId;
+            if (inputName) inputElement.setAttribute('name', inputName);
         }
 
         return () => {
