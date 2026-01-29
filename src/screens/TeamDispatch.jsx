@@ -10,7 +10,7 @@ const TeamDispatch = () => {
   const navigate = useNavigate();
   const { isLoaded, isSignedIn } = useAuth();
   const { user } = useUser();
-  const { settings } = useSettings();
+  const { settings, employees } = useSettings();
   const [selectedSegment, setSelectedSegment] = useState(null);
 
   const unit = settings?.workflow_distance_unit || 'mi';
@@ -77,24 +77,23 @@ const TeamDispatch = () => {
     fetchJobs();
   }, [fetchJobs]);
 
-  // Group jobs by employee
-  const groupedJobs = jobs.reduce((acc, job) => {
+  // Group jobs by employee ID
+  const jobsByEmployeeId = jobs.reduce((acc, job) => {
     const empId = job.employee?.id || 'unassigned';
     if (!acc[empId]) {
-      acc[empId] = {
-        employee: job.employee,
-        jobs: []
-      };
+      acc[empId] = [];
     }
-    acc[empId].jobs.push(job);
+    acc[empId].push(job);
     return acc;
   }, {});
 
-  let assignedEmployees = Object.entries(groupedJobs)
-    .filter(([id]) => id !== 'unassigned')
-    .map(([id, data]) => data);
+  // Map ALL employees to their jobs
+  const timelineRows = employees.map(employee => ({
+      employee,
+      jobs: jobsByEmployeeId[employee.id] || []
+  }));
 
-  const unassignedJobs = groupedJobs['unassigned']?.jobs || [];
+  const unassignedJobs = jobsByEmployeeId['unassigned'] || [];
 
   const formatTime = (dateStr) => {
     if (!dateStr) return '';
@@ -233,7 +232,7 @@ const TeamDispatch = () => {
     <div className="flex flex-col h-full bg-background-light dark:bg-background-dark">
       <Header 
         title="Team Dispatch" 
-        subtitle={`${assignedEmployees.length} Technicians Active`} 
+        subtitle={`${timelineRows.length} Technicians Active`} 
         icon="group"
         rightAction={
             <div className="flex items-center gap-1">
@@ -314,11 +313,11 @@ const TeamDispatch = () => {
           </div>
         )}
 
-        {!loading && !error && (
-          <div className="space-y-4 px-4">
-            {assignedEmployees.map(({ employee, jobs: empJobs }) => (
-              <div key={employee.id} className="bg-surface-light dark:bg-surface-dark p-4 rounded-2xl shadow-soft border border-gray-100 dark:border-gray-800">
-                <div className="flex items-center justify-between mb-3">
+            {!loading && !error && (
+              <div className="space-y-4 px-4">
+                {timelineRows.map(({ employee, jobs: empJobs }) => (
+                  <div key={employee.id} className="bg-surface-light dark:bg-surface-dark p-4 rounded-2xl shadow-soft border border-gray-100 dark:border-gray-800">
+                    <div className="flex items-center justify-between mb-3">
                   <div className="flex items-center gap-3">
                     <div className="relative">
                       <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold border border-primary/20">
@@ -441,16 +440,23 @@ const TeamDispatch = () => {
               </div>
             )}
 
-            {!loading && assignedEmployees.length === 0 && unassignedJobs.length === 0 && (
-              <div className="text-center py-20 bg-white dark:bg-surface-dark rounded-2xl border border-gray-100 dark:border-gray-800 mx-4">
-                <span className="material-symbols-outlined text-4xl text-gray-300 mb-2">event_busy</span>
-                <p className="text-gray-500 dark:text-gray-400">No jobs scheduled for {isToday(selectedDate) ? 'today' : 'this date'}.</p>
-                <button 
-                  onClick={() => navigate('/jobs/new')}
-                  className="mt-4 bg-primary text-white px-6 py-2 rounded-xl font-bold text-sm"
-                >
-                  Create New Job
-                </button>
+            {!loading && timelineRows.length === 0 && unassignedJobs.length === 0 && (
+              <div className="text-center py-16 px-4">
+                  <div className="w-20 h-20 bg-gray-50 dark:bg-gray-800/50 rounded-full flex items-center justify-center mx-auto mb-4">
+                      <span className="material-symbols-outlined text-4xl text-gray-300 dark:text-gray-600">calendar_today</span>
+                  </div>
+                  <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-1">
+                      No jobs scheduled
+                  </h3>
+                  <p className="text-sm text-gray-500 dark:text-gray-400 max-w-[200px] mx-auto mb-6">
+                      No jobs scheduled for {isToday(selectedDate) ? 'today' : 'this date'}.
+                  </p>
+                  <button 
+                      onClick={() => navigate('/jobs/new')}
+                      className="bg-primary hover:bg-primary-dark text-white px-6 py-2.5 rounded-xl font-bold text-sm transition-colors shadow-lg shadow-primary/20"
+                  >
+                      Create New Job
+                  </button>
               </div>
             )}
           </div>
@@ -466,18 +472,18 @@ const TeamDispatch = () => {
       {/* Modal for segment details */}
       {selectedSegment && (
         <div 
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-in fade-in duration-200"
           onClick={() => setSelectedSegment(null)}
         >
           <div 
-            className="bg-black/85 backdrop-blur-md border border-white/10 rounded-2xl shadow-2xl max-w-xs w-full p-6 text-white transform transition-all scale-100"
+            className="bg-white dark:bg-surface-dark rounded-2xl shadow-xl max-w-xs w-full p-6 text-gray-900 dark:text-white transform transition-all scale-100 animate-in zoom-in-95 duration-200"
             onClick={(e) => e.stopPropagation()}
           >
             {selectedSegment.type === 'job' ? (
               <div className="text-center">
-                <h3 className="text-xl font-bold mb-1">{selectedSegment.client}</h3>
-                <p className="text-gray-300 text-sm mb-2 font-medium">{selectedSegment.jobType}</p>
-                <p className="text-gray-400 text-xs mb-6 leading-relaxed">{selectedSegment.address}</p>
+                <h3 className="text-xl font-bold mb-1 text-gray-900 dark:text-white">{selectedSegment.client}</h3>
+                <p className="text-gray-500 dark:text-gray-400 text-sm mb-2 font-medium">{selectedSegment.jobType}</p>
+                <p className="text-gray-600 dark:text-gray-300 text-xs mb-6 leading-relaxed">{selectedSegment.address}</p>
                 <p className="text-primary text-xs font-bold mb-6">{selectedSegment.time}</p>
                 
                 <button 
@@ -494,11 +500,11 @@ const TeamDispatch = () => {
             ) : selectedSegment.type === 'travel' ? (
                 <div className="text-center">
                   <span className="material-symbols-outlined text-4xl text-status-travel mb-3">commute</span>
-                  <h3 className="text-xl font-bold mb-2">{selectedSegment.label}</h3>
-                  <p className="text-gray-400 text-xs mb-6">Estimated drive time based on straight-line distance with 20% road buffer.</p>
+                  <h3 className="text-xl font-bold mb-2 text-gray-900 dark:text-white">{selectedSegment.label}</h3>
+                  <p className="text-gray-600 dark:text-gray-400 text-xs mb-6">Estimated drive time based on straight-line distance with 20% road buffer.</p>
                   <button 
                     onClick={() => setSelectedSegment(null)}
-                    className="w-full bg-gray-700 hover:bg-gray-600 text-white font-bold py-2.5 px-4 rounded-xl transition-colors"
+                    className="w-full bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-900 dark:text-white font-bold py-2.5 px-4 rounded-xl transition-colors"
                   >
                     Close
                   </button>

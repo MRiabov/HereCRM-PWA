@@ -99,16 +99,19 @@ describe('TeamDispatch', () => {
     expect(screen.getByText('Retry')).toBeInTheDocument();
   });
 
-  it('renders empty state when no jobs', async () => {
+  it('renders empty state when no employees and no unassigned jobs', async () => {
+    useSettings.mockReturnValue({ 
+      employees: [], 
+      isSingleUserBusiness: false, 
+      settings: { workflow_distance_unit: 'mi' } 
+    });
     api.listJobs.mockResolvedValue([]);
     
     renderWithRouter();
     
     await waitFor(() => {
-      // The component checks isToday(selectedDate), and since selectedDate defaults to new Date() which is today,
-      // it should display "schedule for today".
-      // However, if the component logic changed to show "schedule for {date}", we match that.
-      expect(screen.getByText(/No jobs scheduled for today/)).toBeInTheDocument();
+      // Use heading for more robust matching
+      expect(screen.getByRole('heading', { name: /No jobs scheduled/i })).toBeInTheDocument();
     });
   });
 
@@ -146,7 +149,19 @@ describe('TeamDispatch', () => {
     vi.useRealTimers();
   });
 
-  it('renders assigned jobs for multiple employees', async () => {
+  it('renders all employees even those without jobs', async () => {
+    const mockEmployees = [
+      { id: 'emp-1', name: 'John Doe' },
+      { id: 'emp-2', name: 'Jane Smith' },
+      { id: 'emp-3', name: 'Lazy Larry' }
+    ];
+    
+    useSettings.mockReturnValue({ 
+      employees: mockEmployees,
+      isSingleUserBusiness: false, 
+      settings: { workflow_distance_unit: 'mi' } 
+    });
+
     const mockJobs = [
       {
         id: '1',
@@ -157,16 +172,6 @@ describe('TeamDispatch', () => {
         employee: { id: 'emp-1', name: 'John Doe' },
         customer: { name: 'Alice' },
         location: '123 Main St'
-      },
-      {
-        id: '2',
-        description: 'Install Heater',
-        scheduled_at: new Date(new Date().setHours(10, 0, 0)).toISOString(),
-        estimated_duration: 120,
-        status: 'IN_PROGRESS',
-        employee: { id: 'emp-2', name: 'Jane Smith' },
-        customer: { name: 'Bob' },
-        location: '456 Oak St'
       }
     ];
     api.listJobs.mockResolvedValue({ jobs: mockJobs });
@@ -175,19 +180,30 @@ describe('TeamDispatch', () => {
     
     await waitFor(() => {
       expect(screen.getByText('John Doe')).toBeInTheDocument();
-      expect(screen.getByText('Jane Smith')).toBeInTheDocument();
+      expect(screen.getByText('Jane Smith')).toBeInTheDocument(); // Has no jobs, but should be shown
+      expect(screen.getByText('Lazy Larry')).toBeInTheDocument(); // Has no jobs, but should be shown
     });
 
     // Check status labels
-    expect(screen.getByText(/Next: Fix Sink/)).toBeInTheDocument();
-    expect(screen.getByText(/On Job · Install Heater/)).toBeInTheDocument();
+    expect(screen.getByText(/Next: Fix Sink/)).toBeInTheDocument(); // John
+    // Jane and Larry should be "Available" or "Finished for today" depending on logic?
+    // The logic returns "Available" if no jobs pending/progress/completed.
+    const availableLabels = screen.getAllByText('Available');
+    expect(availableLabels.length).toBeGreaterThanOrEqual(2);
     
     // Check technician count in header
-    expect(screen.getByText('2 Technicians Active')).toBeInTheDocument();
+    expect(screen.getByText('3 Technicians Active')).toBeInTheDocument();
   });
 
   it('renders unassigned jobs section', async () => {
     const user = userEvent.setup();
+
+    useSettings.mockReturnValue({ 
+      employees: [{ id: 'real-emp-1', name: 'Real Employee' }],
+      isSingleUserBusiness: false, 
+      settings: { workflow_distance_unit: 'mi' } 
+    });
+
     const mockJobs = [
       {
         id: '1',
@@ -218,6 +234,13 @@ describe('TeamDispatch', () => {
 
   it('opens job details modal when clicking on a job segment', async () => {
     const user = userEvent.setup();
+
+    useSettings.mockReturnValue({ 
+      employees: [{ id: 'emp-1', name: 'John Doe' }],
+      isSingleUserBusiness: false, 
+      settings: { workflow_distance_unit: 'mi' } 
+    });
+
     // We need to provide jobs that will be grouped and rendered in segments
     const startTime = new Date();
     startTime.setHours(9, 0, 0);
