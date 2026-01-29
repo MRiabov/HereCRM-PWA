@@ -85,6 +85,9 @@ const TechnicianTrackingScreen = () => {
     const navigate = useNavigate();
     const { employees, isSingleUserBusiness, isAtLeastManager, user } = useSettings();
     const [jobs, setJobs] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
+    const [locations, setLocations] = useState([]);
     
     // User Location & Heading State
     const [userLocation, setUserLocation] = useState(null);
