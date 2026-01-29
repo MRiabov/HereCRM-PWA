@@ -106,6 +106,8 @@ test.describe('Jobs & Pipeline', () => {
         
         // Submit
         // Ensure we target the Save/Create button correctly
-        await page.click('button:has-text("Create Job")');
+        const createBtn = page.locator('button:has-text("Create Job")');
+        await createBtn.waitFor({ state: 'visible', timeout: 10000 });
+        await createBtn.click();
     });
 });

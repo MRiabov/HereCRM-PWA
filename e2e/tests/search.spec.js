@@ -39,6 +39,7 @@ test.describe('Search Functionality', () => {
     });
 
     // Mock other categories to be empty
+    await page.route(/\/requests\/\?search=John/, async (route) => await route.fulfill({ body: JSON.stringify([]) }));
     await page.route(/\/invoices\/\?search=John/, async (route) => await route.fulfill({ body: JSON.stringify([]) }));
     await page.route(/\/quotes\/\?search=John/, async (route) => await route.fulfill({ body: JSON.stringify([]) }));
     await page.route(/\/addresses\/\?search=John/, async (route) => await route.fulfill({ body: JSON.stringify([]) }));
@@ -59,10 +60,11 @@ test.describe('Search Functionality', () => {
     await expect(page.getByText('John Smith')).toBeVisible();
     await expect(page.getByText('John Boiler Repair')).toBeVisible();
 
-    // Verify sub-titles
-    await expect(page.getByText('Customer', { exact: true })).toHaveCount(2);
+    // Verify sub-titles - look specifically within the result items
+    const resultList = page.locator('main');
+    await expect(resultList.getByText('Customer', { exact: true })).toHaveCount(2);
     // The subtitle for job is the customer name
-    await expect(page.getByText('John Doe', { exact: true })).toHaveCount(2); // One as title, one as subtitle of job
+    await expect(resultList.getByText('John Doe', { exact: true })).toHaveCount(2); // One as title, one as subtitle of job
   });
 
   test('Global Search Screen - Category Filtering', async ({ page }) => {

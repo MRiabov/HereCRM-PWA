@@ -3,8 +3,9 @@ import { test, expect } from '@playwright/test';
 test.describe('Accounting & Quotes', () => {
     test.beforeEach(async ({ page }) => {
         // Mock default workflow settings to ensure quoting is enabled
-        await page.route(/\/settings\/workflow/, async (route) => {
-            if (route.request().method() === 'GET') {
+        await page.route('**/api/v1/pwa/settings/workflow', async (route) => {
+            const method = route.request().method();
+            if (method === 'GET') {
                 await route.fulfill({
                     status: 200,
                     contentType: 'application/json',
@@ -15,7 +16,7 @@ test.describe('Accounting & Quotes', () => {
                         workflow_invoicing: 'manual'
                     })
                 });
-            } else if (route.request().method() === 'PATCH') {
+            } else if (method === 'PATCH') {
                 await route.fulfill({
                     status: 200,
                     contentType: 'application/json',
@@ -26,17 +27,23 @@ test.describe('Accounting & Quotes', () => {
             }
         });
 
-        // Mock other SettingsContext endpoints
-        await page.route('**/api/v1/pwa/settings', async route => {
-            await route.fulfill({
-                json: { 
-                    default_tax_rate: 0.085, 
-                    quickbooks_connected: false,
-                    workflow_quoting: 'manual',
-                    workflow_invoicing: 'manual'
-                }
-            });
+        // Add a catch-all for any other settings queries
+        await page.route('**/api/v1/pwa/settings*', async route => {
+            if (route.request().method() === 'GET') {
+                await route.fulfill({
+                    json: { 
+                        default_tax_rate: 0.085, 
+                        quickbooks_connected: false,
+                        workflow_quoting: 'manual',
+                        workflow_invoicing: 'manual'
+                    }
+                });
+            } else {
+                await route.continue();
+            }
         });
+
+        // Mock other SettingsContext endpoints
         await page.route('**/api/v1/pwa/business/info', async route => {
             await route.fulfill({ json: { name: 'Test Business' } });
         });
@@ -69,13 +76,21 @@ test.describe('Accounting & Quotes', () => {
     });
 
     test('Create New Quote - Line Items', async ({ page }) => {
-        // Mock Customer Search
-        await page.route(/\/customers\/\?search=John/, async (route) => {
-             await route.fulfill({
-                status: 200,
-                contentType: 'application/json',
-                body: JSON.stringify([{ id: 1, name: 'John Doe' }])
-            });
+        // Mock Customer Search & Creation
+        await page.route(/\/customers\//, async (route) => {
+             if (route.request().method() === 'GET') {
+                await route.fulfill({
+                    status: 200,
+                    contentType: 'application/json',
+                    body: JSON.stringify([{ id: 1, name: 'John Doe' }])
+                });
+             } else if (route.request().method() === 'POST') {
+                await route.fulfill({
+                    status: 201,
+                    contentType: 'application/json',
+                    body: JSON.stringify({ id: 100 })
+                });
+             }
         });
 
         // Mock Quote Creation
@@ -89,30 +104,44 @@ test.describe('Accounting & Quotes', () => {
              }
         });
 
+        // Mock Services (Catalog)
+        await page.route(/\/services\//, async (route) => {
+            await route.fulfill({
+                status: 200,
+                contentType: 'application/json',
+                body: JSON.stringify([{ id: 1, name: 'Test Service', default_price: 100.0 }])
+            });
+        });
+
+        // First go to a stable page
+        await page.goto('/schedule');
+        await page.waitForLoadState('networkidle');
+        
+        // Then go to new quote
         await page.goto('/quotes/new');
+        
+        // Wait for the form to be ready
+        await expect(page.getByRole('heading', { name: 'New Quote' })).toBeVisible();
 
         // Fill Customer Info
         await page.getByPlaceholder(/First name/i).fill('John');
         await page.getByPlaceholder(/Last name/i).fill('Doe');
-        await page.getByPlaceholder(/Property address/i).fill('123 Test St');
-
-        // Add Line Item
-        const addItemBtn = page.getByRole('button', { name: /Add Line Item/i });
-        if (await addItemBtn.count() > 0) {
-            await addItemBtn.click();
-        }
+        
+        // AddressAutocomplete input
+        const addressInput = page.locator('.geoapify-autocomplete-input');
+        await addressInput.fill('123 Test St');
 
         // Fill line item
         const descriptionInput = page.getByPlaceholder(/Description/i).first();
         await descriptionInput.fill('Test Service');
         
-        const priceInput = page.getByPlaceholder(/Unit Price/i).first();
+        // Unit Price selector - it has an ID starting with price-
+        const priceInput = page.locator('input[id^="price-"]').first();
         await priceInput.fill('100');
 
         await page.getByRole('button', { name: /Create Quote/i }).click();
 
-        // Since we did a direct goto to /quotes/new, navigate(-1) might go to / or about:blank or previous page.
-        // But in App.jsx, many things redirect to /schedule.
+        // Wait for redirection back
         await page.waitForURL(/.*(quotes|schedule|\/)$/);
     });
 
