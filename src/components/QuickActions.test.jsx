@@ -43,12 +43,12 @@ describe('QuickActions', () => {
 
     it('renders the toggle button initially', () => {
         renderWithRouter(<QuickActions />);
-        expect(screen.getByText('add')).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: /toggle quick actions/i })).toBeInTheDocument();
     });
 
     it('opens the menu when clicked', () => {
         renderWithRouter(<QuickActions />);
-        const toggleBtn = screen.getByText('add');
+        const toggleBtn = screen.getByRole('button', { name: /toggle quick actions/i });
         fireEvent.click(toggleBtn);
 
         expect(screen.getByText('Invoice')).toBeInTheDocument();
@@ -66,7 +66,7 @@ describe('QuickActions', () => {
         });
 
         renderWithRouter(<QuickActions />);
-        const toggleBtn = screen.getByText('add');
+        const toggleBtn = screen.getByRole('button', { name: /toggle quick actions/i });
         fireEvent.click(toggleBtn);
 
         expect(screen.queryByText('Invoice')).not.toBeInTheDocument();
@@ -82,7 +82,7 @@ describe('QuickActions', () => {
         });
 
         renderWithRouter(<QuickActions />);
-        const toggleBtn = screen.getByText('add');
+        const toggleBtn = screen.getByRole('button', { name: /toggle quick actions/i });
         fireEvent.click(toggleBtn);
         
         expect(screen.queryByText('Invoice')).not.toBeInTheDocument();

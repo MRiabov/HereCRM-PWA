@@ -29,7 +29,7 @@ const BottomNavigation = () => {
                 {/* 3. Chat - Center Action - Visible to all except on Chat screen */}
                 {!isChatScreen ? (
                     <div className="relative -top-6">
-                        <Link to="/chat" className="w-14 h-14 bg-primary hover:bg-primary-dark rounded-full shadow-lg shadow-blue-500/40 flex items-center justify-center text-white transition-transform active:scale-95 ring-4 ring-background-light dark:ring-background-dark">
+                        <Link to="/chat" className="w-14 h-14 bg-primary hover:bg-primary-dark rounded-full shadow-lg shadow-blue-500/40 flex items-center justify-center text-white transition-transform active:scale-95 ring-4 ring-background-light dark:ring-background-dark" aria-label="Chat">
                             <span className="material-icons-round text-2xl">chat_bubble</span>
                         </Link>
                     </div>
