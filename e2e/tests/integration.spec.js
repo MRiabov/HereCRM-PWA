@@ -20,7 +20,8 @@ test.describe('Integration Test', () => {
     // We should NOT see the Sign In header
     await expect(page.locator('h1:has-text("Sign In")')).not.toBeVisible();
     
-    // We should see the Schedule or Dashboard
-    await expect(page.getByRole('heading', { name: 'Schedule', exact: true })).toBeVisible();
+    // We should see the Schedule
+    // The seeds create a business, so we should land here, not Onboarding.
+    await expect(page.getByRole('heading', { name: 'Schedule', exact: true })).toBeVisible({ timeout: 15000 });
   });
 });

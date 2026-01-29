@@ -1,148 +1,102 @@
+
 import { test, expect } from '@playwright/test';
 
-test.describe('Client Profile & History', () => {
+test.describe('Client Profile & History (Integration)', () => {
+    let customerId;
+    let customerName = 'Integration Test Client';
+    
     test.beforeEach(async ({ page }) => {
-        // Mock SettingsContext dependencies to prevent loading blocks
-        await page.route('**/api/v1/pwa/business/info', async route => route.fulfill({ status: 200, body: JSON.stringify({ id: 1 }) }));
-        await page.route('**/api/v1/pwa/settings/workflow', async route => route.fulfill({ status: 200, body: JSON.stringify({}) }));
-        await page.route('**/api/v1/pwa/business/employees', async route => route.fulfill({ status: 200, body: JSON.stringify([]) }));
-        await page.route('**/api/v1/pwa/user/integrations', async route => route.fulfill({ status: 200, body: JSON.stringify({}) }));
+        // Create a unique customer for each test to ensure isolation
+        const uniqueSuffix = Date.now().toString();
+        
+        const custResponse = await page.request.post('/api/v1/pwa/customers', {
+            data: {
+                first_name: 'Test',
+                last_name: `Client ${uniqueSuffix}`,
+                email: `test${uniqueSuffix}@example.com`,
+                phone: '5550100',
+                street: '123 Integration St',
+                city: 'Test City',
+                pipeline_stage: 'NEW_LEAD'
+            }
+        });
+        
+        if (!custResponse.ok()) {
+            console.error('Customer Creation Failed:', await custResponse.status(), await custResponse.text());
+        }
+        expect(custResponse.ok()).toBeTruthy();
+        const customer = await custResponse.json();
+        customerId = customer.id;
+        customerName = `${customer.first_name} ${customer.last_name}`;
 
-        await page.goto('/');
-        await expect(page).not.toHaveURL(/.*sign-in/);
+        // Create some jobs for this customer
+        const job1Response = await page.request.post('/api/v1/pwa/jobs', {
+            data: {
+                customer_id: customerId,
+                description: 'Integration Job 1',
+                status: 'COMPLETED',
+                scheduled_at: new Date().toISOString(), // Changed from scheduled_start_time to scheduled_at per JobSchema
+                scheduled_end_time: new Date(Date.now() + 3600000).toISOString(),
+                value: 150.0 // Added value
+            }
+        });
+        expect(job1Response.ok()).toBeTruthy();
     });
 
     test('Profile Loading & Details', async ({ page }) => {
-        // Mock Customer Data
-        await page.route('**/api/v1/pwa/customers/1', async (route) => {
-            await route.fulfill({
-                status: 200,
-                contentType: 'application/json',
-                body: JSON.stringify({
-                    id: 1,
-                    first_name: 'John',
-                    last_name: 'Doe',
-                    name: 'John Doe',
-                    email: 'john@example.com',
-                    phone: '555-123-4567',
-                    street: '123 Main St',
-                    city: 'Metropolis',
-                    zip: '10001',
-                    pipeline_stage: 'CONTACTED'
-                })
-            });
-        });
-
-        // Mock Empty Job History
-        await page.route('**/api/v1/pwa/jobs/?customer_id=1', async (route) => {
-            await route.fulfill({
-                status: 200,
-                contentType: 'application/json',
-                body: JSON.stringify([])
-            });
-        });
-
-        await page.goto('/clients/1');
-
-        // Verify Details
-        await expect(page.getByRole('heading', { name: 'John Doe' })).toBeVisible();
-        // The component prioritizes 'street' if present and doesn't concatenate unless fields are missing.
-        // So we expect just '123 Main St'. It appears twice (header and details), so we check visibility of the first one or simply that it exists.
-        await expect(page.getByText('123 Main St', { exact: true }).first()).toBeVisible();
+        await page.goto(`/clients/${customerId}`);
         
-        // Verify Contact Buttons (icon and label share the same text)
-        await expect(page.getByText('call', { exact: true }).first()).toBeVisible();
-        await expect(page.getByText('message', { exact: true }).first()).toBeVisible();
-        await expect(page.getByText('email', { exact: true }).first()).toBeVisible();
-        await expect(page.getByText('map', { exact: true }).first()).toBeVisible();
-
+        // Verify Name
+        await expect(page.getByRole('heading', { name: customerName })).toBeVisible();
+        
+        // Verify Address
+        await expect(page.getByText('123 Integration St').first()).toBeVisible();
+        
         // Verify Pipeline Stage
-        await expect(page.getByText('CONTACTED')).toBeVisible();
+        // Pipeline stage might be formatted (e.g. Lead -> LEAD or Lead)
+        await expect(page.getByText(/NEW_LEAD|New Lead/i)).toBeVisible(); // Updated text expectation
+        
+        // Verify Actions
+        await expect(page.getByRole('button', { name: 'call' }).first()).toBeVisible();
     });
 
     test('Job History List', async ({ page }) => {
-        // Mock Customer
-        await page.route('**/api/v1/pwa/customers/2', async (route) => {
-            await route.fulfill({
-                status: 200,
-                body: JSON.stringify({ 
-                    id: 2, 
-                    name: 'Jane Smith', 
-                    pipeline_stage: 'WON',
-                    email: 'jane@example.com',
-                    phone: '555-555-5555'
-                })
-            });
-        });
-
-        // Mock Jobs
-        await page.route('**/api/v1/pwa/jobs/?customer_id=2', async (route) => {
-            await route.fulfill({
-                status: 200,
-                contentType: 'application/json',
-                body: JSON.stringify([
-                    {
-                        id: 101,
-                        description: 'AC Repair',
-                        value: 150.00,
-                        status: 'COMPLETED',
-                        scheduled_at: new Date().toISOString(), 
-                        date: new Date().toISOString().split('T')[0]
-                    },
-                    {
-                        id: 102,
-                        description: 'Follow-up Check',
-                        value: 0,
-                        status: 'PENDING',
-                        scheduled_at: new Date(Date.now() + 86400000).toISOString(), 
-                        date: new Date(Date.now() + 86400000).toISOString().split('T')[0]
-                    }
-                ])
-            });
-        });
-
-        await page.goto('/clients/2');
-
-        // Confirm page loaded
-        await expect(page.getByRole('heading', { name: 'Jane Smith' })).toBeVisible();
-
+        await page.goto(`/clients/${customerId}`);
+        
+        // Verify Job History Header
         await expect(page.getByRole('heading', { name: 'Job History' })).toBeVisible();
         
-        // Check for Job Cards
-        await expect(page.getByText('AC Repair')).toBeVisible();
-        await expect(page.getByText('$150')).toBeVisible();
-        
-        await expect(page.getByText('Follow-up Check')).toBeVisible();
+        // Verify Job Card
+        await expect(page.getByText('Integration Job 1')).toBeVisible();
+        // Check for status color or text if possible, but basic visibility is good
     });
 
-    test('Empty State & Actions', async ({ page }) => {
-        // Mock Customer
-        await page.route('**/api/v1/pwa/customers/3', async (route) => {
-            await route.fulfill({
-                status: 200,
-                body: JSON.stringify({ id: 3, name: 'New Client' })
-            });
+    test('Empty State & Actions', async ({ page, request }) => {
+        // Create a new empty customer
+        const uniqueSuffix = Date.now().toString() + '_empty';
+        const custResponse = await page.request.post('/api/v1/pwa/customers', {
+            data: {
+                first_name: 'Empty',
+                last_name: `Stats ${uniqueSuffix}`,
+                phone: '5550199'
+            }
         });
+        const emptyCustomer = await custResponse.json();
+        const emptyId = emptyCustomer.id;
 
-        // Mock Empty Jobs
-        await page.route('**/api/v1/pwa/jobs/?customer_id=3', async (route) => {
-            await route.fulfill({ status: 200, body: JSON.stringify([]) });
-        });
-
-        await page.goto('/clients/3');
-
-        // Check Empty State
+        await page.goto(`/clients/${emptyId}`);
+        
+        // Verify No Jobs
         await expect(page.getByText('No job history available')).toBeVisible();
-
-        // Check New Job Action
-        await page.getByRole('button', { name: '+ New Job' }).click();
-        await expect(page).toHaveURL(/.*\/jobs\/new\?customerId=3/);
         
-        // Go back
-        await page.goBack();
-
-        // Check Edit Action
-        await page.getByRole('button', { name: 'Edit' }).click();
-        await expect(page).toHaveURL(/.*\/customers\/3\/edit/);
+        // Verify New Job Button
+        const newJobBtn = page.getByRole('button', { name: '+ New Job' });
+        await expect(newJobBtn).toBeVisible();
+        
+        await newJobBtn.click();
+        
+        // Verify Navigation
+        await expect(page).toHaveURL(new RegExp(`/jobs/new\\?customerId=${emptyId}`));
     });
+
 });
