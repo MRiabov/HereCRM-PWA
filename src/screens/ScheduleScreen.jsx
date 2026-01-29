@@ -510,7 +510,7 @@ const ScheduleScreen = () => {
                     </div>
                 )}
 
-                {isManager && <UnscheduledJobs jobs={unscheduledJobs} error={unscheduledError} />}
+                {isManager && <UnscheduledJobs jobs={unscheduledJobs} error={unscheduledError} onRefresh={fetchJobs} />}
             </main>
         </div>
     );

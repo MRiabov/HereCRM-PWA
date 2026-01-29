@@ -1,8 +1,11 @@
-import React from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useState } from 'react';
+import { api } from '../services/api';
+import { useToast } from '../context/ToastContext';
+import QuickScheduleBottomSheet from './QuickScheduleBottomSheet';
 
-const UnscheduledJobs = ({ jobs, error }) => {
-    const navigate = useNavigate();
+const UnscheduledJobs = ({ jobs, error, onRefresh }) => {
+    const { showToast } = useToast();
+    const [selectedJob, setSelectedJob] = useState(null);
 
     if (error) {
         return (
@@ -20,6 +23,22 @@ const UnscheduledJobs = ({ jobs, error }) => {
 
     if (!jobs || jobs.length === 0) return null;
 
+    const handleConfirm = async ({ jobId, scheduledAt, employeeId }) => {
+        try {
+            await api.updateJob(jobId, {
+                scheduled_at: scheduledAt,
+                employee_id: employeeId,
+                status: 'SCHEDULED'
+            });
+            showToast("Job scheduled successfully");
+            setSelectedJob(null);
+            if (onRefresh) onRefresh();
+        } catch (err) {
+            console.error("Failed to schedule job:", err);
+            showToast("Failed to schedule job: " + err.message);
+        }
+    };
+
     return (
         <div className="mt-8 mb-12">
             <div className="flex items-center justify-between mb-4 px-2">
@@ -34,7 +53,7 @@ const UnscheduledJobs = ({ jobs, error }) => {
                 {jobs.map(job => (
                     <div 
                         key={job.id} 
-                        onClick={() => navigate(`/jobs/${job.id}/edit?scrollTo=booking`)}
+                        onClick={() => setSelectedJob(job)}
                         className="min-w-[240px] max-w-[280px] bg-white dark:bg-surface-dark p-4 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 flex flex-col gap-3 group hover:border-primary/30 transition-all active:scale-[0.98] cursor-pointer"
                     >
                         <div className="flex justify-between items-start">
@@ -46,11 +65,11 @@ const UnscheduledJobs = ({ jobs, error }) => {
                         
                         <div>
                             <h3 className="font-bold text-gray-900 dark:text-white line-clamp-1 mb-1">{job.description}</h3>
-                            <div className="flex items-center gap-1.5 opacity-60">
+                            <div className="flex items-center gap-1.5 opacity-60 text-gray-600 dark:text-gray-400">
                                 <span className="material-icons-round text-[14px]">person</span>
                                 <span className="text-xs truncate">{job.customer?.name || 'No customer'}</span>
                             </div>
-                            <div className="flex items-center gap-1.5 mt-1 opacity-60">
+                            <div className="flex items-center gap-1.5 mt-1 opacity-60 text-gray-600 dark:text-gray-400">
                                 <span className="material-icons-round text-[14px]">location_on</span>
                                 <span className="text-xs truncate">{job.location || 'No location'}</span>
                             </div>
@@ -65,6 +84,14 @@ const UnscheduledJobs = ({ jobs, error }) => {
                     </div>
                 ))}
             </div>
+
+            {selectedJob && (
+                <QuickScheduleBottomSheet 
+                    job={selectedJob}
+                    onClose={() => setSelectedJob(null)}
+                    onConfirm={handleConfirm}
+                />
+            )}
         </div>
     );
 };
