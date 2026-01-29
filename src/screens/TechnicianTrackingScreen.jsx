@@ -333,6 +333,7 @@ const TechnicianTrackingScreen = () => {
                         {/* Job Markers */}
                         {jobs
                             .filter(job => selectedEmployeeId === 'all' || job.employee_id?.toString() === selectedEmployeeId || job.employee?.id?.toString() === selectedEmployeeId)
+                            .filter(job => job.lat !== undefined && job.lat !== null && !isNaN(job.lat) && job.lng !== undefined && job.lng !== null && !isNaN(job.lng))
                             .map(job => (
                                 <JobMarker
                                     key={job.id} 
