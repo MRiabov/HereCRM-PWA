@@ -8,6 +8,7 @@ import { ToastProvider } from './context/ToastContext';
 import BottomNavigation from './components/BottomNavigation';
 import QuickActions from './components/QuickActions';
 import LoadingState from './components/LoadingState';
+import OrientationLock from './components/OrientationLock';
 
 // Lazy load screens
 const ChatScreen = lazy(() => import('./screens/ChatScreen'));
@@ -88,6 +89,7 @@ const AppContent = () => {
     return (
         <>
             <PostHogPageView />
+            <OrientationLock />
             <Suspense fallback={<LoadingState fullScreen message="Loading screen..." />}>
                 <Routes>
                     <Route path="/sign-in/*" element={<LoginScreen />} />
