@@ -6,6 +6,7 @@ import type { CustomerCreate } from '../models/CustomerCreate';
 import type { CustomerSchema } from '../models/CustomerSchema';
 import type { CustomerUpdate } from '../models/CustomerUpdate';
 import type { PipelineStage } from '../models/PipelineStage';
+import type { PipelineStats } from '../models/PipelineStats';
 import type { CancelablePromise } from '../core/CancelablePromise';
 import type { BaseHttpRequest } from '../core/BaseHttpRequest';
 export class PwaCustomersService {
@@ -61,6 +62,26 @@ export class PwaCustomersService {
             },
             body: requestBody,
             mediaType: 'application/json',
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
+    /**
+     * Get Pipeline Stats
+     * @param request
+     * @returns PipelineStats Successful Response
+     * @throws ApiError
+     */
+    public getPipelineStatsApiV1PwaCustomersStatsGet(
+        request?: null,
+    ): CancelablePromise<PipelineStats> {
+        return this.httpRequest.request({
+            method: 'GET',
+            url: '/api/v1/pwa/customers/stats',
+            query: {
+                'request': request,
+            },
             errors: {
                 422: `Validation Error`,
             },

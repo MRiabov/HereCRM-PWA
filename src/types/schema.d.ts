@@ -107,6 +107,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pwa/customers/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Pipeline Stats */
+        get: operations["get_pipeline_stats_api_v1_pwa_customers_stats_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pwa/customers/{customer_id}": {
         parameters: {
             query?: never;
@@ -1620,6 +1637,23 @@ export interface components {
          * @enum {string}
          */
         PipelineStage: "NEW_LEAD" | "NOT_CONTACTED" | "CONTACTED" | "QUOTED" | "CONVERTED_ONCE" | "CONVERTED_RECURRENT" | "NOT_INTERESTED" | "LOST";
+        /** PipelineStageStats */
+        PipelineStageStats: {
+            /** Count */
+            count: number;
+            /** Value */
+            value: number;
+        };
+        /** PipelineStats */
+        PipelineStats: {
+            /**
+             * Pipeline Breakdown
+             * @description Map of pipeline stage to stats object
+             */
+            pipeline_breakdown: {
+                [key: string]: components["schemas"]["PipelineStageStats"];
+            };
+        };
         /** QuoteCreate */
         QuoteCreate: {
             /** Customer Id */
@@ -2297,6 +2331,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CustomerSchema"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_pipeline_stats_api_v1_pwa_customers_stats_get: {
+        parameters: {
+            query?: {
+                request?: unknown | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PipelineStats"];
                 };
             };
             /** @description Validation Error */

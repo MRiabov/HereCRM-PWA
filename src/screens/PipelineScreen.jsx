@@ -31,7 +31,7 @@ const PipelineScreen = () => {
             ];
             
             if (!stats) {
-                promises.push(api.getDashboardStats());
+                promises.push(api.getPipelineStats());
             }
 
             const results = await Promise.all(promises);

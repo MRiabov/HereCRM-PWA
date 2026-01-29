@@ -60,6 +60,8 @@ export type { OnboardingChoice } from './models/OnboardingChoice';
 export { OnboardingChoiceType } from './models/OnboardingChoiceType';
 export { PaymentTiming } from './models/PaymentTiming';
 export { PipelineStage } from './models/PipelineStage';
+export type { PipelineStageStats } from './models/PipelineStageStats';
+export type { PipelineStats } from './models/PipelineStats';
 export type { QuoteCreate } from './models/QuoteCreate';
 export type { QuoteLineItemSchema } from './models/QuoteLineItemSchema';
 export type { QuoteSchema } from './models/QuoteSchema';

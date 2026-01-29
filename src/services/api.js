@@ -122,6 +122,10 @@ export const api = {
     });
   },
 
+  getPipelineStats: async () => {
+    return request(`${BASE_URL}/customers/stats`);
+  },
+
   // Chat
   getChatHistory: async (customerId = null) => {
     const url = customerId !== null ? `${BASE_URL}/chat/history/${customerId}` : `${BASE_URL}/chat/history`;
