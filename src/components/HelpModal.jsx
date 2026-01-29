@@ -240,6 +240,15 @@ const HelpModal = ({ onClose }) => {
 
                 {/* Content */}
                 <div className="flex-1 overflow-y-auto p-5 dark:bg-slate-900">
+                    <div className="mb-6 p-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/50 rounded-xl flex items-start gap-3 animate-in slide-in-from-top-2 duration-300">
+                        <span className="material-icons-round text-amber-600 dark:text-amber-400">lightbulb</span>
+                        <div className="text-sm text-amber-900 dark:text-amber-200">
+                            <span className="font-bold">Pro tip</span>: ask the agent on how to do something, it'll respond!
+                            <div className="mt-1 text-xs font-mono bg-white/50 dark:bg-black/20 p-1.5 rounded border border-amber-200/50 dark:border-amber-800/50">
+                                E.g.: "help: how to schedule a job?"
+                            </div>
+                        </div>
+                    </div>
                     {renderContent()}
                 </div>
 
