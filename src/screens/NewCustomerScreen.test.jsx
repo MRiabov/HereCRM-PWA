@@ -5,8 +5,11 @@ import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import NewCustomerScreen from './NewCustomerScreen';
 import { api } from '../services/api';
 import { useSettings } from '../context/SettingsContext';
+import { ToastProvider } from '../context/ToastContext';
 
-// Mock dependencies
+// Create mocks at top level
+const mockShowToast = vi.fn();
+
 vi.mock('../services/api', () => ({
     api: {
         getCustomer: vi.fn(),
@@ -17,28 +20,43 @@ vi.mock('../services/api', () => ({
 }));
 
 vi.mock('../context/SettingsContext', () => ({
-    useSettings: vi.fn()
+    useSettings: vi.fn(() => ({
+        isSingleUserBusiness: false
+    }))
+}));
+
+vi.mock('../context/ToastContext', () => ({
+    ToastProvider: ({ children }) => <>{children}</>,
+    useToast: () => ({
+        showToast: mockShowToast
+    })
 }));
 
 vi.mock('../components/AddressAutocomplete', () => ({
-    default: ({ value, onChange, placeholder }) => (
-        <input 
-            data-testid="address-autocomplete"
-            value={value} 
-            onChange={(e) => onChange(e.target.value)} 
-            placeholder={placeholder}
-        />
+    default: ({ value, onChange, placeholder, className }) => (
+        <div className={className}>
+            <input 
+                data-testid="address-autocomplete"
+                value={value} 
+                onChange={e => onChange(e.target.value)}
+                placeholder={placeholder}
+            />
+        </div>
     )
 }));
 
+
+
 const renderWithRouter = (initialEntries = ['/customers/new']) => {
     return render(
-        <MemoryRouter initialEntries={initialEntries}>
-            <Routes>
-                <Route path="/customers/new" element={<NewCustomerScreen />} />
-                <Route path="/customers/:id/edit" element={<NewCustomerScreen />} />
-            </Routes>
-        </MemoryRouter>
+        <ToastProvider>
+            <MemoryRouter initialEntries={initialEntries}>
+                <Routes>
+                    <Route path="/customers/new" element={<NewCustomerScreen />} />
+                    <Route path="/customers/:id/edit" element={<NewCustomerScreen />} />
+                </Routes>
+            </MemoryRouter>
+        </ToastProvider>
     );
 };
 
@@ -150,8 +168,7 @@ describe('NewCustomerScreen', () => {
         fireEvent.click(submitBtn);
 
         await waitFor(() => {
-            expect(screen.getByText('Save Failed')).toBeInTheDocument();
-            expect(screen.getByText(/Failed to create customer: API failure/i)).toBeInTheDocument();
+            expect(mockShowToast).toHaveBeenCalledWith(expect.stringContaining('Failed to create customer: API failure'));
         });
     });
 
@@ -161,8 +178,10 @@ describe('NewCustomerScreen', () => {
         const submitBtn = screen.getByText('Save Customer');
         fireEvent.click(submitBtn);
 
-        expect(screen.getByText('Missing Information')).toBeInTheDocument();
-        expect(screen.getByText(/Please provide at least a name or company/i)).toBeInTheDocument();
+        await waitFor(() => {
+            expect(mockShowToast).toHaveBeenCalledWith("Please fix the errors below to continue.");
+            expect(screen.getByText(/Name or Company is required/i)).toBeInTheDocument();
+        });
         expect(api.createCustomer).not.toHaveBeenCalled();
     });
 });

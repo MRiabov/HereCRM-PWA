@@ -4,26 +4,38 @@ import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
 import NewQuoteScreen from './NewQuoteScreen';
 import { api } from '../services/api';
+import { ToastProvider } from '../context/ToastContext';
 
-// Mock API
+// Create mocks at top level
+const mockShowToast = vi.fn();
+
 vi.mock('../services/api', () => ({
     api: {
         createQuote: vi.fn(),
         geocode: vi.fn(),
         getBusinessSettings: vi.fn(),
         createCustomer: vi.fn(),
+        listServices: vi.fn()
     }
 }));
 
-// Mock AddressAutocomplete to avoid complexity
+vi.mock('../context/ToastContext', () => ({
+    ToastProvider: ({ children }) => <>{children}</>,
+    useToast: () => ({
+        showToast: mockShowToast
+    })
+}));
+
 vi.mock('../components/AddressAutocomplete', () => ({
-    default: ({ value, onChange, placeholder }) => (
-        <input 
-            data-testid="address-input"
-            value={value} 
-            onChange={e => onChange(e.target.value)}
-            placeholder={placeholder}
-        />
+    default: ({ value, onChange, placeholder, className }) => (
+        <div className={className}>
+            <input 
+                data-testid="address-input"
+                value={value} 
+                onChange={e => onChange(e.target.value)}
+                placeholder={placeholder}
+            />
+        </div>
     )
 }));
 
@@ -38,9 +50,11 @@ describe('NewQuoteScreen', () => {
         api.createQuote.mockResolvedValue({ id: 999 });
 
         render(
-            <MemoryRouter>
-                <NewQuoteScreen />
-            </MemoryRouter>
+            <ToastProvider>
+                <MemoryRouter>
+                    <NewQuoteScreen />
+                </MemoryRouter>
+            </ToastProvider>
         );
 
         // Fill form
@@ -81,16 +95,19 @@ describe('NewQuoteScreen', () => {
 
     it('validates required fields on submit', async () => {
         render(
-            <MemoryRouter>
-                <NewQuoteScreen />
-            </MemoryRouter>
+            <ToastProvider>
+                <MemoryRouter>
+                    <NewQuoteScreen />
+                </MemoryRouter>
+            </ToastProvider>
         );
 
         const submitBtn = screen.getByText('Create Quote');
         fireEvent.click(submitBtn);
 
-        expect(screen.getByText('Missing Information')).toBeInTheDocument();
-        expect(screen.getByText(/Please provide the following required information/i)).toBeInTheDocument();
+        await waitFor(() => {
+            expect(mockShowToast).toHaveBeenCalledWith("Please fix the errors below to continue.");
+        });
         expect(api.createQuote).not.toHaveBeenCalled();
     });
 
@@ -99,9 +116,11 @@ describe('NewQuoteScreen', () => {
         api.createCustomer.mockResolvedValue({ id: 123 });
 
         render(
-            <MemoryRouter>
-                <NewQuoteScreen />
-            </MemoryRouter>
+            <ToastProvider>
+                <MemoryRouter>
+                    <NewQuoteScreen />
+                </MemoryRouter>
+            </ToastProvider>
         );
 
         fireEvent.change(screen.getByPlaceholderText(/First name/i), { target: { value: 'Jane' } });
@@ -112,8 +131,7 @@ describe('NewQuoteScreen', () => {
         fireEvent.click(submitBtn);
 
         await waitFor(() => {
-            expect(screen.getByText('Save Failed')).toBeInTheDocument();
-            expect(screen.getByText(/Failed to create quote: API failure/i)).toBeInTheDocument();
+            expect(mockShowToast).toHaveBeenCalledWith(expect.stringContaining('Failed to create quote: API failure'));
         });
     });
 });

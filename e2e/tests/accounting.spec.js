@@ -123,9 +123,17 @@ test.describe('Accounting & Quotes', () => {
         // Wait for the form to be ready
         await expect(page.getByRole('heading', { name: 'New Quote' })).toBeVisible();
 
+        // Submit without filling - should fail validation
+        await page.getByRole('button', { name: /Create Quote/i }).click();
+
+        // Expect validation errors
+        await expect(page.getByText('Please fix the errors below to continue.')).toBeVisible();
+        await expect(page.getByText('Client name required')).toBeVisible();
+        await expect(page.getByText('Please enter a valid address')).toBeVisible();
+
         // Fill Customer Info
-        await page.getByPlaceholder(/First name/i).fill('John');
-        await page.getByPlaceholder(/Last name/i).fill('Doe');
+        await page.getByPlaceholder('First name').fill('John');
+        await page.getByPlaceholder('Last name').fill('Doe');
         
         // AddressAutocomplete input
         const addressInput = page.locator('.geoapify-autocomplete-input');

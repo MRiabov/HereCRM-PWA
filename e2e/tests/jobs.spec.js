@@ -95,6 +95,17 @@ test.describe('Jobs & Pipeline', () => {
              }
         });
 
+        // Submit without filling - should fail validation
+        await page.waitForLoadState('domcontentloaded');
+        const createBtn = page.locator('button:has-text("Create Job")');
+        await createBtn.waitFor({ state: 'visible' });
+        await createBtn.click();
+        
+        // Expect validation errors
+        await expect(page.getByText('Please fix the errors below to continue.')).toBeVisible();
+        await expect(page.getByText('First name is required')).toBeVisible();
+        await expect(page.getByText('Please enter a valid address')).toBeVisible();
+
         // Fill New Customer Details
         await page.fill('input[name="firstName"]', 'Bob');
         await page.fill('input[name="lastName"]', 'Builder');
@@ -108,9 +119,6 @@ test.describe('Jobs & Pipeline', () => {
         await page.locator('input[placeholder="Description"]').first().fill('Roofing');
         
         // Submit
-        // Ensure we target the Save/Create button correctly
-        const createBtn = page.locator('button:has-text("Create Job")');
-        await createBtn.waitFor({ state: 'visible', timeout: 10000 });
         await createBtn.click();
     });
 });

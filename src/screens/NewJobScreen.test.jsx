@@ -5,7 +5,11 @@ import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import NewJobScreen from './NewJobScreen';
 import { api } from '../services/api';
 
-// Mock dependencies
+// Create mocks at top level
+const { mockShowToast } = vi.hoisted(() => ({
+    mockShowToast: vi.fn()
+}));
+
 vi.mock('../services/api', () => ({
     api: {
         getJob: vi.fn(),
@@ -20,24 +24,42 @@ vi.mock('../services/api', () => ({
     }
 }));
 
-vi.mock('../context/SettingsContext', () => ({
-    useSettings: () => ({
-        settings: {
-            workflow_job_creation_default: 'unscheduled'
-        },
-        employees: [],
-        isSingleUserBusiness: true
-    })
-}));
+// Use a single mock call for EACH context to ensure Vitest handles them correctly
+vi.mock('../context/SettingsContext', async (importOriginal) => {
+    const actual = await importOriginal();
+    return {
+        ...actual,
+        useSettings: () => ({
+            settings: {
+                workflow_job_creation_default: 'unscheduled'
+            },
+            employees: [],
+            isSingleUserBusiness: true
+        })
+    };
+});
+
+vi.mock('../context/ToastContext', async (importOriginal) => {
+    const actual = await importOriginal();
+    return {
+        ...actual,
+        useToast: () => ({
+            showToast: mockShowToast
+        }),
+        ToastProvider: ({ children }) => <>{children}</>
+    };
+});
 
 vi.mock('../components/AddressAutocomplete', () => ({
-    default: ({ value, onChange, placeholder }) => (
-        <input 
-            data-testid="address-autocomplete"
-            value={value} 
-            onChange={(e) => onChange(e.target.value)} 
-            placeholder={placeholder}
-        />
+    default: ({ value, onChange, placeholder, className }) => (
+        <div className={className}>
+            <input 
+                data-testid="address-autocomplete"
+                value={value} 
+                onChange={(e) => onChange(e.target.value)} 
+                placeholder={placeholder}
+            />
+        </div>
     )
 }));
 
@@ -98,8 +120,8 @@ describe('NewJobScreen', () => {
         const submitBtn = screen.getByText('Create Job');
         fireEvent.click(submitBtn);
 
-        expect(screen.getByText('Missing Information')).toBeInTheDocument();
-        expect(screen.getByText(/Please provide the following required information/i)).toBeInTheDocument();
+        expect(screen.getByText('Client name required')).toBeInTheDocument();
+        expect(mockShowToast).toHaveBeenCalledWith("Please fix the errors below to continue.");
         expect(api.createJob).not.toHaveBeenCalled();
     });
 
@@ -112,8 +134,7 @@ describe('NewJobScreen', () => {
         fireEvent.change(screen.getByPlaceholderText(/First name/i), { target: { value: 'Jane' } });
         fireEvent.change(screen.getByPlaceholderText(/Last name/i), { target: { value: 'Smith' } });
         fireEvent.change(screen.getByTestId('address-autocomplete'), { target: { value: '456 Oak St' } });
-        fireEvent.change(screen.getByPlaceholderText(/Job title/i), { target: { value: 'Plumbing Repair' } });
-
+        
         const submitBtn = screen.getByText('Create Job');
         fireEvent.click(submitBtn);
 
@@ -121,7 +142,6 @@ describe('NewJobScreen', () => {
             expect(api.createCustomer).toHaveBeenCalled();
             expect(api.createJob).toHaveBeenCalledWith(expect.objectContaining({
                 customer_id: 'cust_1',
-                description: 'Plumbing Repair',
                 location: '456 Oak St'
             }));
         });
@@ -180,14 +200,12 @@ describe('NewJobScreen', () => {
         fireEvent.change(screen.getByPlaceholderText(/First name/i), { target: { value: 'Jane' } });
         fireEvent.change(screen.getByPlaceholderText(/Last name/i), { target: { value: 'Smith' } });
         fireEvent.change(screen.getByTestId('address-autocomplete'), { target: { value: '456 Oak St' } });
-        fireEvent.change(screen.getByPlaceholderText(/Job title/i), { target: { value: 'Fix' } });
 
         const submitBtn = screen.getByText('Create Job');
         fireEvent.click(submitBtn);
 
         await waitFor(() => {
-            expect(screen.getByText('Save Failed')).toBeInTheDocument();
-            expect(screen.getByText(/Failed to create job: API failure/i)).toBeInTheDocument();
+            expect(mockShowToast).toHaveBeenCalledWith(expect.stringContaining('Failed to create job: API failure'));
         });
     });
 });
