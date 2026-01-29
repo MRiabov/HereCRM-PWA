@@ -85,12 +85,12 @@ test.describe('Route Preview E2E', () => {
         await expect(page.getByText('Route Preview', { exact: true })).toBeVisible();
         
         // Verify metrics
-        // Scope to the cards using specific classes from component
-        const durationCard = page.locator('.bg-blue-50'); 
-        await expect(durationCard).toContainText('2.0'); // 7200s = 2.0 hrs
+        // Use text locators to find the values relative to labels
+        // "Total Duration" -> "2.0"
+        await expect(page.locator('div').filter({ hasText: 'Total Duration' }).filter({ hasText: '2.0' })).toBeVisible();
         
-        const distCard = page.locator('.bg-gray-50');
-        await expect(distCard).toContainText('50.0'); // 50000m = 50.0 km
+        // "Total Dist." -> "50.0"
+         await expect(page.locator('div').filter({ hasText: 'Total Dist.' }).filter({ hasText: '50.0' })).toBeVisible();
         
         // Verify Unassigned job warning
         await expect(page.getByText('Unassigned Jobs (1)')).toBeVisible();

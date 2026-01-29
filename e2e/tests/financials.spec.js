@@ -166,22 +166,39 @@ test.describe('Financials (Invoices & Quotes)', () => {
         await descInput.blur(); // Trigger price auto-fill
         
         // Verify price auto-filled
-        await expect(page.locator('input[type="number"]').nth(1)).toHaveValue('85'); 
+        await expect(page.locator('input[id^="price-"]').first()).toHaveValue('85'); 
 
         // Update Quantity
-        const qtyInput = page.locator('input[type="number"]').first(); // Assuming first number input is qty based on layout
+        const qtyInput = page.locator('input[id^="qty-"]').first();
         await qtyInput.fill('2');
         
         // Verify Total in UI
         // 2 * 85 = 170
         await expect(page.locator('span.text-2xl.font-black')).toContainText('170.00');
 
+        // Check for validation errors before clicking
+        const errorMsg = page.locator('.text-error-red');
+        if (await errorMsg.count() > 0) {
+            console.log('Validation errors found:', await errorMsg.allTextContents());
+        }
+
         // 3. Submit
         await page.click('button:has-text("Create Quote")');
 
         // 4. Verify Payload
+        // Increase timeout and wait for request specifically
         // We need to wait for the route handler to capture it
-        await page.waitForTimeout(500); // Small wait to ensure request processing
+        try {
+            await expect.poll(() => capturedPayload, { timeout: 5000 }).toBeTruthy();
+        } catch (e) {
+            console.log('Payload not captured. Check if button click worked or validation failed.');
+            // Check validation errors again
+             if (await errorMsg.count() > 0) {
+                console.log('Validation errors after click:', await errorMsg.allTextContents());
+            }
+            throw e;
+        }
+
         expect(capturedPayload).toBeTruthy();
         expect(capturedPayload.items).toHaveLength(1);
         expect(capturedPayload.items[0].description).toBe('Window Cleaning');
