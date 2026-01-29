@@ -136,6 +136,7 @@ const LogExpenseScreen = () => {
                                     <span className="material-icons-round text-xl">store</span>
                                 </div>
                                 <input 
+                                    id="expense-vendor"
                                     name="vendor"
                                     value={formData.vendor}
                                     onChange={handleInputChange}
@@ -144,17 +145,20 @@ const LogExpenseScreen = () => {
                                     placeholder="Vendor Name" 
                                     type="text"
                                     autoComplete="off"
+                                    aria-label="Vendor"
                                 />
                             </div>
 
                             <div className="grid grid-cols-2 gap-4">
                                 <div className="relative">
                                     <input 
+                                        id="expense-date"
                                         name="date"
                                         value={formData.date}
                                         onChange={handleInputChange}
                                         className="form-input" 
                                         type="date"
+                                        aria-label="Date"
                                     />
                                 </div>
                                 <div className="relative">
@@ -162,6 +166,7 @@ const LogExpenseScreen = () => {
                                         $
                                     </div>
                                     <input 
+                                        id="expense-amount"
                                         name="amount"
                                         value={formData.amount}
                                         onChange={handleInputChange}
@@ -171,6 +176,7 @@ const LogExpenseScreen = () => {
                                         step="0.01" 
                                         type="number"
                                         autoComplete="off"
+                                        aria-label="Amount"
                                     />
                                 </div>
                             </div>
@@ -180,12 +186,14 @@ const LogExpenseScreen = () => {
                                     <span className="material-icons-round text-xl">construction</span>
                                 </div>
                                 <select 
+                                    id="expense-job"
                                     name="jobId"
                                     value={formData.jobId}
                                     onChange={handleInputChange}
                                     className="form-input pl-12" 
                                     style={{ paddingLeft: '3rem' }}
                                     disabled={jobsLoading}
+                                    aria-label="Job"
                                 >
                                     <option value="">General Expense (No Job)</option>
                                     {jobs.map(job => (
@@ -221,6 +229,7 @@ const LogExpenseScreen = () => {
                     <section>
                         <label className="form-section-title">Notes</label>
                         <textarea 
+                            id="expense-notes"
                             name="notes"
                             value={formData.notes}
                             onChange={handleInputChange}
@@ -228,6 +237,7 @@ const LogExpenseScreen = () => {
                             className="form-textarea" 
                             placeholder="Add any additional details here..." 
                             rows="4"
+                            aria-label="Notes"
                         ></textarea>
                     </section>
 

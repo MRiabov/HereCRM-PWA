@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 test.describe('Technician Tracking & Team Dispatch', () => {
     test.beforeEach(async ({ page }) => {
         // Mock Jobs API with coordinates
-        await page.route('**/api/jobs*', async (route) => {
+        await page.route('**/api/v1/pwa/jobs*', async (route) => {
             await route.fulfill({
                 status: 200,
                 contentType: 'application/json',
@@ -37,7 +37,7 @@ test.describe('Technician Tracking & Team Dispatch', () => {
         // Mock Settings/Employees context is usually handled by global setup or basic auth state
         // dependent on how the app loads this. We proceed assuming Auth State is valid.
         
-        await page.goto('/tracking');
+        await page.goto('/dispatch/map');
     });
 
     test('should render map and markers', async ({ page }) => {

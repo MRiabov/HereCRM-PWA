@@ -24,7 +24,7 @@ test.describe('Dispatch & Logistics', () => {
                 status: 200,
                 contentType: 'application/json',
                 body: JSON.stringify([
-                    { id: 102, description: 'Unassigned Job', status: 'PENDING' }
+                    { id: 102, description: 'Unassigned Job', status: 'PENDING', employee: null }
                 ])
             });
         });
@@ -34,7 +34,7 @@ test.describe('Dispatch & Logistics', () => {
                 status: 200,
                 contentType: 'application/json',
                 body: JSON.stringify([
-                    { id: 101, description: 'Job 1', technician_id: 1, status: 'PENDING' }
+                    { id: 101, description: 'Job 1', technician_id: 1, status: 'PENDING', employee: { id: 1, name: 'Tech One' } }
                 ])
             });
         });
@@ -70,7 +70,7 @@ test.describe('Dispatch & Logistics', () => {
 
         await page.goto('/route-preview');
         
-        await expect(page.getByText('Smart Routing', { exact: false })).toBeVisible();
+        await expect(page.getByText('Route Preview', { exact: false })).toBeVisible();
         await expect(page.getByText('123 Test St')).toBeVisible();
     });
 
@@ -81,7 +81,7 @@ test.describe('Dispatch & Logistics', () => {
                 status: 200,
                 contentType: 'application/json',
                 body: JSON.stringify([
-                    { id: 1, name: 'Tech One', role: 'TECHNICIAN', current_latitude: 40.7128, current_longitude: -74.0060 }
+                    { id: 2, name: 'Tech One', role: 'TECHNICIAN', current_latitude: 40.7128, current_longitude: -74.0060 }
                 ])
             });
         });

@@ -26,7 +26,7 @@ test.describe('Settings & Configuration', () => {
 
     test('Main Settings Navigation', async ({ page }) => {
         await expect(page.getByRole('heading', { name: 'Settings', exact: true })).toBeVisible();
-        await expect(page.getByText('Account', { exact: true }).first()).toBeVisible();
+        await expect(page.getByText('Login & Security', { exact: true }).first()).toBeVisible();
     });
 
     test('Workflow Settings - Feature Toggles', async ({ page }) => {
@@ -51,7 +51,7 @@ test.describe('Settings & Configuration', () => {
                 status: 200,
                 contentType: 'application/json',
                 body: JSON.stringify([
-                    { id: 1, first_name: 'John', last_name: 'Staff', role: 'TECHNICIAN', email: 'john@herecrm.com' }
+                    { id: 1, name: 'John Staff', first_name: 'John', last_name: 'Staff', role: 'TECHNICIAN', email: 'john@herecrm.com' }
                 ])
             });
         });
@@ -62,6 +62,6 @@ test.describe('Settings & Configuration', () => {
 
     test('QuickBooks Integration Status', async ({ page }) => {
         await page.goto('/settings/quickbooks');
-        await expect(page.getByText('Connect to QuickBooks', { exact: false })).toBeVisible();
+        await expect(page.getByRole('button', { name: 'Connect', exact: true })).toBeVisible();
     });
 });

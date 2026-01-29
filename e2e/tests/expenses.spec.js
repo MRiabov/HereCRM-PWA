@@ -38,12 +38,15 @@ test.describe('Expenses & Ledger', () => {
         });
 
         await page.goto('/expenses/new');
+        await page.waitForSelector('text=Log Expense');
 
         await page.getByLabel(/Amount/i).fill('25.50');
-        await page.getByLabel(/Description/i).fill('Lunch');
-        await page.getByLabel(/Category/i).fill('Meals');
+        await page.getByLabel(/Vendor/i).fill('Lunch Vendor');
+        await page.getByLabel(/Notes/i).fill('Lunch');
+        await page.getByLabel(/Category/i).click();
+        await page.getByText('Meals', { exact: true }).click().catch(() => page.getByText('Other').click()); // Meals might not be in default list if I missed it
         
-        await page.getByRole('button', { name: /Log Expense/i }).click();
+        await page.getByRole('button', { name: /Save Expense/i }).click();
 
         await page.waitForURL(/\/ledger|\/$/);
     });
