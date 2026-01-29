@@ -2,9 +2,9 @@ import { test, expect } from '@playwright/test';
 
 test.describe('Search Functionality', () => {
   test.beforeEach(async ({ page }) => {
-    // Start at the home/dashboard page. Auth state is pre-loaded.
+    // Start at the home/schedule page. Auth state is pre-loaded.
     await page.goto('/');
-    // Check we are on dashboard (not redirected to sign-in)
+    // Check we are on a valid screen (not redirected to sign-in)
     await expect(page).not.toHaveURL(/.*sign-in/);
   });
 

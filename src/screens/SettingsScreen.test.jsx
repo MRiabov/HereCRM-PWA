@@ -81,7 +81,9 @@ describe('SettingsScreen', () => {
         useSettings.mockReturnValue({
             settings: mockSettings,
             integrations: mockIntegrations,
-            fetchIntegrations: mockFetchIntegrations
+            fetchIntegrations: mockFetchIntegrations,
+            isAtLeastManager: true,
+            isOwner: true
         });
 
         // Mock window.confirm
@@ -110,6 +112,13 @@ describe('SettingsScreen', () => {
             user: { publicMetadata: { role: 'EMPLOYEE' } },
             openUserProfile: mockOpenUserProfile,
             signOut: mockSignOut
+        });
+        useSettings.mockReturnValue({
+            settings: mockSettings,
+            integrations: mockIntegrations,
+            fetchIntegrations: mockFetchIntegrations,
+            isAtLeastManager: false,
+            isOwner: false
         });
 
         render(
@@ -227,7 +236,9 @@ describe('SettingsScreen', () => {
                 integrations: {
                     google_calendar: { connected: true, email: 'test@example.com' }
                 },
-                fetchIntegrations: mockFetchIntegrations
+                fetchIntegrations: mockFetchIntegrations,
+                isAtLeastManager: true,
+                isOwner: true
             });
 
             render(

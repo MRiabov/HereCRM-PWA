@@ -10,7 +10,7 @@ import { SettingsProvider } from '../context/SettingsContext';
 vi.mock('../services/api', () => ({
     api: {
         listCustomers: vi.fn(),
-        getDashboardStats: vi.fn(),
+        getPipelineStats: vi.fn(),
         updateCustomer: vi.fn()
     },
     setTokenProvider: vi.fn()
@@ -57,7 +57,7 @@ describe('PipelineScreen', () => {
             isLoaded: true
         });
         api.listCustomers.mockResolvedValue(mockCustomers);
-        api.getDashboardStats.mockResolvedValue(mockStats);
+        api.getPipelineStats.mockResolvedValue(mockStats);
     });
 
     it('renders loading state initially', () => {

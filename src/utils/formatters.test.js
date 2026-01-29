@@ -3,7 +3,7 @@ import { formatPipelineStage } from './formatters';
 
 describe('formatPipelineStage', () => {
     it('should format snake_case to Title Case with spaces', () => {
-        expect(formatPipelineStage('NOT_CONTACTED)).toBe('Not Contacted');
+        expect(formatPipelineStage('NOT_CONTACTED')).toBe('Not Contacted');
         expect(formatPipelineStage('follow_up_required')).toBe('Follow Up Required');
     });
 

@@ -40,15 +40,13 @@ test.describe('Financials Extended Integration', () => {
             await page.goto('/');
 
             // Verify Menu Items are hidden (Desktop/Mobile Nav)
-            // Note: Dashboard is usually default, but we check for absence of links
+            // Note: Schedule is usually default, but we check for absence of links
             await expect(page.locator('a[href="/invoices"]')).not.toBeVisible();
             await expect(page.locator('a[href="/quotes"]')).not.toBeVisible();
 
-            // Verify Direct Access redirects to Dashboard (or doesn't show content)
-            // Implementation detail: App.jsx renders DashboardScreen if not allowed
+            // Verify Direct Access redirects to Schedule (or doesn't show content)
+            // Implementation detail: App.jsx redirects to /schedule if root
             await page.goto('/invoices');
-            // Assuming Dashboard has "Quick Actions" or specific text
-            await expect(page.getByText('Quick Actions')).not.toBeVisible();
             // Should NOT see Invoice specific UI
             await expect(page.getByText('Invoices')).not.toBeVisible();
         });

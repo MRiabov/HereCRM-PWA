@@ -30,7 +30,11 @@ describe('BottomNavigation', () => {
 
     it('renders basic nav items for an employee', () => {
         useUser.mockReturnValue({
-            user: { publicMetadata: { role: 'employee' } }
+            user: { publicMetadata: { role: 'EMPLOYEE' } }
+        });
+        useSettings.mockReturnValue({ 
+            isSingleUserBusiness: false,
+            isAtLeastManager: false
         });
 
         renderWithRouter(['/schedule']);
@@ -44,7 +48,11 @@ describe('BottomNavigation', () => {
 
     it('renders all nav items for an owner', () => {
         useUser.mockReturnValue({
-            user: { publicMetadata: { role: 'owner' } }
+            user: { publicMetadata: { role: 'OWNER' } }
+        });
+        useSettings.mockReturnValue({ 
+            isSingleUserBusiness: false,
+            isAtLeastManager: true
         });
 
         renderWithRouter(['/schedule']);

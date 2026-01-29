@@ -13,7 +13,7 @@ describe('api service', () => {
             json: async () => ({ success: true })
         });
 
-        await api.getDashboardStats();
+        await api.getPipelineStats();
 
         expect(global.fetch).toHaveBeenCalledWith(
             expect.any(String),

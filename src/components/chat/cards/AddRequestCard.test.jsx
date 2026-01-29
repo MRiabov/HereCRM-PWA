@@ -70,8 +70,8 @@ describe('AddRequestCard', () => {
         expect(screen.getByText('New Item')).toBeInTheDocument();
         
         // Update price: first click to enter edit mode
-        const priceDisplays = screen.getAllByText('0');
-        // The first '0' should be the unit price, second is expected total
+        const priceDisplays = screen.getAllByText(/0\.00/);
+        // The first one should be the unit price, second is expected total
         fireEvent.click(priceDisplays[0]);
         
         const priceInput = screen.getByDisplayValue('0');

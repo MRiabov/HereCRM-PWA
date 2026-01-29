@@ -7,8 +7,9 @@ test.describe('Jobs & Pipeline', () => {
     });
 
     test('Pipeline View', async ({ page }) => {
-        // Mock Dashboard Stats (Funnel)
-        await page.route('**/api/v1/pwa/dashboard/stats', async (route) => {
+        page.on('request', request => console.log(`[REQUEST] ${request.url()}`));
+        // Mock Pipeline Stats (Funnel)
+        await page.route('**/api/v1/pwa/customers/stats', async (route) => {
             await route.fulfill({
                 status: 200,
                 contentType: 'application/json',
@@ -25,17 +26,19 @@ test.describe('Jobs & Pipeline', () => {
             });
         });
 
-        // Mock Customers List for Pipeline
-        await page.route('**/api/v1/pwa/customers/', async (route) => {
+        // Mock Customers list (matches /customers/ or /customers/?...)
+        await page.route(/\/api\/v1\/pwa\/customers\/(\?.*)?$/, async (route) => {
+            console.log(`[MOCK] Fulfilling customer list for ${route.request().url()}`);
             await route.fulfill({
                 status: 200,
                 contentType: 'application/json',
                 body: JSON.stringify([
-                    { id: 1, name: 'Lead One', pipeline_stage: 'NOT_CONTACTED', job_count: 0 },
-                    { id: 2, name: 'Lead Two', pipeline_stage: 'CONTACTED', job_count: 1 }
+                    { id: 1, name: 'Lead One', pipeline_stage: 'CONTACTED', job_count: 1, total_value: 500 },
+                    { id: 2, name: 'Lead Two', pipeline_stage: 'CONTACTED', job_count: 0, total_value: 0 }
                 ])
             });
         });
+
 
         await page.goto('/pipeline');
         
@@ -43,15 +46,15 @@ test.describe('Jobs & Pipeline', () => {
         await expect(page.locator('h1')).toContainText('Sales Pipeline');
         
         // Verify some stats are visible (funnel stages)
-        // Dashboard uses uppercase tracking-wider but label is 'Lead'
-        await expect(page.getByText('Lead', { exact: true })).toBeVisible({ timeout: 10000 }); 
+        // Pipeline stats use .funnel-stage or .funnel-stage-last
+        await expect(page.locator('.funnel-stage, .funnel-stage-last').filter({ hasText: 'Lead' })).toBeVisible({ timeout: 10000 }); 
         
         // Verify customer list
         await expect(page.getByText('Lead One')).toBeVisible();
         await expect(page.getByText('Lead Two')).toBeVisible();
 
         // Click a stage filter (e.g., "Lead")
-        await page.getByText('Lead', { exact: true }).first().click();
+        await page.locator('.funnel-stage, .funnel-stage-last').filter({ hasText: 'Lead' }).click();
     });
 
     test('Create New Job', async ({ page }) => {
