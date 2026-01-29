@@ -6,7 +6,8 @@ test.describe('Financials (Invoices & Quotes)', () => {
     });
 
     test('Invoices List', async ({ page }) => {
-        await page.route('**/api/v1/pwa/invoices/', async (route) => {
+        // Mock Invoices API
+        await page.route('**/api/v1/pwa/invoices/**', async (route) => {
              await route.fulfill({
                 status: 200,
                 contentType: 'application/json',
@@ -43,7 +44,8 @@ test.describe('Financials (Invoices & Quotes)', () => {
     });
 
     test('Quotes List', async ({ page }) => {
-        await page.route('**/api/v1/pwa/quotes/', async (route) => {
+        // Mock Quotes API
+        await page.route('**/api/v1/pwa/quotes/**', async (route) => {
              await route.fulfill({
                 status: 200,
                 contentType: 'application/json',
@@ -83,7 +85,7 @@ test.describe('Financials (Invoices & Quotes)', () => {
         });
 
         // Mock Invoice Creation
-        await page.route(/\/invoices\//, async (route) => {
+        await page.route('**/api/v1/pwa/invoices/**', async (route) => {
              if (route.request().method() === 'POST') {
                 await route.fulfill({
                     status: 201,
@@ -101,8 +103,8 @@ test.describe('Financials (Invoices & Quotes)', () => {
         // Should ask to select a job first
         await expect(page.getByText('Select Job', { exact: false })).toBeVisible();
         
-        // Find job and select
-        await page.getByText('Job to Invoice').click();
+        // Find job and select (use more specific locator to avoid strict mode violation with heading)
+        await page.getByRole('button', { name: 'Job to Invoice' }).click();
         
         // Might auto-create or fill form. Assuming form fill.
         // If it auto-creates draft, we might be on /invoices/900/edit.

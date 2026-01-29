@@ -28,6 +28,10 @@ export default defineConfig({
 
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
     trace: 'on-first-retry',
+    screenshot: 'on',
+    extraHTTPHeaders: {
+      'X-Test-Database': `worker_${process.env.TEST_WORKER_INDEX || 0}`
+    },
   },
 
   /* Configure projects for major browsers */
