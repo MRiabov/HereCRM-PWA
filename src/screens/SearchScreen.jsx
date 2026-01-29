@@ -10,8 +10,7 @@ import ErrorState from '../components/ErrorState';
 
 const SearchScreen = () => {
     const navigate = useNavigate();
-    const { user } = useUser();
-    const { settings } = useSettings();
+    const { settings, isAtLeastManager } = useSettings();
     const [searchParams] = useSearchParams();
     const selectMode = searchParams.get('selectMode'); // e.g., 'customer'
     const returnTo = searchParams.get('returnTo');
@@ -20,9 +19,6 @@ const SearchScreen = () => {
     const [activeFilter, setActiveFilter] = useState(selectMode === 'customer' ? 'Customers' : 'All');
     const [results, setResults] = useState([]);
     const [loading, setLoading] = useState(false);
-
-    const userRole = user?.publicMetadata?.role?.toUpperCase() || 'EMPLOYEE';
-    const isAtLeastManager = userRole === 'OWNER' || userRole === 'MANAGER';
 
     const allFilters = ['All', 'Customers', 'Jobs', 'Requests', 'Invoices', 'Quotes', 'Expenses'];
     const filters = allFilters.filter(f => {

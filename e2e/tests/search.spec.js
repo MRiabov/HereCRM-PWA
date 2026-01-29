@@ -247,8 +247,11 @@ test.describe('Search Functionality', () => {
     await expect(page.getByText('John Doe')).toBeVisible();
     
     // Select a new status
-    const statusSelect = page.locator('select');
+    const statusSelect = page.locator('select').first();
     await statusSelect.selectOption('CONTACTED');
+    
+    // Wait for the mock to be processed and state to update
+    await page.waitForResponse(/\/customers\/1/);
     
     // Verify API call
     expect(updateCalled).toBe(true);

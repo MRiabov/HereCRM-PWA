@@ -14,14 +14,19 @@ test.describe('Extended Settings & Business Configuration', () => {
         const darkModeBtn = page.getByRole('button', { name: /Dark Mode/i });
         await darkModeBtn.click();
         
-        const isDarkAfter = await page.evaluate(() => document.documentElement.classList.contains('dark'));
-        expect(isDarkAfter).not.toBe(isDarkInitial);
+        // Use toPass to wait for the class to change
+        await expect(async () => {
+            const isDarkAfter = await page.evaluate(() => document.documentElement.classList.contains('dark'));
+            expect(isDarkAfter).not.toBe(isDarkInitial);
+        }).toPass();
         
         // Toggle back
         await darkModeBtn.click();
-        await page.waitForTimeout(500);
-        const isDarkFinal = await page.evaluate(() => document.documentElement.classList.contains('dark'));
-        expect(isDarkFinal).toBe(isDarkInitial);
+        
+        await expect(async () => {
+            const isDarkFinal = await page.evaluate(() => document.documentElement.classList.contains('dark'));
+            expect(isDarkFinal).toBe(isDarkInitial);
+        }).toPass();
     });
 
     test('Accounting - Tax Rate Update', async ({ page }) => {
@@ -45,9 +50,16 @@ test.describe('Extended Settings & Business Configuration', () => {
 
         await page.goto('/settings/accounting');
         
-        await taxInput.clear();
-        await taxInput.fill('10');
-        await taxInput.blur();
+        const taxInput = page.getByLabel(/Default Tax Rate/i);
+        // Wait for the mock to be applied and value to be ready
+        await expect(taxInput).toHaveValue('8.25');
+        
+        // Use toPass for both filling and verifying to handle race conditions
+        await expect(async () => {
+            await taxInput.fill('10');
+            await expect(taxInput).toHaveValue('10');
+        }).toPass();
+        
         await page.getByRole('button', { name: /Save Preferences/i }).click();
         
         await expect(page.getByText(/Settings saved successfully/i)).toBeVisible();
@@ -176,11 +188,12 @@ test.describe('Extended Settings & Business Configuration', () => {
         // Change to Fixed Daily
         await page.getByRole('button', { name: /Fixed Daily/i }).click();
         await page.getByLabel(/RATE/i).fill('200');
-        
         // Save
+        const dialogPromise = page.waitForEvent('dialog');
         await page.getByRole('button', { name: /Save Settings/i }).click();
-        // Since it uses alert(), we might need to handle it or just check button state if it changes
-        // Playwright handles dialogs by default (dismisses them).
+        const dialog = await dialogPromise;
+        expect(dialog.message()).toContain('Settings saved successfully');
+        await dialog.dismiss();
     });
 
     test('Invite Employee Screen', async ({ page }) => {
@@ -244,6 +257,25 @@ test.describe('Extended Settings & Business Configuration', () => {
     });
 
     test('Message Triggers - Follow-up Configuration', async ({ page }) => {
+        // Mock Settings
+        await page.route('**/api/v1/pwa/settings/workflow', async (route) => {
+            if (route.request().method() === 'GET') {
+                await route.fulfill({
+                    status: 200,
+                    contentType: 'application/json',
+                    body: JSON.stringify({
+                        marketing_settings: {
+                            triggers: { reviewRequest: true }
+                        },
+                        workflow_review_request_delay_hrs: 2,
+                        workflow_review_link: ''
+                    })
+                });
+            } else if (route.request().method() === 'PATCH') {
+                await route.fulfill({ status: 200, body: JSON.stringify({}) });
+            }
+        });
+
         await page.goto('/settings/automatic-messaging');
         
         const reviewToggle = page.getByTestId('review-request-toggle');

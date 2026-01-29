@@ -37,14 +37,23 @@ test.describe('Expenses & Ledger', () => {
             }
         });
 
+        // Mock Jobs (for the dropdown)
+        await page.route('**/api/v1/pwa/jobs/?*', async (route) => {
+            await route.fulfill({
+                status: 200,
+                contentType: 'application/json',
+                body: JSON.stringify([{ jobs: [] }])
+            });
+        });
+
         await page.goto('/expenses/new');
         await page.waitForSelector('text=Log Expense');
 
-        await page.getByLabel(/Amount/i).fill('25.50');
-        await page.getByLabel(/Vendor/i).fill('Lunch Vendor');
-        await page.getByLabel(/Notes/i).fill('Lunch');
-        await page.getByLabel(/Category/i).click();
-        await page.getByText('Meals', { exact: true }).click().catch(() => page.getByText('Other').click()); // Meals might not be in default list if I missed it
+        await page.locator('input[name="amount"]').fill('25.50');
+        await page.locator('input[name="vendor"]').fill('Lunch Vendor');
+        await page.locator('textarea[name="notes"]').fill('Lunch');
+        
+        await page.getByText('Fuel', { exact: true }).click();
         
         await page.getByRole('button', { name: /Save Expense/i }).click();
 

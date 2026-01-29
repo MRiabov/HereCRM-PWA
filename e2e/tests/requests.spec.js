@@ -55,10 +55,17 @@ test.describe('Customer Requests', () => {
 
         await page.goto('/requests/new');
 
-        // Select Customer
-        const customerInput = page.getByPlaceholder(/search.*customer/i);
-        await customerInput.fill('Alice');
-        await page.getByText('Alice Smith').click();
+        // Select Customer via Search Screen
+        await page.getByText('Select Existing Client').click();
+        await page.waitForURL(/\/search\?selectMode=customer.*/);
+        
+        const searchInput = page.getByPlaceholder('Search...');
+        await searchInput.fill('Alice');
+        await page.getByText('Alice Smith').first().click();
+        
+        // Should be back on new request screen
+        await expect(page).toHaveURL(/\/requests\/new.*/);
+        await expect(page.getByDisplayValue('Alice')).toBeVisible();
 
         // Fill details
         await page.getByLabel(/Description/i).fill('Test Request');

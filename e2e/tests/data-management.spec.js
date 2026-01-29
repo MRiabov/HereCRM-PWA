@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 test.describe('Data Management & Import/Export', () => {
     test.beforeEach(async ({ page }) => {
         // Mock Activity API
-        await page.route('**/api/data-activity', async (route) => {
+        await page.route('**/data-management/activity', async (route) => {
             await route.fulfill({
                 status: 200,
                 contentType: 'application/json',
@@ -17,7 +17,7 @@ test.describe('Data Management & Import/Export', () => {
         });
 
         // Mock Export Generation
-        await page.route('**/api/export', async (route) => {
+        await page.route('**/data-management/export', async (route) => {
             if (route.request().method() === 'POST') {
                 await route.fulfill({
                     status: 200,
@@ -27,7 +27,7 @@ test.describe('Data Management & Import/Export', () => {
             }
         });
 
-        await page.goto('/settings/data');
+        await page.goto('/settings/data-management');
     });
 
     test('should load data management screen and activity', async ({ page }) => {
@@ -42,11 +42,11 @@ test.describe('Data Management & Import/Export', () => {
 
     test('should handle export generation flow', async ({ page }) => {
         // Fill query
-        const queryInput = page.getByPlaceholder(/Export all customers/i);
+        const queryInput = page.getByPlaceholder(/Export all customers in Dublin/i);
         await queryInput.fill('active users only');
 
         // Select format (CSV is default, click Excel for change)
-        await page.getByText('Excel').click();
+        await page.getByText('Excel', { exact: true }).click();
 
         // Listen for alert
         page.on('dialog', dialog => dialog.dismiss());

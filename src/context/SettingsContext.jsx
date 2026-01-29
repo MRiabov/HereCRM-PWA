@@ -40,6 +40,17 @@ export const SettingsProvider = ({ children }) => {
     const isE2E = import.meta.env.VITE_E2E_TEST_MODE === 'true';
     const effectiveUser = useMemo(() => {
         if (isE2E && user) {
+            // Check for explicit force no-business flag set by E2E tests
+            if (window.__FORCE_NO_BUSINESS__) {
+                return {
+                    ...user,
+                    publicMetadata: {
+                        ...user.publicMetadata,
+                        business_id: null
+                    }
+                };
+            }
+
             return {
                 ...user,
                 publicMetadata: {

@@ -262,6 +262,7 @@ const SettingsScreen = () => {
                                 {section.items.map(item => (
                                     <button 
                                         key={item.id}
+                                        id={item.id}
                                         onClick={item.onClick}
                                         className="w-full bg-white dark:bg-surface-dark p-4 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm hover:border-primary/30 transition-all flex items-center gap-4 group text-left active:scale-[0.98]"
                                     >
