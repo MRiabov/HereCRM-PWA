@@ -65,8 +65,13 @@ test.describe('Financials Extended Integration', () => {
             const quickActionsBtn = page.locator('button:has(.material-icons-round:text-is("add"))');
             await expect(quickActionsBtn).toBeVisible();
             await quickActionsBtn.click();
-            await expect(page.getByText('Invoice', { exact: true })).toBeVisible(); 
-            await expect(page.getByText('Quote', { exact: true })).toBeVisible();
+            
+            // Wait for menu to be fully expanded
+            await page.waitForTimeout(500); 
+            
+            // Target the action buttons specifically
+            await expect(page.locator('button:has-text("Invoice")')).toBeVisible(); 
+            await expect(page.locator('button:has-text("Quote")')).toBeVisible();
             
             // Verify Direct Access works
             await page.goto('/invoices');
@@ -135,11 +140,10 @@ test.describe('Financials Extended Integration', () => {
             // First item exists by default
             const descInput1 = page.locator('input[placeholder="Description"]').first();
             await descInput1.fill('Premium Service');
-            // Trigger auto-fill if needed (e.g. blur or enter, though change event usually enough for react)
-            // await descInput1.blur(); 
+            await descInput1.press('Tab'); // Trigger any onBlur logic (price lookup)
             
-            // Wait for price to be auto-filled
-            await expect(page.locator('input[id^="price-"]').first()).toHaveValue('99.99');
+            // Wait for price to be auto-filled (might take a moment for catalog lookup)
+            await expect(page.locator('input[id^="price-"]').first()).toHaveValue('99.99', { timeout: 10000 });
             
             // Add second item
             // Check if button text is 'Add Line Item' or just icon

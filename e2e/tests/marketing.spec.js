@@ -71,11 +71,21 @@ test.describe('Marketing & Communications E2E', () => {
     // Find the toggle within this section/card
     const checkbox = jobCompletedSection.locator('input[type="checkbox"]').first();
     
+    // Diagnostic: Take a screenshot if it's taking too long
+    await page.screenshot({ path: 'test-results/marketing-debug-triggers.png' });
+    const content = await page.content();
+    if (!content.includes('Job Completed')) {
+        console.log("CRITICAL: 'Job Completed' text not found in page content!");
+        console.log("Current URL:", page.url());
+    }
+
+    // Wait for checkbox to be present
+    await checkbox.waitFor({ state: 'attached', timeout: 5000 });
+    
     // Get initial checked state
     const isChecked = await checkbox.isChecked();
     
     // Click the label/toggle wrapper to toggle
-    // Note: Clicking the input directly might not work if it's hidden/styled, usually better to click the label
     const toggleLabel = jobCompletedSection.locator('label').first();
     await toggleLabel.click();
     
@@ -85,9 +95,15 @@ test.describe('Marketing & Communications E2E', () => {
     // 4. Save
     await page.click('button:text("Save")');
     
+    // Wait for saving to complete to ensure backend persistence
+    // The button text changes to "Saving..." then back to "Save"
+    await expect(page.locator('button:has-text("Saving...")')).toBeVisible();
+    await expect(page.locator('button:has-text("Save")')).toBeVisible();
+    
     // 5. Check if it stays toggled after reload
     await page.reload();
     await page.waitForURL('**/settings/automatic-messaging');
+    await page.waitForSelector('h1:has-text("Automatic Messaging")');
     
     const checkboxAfter = page.locator('div')
         .filter({ has: page.locator('h3', { hasText: 'Job Completed' }) })
@@ -100,6 +116,8 @@ test.describe('Marketing & Communications E2E', () => {
 
   test('should preview an automatic message', async ({ page }) => {
     await page.goto('/settings/automatic-messaging');
+    await page.waitForURL('**/settings/automatic-messaging');
+    await page.waitForSelector('h1:has-text("Automatic Messaging")');
 
     // 1. Click Preview for "On My Way"
     const onMyWayCard = page.locator('div').filter({ has: page.locator('h3', { hasText: 'On My Way' }) }).first();

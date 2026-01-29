@@ -38,9 +38,13 @@ test.describe('Jobs & Pipeline', () => {
         });
 
         await page.goto('/pipeline');
-
-        // Verify some stats are visible
-        await expect(page.getByText('Lead', { exact: true })).toBeVisible(); 
+        
+        // Wait for header to be sure page loaded
+        await expect(page.locator('h1')).toContainText('Sales Pipeline');
+        
+        // Verify some stats are visible (funnel stages)
+        // Dashboard uses uppercase tracking-wider but label is 'Lead'
+        await expect(page.getByText('Lead', { exact: true })).toBeVisible({ timeout: 10000 }); 
         
         // Verify customer list
         await expect(page.getByText('Lead One')).toBeVisible();

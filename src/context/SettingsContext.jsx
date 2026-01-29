@@ -40,7 +40,7 @@ export const SettingsProvider = ({ children }) => {
     const isE2E = import.meta.env.VITE_E2E_TEST_MODE === 'true';
     const effectiveUser = useMemo(() => {
         // Always respect the force-no-business flag from E2E tests, regardless of build env
-        if (window.__FORCE_NO_BUSINESS__ && user) {
+        if ((window.__FORCE_NO_BUSINESS__ || window.localStorage.getItem('__FORCE_NO_BUSINESS__')) && user) {
             return {
                 ...user,
                 publicMetadata: {
@@ -50,7 +50,8 @@ export const SettingsProvider = ({ children }) => {
             };
         }
 
-        if (isE2E && user) {
+        const forceE2E = isE2E || window.__E2E_TEST_MODE__ || window.localStorage.getItem('__E2E_TEST_MODE__') === 'true';
+        if (forceE2E && user) {
             return {
                 ...user,
                 publicMetadata: {

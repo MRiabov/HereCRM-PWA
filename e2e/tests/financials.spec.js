@@ -95,6 +95,9 @@ test.describe('Financials (Invoices & Quotes)', () => {
 
         await page.goto('/invoices/new');
         
+        // Wait for page load
+        await page.waitForSelector('h1:has-text("Select Job")');
+        
         // Should ask to select a job first
         await expect(page.getByText('Select Job', { exact: false })).toBeVisible();
         

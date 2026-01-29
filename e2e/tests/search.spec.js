@@ -21,6 +21,7 @@ test.describe('Search Functionality', () => {
       });
     });
 
+    // ... (rest of mocks)
     // Mock API for jobs
     await page.route(/\/jobs\/\?search=John/, async (route) => {
       await route.fulfill({
@@ -50,7 +51,10 @@ test.describe('Search Functionality', () => {
 
     await searchInput.fill('John');
 
-    // Wait for debounced search and results
+    // Wait for the request
+    await page.waitForResponse(response => response.url().includes('customers') && response.url().includes('John'));
+
+    // Wait for display
     await expect(page.getByText('John Doe')).toBeVisible();
     await expect(page.getByText('John Smith')).toBeVisible();
     await expect(page.getByText('John Boiler Repair')).toBeVisible();

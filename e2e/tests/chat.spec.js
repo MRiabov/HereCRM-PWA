@@ -4,33 +4,50 @@ test.describe('Chat Cards Integration', () => {
     
   // No mocks! Accessing real backend via VITE_API_URL proxy.
 
-  test('should render Add Job card and allow confirmation', async ({ page }) => {
-    await page.goto('/chat');
-    //don't mock nothing here, query the real backend.
-    
-    await page.route(/\/api\/v1\/pwa\/chat\/history/, async route => {
-      const json = [
-        {
-          id: 1,
-          role: 'assistant',
-          content: JSON.stringify({
-            tool: 'AddJobTool',
-            data: {
-              description: 'Real Backend Job',
-              customer_name: 'Seeded Customer', // Must exist if checking relational? Or free text?
-              location: '123 Real St',
-              price: 150
-            },
-            text: 'I have prepared a job draft.'
-          }),
-          timestamp: new Date().toISOString()
-        }
-      ];
-      await route.fulfill({ json });
+    test.beforeEach(async ({ page }) => {
+        // Mock Settings Context endpoints to prevent crash
+        await page.route('**/api/v1/pwa/settings/workflow', async route => {
+            await route.fulfill({ json: { workflow_invoicing: 'manual' } });
+        });
+        await page.route('**/api/v1/pwa/business/info', async route => {
+            await route.fulfill({ json: { name: 'Test Business' } });
+        });
+        await page.route('**/api/v1/pwa/business/employees', async route => {
+            await route.fulfill({ json: [] });
+        });
+        await page.route('**/api/v1/pwa/user/integrations', async route => {
+            await route.fulfill({ json: { google_calendar: { connected: false } } });
+        });
     });
 
-    // 4. Validate Card Rendering
-    await expect(page.locator('text=New Job Draft')).toBeVisible();
+    test('should render Add Job card and allow confirmation', async ({ page }) => {
+        // 1. Mock Chat History
+        await page.route(/\/api\/v1\/pwa\/chat\/history/, async route => {
+          const json = [{
+            id: 1,
+            role: 'ASSISTANT',
+             // Mocking the tool call structure the frontend expects
+            content: JSON.stringify({
+              tool: 'AddJobTool',
+              data: {
+                description: 'Real Backend Job',
+                customer_name: 'Seeded Customer',
+                location: '123 Real St',
+                price: 150
+              },
+              text: 'I have prepared a job draft.'
+            }),
+            created_at: new Date().toISOString(),
+            is_executed: false
+          }];
+          await route.fulfill({ json });
+        });
+    
+        // 2. Navigate
+        await page.goto('/chat');
+    
+        // 4. Validate Card Rendering
+        await expect(page.locator('text=New Job Draft')).toBeVisible();
     await expect(page.getByText('Seeded Customer')).toBeVisible();
     
     // 5. Click Confirm - THIS will hit real POST /chat/execute
@@ -61,5 +78,17 @@ test.describe('Chat Cards Integration', () => {
      // Cards like `ScheduleCard` are mostly display.
      
      // Let's focus on `AddJobCard` (interaction) and `AddLeadCard` (interaction).
+  });
+
+  test.afterEach(async ({ page }) => {
+    // Check for backend errors
+    const response = await page.request.get('/api/v1/pwa/dev/errors');
+    if (response.ok()) {
+        const { errors } = await response.json();
+        if (errors && errors.length > 0) {
+            console.log("Detailed Backend Errors:\n", errors.join('\n'));
+            throw new Error(`Backend errors detected during test: \n${errors.join('\n')}`);
+        }
+    }
   });
 });

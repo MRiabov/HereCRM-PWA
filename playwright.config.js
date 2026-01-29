@@ -3,7 +3,7 @@ import { clerkSetup } from '@clerk/testing/playwright';
 import dotenv from 'dotenv';
 
 // Load testing environment variables
-dotenv.config({ path: '.env.testing' });
+dotenv.config({ path: '.env.testing', quiet: true });
 
 /**
  * @see https://playwright.dev/docs/test-configuration
@@ -55,7 +55,7 @@ export default defineConfig({
       timeout: 120 * 1000,
     },
     {
-      command: 'cd ../HereCRM && MOCK_LLM_MODE=true MOCK_AUTH_MODE=true DEV_MODE=true DATABASE_URL=sqlite+aiosqlite:///:memory: uv run uvicorn src.main:app --host 127.0.0.1 --port 8000',
+      command: 'cd ../HereCRM && GEOAPIFY_KEY=MOCK_GEOAPIFY_KEY MOCK_LLM_MODE=true MOCK_AUTH_MODE=true DEV_MODE=true DATABASE_URL=sqlite+aiosqlite:///:memory: uv run uvicorn src.main:app --host 127.0.0.1 --port 8000',
       url: 'http://127.0.0.1:8000/health',
       reuseExistingServer: !process.env.CI,
       timeout: 120 * 1000,

@@ -82,12 +82,16 @@ test.describe('Chat Cards Extended Integration', () => {
     await expect(page.locator('text=ID: EMP-001')).toBeVisible();
 
     // 4. Test Inputs
-    // EditableField renders a div first, need to click it to edit
-    const notePlaceholder = page.locator('text=Add optional note about your morning...');
+    // Verify the label first to ensure the section is rendered
+    await expect(page.getByText('Morning Note', { exact: true })).toBeVisible();
+
+    // EditableField renders a div first with placeholder text in a span
+    const notePlaceholder = page.getByText('Add optional note about your morning...', { exact: false });
     await expect(notePlaceholder).toBeVisible();
     await notePlaceholder.click();
     
-    const noteInput = page.locator('input[placeholder="Add optional note about your morning..."]');
+    // When clicked, it transforms into an input with the same placeholder
+    const noteInput = page.getByPlaceholder('Add optional note about your morning...');
     await expect(noteInput).toBeVisible();
     await noteInput.fill('Feeling great!');
     await noteInput.press('Enter');
@@ -97,7 +101,10 @@ test.describe('Chat Cards Extended Integration', () => {
     await expect(viewScheduleBtn).toBeVisible();
     // We won't click this as it might navigate away or trigger complex logic, just verification is good for now
     
-    const saveBtn = page.locator('button:has-text("Check In For Shift")');
+
+    
+    // The component uses a generic "Save" button now
+    const saveBtn = page.locator('button:has-text("Save")');
     await expect(saveBtn).toBeVisible();
     await saveBtn.click();
     
@@ -349,8 +356,9 @@ test.describe('Chat Cards Extended Integration', () => {
     
     // Edit Name
     await nameDisplay.click();
-    const nameInput = page.locator('input[value="John Doe"]');
+    const nameInput = page.getByPlaceholder('Customer Name');
     await expect(nameInput).toBeVisible();
+    await expect(nameInput).toHaveValue('John Doe');
     await nameInput.fill('John Doe Updated');
     await nameInput.press('Enter'); // Commit change to temp state
 

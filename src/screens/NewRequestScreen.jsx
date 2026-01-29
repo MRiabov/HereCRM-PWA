@@ -250,7 +250,7 @@ const NewRequestScreen = () => {
                 await api.createRequest(requestData);
             }
             
-            navigate(-1);
+            navigate('/requests');
         } catch (err) {
             console.error("Failed to save request:", err);
             alert("Failed to save request: " + err.message);

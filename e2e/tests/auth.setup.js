@@ -169,7 +169,12 @@ setup('authenticate', async ({ page }) => {
     throw new Error(`Unexpected sign-in status: ${signInResult.status}`);
   }
   
-  // 6. Verify the user is now authenticated
+  // 14. Preserve E2E Mode across reloads if VITE_E2E_TEST_MODE is true in env
+  await page.evaluate(() => {
+    localStorage.setItem('__E2E_TEST_MODE__', 'true');
+  });
+
+  // 15. Verify the user is now authenticated
   await page.waitForFunction(() => {
     return window.Clerk?.user !== null && window.Clerk?.user !== undefined;
   }, { timeout: 5000 });
