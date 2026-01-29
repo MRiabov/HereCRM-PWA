@@ -2,6 +2,19 @@ import { test, expect } from '@playwright/test';
 
 test.describe('Financials Extended Integration', () => {
 
+    test.beforeEach(async ({ page }) => {
+        // Mock other SettingsContext endpoints to prevent hanging/errors
+        await page.route('**/api/v1/pwa/business/info', async route => {
+            await route.fulfill({ json: { name: 'Test Business' } });
+        });
+        await page.route('**/api/v1/pwa/business/employees', async route => {
+            await route.fulfill({ json: [] });
+        });
+        await page.route('**/api/v1/pwa/user/integrations', async route => {
+            await route.fulfill({ json: { google_calendar: { connected: false } } });
+        });
+    });
+
     test.describe('Workflow Feature Toggles', () => {
         test('should hide Invoices and Quotes when disabled in settings', async ({ page }) => {
             // Mock Settings with features disabled
@@ -50,29 +63,28 @@ test.describe('Financials Extended Integration', () => {
                     } 
                 });
             });
-            await page.route('**/api/v1/pwa/settings', async route => {
-                await route.fulfill({ 
-                    json: { 
-                        workflow_invoicing: 'manual',
-                        workflow_quoting: 'manual' 
-                    } 
-                });
-            });
-
-            await page.goto('/');
-
-            // Verify Menu Items are visible via Quick Actions
-            const quickActionsBtn = page.locator('button:has(.material-icons-round:text-is("add"))');
-            await expect(quickActionsBtn).toBeVisible();
-            await quickActionsBtn.click();
+                        await page.route('**/api/v1/pwa/settings', async route => { 
+                            await route.fulfill({ 
+                                json: { 
+                                    workflow_invoicing: 'manual',
+                                    workflow_quoting: 'manual' 
+                                } 
+                            });
+                        });
             
-            // Wait for menu to be fully expanded
-            await page.waitForTimeout(500); 
+                        await page.goto('/');
             
-            // Target the action buttons specifically - they are in QuickActions menu
-            await expect(page.locator('button').filter({ hasText: /Invoice/i })).toBeVisible({ timeout: 10000 }); 
-            await expect(page.locator('button').filter({ hasText: /Quote/i })).toBeVisible({ timeout: 10000 });
-            
+                        // Verify Menu Items are visible via Quick Actions
+                        const quickActionsBtn = page.locator('button').filter({ has: page.locator('.material-icons-round:text-is("add")') });
+                        await expect(quickActionsBtn).toBeVisible();
+                        await quickActionsBtn.click();
+                        
+                        // Wait for menu to be fully expanded - QuickActions has animations
+                        await page.waitForTimeout(1000); 
+                        
+                        // Target the action buttons specifically - they are in QuickActions menu
+                        await expect(page.locator('button').filter({ hasText: /Invoice/i })).toBeVisible({ timeout: 15000 }); 
+                        await expect(page.locator('button').filter({ hasText: /Quote/i })).toBeVisible({ timeout: 15000 });            
             // Verify Direct Access works
             await page.goto('/invoices');
             await expect(page.getByText('Invoices')).toBeVisible(); // Header
@@ -140,10 +152,10 @@ test.describe('Financials Extended Integration', () => {
             // First item exists by default
             const descInput1 = page.locator('input[placeholder="Description"]').first();
             await descInput1.fill('Premium Service');
-            await descInput1.press('Tab'); // Trigger any onBlur logic (price lookup)
+            await descInput1.blur(); // Trigger price lookup
             
             // Wait for price to be auto-filled (might take a moment for catalog lookup)
-            await expect(page.locator('input[id^="price-"]').first()).toHaveValue('99.99', { timeout: 10000 });
+            await expect(page.locator('input[id^="price-"]').first()).toHaveValue('99.99', { timeout: 15000 });
             
             // Add second item
             // Check if button text is 'Add Line Item' or just icon

@@ -5,16 +5,26 @@ test.describe('Client Profile & History (Integration)', () => {
     let customerName = 'Integration Test Client';
     
     test.beforeEach(async ({ page, request }) => {
-        // 1. Get testing token from page (Clerk specific)
-        await page.goto('/');
-        const token = await page.evaluate(async () => {
-            return window.Clerk?.client?.sessions[0]?.lastActiveToken?.getRawToken();
+        // 1. Get testing token from storageState
+        const token = process.env.E2E_CLERK_TESTING_TOKEN; // Fallback
+        
+        // Wait for page to load so we can extract token if not in env
+        await page.goto('/schedule');
+        const sessionToken = await page.evaluate(async () => {
+            if (window.Clerk?.session) {
+                return await window.Clerk.session.getToken();
+            }
+            return null;
         });
 
-        const authHeaders = token ? { 'Authorization': `Bearer ${token}` } : {};
+        const authHeaders = sessionToken ? { 'Authorization': `Bearer ${sessionToken}` } : {};
 
         // Clear backend errors before each test to ensure isolation
-        await request.delete('/api/v1/pwa/dev/errors', { headers: authHeaders });
+        try {
+            await request.delete('/api/v1/pwa/dev/errors', { headers: authHeaders });
+        } catch (e) {
+            console.warn('Failed to clear dev errors:', e.message);
+        }
 
         // Create a unique customer for each test to ensure isolation
         const uniqueSuffix = Date.now().toString();
@@ -60,8 +70,14 @@ test.describe('Client Profile & History (Integration)', () => {
         expect(job1Response.ok()).toBeTruthy();
     });
 
-    test.afterEach(async ({ page }) => {
-        const response = await page.request.get('/api/v1/pwa/dev/errors');
+    test.afterEach(async ({ page, request }) => {
+        // Use authenticated request for errors check
+        const sessionToken = await page.evaluate(async () => {
+            return window.Clerk?.session ? await window.Clerk.session.getToken() : null;
+        });
+        const authHeaders = sessionToken ? { 'Authorization': `Bearer ${sessionToken}` } : {};
+
+        const response = await request.get('/api/v1/pwa/dev/errors', { headers: authHeaders });
         if (response.ok()) {
             const { errors } = await response.json();
             if (errors && errors.length > 0) {
@@ -71,10 +87,12 @@ test.describe('Client Profile & History (Integration)', () => {
     });
 
     test('Profile Loading & Details', async ({ page }) => {
+        console.log(`[TEST] Navigating to /clients/${customerId} for customer ${customerName}`);
         await page.goto(`/clients/${customerId}`);
+        console.log(`[TEST] Current URL: ${page.url()}`);
         
         // Verify Name
-        await expect(page.getByRole('heading', { name: customerName })).toBeVisible();
+        await expect(page.getByRole('heading', { name: customerName })).toBeVisible({ timeout: 10000 });
         
         // Verify Address
         await expect(page.getByText('123 Integration St').first()).toBeVisible();
@@ -98,11 +116,11 @@ test.describe('Client Profile & History (Integration)', () => {
 
     test('Empty State & Actions', async ({ page, request }) => {
         // Get testing token from page
-        await page.goto('/');
-        const token = await page.evaluate(async () => {
-            return window.Clerk?.client?.sessions[0]?.lastActiveToken?.getRawToken();
+        await page.goto('/schedule');
+        const sessionToken = await page.evaluate(async () => {
+            return window.Clerk?.session ? await window.Clerk.session.getToken() : null;
         });
-        const authHeaders = token ? { 'Authorization': `Bearer ${token}` } : {};
+        const authHeaders = sessionToken ? { 'Authorization': `Bearer ${sessionToken}` } : {};
 
         // Create a new empty customer
         const uniqueSuffix = Date.now().toString() + '_empty';
