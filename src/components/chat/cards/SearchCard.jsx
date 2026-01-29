@@ -5,14 +5,15 @@ const SearchCard = ({ tool, data, onExecute }) => {
     const navigate = useNavigate();
 
     const handleItemClick = (item) => {
-        switch (item.type) {
-            case 'customer':
+        const type = item.type?.toUpperCase();
+        switch (type) {
+            case 'CUSTOMER':
                 navigate(`/customers/${item.id}/edit`);
                 break;
-            case 'job':
+            case 'JOB':
                 navigate(`/jobs/${item.id}/edit`);
                 break;
-            case 'request':
+            case 'REQUEST':
                 navigate(`/requests/${item.id}/edit`);
                 break;
             default:
@@ -69,34 +70,36 @@ const SearchCard = ({ tool, data, onExecute }) => {
     }
 
     const getIcon = (type) => {
-        switch (type) {
-            case 'customer': return 'person';
-            case 'job': return 'construction';
-            case 'request': return 'description';
+        switch (type?.toUpperCase()) {
+            case 'CUSTOMER': return 'person';
+            case 'JOB': return 'construction';
+            case 'REQUEST': return 'description';
             default: return 'info';
         }
     };
 
     const getIconBg = (type) => {
-        switch (type) {
-            case 'customer': return 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300';
-            case 'job': return 'bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400';
-            case 'request': return 'bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400';
+        switch (type?.toUpperCase()) {
+            case 'CUSTOMER': return 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300';
+            case 'JOB': return 'bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400';
+            case 'REQUEST': return 'bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400';
             default: return 'bg-slate-100 dark:bg-slate-800';
         }
     };
 
     const getTitle = (item) => {
-        if (item.type === 'customer') return item.name;
-        if (item.type === 'job') return item.description || `Job #${item.id}`;
-        if (item.type === 'request') return item.content;
+        const type = item.type?.toUpperCase();
+        if (type === 'CUSTOMER') return item.name;
+        if (type === 'JOB') return item.description || `Job #${item.id}`;
+        if (type === 'REQUEST') return item.content;
         return 'Unknown item';
     };
 
     const getSubtitle = (item) => {
-        if (item.type === 'customer') return item.phone || item.address || 'No contact info';
-        if (item.type === 'job') return item.customer_name;
-        if (item.type === 'request') return `Status: ${item.status}`;
+        const type = item.type?.toUpperCase();
+        if (type === 'CUSTOMER') return item.phone || item.address || 'No contact info';
+        if (type === 'JOB') return item.customer_name;
+        if (type === 'REQUEST') return `Status: ${item.status}`;
         return '';
     };
 
