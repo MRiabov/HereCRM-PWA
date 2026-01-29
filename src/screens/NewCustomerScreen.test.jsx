@@ -140,7 +140,6 @@ describe('NewCustomerScreen', () => {
 
     it('handles API errors during customer creation', async () => {
         api.createCustomer.mockRejectedValue(new Error('API failure'));
-        const alertMock = vi.spyOn(window, 'alert').mockImplementation(() => {});
 
         renderWithRouter();
 
@@ -151,9 +150,19 @@ describe('NewCustomerScreen', () => {
         fireEvent.click(submitBtn);
 
         await waitFor(() => {
-            expect(alertMock).toHaveBeenCalledWith(expect.stringContaining('Failed to create customer: API failure'));
+            expect(screen.getByText('Save Failed')).toBeInTheDocument();
+            expect(screen.getByText(/Failed to create customer: API failure/i)).toBeInTheDocument();
         });
-        
-        alertMock.mockRestore();
+    });
+
+    it('validates required fields on submit', async () => {
+        renderWithRouter();
+
+        const submitBtn = screen.getByText('Save Customer');
+        fireEvent.click(submitBtn);
+
+        expect(screen.getByText('Missing Information')).toBeInTheDocument();
+        expect(screen.getByText(/Please provide at least a name or company/i)).toBeInTheDocument();
+        expect(api.createCustomer).not.toHaveBeenCalled();
     });
 });

@@ -78,4 +78,42 @@ describe('NewQuoteScreen', () => {
             }));
         });
     });
+
+    it('validates required fields on submit', async () => {
+        render(
+            <MemoryRouter>
+                <NewQuoteScreen />
+            </MemoryRouter>
+        );
+
+        const submitBtn = screen.getByText('Create Quote');
+        fireEvent.click(submitBtn);
+
+        expect(screen.getByText('Missing Information')).toBeInTheDocument();
+        expect(screen.getByText(/Please provide the following required information/i)).toBeInTheDocument();
+        expect(api.createQuote).not.toHaveBeenCalled();
+    });
+
+    it('handles API errors during quote creation', async () => {
+        api.createQuote.mockRejectedValue(new Error('API failure'));
+        api.createCustomer.mockResolvedValue({ id: 123 });
+
+        render(
+            <MemoryRouter>
+                <NewQuoteScreen />
+            </MemoryRouter>
+        );
+
+        fireEvent.change(screen.getByPlaceholderText(/First name/i), { target: { value: 'Jane' } });
+        fireEvent.change(screen.getByPlaceholderText(/Last name/i), { target: { value: 'Doe' } });
+        fireEvent.change(screen.getByPlaceholderText('Quote title'), { target: { value: 'Fix' } });
+
+        const submitBtn = screen.getByText('Create Quote');
+        fireEvent.click(submitBtn);
+
+        await waitFor(() => {
+            expect(screen.getByText('Save Failed')).toBeInTheDocument();
+            expect(screen.getByText(/Failed to create quote: API failure/i)).toBeInTheDocument();
+        });
+    });
 });

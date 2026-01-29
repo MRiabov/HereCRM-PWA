@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { api } from '../services/api';
 import AddressAutocomplete from '../components/AddressAutocomplete';
+import ActionModal from '../components/ActionModal';
 
 const NewCustomerScreen = () => {
     const navigate = useNavigate();
@@ -9,6 +10,12 @@ const NewCustomerScreen = () => {
     const isEditing = !!id;
     
     const [loading, setLoading] = useState(false);
+    const [modalConfig, setModalConfig] = useState({
+        isOpen: false,
+        title: '',
+        message: '',
+        type: 'info'
+    });
     const [formData, setFormData] = useState({
         firstName: '',
         lastName: '',
@@ -51,7 +58,12 @@ const NewCustomerScreen = () => {
                     });
                 } catch (err) {
                     console.error("Failed to load customer:", err);
-                    alert("Failed to load customer details");
+                    setModalConfig({
+                        isOpen: true,
+                        title: 'Load Failed',
+                        message: 'Failed to load customer details. Please try again.',
+                        type: 'error'
+                    });
                 } finally {
                     setLoading(false);
                 }
@@ -82,6 +94,17 @@ const NewCustomerScreen = () => {
     };
 
     const handleSubmit = async () => {
+        // Simple validation
+        if (!formData.firstName?.trim() && !formData.lastName?.trim() && !formData.company?.trim()) {
+            setModalConfig({
+                isOpen: true,
+                title: 'Missing Information',
+                message: 'Please provide at least a name or company for the customer.',
+                type: 'error'
+            });
+            return;
+        }
+
         setLoading(true);
         try {
             const payload = {
@@ -104,7 +127,12 @@ const NewCustomerScreen = () => {
             navigate(-1);
         } catch (err) {
             console.error("Failed to save customer:", err);
-            alert(`Failed to ${isEditing ? 'update' : 'create'} customer: ` + err.message);
+            setModalConfig({
+                isOpen: true,
+                title: 'Save Failed',
+                message: `Failed to ${isEditing ? 'update' : 'create'} customer: ` + err.message,
+                type: 'error'
+            });
         } finally {
             setLoading(false);
         }
@@ -280,6 +308,14 @@ const NewCustomerScreen = () => {
                     {loading ? 'Saving...' : (isEditing ? 'Save Changes' : 'Save Customer')}
                 </button>
             </div>
+
+            <ActionModal 
+                isOpen={modalConfig.isOpen}
+                onClose={() => setModalConfig(prev => ({ ...prev, isOpen: false }))}
+                title={modalConfig.title}
+                message={modalConfig.message}
+                type={modalConfig.type}
+            />
         </div>
     );
 };

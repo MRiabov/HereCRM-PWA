@@ -3,6 +3,7 @@ import { useNavigate, useParams, useSearchParams, useLocation } from 'react-rout
 import { api } from '../services/api';
 import { useSettings } from '../context/SettingsContext';
 import AddressAutocomplete from '../components/AddressAutocomplete';
+import ActionModal from '../components/ActionModal';
 
 const NewJobScreen = () => {
     const navigate = useNavigate();
@@ -13,8 +14,13 @@ const NewJobScreen = () => {
     const isEditing = !!id;
     const { settings, employees, isSingleUserBusiness } = useSettings();
     
-    
     const [loading, setLoading] = useState(false);
+    const [modalConfig, setModalConfig] = useState({
+        isOpen: false,
+        title: '',
+        message: '',
+        type: 'info'
+    });
     const [formData, setFormData] = useState({
         firstName: '',
         lastName: '',
@@ -102,7 +108,12 @@ const NewJobScreen = () => {
                     }
                 } catch (err) {
                     console.error("Failed to load job:", err);
-                    alert("Failed to load job details");
+                    setModalConfig({
+                        isOpen: true,
+                        title: 'Load Failed',
+                        message: 'Failed to load job details. Please try again.',
+                        type: 'error'
+                    });
                 } finally {
                     setLoading(false);
                 }
@@ -294,21 +305,34 @@ const NewJobScreen = () => {
 
     const validateForm = () => {
         const newErrors = {};
+        const missingFields = [];
+
         if (!selectedCustomerId && !formData.firstName?.trim() && !formData.lastName?.trim()) {
             newErrors.firstName = "Client name required";
+            missingFields.push("Client Name");
         }
         if (!formData.jobTitle?.trim()) {
             newErrors.jobTitle = "Job title required";
+            missingFields.push("Job Title");
         }
         
-        setErrors(newErrors);
-        return Object.keys(newErrors).length === 0;
+        if (missingFields.length > 0) {
+            setModalConfig({
+                isOpen: true,
+                title: 'Missing Information',
+                message: `Please provide the following required information: ${missingFields.join(', ')}.`,
+                type: 'error'
+            });
+            setErrors(newErrors);
+            return false;
+        }
+
+        setErrors({});
+        return true;
     };
 
     const handleSubmit = async () => {
         if (!validateForm()) {
-            // Show feedback to user
-            alert(`Please fill in required fields correctly.`);
             return;
         }
         setLoading(true);
@@ -358,7 +382,12 @@ const NewJobScreen = () => {
             navigate(-1);
         } catch (err) {
             console.error("Failed to save job:", err);
-            alert(`Failed to ${isEditing ? 'update' : 'create'} job: ` + err.message);
+            setModalConfig({
+                isOpen: true,
+                title: 'Save Failed',
+                message: `Failed to ${isEditing ? 'update' : 'create'} job: ` + err.message,
+                type: 'error'
+            });
         } finally {
             setLoading(false);
         }
@@ -723,6 +752,14 @@ const NewJobScreen = () => {
                     {loading ? 'Saving...' : (isEditing ? 'Save Changes' : 'Create Job')}
                 </button>
             </div>
+
+            <ActionModal 
+                isOpen={modalConfig.isOpen}
+                onClose={() => setModalConfig(prev => ({ ...prev, isOpen: false }))}
+                title={modalConfig.title}
+                message={modalConfig.message}
+                type={modalConfig.type}
+            />
         </div>
     );
 };

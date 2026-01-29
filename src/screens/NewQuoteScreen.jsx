@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import { api } from '../services/api';
 import AddressAutocomplete from '../components/AddressAutocomplete';
+import ActionModal from '../components/ActionModal';
 
 const NewQuoteScreen = () => {
     const navigate = useNavigate();
@@ -22,6 +23,12 @@ const NewQuoteScreen = () => {
     const customerIdParam = searchParams.get('customerId');
     const [selectedCustomerId, setSelectedCustomerId] = useState(null);
     const [loading, setLoading] = useState(false);
+    const [modalConfig, setModalConfig] = useState({
+        isOpen: false,
+        title: '',
+        message: '',
+        type: 'info'
+    });
 
     const [showPhoneInput, setShowPhoneInput] = useState(false);
     const [showEmailInput, setShowEmailInput] = useState(false);
@@ -162,15 +169,34 @@ const NewQuoteScreen = () => {
 
     const validateForm = () => {
         const newErrors = {};
-        // Note: Address is now optional as per user feedback
+        const missingFields = [];
+
+        if (!selectedCustomerId && !formData.firstName?.trim() && !formData.lastName?.trim()) {
+            newErrors.firstName = "Client name required";
+            missingFields.push("Client Name");
+        }
+        if (!formData.quoteTitle?.trim()) {
+            newErrors.quoteTitle = "Quote title required";
+            missingFields.push("Quote Title");
+        }
         
-        setErrors(newErrors);
-        return Object.keys(newErrors).length === 0;
+        if (missingFields.length > 0) {
+            setModalConfig({
+                isOpen: true,
+                title: 'Missing Information',
+                message: `Please provide the following required information: ${missingFields.join(', ')}.`,
+                type: 'error'
+            });
+            setErrors(newErrors);
+            return false;
+        }
+
+        setErrors({});
+        return true;
     };
 
     const handleSubmit = async () => {
         if (!validateForm()) {
-            alert("Please fill in required fields correctly.");
             return;
         }
         setLoading(true);
@@ -210,7 +236,12 @@ const NewQuoteScreen = () => {
             navigate(-1);
         } catch (err) {
             console.error("Failed to save quote:", err);
-            alert("Failed to create quote: " + err.message);
+            setModalConfig({
+                isOpen: true,
+                title: 'Save Failed',
+                message: `Failed to create quote: ` + err.message,
+                type: 'error'
+            });
         } finally {
             setLoading(false);
         }
@@ -482,6 +513,14 @@ const NewQuoteScreen = () => {
                     {loading ? 'Creating...' : 'Create Quote'}
                 </button>
             </div>
+
+            <ActionModal 
+                isOpen={modalConfig.isOpen}
+                onClose={() => setModalConfig(prev => ({ ...prev, isOpen: false }))}
+                title={modalConfig.title}
+                message={modalConfig.message}
+                type={modalConfig.type}
+            />
         </div>
     );
 };

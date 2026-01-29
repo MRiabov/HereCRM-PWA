@@ -1,16 +1,18 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../services/api';
+import ActionModal from '../components/ActionModal';
 
 const NewServiceScreen = () => {
     const navigate = useNavigate();
     const [loading, setLoading] = useState(false);
-    const [formData, setFormData] = useState({
-        name: '',
-        description: '',
-        default_price: '',
-        estimated_duration: 60
+    const [modalConfig, setModalConfig] = useState({
+        isOpen: false,
+        title: '',
+        message: '',
+        type: 'info'
     });
+    const [formData, setFormData] = useState({
 
     const handleInputChange = (e) => {
         const { name, value } = e.target;
@@ -21,9 +23,19 @@ const NewServiceScreen = () => {
     };
 
     const handleSubmit = async (e) => {
-        e.preventDefault();
-        if (!formData.name || formData.default_price === '') {
-            alert('Please fill in required fields');
+        if (e) e.preventDefault();
+        
+        const missingFields = [];
+        if (!formData.name?.trim()) missingFields.push("Service Name");
+        if (formData.default_price === '' || formData.default_price === undefined || formData.default_price === null) missingFields.push("Price");
+
+        if (missingFields.length > 0) {
+            setModalConfig({
+                isOpen: true,
+                title: 'Missing Information',
+                message: `Please provide the following required information: ${missingFields.join(', ')}.`,
+                type: 'error'
+            });
             return;
         }
 
@@ -33,7 +45,12 @@ const NewServiceScreen = () => {
             navigate('/catalog');
         } catch (error) {
             console.error('Error creating service:', error);
-            alert('Failed to create service: ' + error.message);
+            setModalConfig({
+                isOpen: true,
+                title: 'Save Failed',
+                message: 'Failed to create service: ' + error.message,
+                type: 'error'
+            });
         } finally {
             setLoading(false);
         }
@@ -134,6 +151,14 @@ const NewServiceScreen = () => {
                     Save Service
                 </button>
             </div>
+
+            <ActionModal 
+                isOpen={modalConfig.isOpen}
+                onClose={() => setModalConfig(prev => ({ ...prev, isOpen: false }))}
+                title={modalConfig.title}
+                message={modalConfig.message}
+                type={modalConfig.type}
+            />
         </div>
     );
 };

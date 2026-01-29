@@ -93,13 +93,13 @@ describe('NewJobScreen', () => {
     });
 
     it('validates required fields on submit', async () => {
-        const alertSpy = vi.spyOn(window, 'alert').mockImplementation(() => {});
         renderWithRouter();
 
         const submitBtn = screen.getByText('Create Job');
         fireEvent.click(submitBtn);
 
-        expect(alertSpy).toHaveBeenCalledWith(expect.stringContaining('Please fill in required fields'));
+        expect(screen.getByText('Missing Information')).toBeInTheDocument();
+        expect(screen.getByText(/Please provide the following required information/i)).toBeInTheDocument();
         expect(api.createJob).not.toHaveBeenCalled();
     });
 
@@ -174,7 +174,6 @@ describe('NewJobScreen', () => {
 
     it('handles API errors during job creation', async () => {
         api.createJob.mockRejectedValue(new Error('API failure'));
-        const alertMock = vi.spyOn(window, 'alert').mockImplementation(() => {});
 
         renderWithRouter();
 
@@ -187,9 +186,8 @@ describe('NewJobScreen', () => {
         fireEvent.click(submitBtn);
 
         await waitFor(() => {
-            expect(alertMock).toHaveBeenCalledWith(expect.stringContaining('Failed to create job: API failure'));
+            expect(screen.getByText('Save Failed')).toBeInTheDocument();
+            expect(screen.getByText(/Failed to create job: API failure/i)).toBeInTheDocument();
         });
-        
-        alertMock.mockRestore();
     });
 });
