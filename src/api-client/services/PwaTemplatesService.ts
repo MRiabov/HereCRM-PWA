@@ -72,4 +72,29 @@ export class PwaTemplatesService {
             },
         });
     }
+    /**
+     * Get Template
+     * @param templateId
+     * @param request
+     * @returns WhatsAppTemplateSchema Successful Response
+     * @throws ApiError
+     */
+    public getTemplateApiV1PwaTemplatesTemplateIdGet(
+        templateId: number,
+        request?: null,
+    ): CancelablePromise<WhatsAppTemplateSchema> {
+        return this.httpRequest.request({
+            method: 'GET',
+            url: '/api/v1/pwa/templates/{template_id}',
+            path: {
+                'template_id': templateId,
+            },
+            query: {
+                'request': request,
+            },
+            errors: {
+                422: `Validation Error`,
+            },
+        });
+    }
 }
