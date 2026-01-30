@@ -172,7 +172,8 @@ const SettingsScreen = () => {
 				},
 			],
 		},
-		isAtLeastManager && {
+
+		isAtLeastManager && import.meta.env.VITE_ENABLE_MARKETING !== "false" && {
 			title: "Marketing",
 			items: [
 				{

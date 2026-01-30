@@ -3,24 +3,6 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useSettings } from "../context/SettingsContext";
 import { api } from "../services/api";
 
-const DEFAULT_TEMPLATES = {
-	jobBooked: {
-		name: "Job Booked Confirmation",
-		text: "Hi {{customer.first_name}}, your appointment is confirmed for {{job.date}} at {{job.time}}. Reply YES to confirm or RESCHEDULE if you need to make changes.",
-	},
-	onMyWay: {
-		name: "Technician On My Way",
-		text: "Hi {{customer.first_name}}, {{technician.name}} is on the way to your property! Expected arrival time: {{arrival.time}}.",
-	},
-	jobCompleted: {
-		name: "Job Completed & Invoice",
-		text: "Hi {{customer.first_name}}, thanks for choosing {{business.name}}! Your job has been completed. You can view and pay your invoice here: {{invoice.link}}",
-	},
-	reviewRequest: {
-		name: "Review Request",
-		text: "Hi {{customer.first_name}}, we hope you were happy with our service! Would you mind taking 30 seconds to leave us a review? It helps a lot! {{review.link}}",
-	},
-};
 
 const ALLOWED_VARIABLES = {
 	"customer.name": "John Doe",
@@ -38,6 +20,7 @@ const ALLOWED_VARIABLES = {
 	"technician.name": "Maksym",
 	"arrival.time": "14:15",
 };
+
 
 const toMetaName = (name) =>
 	name
@@ -67,89 +50,36 @@ const MessageTemplateScreen = () => {
 			.filter((v) => !ALLOWED_VARIABLES[v]);
 	};
 
-	// Fetch backend templates on mount
+	// Load template from API
 	useEffect(() => {
-		const fetchTemplates = async () => {
+		const loadTemplate = async () => {
+			if (templateId === "new") {
+				setTemplateName("New Template");
+				setMessageText("Hi {{customer.first_name}}, ...");
+				setStatus("DRAFT");
+				return;
+			}
+
 			try {
-				const data = await api.listTemplates();
-				setBackendTemplates(data);
-			} catch (err) {
-				console.error("Failed to fetch templates:", err);
+				const data = await api.getTemplate(templateId);
+				if (data) {
+					setTemplateName(data.name);
+					// Extract text from components if available
+					const bodyComponent = data.components?.find((c) => c.type === "BODY");
+					setMessageText(bodyComponent?.text || "");
+					setStatus(data.status);
+					setRejectionReason(data.rejection_reason);
+				}
+			} catch (error) {
+				console.error("Failed to load template:", error);
+				// Don't fallback to defaults as they are removed
+				alert("Failed to load template or it doesn't exist.");
+				navigate("/marketing"); // Redirect if invalid
 			}
 		};
-		fetchTemplates();
 
-		// Refresh every 5s if pending
-		const interval = setInterval(async () => {
-			// Only if we found a pending template currentl vieiwing
-			// But simpler to just refresh list
-			await fetchTemplates();
-		}, 5000);
-		return () => clearInterval(interval);
-	}, []);
-
-	useEffect(() => {
-		// Determine which template source to use: Backend > Settings > Default
-
-		let loaded = false;
-
-		// 1. Try to find in backend templates
-		// We need a way to link current view to backend template.
-		// We use name normalization.
-
-		let targetName = null;
-		if (DEFAULT_TEMPLATES[templateId]) {
-			targetName = DEFAULT_TEMPLATES[templateId].name;
-		} else if (settings?.marketing_settings?.templates?.[templateId]) {
-			targetName = settings.marketing_settings.templates[templateId].name;
-		}
-
-		if (targetName) {
-			const metaName = toMetaName(targetName);
-			const found = backendTemplates.find(
-				(t) => t.name === metaName || t.name === targetName,
-			);
-
-			if (found) {
-				setTemplateName(found.name); // Keeps snake_case if from backend
-				// Backend stores components, we need to reconstruct text or use what we successfully saved locally?
-				// Reconstructing strict text from components is hard if we lost mapping.
-				// However, 'settings' should have the latest draft text.
-				// If backend status is APPROVED, we should probably lock editing or show backend content.
-				// For simplified flow: We trust 'settings' for the TEXT content (Draft),
-				// and 'backend' for STATUS.
-
-				setStatus(found.status);
-				setRejectionReason(found.rejection_reason);
-				loaded = true;
-
-				// If text is empty in settings but exists in backend (edge case), we might want to use backend components
-				// But parsing back is complex. We'll rely on settings being up to date.
-			}
-		}
-
-		if (!loaded) {
-			// 2. Try settings (Draft)
-			const savedTemplates = settings?.marketing_settings?.templates || {};
-			if (savedTemplates[templateId]) {
-				setTemplateName(savedTemplates[templateId].name);
-				setMessageText(savedTemplates[templateId].text);
-				setStatus(savedTemplates[templateId].status || "DRAFT");
-			}
-			// 3. Fallback to defaults
-			else if (DEFAULT_TEMPLATES[templateId]) {
-				setTemplateName(DEFAULT_TEMPLATES[templateId].name);
-				setMessageText(DEFAULT_TEMPLATES[templateId].text);
-				setStatus("DRAFT");
-			} else if (templateId === "new") {
-				setTemplateName("Service Appointment Reminder");
-				setMessageText(
-					"Hi {{customer.first_name}}, this is a reminder for your {{job.type}} scheduled on {{job.date}} at {{job.time}}. \n\nSee you soon!",
-				);
-				setStatus("DRAFT");
-			}
-		}
-	}, [templateId, settings, backendTemplates]);
+		loadTemplate();
+	}, [templateId, navigate]);
 
 	// Variable groups defined here...
 	const variableGroups = [

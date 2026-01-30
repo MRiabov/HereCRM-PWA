@@ -112,6 +112,7 @@ const AppContent = () => {
 	const posthog = usePostHog();
 	const showInvoices = settings?.workflow_invoicing !== "never";
 	const showQuotes = settings?.workflow_quoting !== "never";
+	const showMarketing = import.meta.env.VITE_ENABLE_MARKETING !== "false";
 
 	useEffect(() => {
 		if (effectiveUser && posthog) {
@@ -386,56 +387,60 @@ const AppContent = () => {
 															)
 														}
 													/>
-													<Route
-														path="/marketing"
-														element={
-															isAtLeastManager ? (
-																<MarketingCampaignsScreen />
-															) : (
-																<ScheduleScreen />
-															)
-														}
-													/>
-													<Route
-														path="/marketing/new"
-														element={
-															isAtLeastManager ? (
-																<NewCampaignScreen />
-															) : (
-																<ScheduleScreen />
-															)
-														}
-													/>
-													<Route
-														path="/marketing/templates/new"
-														element={
-															isAtLeastManager ? (
-																<MessageTemplateScreen />
-															) : (
-																<ScheduleScreen />
-															)
-														}
-													/>
-													<Route
-														path="/marketing/templates/:templateId"
-														element={
-															isAtLeastManager ? (
-																<MessageTemplateScreen />
-															) : (
-																<ScheduleScreen />
-															)
-														}
-													/>
-													<Route
-														path="/marketing/:id"
-														element={
-															isAtLeastManager ? (
-																<MarketingCampaignsScreen />
-															) : (
-																<ScheduleScreen />
-															)
-														}
-													/>
+													{showMarketing && (
+														<>
+															<Route
+																path="/marketing"
+																element={
+																	isAtLeastManager ? (
+																		<MarketingCampaignsScreen />
+																	) : (
+																		<ScheduleScreen />
+																	)
+																}
+															/>
+															<Route
+																path="/marketing/new"
+																element={
+																	isAtLeastManager ? (
+																		<NewCampaignScreen />
+																	) : (
+																		<ScheduleScreen />
+																	)
+																}
+															/>
+															<Route
+																path="/marketing/templates/new"
+																element={
+																	isAtLeastManager ? (
+																		<MessageTemplateScreen />
+																	) : (
+																		<ScheduleScreen />
+																	)
+																}
+															/>
+															<Route
+																path="/marketing/templates/:templateId"
+																element={
+																	isAtLeastManager ? (
+																		<MessageTemplateScreen />
+																	) : (
+																		<ScheduleScreen />
+																	)
+																}
+															/>
+															<Route
+																path="/marketing/:id"
+																element={
+																	isAtLeastManager ? (
+																		<MarketingCampaignsScreen />
+																	) : (
+																		<ScheduleScreen />
+																	)
+																}
+															/>
+														</>
+													)}
 													<Route
 														path="/settings/invite"
 														element={

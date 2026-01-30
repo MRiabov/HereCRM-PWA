@@ -282,6 +282,26 @@ describe("SettingsScreen", () => {
 				expect(api.disconnectGoogleCalendar).toHaveBeenCalled();
 				expect(mockFetchIntegrations).toHaveBeenCalled();
 			});
+			});
 		});
+
+
+	it("hides Marketing section when VITE_ENABLE_MARKETING is false", () => {
+		// Save original env
+		const originalEnv = import.meta.env.VITE_ENABLE_MARKETING;
+		
+		// Mock env
+		import.meta.env.VITE_ENABLE_MARKETING = "false";
+
+		render(
+			<BrowserRouter>
+				<SettingsScreen />
+			</BrowserRouter>,
+		);
+
+		expect(screen.queryByText("Marketing", { selector: "h2" })).not.toBeInTheDocument();
+
+		// Cleanup
+		import.meta.env.VITE_ENABLE_MARKETING = originalEnv;
 	});
 });

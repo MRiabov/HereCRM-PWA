@@ -482,6 +482,10 @@ export const api = {
 		});
 	},
 
+	getTemplate: async (templateId) => {
+		return request(`${BASE_URL}/templates/${templateId}`);
+	},
+
 	syncTemplates: async () => {
 		return request(`${BASE_URL}/templates/sync`, {
 			method: "POST",

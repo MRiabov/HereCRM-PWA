@@ -88,6 +88,9 @@ const QuickActions = () => {
 		if (action.settingKey && settings) {
 			return settings[action.settingKey] !== "never";
 		}
+		if (action.path.startsWith("/marketing") && import.meta.env.VITE_ENABLE_MARKETING === "false") {
+			return false;
+		}
 		return true;
 	});
 
