@@ -1,37 +1,132 @@
-import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import React, { useState, useEffect } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import Header from "../components/Header";
+import { api } from "../services/api";
 
-const ImportMappingScreen = () => {
-	const navigate = useNavigate();
-
-	const [mappings, setMappings] = useState([
+const DEFAULT_MAPPINGS = {
+	customer: [
 		{
 			id: 1,
 			source: "Client Name",
 			target: "name",
-			options: ["name", "first_name", "last_name", "company"],
+			options: ["name", "first_name", "last_name", "company_name", "email"],
 		},
 		{
 			id: 2,
 			source: "Phone #",
 			target: "phone",
-			options: ["phone", "mobile", "work_phone", "fax"],
+			options: ["phone", "mobile", "work_phone", "company_phone"],
 		},
 		{
 			id: 3,
 			source: "Home Address",
-			target: "address_line_1",
-			options: ["address_line_1", "city", "postal_code", "Ignore Field"],
+			target: "street",
+			options: ["street", "city", "postal_code", "country", "Ignore Field"],
 		},
 		{
 			id: 4,
 			source: "Notes / History",
-			target: "description",
-			options: ["description", "tags", "internal_notes", "Ignore Field"],
+			target: "details",
+			options: ["details", "tags", "internal_notes", "Ignore Field"],
 			uncertain: true,
 		},
-	]);
+	],
+	job: [
+		{
+			id: 1,
+			source: "Task Description",
+			target: "description",
+			options: ["description", "summary", "title", "notes"],
+		},
+		{
+			id: 2,
+			source: "Price",
+			target: "value",
+			options: ["value", "price", "amount", "total"],
+		},
+		{
+			id: 3,
+			source: "Expected Date",
+			target: "scheduled_at",
+			options: ["scheduled_at", "date", "time", "Ignore Field"],
+		},
+	],
+	quote: [
+		{
+			id: 1,
+			source: "Proposal Title",
+			target: "description",
+			options: ["description", "title", "summary"],
+		},
+		{
+			id: 2,
+			source: "Estimated Value",
+			target: "total_price",
+			options: ["total_price", "amount", "estimate"],
+		},
+	],
+	request: [
+		{
+			id: 1,
+			source: "Inquiry Details",
+			target: "description",
+			options: ["description", "content", "message"],
+		},
+		{
+			id: 2,
+			source: "Urgency Level",
+			target: "urgency",
+			options: ["urgency", "priority", "importance"],
+		},
+	],
+	expense: [
+		{
+			id: 1,
+			source: "Vendor / Item",
+			target: "description",
+			options: ["description", "vendor", "payee", "item"],
+		},
+		{
+			id: 2,
+			source: "Total Paid",
+			target: "amount",
+			options: ["amount", "total", "price", "cost"],
+		},
+		{
+			id: 3,
+			source: "Type",
+			target: "category",
+			options: ["category", "type", "tag"],
+		},
+	],
+	invoice: [
+		{
+			id: 1,
+			source: "Bill To",
+			target: "customer_name",
+			options: ["customer_name", "client", "recipient"],
+		},
+		{
+			id: 2,
+			source: "Amount Due",
+			target: "total_amount",
+			options: ["total_amount", "amount", "balance"],
+		},
+	],
+};
+
+const ImportMappingScreen = () => {
+	const navigate = useNavigate();
+	const [searchParams] = useSearchParams();
+	const entityType = searchParams.get("type") || "customer";
+
+	const [mappings, setMappings] = useState([]);
+	const [loading, setLoading] = useState(false);
+
+	useEffect(() => {
+		const initialMappings = DEFAULT_MAPPINGS[entityType] || DEFAULT_MAPPINGS.customer;
+		setMappings(initialMappings);
+	}, [entityType]);
 
 	const handleMappingChange = (id, newTarget) => {
 		setMappings(
@@ -41,10 +136,29 @@ const ImportMappingScreen = () => {
 		);
 	};
 
+	const handleStartImport = async () => {
+		setLoading(true);
+		try {
+			// In a real scenario, the file would be pre-uploaded or sent here
+			// For this demo/refactor, we call the new Generalized API
+			await api.importData({
+				file_url: "dummy_url_from_frontend_state",
+				entity_type: entity_type.toUpperCase(),
+			});
+			alert(`${entityType.charAt(0).toUpperCase() + entityType.slice(1)} import started successfully!`);
+			navigate("/data-management");
+		} catch (error) {
+			console.error("Import failed:", error);
+			alert(`Failed to start import: ${error.message}`);
+		} finally {
+			setLoading(false);
+		}
+	};
+
 	return (
 		<div className="bg-background-light dark:bg-background-dark h-full flex flex-col">
 			<Header
-				title="Header Mapping"
+				title={`${entityType.charAt(0).toUpperCase() + entityType.slice(1)} Mapping`}
 				subtitle="Verify AI suggestions"
 				icon="auto_awesome"
 				onBack={() => navigate(-1)}
@@ -130,11 +244,18 @@ const ImportMappingScreen = () => {
 			<div className="bg-white/95 dark:bg-surface-dark/95 backdrop-blur-xl border-t border-gray-200 dark:border-gray-800 p-6 safe-bottom">
 				<div className="flex flex-col gap-3">
 					<button
-						onClick={() => alert("Starting atomic import process...")}
-						className="w-full bg-primary hover:bg-primary-dark text-white font-bold py-4 rounded-2xl shadow-glow transition-all active:scale-[0.98] flex items-center justify-center gap-2"
+						onClick={handleStartImport}
+						disabled={loading}
+						className={`w-full text-white font-bold py-4 rounded-2xl shadow-glow transition-all active:scale-[0.98] flex items-center justify-center gap-2 ${
+							loading ? "bg-gray-400 cursor-not-allowed" : "bg-primary hover:bg-primary-dark"
+						}`}
 					>
-						<span className="material-symbols-outlined">upload_file</span>
-						Start Atomic Import
+						{loading ? (
+							<div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+						) : (
+							<span className="material-symbols-outlined">upload_file</span>
+						)}
+						{loading ? "Processing..." : "Start Atomic Import"}
 					</button>
 					<button
 						onClick={() => navigate(-1)}

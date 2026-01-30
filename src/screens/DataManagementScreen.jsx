@@ -46,13 +46,52 @@ const DataManagementScreen = () => {
 		}
 	};
 
-	const handleFileChange = (e) => {
+	const handleFileChange = (e, entityType) => {
 		if (e.target.files && e.target.files[0]) {
 			// In a real app, we'd upload the file and then navigate
-			// For now, we simulate navigation to the mapping screen
-			navigate("/import-mapping");
+			// For now, we simulate navigation to the mapping screen with the entity type
+			navigate(`/import-mapping?type=${entityType}`);
 		}
 	};
+
+	const ImportCard = ({ title, icon, entityType, badge }) => (
+		<div className="bg-white dark:bg-surface-dark rounded-2xl p-6 shadow-soft border border-gray-200 dark:border-gray-800">
+			<div className="flex items-center justify-between mb-4">
+				<div className="flex items-center gap-3">
+					<div className="w-10 h-10 bg-primary/10 rounded-xl flex items-center justify-center">
+						<span className="material-symbols-outlined text-primary">{icon}</span>
+					</div>
+					<div>
+						<h3 className="text-sm font-bold text-gray-900 dark:text-white">
+							{title}
+						</h3>
+						<p className="text-[10px] text-gray-400 capitalize">
+							Import {entityType}s
+						</p>
+					</div>
+				</div>
+				{badge && (
+					<span className="text-[9px] bg-primary/10 text-primary px-2 py-0.5 rounded-full font-bold uppercase tracking-wider">
+						{badge}
+					</span>
+				)}
+			</div>
+			<div className="border-2 border-dashed border-primary/30 dark:border-primary/20 rounded-xl p-6 flex flex-col items-center justify-center text-center bg-blue-50/30 dark:bg-blue-900/10">
+				<p className="text-xs font-semibold text-gray-900 dark:text-white mb-3">
+					Upload {title} files
+				</p>
+				<label className="px-5 py-2 bg-primary text-white text-[10px] font-bold rounded-full shadow-glow cursor-pointer hover:bg-primary-dark transition-colors">
+					Browse Files
+					<input
+						type="file"
+						className="hidden"
+						accept=".csv,.xlsx"
+						onChange={(e) => handleFileChange(e, entityType)}
+					/>
+				</label>
+			</div>
+		</div>
+	);
 
 	return (
 		<div className="bg-background-light dark:bg-background-dark h-full flex flex-col">
@@ -74,29 +113,40 @@ const DataManagementScreen = () => {
 							Bulk Tools
 						</span>
 					</div>
-					<div className="bg-white dark:bg-surface-dark rounded-2xl p-6 shadow-soft border border-gray-200 dark:border-gray-800">
-						<div className="border-2 border-dashed border-primary/30 dark:border-primary/20 rounded-xl p-8 flex flex-col items-center justify-center text-center bg-blue-50/30 dark:bg-blue-900/10">
-							<div className="w-12 h-12 bg-white dark:bg-gray-800 rounded-full flex items-center justify-center shadow-sm mb-3">
-								<span className="material-symbols-outlined text-primary text-3xl">
-									cloud_upload
-								</span>
-							</div>
-							<p className="text-sm font-semibold text-gray-900 dark:text-white">
-								Upload your files
-							</p>
-							<p className="text-xs text-gray-400 mt-1">
-								Supports CSV or Excel
-							</p>
-							<label className="mt-4 px-6 py-2 bg-primary text-white text-xs font-bold rounded-full shadow-glow cursor-pointer hover:bg-primary-dark transition-colors">
-								Browse Files
-								<input
-									type="file"
-									className="hidden"
-									accept=".csv,.xlsx"
-									onChange={handleFileChange}
-								/>
-							</label>
-						</div>
+
+					<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+						<ImportCard
+							title="Customers"
+							icon="person"
+							entityType="customer"
+							badge="Primary"
+						/>
+						<ImportCard
+							title="Jobs"
+							icon="work"
+							entityType="job"
+							badge="Schedule"
+						/>
+						<ImportCard
+							title="Quotes"
+							icon="request_quote"
+							entityType="quote"
+						/>
+						<ImportCard
+							title="Requests"
+							icon="contact_support"
+							entityType="request"
+						/>
+						<ImportCard
+							title="Expenses"
+							icon="payments"
+							entityType="expense"
+						/>
+						<ImportCard
+							title="Invoices"
+							icon="description"
+							entityType="invoice"
+						/>
 					</div>
 				</section>
 

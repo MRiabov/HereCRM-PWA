@@ -12,6 +12,12 @@ const NewCampaignScreen = () => {
 	const [audience, setAudience] = useState({ count: 0, samples: [] });
 	const [loading, setLoading] = useState(false);
 	const [sending, setSending] = useState(false);
+	const rates = {
+		WHATSAPP: 0.03,
+		SMS: 0.015,
+		EMAIL: 0.0005,
+	};
+	const estimatedCost = audience.count * (rates[selectedChannel] || 0);
 
 	useEffect(() => {
 		const fetchPreview = async () => {
@@ -90,7 +96,7 @@ const NewCampaignScreen = () => {
 				</button>
 			</header>
 
-			<main className="flex-1 overflow-y-auto no-scrollbar pb-40">
+			<main className="flex-1 overflow-y-auto no-scrollbar pb-8">
 				<section className="p-6">
 					<h2 className="text-sm font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-4">
 						1. Recipients
@@ -237,23 +243,35 @@ const NewCampaignScreen = () => {
 					<div className="space-y-3">
 						<div
 							onClick={() => setSelectedTemplate("service_reminder")}
-							className={`bg-white dark:bg-surface-dark border-2 p-4 rounded-2xl relative transition-all ${
+							className={`bg-white dark:bg-surface-dark border-2 p-4 rounded-2xl relative transition-all cursor-pointer group ${
 								selectedTemplate === "service_reminder"
-									? "border-primary/20 ring-2 ring-primary/10"
-									: "border-gray-100 dark:border-gray-800"
+									? "border-primary ring-2 ring-primary/10 opacity-100"
+									: "border-gray-100 dark:border-gray-800 opacity-60"
 							}`}
 						>
 							<div className="flex justify-between items-start mb-2">
 								<h3 className="font-bold text-gray-900 dark:text-white">
 									Service Reminder
 								</h3>
-								<span className="text-[10px] bg-green-100 dark:bg-green-900/30 text-green-600 px-2 py-0.5 rounded-full font-bold">
-									Approved
-								</span>
+								<div className="flex items-center gap-2">
+									<button
+										onClick={(e) => {
+											e.stopPropagation();
+											navigate("/marketing/templates/service_reminder");
+										}}
+										className="opacity-0 group-hover:opacity-100 transition-opacity p-1 text-primary hover:bg-primary/10 rounded"
+									>
+										<span className="material-symbols-outlined text-sm">
+											visibility
+										</span>
+									</button>
+									<span className="text-[10px] bg-green-100 dark:bg-green-900/30 text-green-600 px-2 py-0.5 rounded-full font-bold">
+										Approved
+									</span>
+								</div>
 							</div>
 							<p className="text-sm text-gray-500 dark:text-gray-400 line-clamp-2 italic">
-								"Hi {"{{name}}"}, it's been 6 months since your last AC
-								service..."
+								{"Hi {{name}}, it's been 6 months since your last AC service..."}
 							</p>
 							<div className="mt-3 flex items-center gap-4">
 								<span className="text-[10px] text-gray-400 flex items-center gap-1">
@@ -273,58 +291,92 @@ const NewCampaignScreen = () => {
 
 						<div
 							onClick={() => setSelectedTemplate("holiday_promo")}
-							className={`bg-white dark:bg-surface-dark border p-4 rounded-2xl transition-all opacity-70 ${
+							className={`bg-white dark:bg-surface-dark border-2 p-4 rounded-2xl transition-all cursor-pointer relative group ${
 								selectedTemplate === "holiday_promo"
-									? "border-primary"
-									: "border-gray-100 dark:border-gray-800"
+									? "border-primary ring-2 ring-primary/10 opacity-100"
+									: "border-gray-100 dark:border-gray-800 opacity-60"
 							}`}
 						>
-							{/* Note: In real app, remove opacity-70 when selected, maybe. Keeping designer style for now but making it clickable. */}
 							<div className="flex justify-between items-start mb-2">
 								<h3 className="font-bold text-gray-900 dark:text-white">
 									Holiday Promo
 								</h3>
-								<span className="text-[10px] bg-green-100 dark:bg-green-900/30 text-green-600 px-2 py-0.5 rounded-full font-bold">
-									Approved
-								</span>
+								<div className="flex items-center gap-2">
+									<button
+										onClick={(e) => {
+											e.stopPropagation();
+											navigate("/marketing/templates/holiday_promo");
+										}}
+										className="opacity-0 group-hover:opacity-100 transition-opacity p-1 text-primary hover:bg-primary/10 rounded"
+									>
+										<span className="material-symbols-outlined text-sm">
+											visibility
+										</span>
+									</button>
+									<span className="text-[10px] bg-green-100 dark:bg-green-900/30 text-green-600 px-2 py-0.5 rounded-full font-bold">
+										Approved
+									</span>
+								</div>
 							</div>
 							<p className="text-sm text-gray-500 dark:text-gray-400 line-clamp-2">
-								"Season's greetings! Enjoy 20% off all maintenance packages..."
+								{"Season's greetings! Enjoy 20% off all maintenance packages..."}
 							</p>
 						</div>
 
-						<div className="bg-white dark:bg-surface-dark border border-gray-100 dark:border-gray-800 p-4 rounded-2xl opacity-70">
+						<div
+							onClick={() => setSelectedTemplate("invoice_followup")}
+							className={`bg-white dark:bg-surface-dark border-2 p-4 rounded-2xl transition-all cursor-pointer relative group ${
+								selectedTemplate === "invoice_followup"
+									? "border-primary ring-2 ring-primary/10 opacity-100"
+									: "border-gray-100 dark:border-gray-800 opacity-60"
+							}`}
+						>
 							<div className="flex justify-between items-start mb-2">
 								<h3 className="font-bold text-gray-900 dark:text-white">
 									Invoice Follow-up
 								</h3>
-								<span className="text-[10px] bg-yellow-100 dark:bg-yellow-900/30 text-yellow-600 px-2 py-0.5 rounded-full font-bold">
-									Pending Meta Review
-								</span>
+								<div className="flex items-center gap-2">
+									<button
+										onClick={(e) => {
+											e.stopPropagation();
+											navigate("/marketing/templates/invoice_followup");
+										}}
+										className="opacity-0 group-hover:opacity-100 transition-opacity p-1 text-primary hover:bg-primary/10 rounded"
+									>
+										<span className="material-symbols-outlined text-sm">
+											visibility
+										</span>
+									</button>
+									<span className="text-[10px] bg-yellow-100 dark:bg-yellow-900/30 text-yellow-600 px-2 py-0.5 rounded-full font-bold">
+										Under Review
+									</span>
+								</div>
 							</div>
 							<p className="text-sm text-gray-500 dark:text-gray-400 line-clamp-2">
-								"This is a courtesy reminder regarding invoice #{"{{id}}"}..."
+								{"This is a courtesy reminder regarding invoice #{{id}}..."}
 							</p>
 						</div>
 					</div>
 				</section>
 			</main>
 
-			<div className="absolute bottom-0 w-full bg-white/95 dark:bg-surface-dark/95 backdrop-blur-lg border-t border-gray-200 dark:border-gray-800 p-6 z-40">
+			<div className="w-full bg-white/95 dark:bg-surface-dark/95 backdrop-blur-lg border-t border-gray-200 dark:border-gray-800 p-6 z-40">
 				<div className="flex justify-between mb-4">
 					<div>
 						<p className="text-[10px] font-bold text-gray-400 uppercase">
 							Total Recipients
 						</p>
 						<p className="text-lg font-bold text-gray-900 dark:text-white">
-							428 Contacts
+							{audience.count} Contacts
 						</p>
 					</div>
 					<div className="text-right">
 						<p className="text-[10px] font-bold text-gray-400 uppercase">
 							Estimated Cost
 						</p>
-						<p className="text-lg font-bold text-primary">$12.84</p>
+						<p className="text-lg font-bold text-primary">
+							${estimatedCost.toFixed(2)}
+						</p>
 					</div>
 				</div>
 				<div className="mb-4">

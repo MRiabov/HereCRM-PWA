@@ -22,6 +22,23 @@ const DEFAULT_TEMPLATES = {
 	},
 };
 
+const ALLOWED_VARIABLES = {
+	"customer.name": "John Doe",
+	"customer.first_name": "John",
+	"customer.phone": "+353 87 123 4567",
+	"customer.address": "123 Main St, Dublin",
+	"job.type": "Gutter Cleaning",
+	"job.date": "Friday, Jan 30th",
+	"job.time": "14:00",
+	"job.total": "€150.00",
+	"business.name": "HereCRM Services",
+	"business.phone": "+353 1 234 5678",
+	"invoice.link": "https://herecrm.io/i/abc123",
+	"review.link": "https://g.page/herecrm/review",
+	"technician.name": "Maksym",
+	"arrival.time": "14:15",
+};
+
 const toMetaName = (name) =>
 	name
 		.toLowerCase()
@@ -42,6 +59,13 @@ const MessageTemplateScreen = () => {
 	const [showVariables, setShowVariables] = useState(false);
 	const [backendTemplates, setBackendTemplates] = useState([]);
 	const [rejectionReason, setRejectionReason] = useState(null);
+
+	const getInvalidVariables = (text) => {
+		const matches = text.match(/\{\{([a-zA-Z0-9._-]+)\}\}/g) || [];
+		return matches
+			.map((m) => m.slice(2, -2))
+			.filter((v) => !ALLOWED_VARIABLES[v]);
+	};
 
 	// Fetch backend templates on mount
 	useEffect(() => {
@@ -157,6 +181,16 @@ const MessageTemplateScreen = () => {
 				{ name: "business.phone", label: "Company Phone" },
 			],
 		},
+		{
+			title: "Communications",
+			icon: "link",
+			variables: [
+				{ name: "invoice.link", label: "Invoice Link" },
+				{ name: "review.link", label: "Review Link" },
+				{ name: "technician.name", label: "Technician Name" },
+				{ name: "arrival.time", label: "Expected Arrival" },
+			],
+		},
 	];
 
 	const saveToSettings = async (newStatus) => {
@@ -179,6 +213,12 @@ const MessageTemplateScreen = () => {
 	};
 
 	const handleSave = async () => {
+		const invalid = getInvalidVariables(messageText);
+		if (invalid.length > 0) {
+			alert(`Error: The following variables are not supported: {{${invalid.join(", ")}}}`);
+			return;
+		}
+
 		setIsSaving(true);
 		try {
 			await saveToSettings("DRAFT");
@@ -192,58 +232,110 @@ const MessageTemplateScreen = () => {
 	};
 
 	const handleSubmitForVerification = async () => {
-		if (status === "APPROVED") return;
-		setIsSaving(true);
-		try {
-			// 1. Save draft first
-			await saveToSettings("PENDING");
 
-			// 2. Convert to Meta Components
-			const metaName = toMetaName(templateName);
-			let metaBodyText = messageText;
-			const variables = [];
+			if (status === "APPROVED") return;
 
-			// Replace {{var}} with {{1}}, {{2}} and collect variables
-			let varIndex = 1;
-			metaBodyText = metaBodyText.replace(
-				/\{\{([a-zA-Z0-9._-]+)\}\}/g,
-				(match, p1) => {
-					variables.push(p1);
-					return `{{${varIndex++}}}`;
-				},
-			);
+			setIsSaving(true);
 
-			// 3. Call API
-			const category = "UTILITY"; // Default or infer?
+			try {
 
-			const components = [
-				{
-					type: "BODY",
-					text: metaBodyText,
-					example: {
-						body_text: [variables.map((v) => "example")], // Dummy example for now
+				// 1. Prepare Meta Components
+
+				const metaName = toMetaName(templateName);
+
+				let metaBodyText = messageText;
+
+				const variables = [];
+
+	
+
+				// Replace {{var}} with {{1}}, {{2}} and collect variables
+
+				let varIndex = 1;
+
+				metaBodyText = metaBodyText.replace(
+
+					/\{\{([a-zA-Z0-9._-]+)\}\} /g,
+
+					(match, p1) => {
+
+						variables.push(p1);
+
+						return `{{${varIndex++}}}`;
+
 					},
-				},
-			];
 
-			await api.createTemplate({
-				name: metaName,
-				category: category,
-				components: components,
-				language: "en_US",
-			});
+				);
 
-			// 4. Force sync to get latest status (optional, but good)
-			setStatus("PENDING");
-			await api.syncTemplates();
-		} catch (error) {
-			console.error("Failed to submit template:", error);
-			alert("Failed to submit template: " + (error.message || "Unknown error"));
-			setStatus("DRAFT"); // Revert
-		} finally {
-			setIsSaving(false);
-		}
-	};
+	
+
+				// 2. Call API
+
+				const category = "UTILITY"; // Default or infer?
+
+	
+
+				const components = [
+
+					{
+
+						type: "BODY",
+
+						text: metaBodyText,
+
+						example: {
+
+							body_text: [variables.map((v) => "example")], // Dummy example for now
+
+						},
+
+					},
+
+				];
+
+	
+
+				await api.createTemplate({
+
+					name: metaName,
+
+					category: category,
+
+					components: components,
+
+					language: "en_US",
+
+				});
+
+	
+
+				// 3. Only save as PENDING in settings if API call succeeded
+
+				await saveToSettings("PENDING");
+
+				setStatus("PENDING");
+
+	
+
+				// 4. Force sync to get latest status
+
+				await api.syncTemplates();
+
+			} catch (error) {
+
+				console.error("Failed to submit template:", error);
+
+				alert("Failed to submit template: " + (error.message || "Unknown error"));
+
+				setStatus("DRAFT"); // Revert local state so user can edit and try again
+
+			} finally {
+
+				setIsSaving(false);
+
+			}
+
+		};
 
 	const renderPreviewText = (text) => {
 		if (!text) return null;
@@ -252,18 +344,37 @@ const MessageTemplateScreen = () => {
 		const parts = text.split(/(\{\{[a-zA-Z0-9._-]+\}\})/g);
 		return parts.map((part, index) => {
 			if (part.startsWith("{{") && part.endsWith("}}")) {
+				const varName = part.slice(2, -2);
+				const exampleValue = ALLOWED_VARIABLES[varName];
+				const isInvalid = !exampleValue;
+
+				if (isInvalid) {
+					return (
+						<span
+							key={index}
+							className="text-red-600 font-bold bg-red-50 dark:bg-red-900/40 px-1 rounded mx-0.5 whitespace-nowrap"
+							title="Unsupported Variable"
+						>
+							{part}
+						</span>
+					);
+				}
+
 				return (
 					<span
 						key={index}
 						className="text-primary font-bold bg-blue-50 dark:bg-blue-900/40 px-1 rounded mx-0.5 whitespace-nowrap"
+						title={part}
 					>
-						{part}
+						{exampleValue}
 					</span>
 				);
 			}
 			return <span key={index}>{part}</span>;
 		});
 	};
+
+	const invalidVars = getInvalidVariables(messageText);
 
 	return (
 		<div className="flex flex-col h-screen bg-background-light dark:bg-background-dark overflow-hidden">
@@ -453,12 +564,12 @@ const MessageTemplateScreen = () => {
 
 			{/* Variables Modal */}
 			{showVariables && (
-				<div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+				<div className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-0 sm:p-4">
 					<div
 						className="absolute inset-0 bg-black/40 backdrop-blur-sm transition-opacity"
 						onClick={() => setShowVariables(false)}
 					/>
-					<div className="relative w-full max-w-lg bg-background-light dark:bg-background-dark rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden animate-in slide-in-from-bottom duration-300">
+					<div className="relative w-full max-w-lg bg-background-light dark:bg-background-dark rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden animate-in slide-in-from-bottom duration-300 pb-safe">
 						<div className="p-6 border-b border-gray-100 dark:border-gray-800 flex items-center justify-between">
 							<h2 className="text-lg font-bold text-gray-900 dark:text-white">
 								Insert Variable

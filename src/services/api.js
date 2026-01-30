@@ -432,6 +432,13 @@ export const api = {
 		return request(`${BASE_URL}/data-management/activity`);
 	},
 
+	importData: async (data) => {
+		return request(`${BASE_URL}/data-management/import`, {
+			method: "POST",
+			body: JSON.stringify(data),
+		});
+	},
+
 	// Marketing
 	listCampaigns: async () => {
 		return request(`${BASE_URL}/marketing/`);
