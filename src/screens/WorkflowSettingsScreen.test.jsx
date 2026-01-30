@@ -88,6 +88,65 @@ describe("WorkflowSettingsScreen", () => {
 		expect(container.querySelector(".animate-spin")).toBeInTheDocument();
 	});
 
+	it("normalizes uppercase enum values from context", () => {
+		const uppercaseSettings = {
+			...mockSettings,
+			workflow_invoicing: "MANUAL",
+			workflow_quoting: "AUTOMATIC",
+			workflow_payment_timing: "PAID_LATER",
+			workflow_job_creation_default: "MARK_DONE",
+		};
+
+		useSettings.mockReturnValue({
+			settings: uppercaseSettings,
+			loading: false,
+			updateSettings: mockUpdateSettings,
+			fetchSettings: mockFetchSettings,
+		});
+
+		render(
+			<BrowserRouter>
+				<WorkflowSettingsScreen />
+			</BrowserRouter>,
+		);
+
+		// Check Invoicing (MANUAL -> manual)
+		const invoicingSection = screen
+			.getByText("Invoicing Workflow")
+			.closest("section");
+		const manualInvoicing = within(invoicingSection)
+			.getByText("manual")
+			.closest("button");
+		expect(manualInvoicing).toHaveClass("bg-primary/5");
+
+		// Check Quoting (AUTOMATIC -> automatic)
+		const quotingSection = screen
+			.getByText("Quoting Workflow")
+			.closest("section");
+		const automaticQuoting = within(quotingSection)
+			.getByText("automatic")
+			.closest("button");
+		expect(automaticQuoting).toHaveClass("bg-primary/5");
+
+		// Check Payment Timing (PAID_LATER -> paid_later)
+		const paymentSection = screen
+			.getByText("Payment Timing")
+			.closest("section");
+		const paidLater = within(paymentSection)
+			.getByText("Paid later")
+			.closest("button");
+		expect(paidLater).toHaveClass("bg-primary/5");
+
+		// Check Job Creation (MARK_DONE -> mark_done)
+		const jobSection = screen
+			.getByText("Job Creation Default")
+			.closest("section");
+		const markDone = within(jobSection)
+			.getByText("Mark as Done")
+			.closest("button");
+		expect(markDone).toHaveClass("bg-primary/5");
+	});
+
 	it("renders initial settings correctly", () => {
 		render(
 			<BrowserRouter>
