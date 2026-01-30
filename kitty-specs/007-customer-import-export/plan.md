@@ -7,9 +7,11 @@
 **Status**: Planning
 
 ### Summary
+
 See spec.md for details.
 
 ### Dependencies
+
 - Existing CRM Core
 - Web/PWA Framework
 - Clerk Authentication (for User/Business Identity)
@@ -23,10 +25,12 @@ See spec.md for details.
 ## 3. Phase 1: Design & Contracts
 
 ### Data Model
-*Refers to `spec.md` Section 3 (Data Model) and `data-model.md` (if generated).*
+
+_Refers to `spec.md` Section 3 (Data Model) and `data-model.md` (if generated)._
 
 ### API Contracts
-*Refers to `spec.md` Section 2 (Functional Requirements).*
+
+_Refers to `spec.md` Section 2 (Functional Requirements)._
 
 ## 4. Execution Strategy
 

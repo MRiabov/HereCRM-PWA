@@ -1,12 +1,12 @@
-import '@testing-library/jest-dom';
-import { vi } from 'vitest';
+import "@testing-library/jest-dom";
+import { vi } from "vitest";
 
 // Fix for "@vitejs/plugin-react can't detect preamble"
 // This usually happens when the HMR/Fast Refresh code is included in tests
 globalThis.__vite_plugin_react_preamble_installed__ = true;
 
 // Mock environment variables
-vi.stubEnv('VITE_API_URL', 'http://localhost/api/v1/pwa');
+vi.stubEnv("VITE_API_URL", "http://localhost/api/v1/pwa");
 
 // Mock window.alert
 global.alert = vi.fn();
@@ -15,32 +15,28 @@ global.alert = vi.fn();
 
 global.URL.createObjectURL = vi.fn();
 
-
-
 // Mock localStorage
 
 const localStorageMock = (() => {
+	let store = {};
 
-  let store = {};
+	return {
+		getItem: (key) => store[key] || null,
 
-  return {
+		setItem: (key, value) => {
+			store[key] = value.toString();
+		},
 
-    getItem: (key) => store[key] || null,
+		clear: () => {
+			store = {};
+		},
 
-    setItem: (key, value) => { store[key] = value.toString(); },
-
-    clear: () => { store = {}; },
-
-    removeItem: (key) => { delete store[key]; },
-
-  };
-
+		removeItem: (key) => {
+			delete store[key];
+		},
+	};
 })();
 
-
-
-Object.defineProperty(window, 'localStorage', {
-
-  value: localStorageMock,
-
+Object.defineProperty(window, "localStorage", {
+	value: localStorageMock,
 });

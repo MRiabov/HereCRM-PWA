@@ -1,169 +1,258 @@
-<!DOCTYPE html>
-<html lang="en"><head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>HereCRM - Live ETA Inquiry</title>
-<link href="https://fonts.googleapis.com" rel="preconnect"/>
-<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
-<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-<script>
-        tailwind.config = {
-            darkMode: "class",
-            theme: {
-                extend: {
-                    colors: {
-                        primary: "#0066FF",
-                        "primary-dark": "#0052CC",
-                        "background-light": "#F3F4F6",
-                        "background-dark": "#0B1120",
-                        "surface-light": "#FFFFFF",
-                        "surface-dark": "#1F2937",
-                    },
-                    fontFamily: {
-                        display: ["Inter", "sans-serif"],
-                        body: ["Inter", "sans-serif"],
-                    },
-                    borderRadius: {
-                        DEFAULT: "1rem",
-                        'xl': '1rem',
-                        '2xl': '1.5rem',
-                    },
-                    boxShadow: {
-                        'soft': '0 4px 20px -2px rgba(0, 0, 0, 0.05)',
-                        'glow': '0 0 15px rgba(0, 102, 255, 0.3)',
-                    }
-                },
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>HereCRM - Live ETA Inquiry</title>
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              primary: "#0066FF",
+              "primary-dark": "#0052CC",
+              "background-light": "#F3F4F6",
+              "background-dark": "#0B1120",
+              "surface-light": "#FFFFFF",
+              "surface-dark": "#1F2937",
             },
-        };
+            fontFamily: {
+              display: ["Inter", "sans-serif"],
+              body: ["Inter", "sans-serif"],
+            },
+            borderRadius: {
+              DEFAULT: "1rem",
+              xl: "1rem",
+              "2xl": "1.5rem",
+            },
+            boxShadow: {
+              soft: "0 4px 20px -2px rgba(0, 0, 0, 0.05)",
+              glow: "0 0 15px rgba(0, 102, 255, 0.3)",
+            },
+          },
+        },
+      };
     </script>
-<style type="text/tailwindcss">
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        .chat-bubble-owner {
-            @apply bg-primary text-white rounded-2xl rounded-tr-none px-4 py-3 shadow-sm max-w-[85%] self-end;
-        }
-        .chat-bubble-system {
-            @apply bg-white dark:bg-surface-dark text-gray-800 dark:text-gray-100 rounded-2xl rounded-tl-none px-4 py-3 shadow-soft border border-gray-100 dark:border-gray-800 max-w-[90%] self-start;
-        }
-        .eta-progress-bar {
-            height: 6px;
-            background: #E5E7EB;
-            border-radius: 3px;
-            position: relative;
-            overflow: hidden;
-        }
-        .eta-progress-fill {
-            position: absolute;
-            left: 0;
-            top: 0;
-            height: 100%;
-            width: 65%;
-            background: #0066FF;
-            border-radius: 3px;
-        }
+    <style type="text/tailwindcss">
+      .no-scrollbar::-webkit-scrollbar {
+        display: none;
+      }
+      .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+      }
+      .chat-bubble-owner {
+        @apply bg-primary text-white rounded-2xl rounded-tr-none px-4 py-3 shadow-sm max-w-[85%] self-end;
+      }
+      .chat-bubble-system {
+        @apply bg-white dark:bg-surface-dark text-gray-800 dark:text-gray-100 rounded-2xl rounded-tl-none px-4 py-3 shadow-soft border border-gray-100 dark:border-gray-800 max-w-[90%] self-start;
+      }
+      .eta-progress-bar {
+        height: 6px;
+        background: #e5e7eb;
+        border-radius: 3px;
+        position: relative;
+        overflow: hidden;
+      }
+      .eta-progress-fill {
+        position: absolute;
+        left: 0;
+        top: 0;
+        height: 100%;
+        width: 65%;
+        background: #0066ff;
+        border-radius: 3px;
+      }
     </style>
-<style>
-    body {
-      min-height: max(884px, 100dvh);
-    }
-  </style>
+    <style>
+      body {
+        min-height: max(884px, 100dvh);
+      }
+    </style>
   </head>
-<body class="bg-background-light dark:bg-background-dark font-body text-gray-800 dark:text-gray-100 min-h-screen flex justify-center selection:bg-primary selection:text-white antialiased">
-<div class="w-full max-w-md bg-background-light dark:bg-background-dark min-h-screen relative shadow-2xl overflow-hidden flex flex-col">
-<header class="pt-12 pb-4 px-6 flex items-center justify-between bg-surface-light/80 dark:bg-surface-dark/80 backdrop-blur-md sticky top-0 z-20 border-b border-gray-200 dark:border-gray-800">
-<div class="flex items-center gap-3">
-<button class="text-primary">
-<span class="material-symbols-outlined text-2xl">arrow_back_ios</span>
-</button>
-<div class="flex items-center gap-2">
-<div class="w-8 h-8 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center text-primary">
-<span class="material-symbols-outlined text-lg" style="font-variation-settings: 'FILL' 1">smart_toy</span>
-</div>
-<div>
-<h1 class="text-sm font-bold text-gray-900 dark:text-white leading-tight">Operation Assistant</h1>
-<p class="text-[10px] text-green-500 font-medium flex items-center gap-1">
-<span class="w-1.5 h-1.5 bg-green-500 rounded-full"></span> Online
-                        </p>
-</div>
-</div>
-</div>
-<button class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors text-gray-600 dark:text-gray-300">
-<span class="material-symbols-outlined text-2xl">info</span>
-</button>
-</header>
-<main class="flex-1 overflow-y-auto no-scrollbar p-4 flex flex-col gap-6 pb-28">
-<div class="text-center">
-<span class="text-[10px] font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-widest">Today, 2:45 PM</span>
-</div>
-<div class="chat-bubble-owner">
-<p class="text-sm font-medium">When will the tech arrive?</p>
-</div>
-<div class="flex flex-col gap-3 max-w-[90%]">
-<div class="chat-bubble-system">
-<p class="text-sm">I've located the technician. Here is the real-time status for the upcoming job.</p>
-</div>
-<div class="bg-white dark:bg-surface-dark rounded-2xl shadow-lg border border-gray-100 dark:border-gray-800 overflow-hidden">
-<div class="bg-primary/5 dark:bg-primary/10 p-4 border-b border-gray-100 dark:border-gray-800">
-<div class="flex items-center justify-between mb-2">
-<span class="text-[10px] font-bold text-primary uppercase tracking-wider">Active Trip</span>
-<span class="text-[10px] font-bold text-white bg-green-500 px-2 py-0.5 rounded-full">EN ROUTE</span>
-</div>
-<h3 class="text-sm font-bold text-gray-900 dark:text-white leading-tight">Technician: Dave Miller</h3>
-<p class="text-xs text-gray-500 dark:text-gray-400">Heading to Job #204</p>
-</div>
-<div class="p-4">
-<div class="flex items-end justify-between mb-4">
-<div>
-<p class="text-[10px] font-medium text-gray-400 dark:text-gray-500 uppercase">Estimated Arrival</p>
-<div class="flex items-baseline gap-1">
-<span class="text-3xl font-black text-gray-900 dark:text-white">14</span>
-<span class="text-sm font-bold text-gray-900 dark:text-white">mins</span>
-</div>
-</div>
-<div class="text-right">
-<span class="material-symbols-outlined text-primary text-3xl">local_shipping</span>
-</div>
-</div>
-<div class="mb-4">
-<div class="eta-progress-bar">
-<div class="eta-progress-fill"></div>
-</div>
-<div class="flex justify-between mt-1">
-<span class="text-[9px] text-gray-400">Departed</span>
-<span class="text-[9px] text-gray-400 font-bold">Arriving at 3:12 PM</span>
-</div>
-</div>
-<button class="w-full bg-primary text-white py-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 active:scale-[0.98] transition-all shadow-glow">
-<span class="material-symbols-outlined text-lg">share</span>
-                            Share ETA with Customer
-                        </button>
-</div>
-</div>
-</div>
-<div class="flex items-center gap-1 px-2 opacity-50">
-<span class="w-1 h-1 bg-gray-400 rounded-full"></span>
-<span class="w-1 h-1 bg-gray-400 rounded-full"></span>
-<span class="w-1 h-1 bg-gray-400 rounded-full"></span>
-</div>
-</main>
-<div class="absolute bottom-0 w-full bg-white/90 dark:bg-surface-dark/90 backdrop-blur-md border-t border-gray-200 dark:border-gray-800 pb-10 pt-3 px-4 z-30">
-<div class="flex items-center gap-3">
-<button class="text-gray-400 dark:text-gray-500">
-<span class="material-symbols-outlined text-2xl">add_circle</span>
-</button>
-<div class="flex-1 bg-gray-100 dark:bg-gray-800 rounded-full px-4 py-2 flex items-center">
-<input class="bg-transparent border-none focus:ring-0 text-sm w-full text-gray-700 dark:text-gray-200" placeholder="Type a message..." readonly="" type="text" value="When will the tech arrive?"/>
-<button class="text-gray-400">
-<span class="material-symbols-outlined text-xl">sentiment_satisfied</span>
-</button>
-</div>
-<button class="w-9 h-9 bg-primary rounded-full flex items-center justify-center text-white">
-<span class="material-symbols-outlined text-xl">arrow_upward</span>
-</button>
-</div>
-</div>
-</div>
-
-</body></html>
+  <body
+    class="bg-background-light dark:bg-background-dark font-body text-gray-800 dark:text-gray-100 min-h-screen flex justify-center selection:bg-primary selection:text-white antialiased"
+  >
+    <div
+      class="w-full max-w-md bg-background-light dark:bg-background-dark min-h-screen relative shadow-2xl overflow-hidden flex flex-col"
+    >
+      <header
+        class="pt-12 pb-4 px-6 flex items-center justify-between bg-surface-light/80 dark:bg-surface-dark/80 backdrop-blur-md sticky top-0 z-20 border-b border-gray-200 dark:border-gray-800"
+      >
+        <div class="flex items-center gap-3">
+          <button class="text-primary">
+            <span class="material-symbols-outlined text-2xl"
+              >arrow_back_ios</span
+            >
+          </button>
+          <div class="flex items-center gap-2">
+            <div
+              class="w-8 h-8 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center text-primary"
+            >
+              <span
+                class="material-symbols-outlined text-lg"
+                style="font-variation-settings: &quot;FILL&quot; 1"
+                >smart_toy</span
+              >
+            </div>
+            <div>
+              <h1
+                class="text-sm font-bold text-gray-900 dark:text-white leading-tight"
+              >
+                Operation Assistant
+              </h1>
+              <p
+                class="text-[10px] text-green-500 font-medium flex items-center gap-1"
+              >
+                <span class="w-1.5 h-1.5 bg-green-500 rounded-full"></span>
+                Online
+              </p>
+            </div>
+          </div>
+        </div>
+        <button
+          class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors text-gray-600 dark:text-gray-300"
+        >
+          <span class="material-symbols-outlined text-2xl">info</span>
+        </button>
+      </header>
+      <main
+        class="flex-1 overflow-y-auto no-scrollbar p-4 flex flex-col gap-6 pb-28"
+      >
+        <div class="text-center">
+          <span
+            class="text-[10px] font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-widest"
+            >Today, 2:45 PM</span
+          >
+        </div>
+        <div class="chat-bubble-owner">
+          <p class="text-sm font-medium">When will the tech arrive?</p>
+        </div>
+        <div class="flex flex-col gap-3 max-w-[90%]">
+          <div class="chat-bubble-system">
+            <p class="text-sm">
+              I've located the technician. Here is the real-time status for the
+              upcoming job.
+            </p>
+          </div>
+          <div
+            class="bg-white dark:bg-surface-dark rounded-2xl shadow-lg border border-gray-100 dark:border-gray-800 overflow-hidden"
+          >
+            <div
+              class="bg-primary/5 dark:bg-primary/10 p-4 border-b border-gray-100 dark:border-gray-800"
+            >
+              <div class="flex items-center justify-between mb-2">
+                <span
+                  class="text-[10px] font-bold text-primary uppercase tracking-wider"
+                  >Active Trip</span
+                >
+                <span
+                  class="text-[10px] font-bold text-white bg-green-500 px-2 py-0.5 rounded-full"
+                  >EN ROUTE</span
+                >
+              </div>
+              <h3
+                class="text-sm font-bold text-gray-900 dark:text-white leading-tight"
+              >
+                Technician: Dave Miller
+              </h3>
+              <p class="text-xs text-gray-500 dark:text-gray-400">
+                Heading to Job #204
+              </p>
+            </div>
+            <div class="p-4">
+              <div class="flex items-end justify-between mb-4">
+                <div>
+                  <p
+                    class="text-[10px] font-medium text-gray-400 dark:text-gray-500 uppercase"
+                  >
+                    Estimated Arrival
+                  </p>
+                  <div class="flex items-baseline gap-1">
+                    <span
+                      class="text-3xl font-black text-gray-900 dark:text-white"
+                      >14</span
+                    >
+                    <span
+                      class="text-sm font-bold text-gray-900 dark:text-white"
+                      >mins</span
+                    >
+                  </div>
+                </div>
+                <div class="text-right">
+                  <span class="material-symbols-outlined text-primary text-3xl"
+                    >local_shipping</span
+                  >
+                </div>
+              </div>
+              <div class="mb-4">
+                <div class="eta-progress-bar">
+                  <div class="eta-progress-fill"></div>
+                </div>
+                <div class="flex justify-between mt-1">
+                  <span class="text-[9px] text-gray-400">Departed</span>
+                  <span class="text-[9px] text-gray-400 font-bold"
+                    >Arriving at 3:12 PM</span
+                  >
+                </div>
+              </div>
+              <button
+                class="w-full bg-primary text-white py-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 active:scale-[0.98] transition-all shadow-glow"
+              >
+                <span class="material-symbols-outlined text-lg">share</span>
+                Share ETA with Customer
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1 px-2 opacity-50">
+          <span class="w-1 h-1 bg-gray-400 rounded-full"></span>
+          <span class="w-1 h-1 bg-gray-400 rounded-full"></span>
+          <span class="w-1 h-1 bg-gray-400 rounded-full"></span>
+        </div>
+      </main>
+      <div
+        class="absolute bottom-0 w-full bg-white/90 dark:bg-surface-dark/90 backdrop-blur-md border-t border-gray-200 dark:border-gray-800 pb-10 pt-3 px-4 z-30"
+      >
+        <div class="flex items-center gap-3">
+          <button class="text-gray-400 dark:text-gray-500">
+            <span class="material-symbols-outlined text-2xl">add_circle</span>
+          </button>
+          <div
+            class="flex-1 bg-gray-100 dark:bg-gray-800 rounded-full px-4 py-2 flex items-center"
+          >
+            <input
+              class="bg-transparent border-none focus:ring-0 text-sm w-full text-gray-700 dark:text-gray-200"
+              placeholder="Type a message..."
+              readonly=""
+              type="text"
+              value="When will the tech arrive?"
+            />
+            <button class="text-gray-400">
+              <span class="material-symbols-outlined text-xl"
+                >sentiment_satisfied</span
+              >
+            </button>
+          </div>
+          <button
+            class="w-9 h-9 bg-primary rounded-full flex items-center justify-center text-white"
+          >
+            <span class="material-symbols-outlined text-xl">arrow_upward</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

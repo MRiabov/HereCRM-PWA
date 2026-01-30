@@ -1,158 +1,168 @@
-import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { vi, describe, it, expect, beforeEach } from 'vitest';
-import MessageTriggersScreen from './MessageTriggersScreen';
-import { useSettings } from '../context/SettingsContext';
-import { useClerk } from '@clerk/clerk-react';
-import { BrowserRouter } from 'react-router-dom';
+import React from "react";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { vi, describe, it, expect, beforeEach } from "vitest";
+import MessageTriggersScreen from "./MessageTriggersScreen";
+import { useSettings } from "../context/SettingsContext";
+import { useClerk } from "@clerk/clerk-react";
+import { BrowserRouter } from "react-router-dom";
 
 // Mock React Router
 const mockNavigate = vi.fn();
-vi.mock('react-router-dom', async () => {
-    const actual = await vi.importActual('react-router-dom');
-    return {
-        ...actual,
-        useNavigate: () => mockNavigate,
-    };
+vi.mock("react-router-dom", async () => {
+	const actual = await vi.importActual("react-router-dom");
+	return {
+		...actual,
+		useNavigate: () => mockNavigate,
+	};
 });
 
 // Mock Clerk
-vi.mock('@clerk/clerk-react', () => ({
-    useClerk: vi.fn(),
+vi.mock("@clerk/clerk-react", () => ({
+	useClerk: vi.fn(),
 }));
 
 // Mock SettingsContext
-vi.mock('../context/SettingsContext', () => ({
-    useSettings: vi.fn(),
+vi.mock("../context/SettingsContext", () => ({
+	useSettings: vi.fn(),
 }));
 
-describe('MessageTriggersScreen', () => {
-    const mockSettings = {
-        marketing_settings: {
-            triggers: {
-                jobBooked: true,
-                onMyWay: true,
-                jobCompleted: false,
-                reviewRequest: false,
-                quoteFollowup: false
-            }
-        },
-        workflow_quote_followup_delay_hrs: 48,
-        workflow_review_request_delay_hrs: 2,
-        workflow_review_link: ''
-    };
+describe("MessageTriggersScreen", () => {
+	const mockSettings = {
+		marketing_settings: {
+			triggers: {
+				jobBooked: true,
+				onMyWay: true,
+				jobCompleted: false,
+				reviewRequest: false,
+				quoteFollowup: false,
+			},
+		},
+		workflow_quote_followup_delay_hrs: 48,
+		workflow_review_request_delay_hrs: 2,
+		workflow_review_link: "",
+	};
 
-    const mockUpdateSettings = vi.fn();
+	const mockUpdateSettings = vi.fn();
 
-    beforeEach(() => {
-        vi.clearAllMocks();
-        
-        useClerk.mockReturnValue({
-            user: { publicMetadata: { role: 'OWNER' } }
-        });
+	beforeEach(() => {
+		vi.clearAllMocks();
 
-        useSettings.mockReturnValue({
-            settings: mockSettings,
-            updateSettings: mockUpdateSettings
-        });
-    });
+		useClerk.mockReturnValue({
+			user: { publicMetadata: { role: "OWNER" } },
+		});
 
-    it('renders all triggers', () => {
-        render(
-            <BrowserRouter>
-                <MessageTriggersScreen />
-            </BrowserRouter>
-        );
+		useSettings.mockReturnValue({
+			settings: mockSettings,
+			updateSettings: mockUpdateSettings,
+		});
+	});
 
-        expect(screen.getByText('Job Booked')).toBeInTheDocument();
-        expect(screen.getByText('On My Way')).toBeInTheDocument();
-        expect(screen.getByText('Job Completed')).toBeInTheDocument();
-        expect(screen.getByText('Smart Quote Follow-up')).toBeInTheDocument();
-        expect(screen.getByText('Review Request')).toBeInTheDocument();
-    });
+	it("renders all triggers", () => {
+		render(
+			<BrowserRouter>
+				<MessageTriggersScreen />
+			</BrowserRouter>,
+		);
 
-    it('shows configuration when Smart Quote Follow-up is enabled', async () => {
-        render(
-            <BrowserRouter>
-                <MessageTriggersScreen />
-            </BrowserRouter>
-        );
+		expect(screen.getByText("Job Booked")).toBeInTheDocument();
+		expect(screen.getByText("On My Way")).toBeInTheDocument();
+		expect(screen.getByText("Job Completed")).toBeInTheDocument();
+		expect(screen.getByText("Smart Quote Follow-up")).toBeInTheDocument();
+		expect(screen.getByText("Review Request")).toBeInTheDocument();
+	});
 
-        // Initially delay input should not be visible
-        expect(screen.queryByTestId('quote-followup-delay')).not.toBeInTheDocument();
+	it("shows configuration when Smart Quote Follow-up is enabled", async () => {
+		render(
+			<BrowserRouter>
+				<MessageTriggersScreen />
+			</BrowserRouter>,
+		);
 
-        const quoteFollowupToggle = screen.getByTestId('quote-followup-toggle');
-        fireEvent.click(quoteFollowupToggle);
+		// Initially delay input should not be visible
+		expect(
+			screen.queryByTestId("quote-followup-delay"),
+		).not.toBeInTheDocument();
 
-        // Now it should be visible
-        expect(screen.getByTestId('quote-followup-delay')).toBeInTheDocument();
-        expect(screen.getByDisplayValue('48')).toBeInTheDocument();
-    });
+		const quoteFollowupToggle = screen.getByTestId("quote-followup-toggle");
+		fireEvent.click(quoteFollowupToggle);
 
-    it('shows configuration when Review Request is enabled', () => {
-        render(
-            <BrowserRouter>
-                <MessageTriggersScreen />
-            </BrowserRouter>
-        );
+		// Now it should be visible
+		expect(screen.getByTestId("quote-followup-delay")).toBeInTheDocument();
+		expect(screen.getByDisplayValue("48")).toBeInTheDocument();
+	});
 
-        const reviewToggle = screen.getByTestId('review-request-toggle');
-        fireEvent.click(reviewToggle);
+	it("shows configuration when Review Request is enabled", () => {
+		render(
+			<BrowserRouter>
+				<MessageTriggersScreen />
+			</BrowserRouter>,
+		);
 
-        expect(screen.getByTestId('review-request-delay')).toBeInTheDocument();
-        expect(screen.getByTestId('review-request-link')).toBeInTheDocument();
-    });
+		const reviewToggle = screen.getByTestId("review-request-toggle");
+		fireEvent.click(reviewToggle);
 
-    it('handles delay input changes', () => {
-        render(
-            <BrowserRouter>
-                <MessageTriggersScreen />
-            </BrowserRouter>
-        );
+		expect(screen.getByTestId("review-request-delay")).toBeInTheDocument();
+		expect(screen.getByTestId("review-request-link")).toBeInTheDocument();
+	});
 
-        const quoteFollowupToggle = screen.getByTestId('quote-followup-toggle');
-        fireEvent.click(quoteFollowupToggle);
+	it("handles delay input changes", () => {
+		render(
+			<BrowserRouter>
+				<MessageTriggersScreen />
+			</BrowserRouter>,
+		);
 
-        const delayInput = screen.getByTestId('quote-followup-delay');
-        fireEvent.change(delayInput, { target: { value: '72' } });
+		const quoteFollowupToggle = screen.getByTestId("quote-followup-toggle");
+		fireEvent.click(quoteFollowupToggle);
 
-        expect(mockUpdateSettings).toHaveBeenCalledWith({ workflow_quote_followup_delay_hrs: 72 });
-    });
+		const delayInput = screen.getByTestId("quote-followup-delay");
+		fireEvent.change(delayInput, { target: { value: "72" } });
 
-    it('handles review link changes', () => {
-        render(
-            <BrowserRouter>
-                <MessageTriggersScreen />
-            </BrowserRouter>
-        );
+		expect(mockUpdateSettings).toHaveBeenCalledWith({
+			workflow_quote_followup_delay_hrs: 72,
+		});
+	});
 
-        const reviewToggle = screen.getByTestId('review-request-toggle');
-        fireEvent.click(reviewToggle);
+	it("handles review link changes", () => {
+		render(
+			<BrowserRouter>
+				<MessageTriggersScreen />
+			</BrowserRouter>,
+		);
 
-        const linkInput = screen.getByTestId('review-request-link');
-        fireEvent.change(linkInput, { target: { value: 'https://g.page/mybusiness' } });
+		const reviewToggle = screen.getByTestId("review-request-toggle");
+		fireEvent.click(reviewToggle);
 
-        expect(mockUpdateSettings).toHaveBeenCalledWith({ workflow_review_link: 'https://g.page/mybusiness' });
-    });
+		const linkInput = screen.getByTestId("review-request-link");
+		fireEvent.change(linkInput, {
+			target: { value: "https://g.page/mybusiness" },
+		});
 
-    it('saves all settings when Save is clicked', async () => {
-        render(
-            <BrowserRouter>
-                <MessageTriggersScreen />
-            </BrowserRouter>
-        );
+		expect(mockUpdateSettings).toHaveBeenCalledWith({
+			workflow_review_link: "https://g.page/mybusiness",
+		});
+	});
 
-        const saveButton = screen.getByText('Save');
-        fireEvent.click(saveButton);
+	it("saves all settings when Save is clicked", async () => {
+		render(
+			<BrowserRouter>
+				<MessageTriggersScreen />
+			</BrowserRouter>,
+		);
 
-        expect(mockUpdateSettings).toHaveBeenCalledWith(expect.objectContaining({
-            marketing_settings: expect.objectContaining({
-                triggers: expect.objectContaining({
-                    jobBooked: true
-                })
-            }),
-            workflow_auto_review_requests: false,
-            workflow_auto_quote_followup: false
-        }));
-    });
+		const saveButton = screen.getByText("Save");
+		fireEvent.click(saveButton);
+
+		expect(mockUpdateSettings).toHaveBeenCalledWith(
+			expect.objectContaining({
+				marketing_settings: expect.objectContaining({
+					triggers: expect.objectContaining({
+						jobBooked: true,
+					}),
+				}),
+				workflow_auto_review_requests: false,
+				workflow_auto_quote_followup: false,
+			}),
+		);
+	});
 });

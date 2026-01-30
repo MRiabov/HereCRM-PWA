@@ -1,131 +1,201 @@
-<!DOCTYPE html>
-<html lang="en"><head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>HereCRM - New Job</title>
-<link href="https://fonts.googleapis.com" rel="preconnect"/>
-<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
-<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-<script>
-        tailwind.config = {
-            darkMode: "class",
-            theme: {
-                extend: {
-                    colors: {
-                        primary: "#0066FF",
-                        "primary-dark": "#0052CC",
-                        "background-light": "#FFFFFF",
-                        "background-dark": "#0B1120",
-                        "surface-light": "#FFFFFF",
-                        "surface-dark": "#1F2937",
-                        "input-border": "#E5E7EB",
-                        "success-green": "#22C55E"
-                    },
-                    fontFamily: {
-                        display: ["Inter", "sans-serif"],
-                        body: ["Inter", "sans-serif"],
-                    },
-                    borderRadius: {
-                        DEFAULT: "0.75rem",
-                        'xl': '1rem',
-                        '2xl': '1.5rem',
-                    }
-                },
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>HereCRM - New Job</title>
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              primary: "#0066FF",
+              "primary-dark": "#0052CC",
+              "background-light": "#FFFFFF",
+              "background-dark": "#0B1120",
+              "surface-light": "#FFFFFF",
+              "surface-dark": "#1F2937",
+              "input-border": "#E5E7EB",
+              "success-green": "#22C55E",
             },
-        };
+            fontFamily: {
+              display: ["Inter", "sans-serif"],
+              body: ["Inter", "sans-serif"],
+            },
+            borderRadius: {
+              DEFAULT: "0.75rem",
+              xl: "1rem",
+              "2xl": "1.5rem",
+            },
+          },
+        },
+      };
     </script>
-<style type="text/tailwindcss">
-        :root {
-            --primary-color: #0066FF;
-        }
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
-        body {
-            min-height: 100dvh;
-        }
+    <style type="text/tailwindcss">
+      :root {
+        --primary-color: #0066ff;
+      }
+      .no-scrollbar::-webkit-scrollbar {
+        display: none;
+      }
+      .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+      }
+      body {
+        min-height: 100dvh;
+      }
     </style>
-<style>
-    body {
-      min-height: max(884px, 100dvh);
-    }
-  </style>
+    <style>
+      body {
+        min-height: max(884px, 100dvh);
+      }
+    </style>
   </head>
-<body class="bg-background-light dark:bg-background-dark font-body text-gray-800 dark:text-gray-100 flex justify-center antialiased">
-<div class="w-full max-w-md bg-white dark:bg-background-dark min-h-screen relative flex flex-col">
-<header class="pt-12 pb-4 px-6 flex items-center justify-between sticky top-0 z-20 bg-white/95 dark:bg-surface-dark/95 backdrop-blur-sm border-b border-gray-100 dark:border-gray-800">
-<div class="flex items-center gap-4">
-<button class="p-1 -ml-1 text-gray-900 dark:text-white">
-<span class="material-symbols-outlined text-2xl font-light">close</span>
-</button>
-<h1 class="text-xl font-bold text-gray-900 dark:text-white">New job</h1>
-</div>
-<div class="flex items-center">
-<span class="material-symbols-outlined text-2xl text-gray-900 dark:text-white">auto_awesome</span>
-</div>
-</header>
-<main class="flex-1 px-6 pt-6 pb-32 overflow-y-auto no-scrollbar">
-<div class="mb-8">
-<h2 class="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-4">Client info</h2>
-<div class="space-y-4">
-<button class="w-full flex items-center justify-center gap-2 py-3.5 px-4 rounded-xl border border-input-border dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
-<span class="material-symbols-outlined text-success-green">search</span>
-<span class="text-success-green font-medium">Select Existing Client</span>
-</button>
-<div class="flex gap-4 items-start pt-2">
-<div class="pt-3.5">
-<span class="material-symbols-outlined text-gray-400">contact_page</span>
-</div>
-<div class="flex-1 space-y-4">
-<input class="w-full px-4 py-3.5 rounded-xl border-input-border dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none" placeholder="First name" type="text"/>
-<input class="w-full px-4 py-3.5 rounded-xl border-input-border dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none" placeholder="Last name" type="text"/>
-</div>
-</div>
-<div class="flex gap-4 items-start">
-<div class="pt-3.5">
-<span class="material-symbols-outlined text-gray-400">location_on</span>
-</div>
-<div class="flex-1">
-<input class="w-full px-4 py-3.5 rounded-xl border-input-border dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none" placeholder="Property address" type="text"/>
-</div>
-</div>
-<button class="flex items-center gap-4 py-2 hover:opacity-80 transition-opacity">
-<span class="material-symbols-outlined text-gray-400">call</span>
-<span class="text-success-green font-medium">Add Phone Number</span>
-</button>
-<button class="flex items-center gap-4 py-2 hover:opacity-80 transition-opacity">
-<span class="material-symbols-outlined text-gray-400">mail</span>
-<span class="text-success-green font-medium">Add Email</span>
-</button>
-</div>
-</div>
-<div class="h-1 bg-gray-50 dark:bg-gray-900 -mx-6 mb-8"></div>
-<div class="mb-8">
-<h2 class="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-4">Overview</h2>
-<div class="space-y-4">
-<input class="w-full px-4 py-3.5 rounded-xl border-input-border dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none" placeholder="Job title" type="text"/>
-<textarea class="w-full px-4 py-3.5 rounded-xl border-input-border dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none resize-none" placeholder="Instructions" rows="3"></textarea>
-</div>
-</div>
-</main>
-<div class="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-white via-white dark:from-background-dark dark:via-background-dark to-transparent pt-10">
-<button class="w-full bg-primary hover:bg-primary-dark text-white font-bold py-4 rounded-xl shadow-lg shadow-blue-500/20 transition-all active:scale-[0.98]">
-                Create Job
+  <body
+    class="bg-background-light dark:bg-background-dark font-body text-gray-800 dark:text-gray-100 flex justify-center antialiased"
+  >
+    <div
+      class="w-full max-w-md bg-white dark:bg-background-dark min-h-screen relative flex flex-col"
+    >
+      <header
+        class="pt-12 pb-4 px-6 flex items-center justify-between sticky top-0 z-20 bg-white/95 dark:bg-surface-dark/95 backdrop-blur-sm border-b border-gray-100 dark:border-gray-800"
+      >
+        <div class="flex items-center gap-4">
+          <button class="p-1 -ml-1 text-gray-900 dark:text-white">
+            <span class="material-symbols-outlined text-2xl font-light"
+              >close</span
+            >
+          </button>
+          <h1 class="text-xl font-bold text-gray-900 dark:text-white">
+            New job
+          </h1>
+        </div>
+        <div class="flex items-center">
+          <span
+            class="material-symbols-outlined text-2xl text-gray-900 dark:text-white"
+            >auto_awesome</span
+          >
+        </div>
+      </header>
+      <main class="flex-1 px-6 pt-6 pb-32 overflow-y-auto no-scrollbar">
+        <div class="mb-8">
+          <h2
+            class="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-4"
+          >
+            Client info
+          </h2>
+          <div class="space-y-4">
+            <button
+              class="w-full flex items-center justify-center gap-2 py-3.5 px-4 rounded-xl border border-input-border dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
+            >
+              <span class="material-symbols-outlined text-success-green"
+                >search</span
+              >
+              <span class="text-success-green font-medium"
+                >Select Existing Client</span
+              >
             </button>
-</div>
-</div>
-<script>
-        // Simple toggle for dark mode demo
-        const aiIcon = document.querySelector('header .material-symbols-outlined:last-child');
-        aiIcon.parentElement.addEventListener('click', () => {
-            document.documentElement.classList.toggle('dark');
-        });
+            <div class="flex gap-4 items-start pt-2">
+              <div class="pt-3.5">
+                <span class="material-symbols-outlined text-gray-400"
+                  >contact_page</span
+                >
+              </div>
+              <div class="flex-1 space-y-4">
+                <input
+                  class="w-full px-4 py-3.5 rounded-xl border-input-border dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none"
+                  placeholder="First name"
+                  type="text"
+                />
+                <input
+                  class="w-full px-4 py-3.5 rounded-xl border-input-border dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none"
+                  placeholder="Last name"
+                  type="text"
+                />
+              </div>
+            </div>
+            <div class="flex gap-4 items-start">
+              <div class="pt-3.5">
+                <span class="material-symbols-outlined text-gray-400"
+                  >location_on</span
+                >
+              </div>
+              <div class="flex-1">
+                <input
+                  class="w-full px-4 py-3.5 rounded-xl border-input-border dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none"
+                  placeholder="Property address"
+                  type="text"
+                />
+              </div>
+            </div>
+            <button
+              class="flex items-center gap-4 py-2 hover:opacity-80 transition-opacity"
+            >
+              <span class="material-symbols-outlined text-gray-400">call</span>
+              <span class="text-success-green font-medium"
+                >Add Phone Number</span
+              >
+            </button>
+            <button
+              class="flex items-center gap-4 py-2 hover:opacity-80 transition-opacity"
+            >
+              <span class="material-symbols-outlined text-gray-400">mail</span>
+              <span class="text-success-green font-medium">Add Email</span>
+            </button>
+          </div>
+        </div>
+        <div class="h-1 bg-gray-50 dark:bg-gray-900 -mx-6 mb-8"></div>
+        <div class="mb-8">
+          <h2
+            class="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-4"
+          >
+            Overview
+          </h2>
+          <div class="space-y-4">
+            <input
+              class="w-full px-4 py-3.5 rounded-xl border-input-border dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none"
+              placeholder="Job title"
+              type="text"
+            />
+            <textarea
+              class="w-full px-4 py-3.5 rounded-xl border-input-border dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none resize-none"
+              placeholder="Instructions"
+              rows="3"
+            ></textarea>
+          </div>
+        </div>
+      </main>
+      <div
+        class="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-white via-white dark:from-background-dark dark:via-background-dark to-transparent pt-10"
+      >
+        <button
+          class="w-full bg-primary hover:bg-primary-dark text-white font-bold py-4 rounded-xl shadow-lg shadow-blue-500/20 transition-all active:scale-[0.98]"
+        >
+          Create Job
+        </button>
+      </div>
+    </div>
+    <script>
+      // Simple toggle for dark mode demo
+      const aiIcon = document.querySelector(
+        "header .material-symbols-outlined:last-child",
+      );
+      aiIcon.parentElement.addEventListener("click", () => {
+        document.documentElement.classList.toggle("dark");
+      });
     </script>
-
-</body></html>
+  </body>
+</html>

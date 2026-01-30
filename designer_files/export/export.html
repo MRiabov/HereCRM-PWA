@@ -1,195 +1,321 @@
-<!DOCTYPE html>
-<html lang="en"><head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>HereCRM - Data Management</title>
-<link href="https://fonts.googleapis.com" rel="preconnect"/>
-<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
-<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-<script>
-        tailwind.config = {
-            darkMode: "class",
-            theme: {
-                extend: {
-                    colors: {
-                        primary: "#0066FF",
-                        "primary-dark": "#0052CC",
-                        "background-light": "#F3F4F6",
-                        "background-dark": "#0B1120",
-                        "surface-light": "#FFFFFF",
-                        "surface-dark": "#1F2937",
-                    },
-                    fontFamily: {
-                        display: ["Inter", "sans-serif"],
-                        body: ["Inter", "sans-serif"],
-                    },
-                    borderRadius: {
-                        DEFAULT: "1rem",
-                        'xl': '1rem',
-                        '2xl': '1.5rem',
-                    },
-                    boxShadow: {
-                        'soft': '0 4px 20px -2px rgba(0, 0, 0, 0.05)',
-                        'glow': '0 0 15px rgba(0, 102, 255, 0.3)',
-                    }
-                },
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>HereCRM - Data Management</title>
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              primary: "#0066FF",
+              "primary-dark": "#0052CC",
+              "background-light": "#F3F4F6",
+              "background-dark": "#0B1120",
+              "surface-light": "#FFFFFF",
+              "surface-dark": "#1F2937",
             },
-        };
+            fontFamily: {
+              display: ["Inter", "sans-serif"],
+              body: ["Inter", "sans-serif"],
+            },
+            borderRadius: {
+              DEFAULT: "1rem",
+              xl: "1rem",
+              "2xl": "1.5rem",
+            },
+            boxShadow: {
+              soft: "0 4px 20px -2px rgba(0, 0, 0, 0.05)",
+              glow: "0 0 15px rgba(0, 102, 255, 0.3)",
+            },
+          },
+        },
+      };
     </script>
-<style type="text/tailwindcss">
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        @supports (-webkit-touch-callout: none) {
-            .safe-bottom {
-                padding-bottom: env(safe-area-inset-bottom);
-            }
+    <style type="text/tailwindcss">
+      .no-scrollbar::-webkit-scrollbar {
+        display: none;
+      }
+      .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+      }
+      @supports (-webkit-touch-callout: none) {
+        .safe-bottom {
+          padding-bottom: env(safe-area-inset-bottom);
         }
-        .material-symbols-outlined {
-            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
-        }
+      }
+      .material-symbols-outlined {
+        font-variation-settings:
+          "FILL" 0,
+          "wght" 400,
+          "GRAD" 0,
+          "opsz" 24;
+      }
     </style>
-<style>
-    body {
-      min-height: max(884px, 100dvh);
-    }
-  </style>
+    <style>
+      body {
+        min-height: max(884px, 100dvh);
+      }
+    </style>
   </head>
-<body class="bg-background-light dark:bg-background-dark font-body text-gray-800 dark:text-gray-100 min-h-screen flex justify-center selection:bg-primary selection:text-white antialiased">
-<div class="w-full max-w-md bg-background-light dark:bg-background-dark min-h-screen relative shadow-2xl overflow-hidden flex flex-col">
-<header class="pt-12 pb-4 px-6 flex items-center justify-between bg-surface-light/80 dark:bg-surface-dark/80 backdrop-blur-md sticky top-0 z-20 border-b border-gray-200 dark:border-gray-800">
-<div class="flex items-center gap-3">
-<button class="p-1 -ml-1 text-gray-600 dark:text-gray-300">
-<span class="material-symbols-outlined">arrow_back_ios_new</span>
-</button>
-<div>
-<h1 class="text-lg font-bold text-gray-900 dark:text-white leading-tight">Data Management</h1>
-<p class="text-[10px] text-gray-400 font-bold uppercase tracking-wider">Settings &amp; Tools</p>
-</div>
-</div>
-<button class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors text-gray-600 dark:text-gray-300">
-<span class="material-symbols-outlined text-2xl">help_outline</span>
-</button>
-</header>
-<main class="flex-1 overflow-y-auto no-scrollbar p-5 space-y-6 pb-40">
-<section class="space-y-4">
-<div class="flex items-center justify-between">
-<h2 class="text-sm font-bold text-gray-500 uppercase tracking-widest">Import Data</h2>
-<span class="text-[10px] bg-primary/10 text-primary px-2 py-0.5 rounded-full font-bold">Bulk Tools</span>
-</div>
-<div class="bg-white dark:bg-surface-dark rounded-2xl p-6 shadow-soft border border-gray-200 dark:border-gray-800">
-<div class="border-2 border-dashed border-primary/30 dark:border-primary/20 rounded-xl p-8 flex flex-col items-center justify-center text-center bg-blue-50/30 dark:bg-blue-900/10">
-<div class="w-12 h-12 bg-white dark:bg-gray-800 rounded-full flex items-center justify-center shadow-sm mb-3">
-<span class="material-symbols-outlined text-primary text-3xl">cloud_upload</span>
-</div>
-<p class="text-sm font-semibold text-gray-900 dark:text-white">Upload your files</p>
-<p class="text-xs text-gray-400 mt-1">Supports CSV, Excel, or JSON</p>
-<button class="mt-4 px-6 py-2 bg-primary text-white text-xs font-bold rounded-full shadow-glow">Browse Files</button>
-</div>
-</div>
-</section>
-<section class="space-y-4">
-<h2 class="text-sm font-bold text-gray-500 uppercase tracking-widest">Export Data</h2>
-<div class="bg-white dark:bg-surface-dark rounded-2xl p-5 shadow-soft border border-gray-200 dark:border-gray-800 space-y-4">
-<div class="space-y-2">
-<label class="text-[11px] font-bold text-gray-400 uppercase ml-1">Natural Language Export</label>
-<div class="relative">
-<textarea class="w-full bg-gray-50 dark:bg-gray-800/50 border-gray-200 dark:border-gray-700 rounded-xl text-sm p-4 focus:ring-primary focus:border-primary min-h-[100px] resize-none" placeholder="e.g., 'Export all customers in Dublin added last week'"></textarea>
-<div class="absolute bottom-3 right-3">
-<span class="material-symbols-outlined text-primary text-xl opacity-50">smart_toy</span>
-</div>
-</div>
-</div>
-<div class="grid grid-cols-3 gap-3">
-<button class="flex flex-col items-center justify-center p-3 rounded-xl border-2 border-primary bg-primary/5 text-primary">
-<span class="material-symbols-outlined mb-1">csv</span>
-<span class="text-[10px] font-bold uppercase">CSV</span>
-</button>
-<button class="flex flex-col items-center justify-center p-3 rounded-xl border-2 border-transparent bg-gray-50 dark:bg-gray-800 text-gray-400">
-<span class="material-symbols-outlined mb-1">table_view</span>
-<span class="text-[10px] font-bold uppercase">Excel</span>
-</button>
-<button class="flex flex-col items-center justify-center p-3 rounded-xl border-2 border-transparent bg-gray-50 dark:bg-gray-800 text-gray-400">
-<span class="material-symbols-outlined mb-1">javascript</span>
-<span class="text-[10px] font-bold uppercase">JSON</span>
-</button>
-</div>
-<button class="w-full py-3.5 bg-primary text-white font-bold rounded-xl shadow-glow flex items-center justify-center gap-2">
-<span class="material-symbols-outlined text-xl">download</span>
-                        Generate Export
-                    </button>
-</div>
-</section>
-<section class="space-y-4">
-<h2 class="text-sm font-bold text-gray-500 uppercase tracking-widest">Recent Activity</h2>
-<div class="space-y-3">
-<div class="bg-white dark:bg-surface-dark p-4 rounded-xl shadow-soft border border-gray-100 dark:border-gray-800 flex items-center justify-between">
-<div class="flex items-center gap-3">
-<div class="w-10 h-10 rounded-lg bg-green-50 dark:bg-green-900/20 flex items-center justify-center text-green-600">
-<span class="material-symbols-outlined">upload_file</span>
-</div>
-<div>
-<h4 class="text-sm font-bold text-gray-900 dark:text-white">customers_final.csv</h4>
-<p class="text-[10px] text-gray-400">Import • Today, 11:15 AM</p>
-</div>
-</div>
-<span class="text-[10px] font-bold px-2 py-1 bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400 rounded-md uppercase">Completed</span>
-</div>
-<div class="bg-white dark:bg-surface-dark p-4 rounded-xl shadow-soft border border-gray-100 dark:border-gray-800 flex items-center justify-between">
-<div class="flex items-center gap-3">
-<div class="w-10 h-10 rounded-lg bg-blue-50 dark:bg-blue-900/20 flex items-center justify-center text-blue-600">
-<span class="material-symbols-outlined">download_for_offline</span>
-</div>
-<div>
-<h4 class="text-sm font-bold text-gray-900 dark:text-white">Dublin_Leads_May.xlsx</h4>
-<p class="text-[10px] text-gray-400">Export • Yesterday, 4:30 PM</p>
-</div>
-</div>
-<span class="text-[10px] font-bold px-2 py-1 bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-400 rounded-md uppercase">Expired</span>
-</div>
-<div class="bg-white dark:bg-surface-dark p-4 rounded-xl shadow-soft border border-gray-100 dark:border-gray-800 flex items-center justify-between">
-<div class="flex items-center gap-3">
-<div class="w-10 h-10 rounded-lg bg-red-50 dark:bg-red-900/20 flex items-center justify-center text-red-600">
-<span class="material-symbols-outlined">error</span>
-</div>
-<div>
-<h4 class="text-sm font-bold text-gray-900 dark:text-white">old_database_backup.json</h4>
-<p class="text-[10px] text-gray-400">Import • May 12, 10:05 AM</p>
-</div>
-</div>
-<span class="text-[10px] font-bold px-2 py-1 bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400 rounded-md uppercase">Failed</span>
-</div>
-</div>
-<button class="w-full text-center text-xs font-bold text-primary py-2">View All Activity</button>
-</section>
-</main>
-<div class="absolute bottom-0 w-full bg-white/95 dark:bg-surface-dark/95 backdrop-blur-xl border-t border-gray-200 dark:border-gray-800 z-30 safe-bottom">
-<nav class="pb-8 pt-4 px-6">
-<div class="flex justify-between items-center">
-<button class="flex flex-col items-center gap-1 text-gray-400">
-<span class="material-symbols-outlined text-2xl">chat</span>
-<span class="text-[10px] font-medium">Chat</span>
-</button>
-<button class="flex flex-col items-center gap-1 text-gray-400">
-<span class="material-symbols-outlined text-2xl">calendar_today</span>
-<span class="text-[10px] font-medium">Schedule</span>
-</button>
-<button class="flex flex-col items-center gap-1 text-gray-400">
-<span class="material-symbols-outlined text-2xl">filter_alt</span>
-<span class="text-[10px] font-medium">Pipeline</span>
-</button>
-<button class="flex flex-col items-center gap-1 text-gray-400">
-<span class="material-symbols-outlined text-2xl">receipt_long</span>
-<span class="text-[10px] font-medium">Invoices</span>
-</button>
-<button class="flex flex-col items-center gap-1 text-primary">
-<span class="material-symbols-outlined text-2xl" style="font-variation-settings: 'FILL' 1">settings</span>
-<span class="text-[10px] font-bold">Settings</span>
-</button>
-</div>
-</nav>
-</div>
-</div>
-
-</body></html>
+  <body
+    class="bg-background-light dark:bg-background-dark font-body text-gray-800 dark:text-gray-100 min-h-screen flex justify-center selection:bg-primary selection:text-white antialiased"
+  >
+    <div
+      class="w-full max-w-md bg-background-light dark:bg-background-dark min-h-screen relative shadow-2xl overflow-hidden flex flex-col"
+    >
+      <header
+        class="pt-12 pb-4 px-6 flex items-center justify-between bg-surface-light/80 dark:bg-surface-dark/80 backdrop-blur-md sticky top-0 z-20 border-b border-gray-200 dark:border-gray-800"
+      >
+        <div class="flex items-center gap-3">
+          <button class="p-1 -ml-1 text-gray-600 dark:text-gray-300">
+            <span class="material-symbols-outlined">arrow_back_ios_new</span>
+          </button>
+          <div>
+            <h1
+              class="text-lg font-bold text-gray-900 dark:text-white leading-tight"
+            >
+              Data Management
+            </h1>
+            <p
+              class="text-[10px] text-gray-400 font-bold uppercase tracking-wider"
+            >
+              Settings &amp; Tools
+            </p>
+          </div>
+        </div>
+        <button
+          class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors text-gray-600 dark:text-gray-300"
+        >
+          <span class="material-symbols-outlined text-2xl">help_outline</span>
+        </button>
+      </header>
+      <main class="flex-1 overflow-y-auto no-scrollbar p-5 space-y-6 pb-40">
+        <section class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h2
+              class="text-sm font-bold text-gray-500 uppercase tracking-widest"
+            >
+              Import Data
+            </h2>
+            <span
+              class="text-[10px] bg-primary/10 text-primary px-2 py-0.5 rounded-full font-bold"
+              >Bulk Tools</span
+            >
+          </div>
+          <div
+            class="bg-white dark:bg-surface-dark rounded-2xl p-6 shadow-soft border border-gray-200 dark:border-gray-800"
+          >
+            <div
+              class="border-2 border-dashed border-primary/30 dark:border-primary/20 rounded-xl p-8 flex flex-col items-center justify-center text-center bg-blue-50/30 dark:bg-blue-900/10"
+            >
+              <div
+                class="w-12 h-12 bg-white dark:bg-gray-800 rounded-full flex items-center justify-center shadow-sm mb-3"
+              >
+                <span class="material-symbols-outlined text-primary text-3xl"
+                  >cloud_upload</span
+                >
+              </div>
+              <p class="text-sm font-semibold text-gray-900 dark:text-white">
+                Upload your files
+              </p>
+              <p class="text-xs text-gray-400 mt-1">
+                Supports CSV, Excel, or JSON
+              </p>
+              <button
+                class="mt-4 px-6 py-2 bg-primary text-white text-xs font-bold rounded-full shadow-glow"
+              >
+                Browse Files
+              </button>
+            </div>
+          </div>
+        </section>
+        <section class="space-y-4">
+          <h2 class="text-sm font-bold text-gray-500 uppercase tracking-widest">
+            Export Data
+          </h2>
+          <div
+            class="bg-white dark:bg-surface-dark rounded-2xl p-5 shadow-soft border border-gray-200 dark:border-gray-800 space-y-4"
+          >
+            <div class="space-y-2">
+              <label class="text-[11px] font-bold text-gray-400 uppercase ml-1"
+                >Natural Language Export</label
+              >
+              <div class="relative">
+                <textarea
+                  class="w-full bg-gray-50 dark:bg-gray-800/50 border-gray-200 dark:border-gray-700 rounded-xl text-sm p-4 focus:ring-primary focus:border-primary min-h-[100px] resize-none"
+                  placeholder="e.g., 'Export all customers in Dublin added last week'"
+                ></textarea>
+                <div class="absolute bottom-3 right-3">
+                  <span
+                    class="material-symbols-outlined text-primary text-xl opacity-50"
+                    >smart_toy</span
+                  >
+                </div>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-3">
+              <button
+                class="flex flex-col items-center justify-center p-3 rounded-xl border-2 border-primary bg-primary/5 text-primary"
+              >
+                <span class="material-symbols-outlined mb-1">csv</span>
+                <span class="text-[10px] font-bold uppercase">CSV</span>
+              </button>
+              <button
+                class="flex flex-col items-center justify-center p-3 rounded-xl border-2 border-transparent bg-gray-50 dark:bg-gray-800 text-gray-400"
+              >
+                <span class="material-symbols-outlined mb-1">table_view</span>
+                <span class="text-[10px] font-bold uppercase">Excel</span>
+              </button>
+              <button
+                class="flex flex-col items-center justify-center p-3 rounded-xl border-2 border-transparent bg-gray-50 dark:bg-gray-800 text-gray-400"
+              >
+                <span class="material-symbols-outlined mb-1">javascript</span>
+                <span class="text-[10px] font-bold uppercase">JSON</span>
+              </button>
+            </div>
+            <button
+              class="w-full py-3.5 bg-primary text-white font-bold rounded-xl shadow-glow flex items-center justify-center gap-2"
+            >
+              <span class="material-symbols-outlined text-xl">download</span>
+              Generate Export
+            </button>
+          </div>
+        </section>
+        <section class="space-y-4">
+          <h2 class="text-sm font-bold text-gray-500 uppercase tracking-widest">
+            Recent Activity
+          </h2>
+          <div class="space-y-3">
+            <div
+              class="bg-white dark:bg-surface-dark p-4 rounded-xl shadow-soft border border-gray-100 dark:border-gray-800 flex items-center justify-between"
+            >
+              <div class="flex items-center gap-3">
+                <div
+                  class="w-10 h-10 rounded-lg bg-green-50 dark:bg-green-900/20 flex items-center justify-center text-green-600"
+                >
+                  <span class="material-symbols-outlined">upload_file</span>
+                </div>
+                <div>
+                  <h4 class="text-sm font-bold text-gray-900 dark:text-white">
+                    customers_final.csv
+                  </h4>
+                  <p class="text-[10px] text-gray-400">
+                    Import • Today, 11:15 AM
+                  </p>
+                </div>
+              </div>
+              <span
+                class="text-[10px] font-bold px-2 py-1 bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400 rounded-md uppercase"
+                >Completed</span
+              >
+            </div>
+            <div
+              class="bg-white dark:bg-surface-dark p-4 rounded-xl shadow-soft border border-gray-100 dark:border-gray-800 flex items-center justify-between"
+            >
+              <div class="flex items-center gap-3">
+                <div
+                  class="w-10 h-10 rounded-lg bg-blue-50 dark:bg-blue-900/20 flex items-center justify-center text-blue-600"
+                >
+                  <span class="material-symbols-outlined"
+                    >download_for_offline</span
+                  >
+                </div>
+                <div>
+                  <h4 class="text-sm font-bold text-gray-900 dark:text-white">
+                    Dublin_Leads_May.xlsx
+                  </h4>
+                  <p class="text-[10px] text-gray-400">
+                    Export • Yesterday, 4:30 PM
+                  </p>
+                </div>
+              </div>
+              <span
+                class="text-[10px] font-bold px-2 py-1 bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-400 rounded-md uppercase"
+                >Expired</span
+              >
+            </div>
+            <div
+              class="bg-white dark:bg-surface-dark p-4 rounded-xl shadow-soft border border-gray-100 dark:border-gray-800 flex items-center justify-between"
+            >
+              <div class="flex items-center gap-3">
+                <div
+                  class="w-10 h-10 rounded-lg bg-red-50 dark:bg-red-900/20 flex items-center justify-center text-red-600"
+                >
+                  <span class="material-symbols-outlined">error</span>
+                </div>
+                <div>
+                  <h4 class="text-sm font-bold text-gray-900 dark:text-white">
+                    old_database_backup.json
+                  </h4>
+                  <p class="text-[10px] text-gray-400">
+                    Import • May 12, 10:05 AM
+                  </p>
+                </div>
+              </div>
+              <span
+                class="text-[10px] font-bold px-2 py-1 bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400 rounded-md uppercase"
+                >Failed</span
+              >
+            </div>
+          </div>
+          <button
+            class="w-full text-center text-xs font-bold text-primary py-2"
+          >
+            View All Activity
+          </button>
+        </section>
+      </main>
+      <div
+        class="absolute bottom-0 w-full bg-white/95 dark:bg-surface-dark/95 backdrop-blur-xl border-t border-gray-200 dark:border-gray-800 z-30 safe-bottom"
+      >
+        <nav class="pb-8 pt-4 px-6">
+          <div class="flex justify-between items-center">
+            <button class="flex flex-col items-center gap-1 text-gray-400">
+              <span class="material-symbols-outlined text-2xl">chat</span>
+              <span class="text-[10px] font-medium">Chat</span>
+            </button>
+            <button class="flex flex-col items-center gap-1 text-gray-400">
+              <span class="material-symbols-outlined text-2xl"
+                >calendar_today</span
+              >
+              <span class="text-[10px] font-medium">Schedule</span>
+            </button>
+            <button class="flex flex-col items-center gap-1 text-gray-400">
+              <span class="material-symbols-outlined text-2xl">filter_alt</span>
+              <span class="text-[10px] font-medium">Pipeline</span>
+            </button>
+            <button class="flex flex-col items-center gap-1 text-gray-400">
+              <span class="material-symbols-outlined text-2xl"
+                >receipt_long</span
+              >
+              <span class="text-[10px] font-medium">Invoices</span>
+            </button>
+            <button class="flex flex-col items-center gap-1 text-primary">
+              <span
+                class="material-symbols-outlined text-2xl"
+                style="font-variation-settings: &quot;FILL&quot; 1"
+                >settings</span
+              >
+              <span class="text-[10px] font-bold">Settings</span>
+            </button>
+          </div>
+        </nav>
+      </div>
+    </div>
+  </body>
+</html>

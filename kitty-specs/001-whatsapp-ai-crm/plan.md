@@ -7,9 +7,11 @@
 **Status**: Planning
 
 ### Summary
+
 A lightning-fast, hybrid CRM living across a Progressive Web App (PWA) and WhatsApp. It is designed for busy individuals and small teams to manage jobs, customers, and schedules using both natural language commands (Chat) and a rich visual interface (Web). The system is multi-tenant.
 
 ### Dependencies
+
 - Existing CRM Core
 - Web/PWA Framework
 - Clerk Authentication (for User/Business Identity)
@@ -23,10 +25,12 @@ A lightning-fast, hybrid CRM living across a Progressive Web App (PWA) and Whats
 ## 3. Phase 1: Design & Contracts
 
 ### Data Model
-*Refers to `spec.md` Section 3 (Data Model) and `data-model.md` (if generated).*
+
+_Refers to `spec.md` Section 3 (Data Model) and `data-model.md` (if generated)._
 
 ### API Contracts
-*Refers to `spec.md` Section 2 (Functional Requirements).*
+
+_Refers to `spec.md` Section 2 (Functional Requirements)._
 
 ## 4. Execution Strategy
 

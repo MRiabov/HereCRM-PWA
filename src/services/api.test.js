@@ -1,81 +1,83 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { api, setTokenProvider } from './api';
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { api, setTokenProvider } from "./api";
 
-describe('api service', () => {
-    beforeEach(() => {
-        vi.stubGlobal('fetch', vi.fn());
-        setTokenProvider(async () => 'test-token');
-    });
+describe("api service", () => {
+	beforeEach(() => {
+		vi.stubGlobal("fetch", vi.fn());
+		setTokenProvider(async () => "test-token");
+	});
 
-    it('adds Authorization header to requests', async () => {
-        global.fetch.mockResolvedValue({
-            ok: true,
-            json: async () => ({ success: true })
-        });
+	it("adds Authorization header to requests", async () => {
+		global.fetch.mockResolvedValue({
+			ok: true,
+			json: async () => ({ success: true }),
+		});
 
-        await api.getPipelineStats();
+		await api.getPipelineStats();
 
-        expect(global.fetch).toHaveBeenCalledWith(
-            expect.any(String),
-            expect.objectContaining({
-                headers: expect.objectContaining({
-                    'Authorization': 'Bearer test-token'
-                })
-            })
-        );
-    });
+		expect(global.fetch).toHaveBeenCalledWith(
+			expect.any(String),
+			expect.objectContaining({
+				headers: expect.objectContaining({
+					Authorization: "Bearer test-token",
+				}),
+			}),
+		);
+	});
 
-    it('handles successful JSON responses', async () => {
-        const mockData = { id: 1, name: 'Test' };
-        global.fetch.mockResolvedValue({
-            ok: true,
-            json: async () => mockData
-        });
+	it("handles successful JSON responses", async () => {
+		const mockData = { id: 1, name: "Test" };
+		global.fetch.mockResolvedValue({
+			ok: true,
+			json: async () => mockData,
+		});
 
-        const result = await api.getJob(1);
-        expect(result).toEqual(mockData);
-    });
+		const result = await api.getJob(1);
+		expect(result).toEqual(mockData);
+	});
 
-    it('handles API errors with detail message', async () => {
-        global.fetch.mockResolvedValue({
-            ok: false,
-            json: async () => ({ detail: 'Something went wrong' }),
-            statusText: 'Internal Server Error'
-        });
+	it("handles API errors with detail message", async () => {
+		global.fetch.mockResolvedValue({
+			ok: false,
+			json: async () => ({ detail: "Something went wrong" }),
+			statusText: "Internal Server Error",
+		});
 
-        await expect(api.getJob(1)).rejects.toThrow('Something went wrong');
-    });
+		await expect(api.getJob(1)).rejects.toThrow("Something went wrong");
+	});
 
-    it('handles API validation errors from FastAPI (array detail)', async () => {
-        global.fetch.mockResolvedValue({
-            ok: false,
-            json: async () => ({ detail: [{ msg: 'Invalid field' }] })
-        });
+	it("handles API validation errors from FastAPI (array detail)", async () => {
+		global.fetch.mockResolvedValue({
+			ok: false,
+			json: async () => ({ detail: [{ msg: "Invalid field" }] }),
+		});
 
-        await expect(api.getJob(1)).rejects.toThrow('Invalid field');
-    });
+		await expect(api.getJob(1)).rejects.toThrow("Invalid field");
+	});
 
-    it('falls back to text body when JSON error parsing fails', async () => {
-        global.fetch.mockResolvedValue({
-            ok: false,
-            json: async () => { throw new Error('Not JSON'); },
-            text: async () => 'Error Page',
-            statusText: 'Forbidden'
-        });
+	it("falls back to text body when JSON error parsing fails", async () => {
+		global.fetch.mockResolvedValue({
+			ok: false,
+			json: async () => {
+				throw new Error("Not JSON");
+			},
+			text: async () => "Error Page",
+			statusText: "Forbidden",
+		});
 
-        await expect(api.getJob(1)).rejects.toThrow('Error Page');
-    });
+		await expect(api.getJob(1)).rejects.toThrow("Error Page");
+	});
 
-    it('correctly constructs query parameters for listJobs', async () => {
-        global.fetch.mockResolvedValue({
-            ok: true,
-            json: async () => []
-        });
+	it("correctly constructs query parameters for listJobs", async () => {
+		global.fetch.mockResolvedValue({
+			ok: true,
+			json: async () => [],
+		});
 
-        await api.listJobs({ customer_id: 123, employee_id: 456 });
+		await api.listJobs({ customer_id: 123, employee_id: 456 });
 
-        const url = global.fetch.mock.calls[0][0];
-        expect(url).toContain('customer_id=123');
-        expect(url).toContain('employee_id=456');
-    });
+		const url = global.fetch.mock.calls[0][0];
+		expect(url).toContain("customer_id=123");
+		expect(url).toContain("employee_id=456");
+	});
 });

@@ -1,144 +1,233 @@
-<!DOCTYPE html>
-<html lang="en"><head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>HereCRM - Log Expense</title>
-<link href="https://fonts.googleapis.com" rel="preconnect"/>
-<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
-<script src="https://cdn.tailwindcss.com?plugins=forms,typography,container-queries"></script>
-<script>
-        tailwind.config = {
-            darkMode: "class",
-            theme: {
-                extend: {
-                    colors: {
-                        primary: "#0066FF",
-                        "primary-dark": "#0052CC",
-                        "background-light": "#F3F4F6",
-                        "background-dark": "#0B1120",
-                        "surface-light": "#FFFFFF",
-                        "surface-dark": "#1F2937",
-                    },
-                    fontFamily: {
-                        display: ["Inter", "sans-serif"],
-                        body: ["Inter", "sans-serif"],
-                    },
-                    borderRadius: {
-                        DEFAULT: "1rem",
-                        'xl': '1rem',
-                        '2xl': '1.5rem',
-                    },
-                    boxShadow: {
-                        'soft': '0 4px 20px -2px rgba(0, 0, 0, 0.05)',
-                        'glow': '0 0 15px rgba(0, 102, 255, 0.3)',
-                    }
-                },
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>HereCRM - Log Expense</title>
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,typography,container-queries"></script>
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              primary: "#0066FF",
+              "primary-dark": "#0052CC",
+              "background-light": "#F3F4F6",
+              "background-dark": "#0B1120",
+              "surface-light": "#FFFFFF",
+              "surface-dark": "#1F2937",
             },
-        };
+            fontFamily: {
+              display: ["Inter", "sans-serif"],
+              body: ["Inter", "sans-serif"],
+            },
+            borderRadius: {
+              DEFAULT: "1rem",
+              xl: "1rem",
+              "2xl": "1.5rem",
+            },
+            boxShadow: {
+              soft: "0 4px 20px -2px rgba(0, 0, 0, 0.05)",
+              glow: "0 0 15px rgba(0, 102, 255, 0.3)",
+            },
+          },
+        },
+      };
     </script>
-<style type="text/tailwindcss">
-        @layer base {
-            body {
-                @apply bg-background-light dark:bg-background-dark font-body text-gray-800 dark:text-gray-100 antialiased;
-                min-height: 100dvh;
-            }
+    <style type="text/tailwindcss">
+      @layer base {
+        body {
+          @apply bg-background-light dark:bg-background-dark font-body text-gray-800 dark:text-gray-100 antialiased;
+          min-height: 100dvh;
         }
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
+      }
+      .no-scrollbar::-webkit-scrollbar {
+        display: none;
+      }
+      .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+      }
     </style>
-<style>
-    body {
-      min-height: max(884px, 100dvh);
-    }
-  </style>
+    <style>
+      body {
+        min-height: max(884px, 100dvh);
+      }
+    </style>
   </head>
-<body class="flex justify-center">
-<div class="w-full max-w-md bg-white dark:bg-background-dark min-h-screen relative shadow-2xl overflow-hidden flex flex-col">
-<header class="pt-12 pb-4 px-6 flex items-center justify-between bg-white/95 dark:bg-surface-dark/95 backdrop-blur-md sticky top-0 z-20 border-b border-gray-100 dark:border-gray-800">
-<div class="flex items-center gap-4">
-<button class="p-1 -ml-1 text-gray-400 hover:text-gray-600 dark:hover:text-white transition-colors">
-<span class="material-symbols-outlined text-2xl">close</span>
-</button>
-<h1 class="text-xl font-bold text-gray-900 dark:text-white">Log Expense</h1>
-</div>
-<button class="text-primary font-semibold text-sm hover:opacity-80">
-                Cancel
+  <body class="flex justify-center">
+    <div
+      class="w-full max-w-md bg-white dark:bg-background-dark min-h-screen relative shadow-2xl overflow-hidden flex flex-col"
+    >
+      <header
+        class="pt-12 pb-4 px-6 flex items-center justify-between bg-white/95 dark:bg-surface-dark/95 backdrop-blur-md sticky top-0 z-20 border-b border-gray-100 dark:border-gray-800"
+      >
+        <div class="flex items-center gap-4">
+          <button
+            class="p-1 -ml-1 text-gray-400 hover:text-gray-600 dark:hover:text-white transition-colors"
+          >
+            <span class="material-symbols-outlined text-2xl">close</span>
+          </button>
+          <h1 class="text-xl font-bold text-gray-900 dark:text-white">
+            Log Expense
+          </h1>
+        </div>
+        <button class="text-primary font-semibold text-sm hover:opacity-80">
+          Cancel
+        </button>
+      </header>
+      <main class="flex-1 overflow-y-auto no-scrollbar pb-32">
+        <form class="p-6 space-y-8">
+          <section>
+            <label
+              class="block text-xs font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-4"
+              >Expense Details</label
+            >
+            <div class="space-y-4">
+              <div class="relative">
+                <div
+                  class="absolute inset-y-0 left-4 flex items-center pointer-events-none text-gray-400"
+                >
+                  <span class="material-symbols-outlined text-xl">store</span>
+                </div>
+                <input
+                  class="w-full pl-12 pr-4 py-4 bg-gray-50 dark:bg-gray-800/50 border-gray-200 dark:border-gray-700 rounded-2xl focus:ring-primary focus:border-primary dark:text-white placeholder:text-gray-400"
+                  placeholder="Vendor Name"
+                  type="text"
+                />
+              </div>
+              <div class="grid grid-cols-2 gap-4">
+                <div class="relative">
+                  <div
+                    class="absolute inset-y-0 left-4 flex items-center pointer-events-none text-gray-400"
+                  >
+                    <span class="material-symbols-outlined text-xl"
+                      >calendar_today</span
+                    >
+                  </div>
+                  <input
+                    class="w-full pl-12 pr-4 py-4 bg-gray-50 dark:bg-gray-800/50 border-gray-200 dark:border-gray-700 rounded-2xl focus:ring-primary focus:border-primary dark:text-white placeholder:text-gray-400"
+                    placeholder="Jan 19, 2024"
+                    type="text"
+                  />
+                </div>
+                <div class="relative">
+                  <div
+                    class="absolute inset-y-0 left-4 flex items-center pointer-events-none text-gray-400 font-bold"
+                  >
+                    $
+                  </div>
+                  <input
+                    class="w-full pl-10 pr-4 py-4 bg-gray-50 dark:bg-gray-800/50 border-gray-200 dark:border-gray-700 rounded-2xl focus:ring-primary focus:border-primary dark:text-white placeholder:text-gray-400"
+                    placeholder="0.00"
+                    step="0.01"
+                    type="number"
+                  />
+                </div>
+              </div>
+            </div>
+          </section>
+          <section>
+            <label
+              class="block text-xs font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-4"
+              >Category</label
+            >
+            <div class="flex flex-wrap gap-2">
+              <button
+                class="px-5 py-2.5 rounded-full bg-primary text-white text-sm font-semibold shadow-md"
+                type="button"
+              >
+                Materials
+              </button>
+              <button
+                class="px-5 py-2.5 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 text-sm font-medium hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
+                type="button"
+              >
+                Fuel
+              </button>
+              <button
+                class="px-5 py-2.5 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 text-sm font-medium hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
+                type="button"
+              >
+                Tools
+              </button>
+              <button
+                class="px-5 py-2.5 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 text-sm font-medium hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
+                type="button"
+              >
+                Travel
+              </button>
+              <button
+                class="px-5 py-2.5 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 text-sm font-medium hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
+                type="button"
+              >
+                Other
+              </button>
+            </div>
+          </section>
+          <section>
+            <label
+              class="block text-xs font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-4"
+              >Notes</label
+            >
+            <textarea
+              class="w-full p-4 bg-gray-50 dark:bg-gray-800/50 border-gray-200 dark:border-gray-700 rounded-2xl focus:ring-primary focus:border-primary dark:text-white placeholder:text-gray-400 resize-none"
+              placeholder="Add any additional details here..."
+              rows="4"
+            ></textarea>
+          </section>
+          <section>
+            <button
+              class="w-full py-8 border-2 border-dashed border-gray-200 dark:border-gray-700 rounded-3xl flex flex-col items-center justify-center gap-2 hover:bg-gray-50 dark:hover:bg-gray-800/30 transition-colors group"
+              type="button"
+            >
+              <div
+                class="w-12 h-12 rounded-full bg-blue-50 dark:bg-blue-900/20 flex items-center justify-center text-primary mb-1 group-active:scale-90 transition-transform"
+              >
+                <span class="material-symbols-outlined text-3xl"
+                  >photo_camera</span
+                >
+              </div>
+              <span class="text-sm font-bold text-gray-700 dark:text-gray-200"
+                >Snap Receipt</span
+              >
+              <span class="text-xs text-gray-400"
+                >Capture photo for your records</span
+              >
             </button>
-</header>
-<main class="flex-1 overflow-y-auto no-scrollbar pb-32">
-<form class="p-6 space-y-8">
-<section>
-<label class="block text-xs font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-4">Expense Details</label>
-<div class="space-y-4">
-<div class="relative">
-<div class="absolute inset-y-0 left-4 flex items-center pointer-events-none text-gray-400">
-<span class="material-symbols-outlined text-xl">store</span>
-</div>
-<input class="w-full pl-12 pr-4 py-4 bg-gray-50 dark:bg-gray-800/50 border-gray-200 dark:border-gray-700 rounded-2xl focus:ring-primary focus:border-primary dark:text-white placeholder:text-gray-400" placeholder="Vendor Name" type="text"/>
-</div>
-<div class="grid grid-cols-2 gap-4">
-<div class="relative">
-<div class="absolute inset-y-0 left-4 flex items-center pointer-events-none text-gray-400">
-<span class="material-symbols-outlined text-xl">calendar_today</span>
-</div>
-<input class="w-full pl-12 pr-4 py-4 bg-gray-50 dark:bg-gray-800/50 border-gray-200 dark:border-gray-700 rounded-2xl focus:ring-primary focus:border-primary dark:text-white placeholder:text-gray-400" placeholder="Jan 19, 2024" type="text"/>
-</div>
-<div class="relative">
-<div class="absolute inset-y-0 left-4 flex items-center pointer-events-none text-gray-400 font-bold">
-                                    $
-                                </div>
-<input class="w-full pl-10 pr-4 py-4 bg-gray-50 dark:bg-gray-800/50 border-gray-200 dark:border-gray-700 rounded-2xl focus:ring-primary focus:border-primary dark:text-white placeholder:text-gray-400" placeholder="0.00" step="0.01" type="number"/>
-</div>
-</div>
-</div>
-</section>
-<section>
-<label class="block text-xs font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-4">Category</label>
-<div class="flex flex-wrap gap-2">
-<button class="px-5 py-2.5 rounded-full bg-primary text-white text-sm font-semibold shadow-md" type="button">Materials</button>
-<button class="px-5 py-2.5 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 text-sm font-medium hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors" type="button">Fuel</button>
-<button class="px-5 py-2.5 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 text-sm font-medium hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors" type="button">Tools</button>
-<button class="px-5 py-2.5 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 text-sm font-medium hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors" type="button">Travel</button>
-<button class="px-5 py-2.5 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 text-sm font-medium hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors" type="button">Other</button>
-</div>
-</section>
-<section>
-<label class="block text-xs font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-4">Notes</label>
-<textarea class="w-full p-4 bg-gray-50 dark:bg-gray-800/50 border-gray-200 dark:border-gray-700 rounded-2xl focus:ring-primary focus:border-primary dark:text-white placeholder:text-gray-400 resize-none" placeholder="Add any additional details here..." rows="4"></textarea>
-</section>
-<section>
-<button class="w-full py-8 border-2 border-dashed border-gray-200 dark:border-gray-700 rounded-3xl flex flex-col items-center justify-center gap-2 hover:bg-gray-50 dark:hover:bg-gray-800/30 transition-colors group" type="button">
-<div class="w-12 h-12 rounded-full bg-blue-50 dark:bg-blue-900/20 flex items-center justify-center text-primary mb-1 group-active:scale-90 transition-transform">
-<span class="material-symbols-outlined text-3xl">photo_camera</span>
-</div>
-<span class="text-sm font-bold text-gray-700 dark:text-gray-200">Snap Receipt</span>
-<span class="text-xs text-gray-400">Capture photo for your records</span>
-</button>
-</section>
-</form>
-</main>
-<div class="absolute bottom-0 w-full bg-white/95 dark:bg-surface-dark/95 backdrop-blur-md border-t border-gray-100 dark:border-gray-800 p-6 z-30">
-<button class="w-full bg-primary hover:bg-primary-dark text-white font-bold py-4 rounded-2xl shadow-lg shadow-blue-500/30 flex items-center justify-center gap-2 transition-all transform active:scale-[0.98]">
-<span class="material-symbols-outlined">save</span>
-                Save Expense
-            </button>
-</div>
-</div>
-<script>
-        // Simple theme toggle for demonstration
-        const cancelBtn = document.querySelector('header .text-primary');
-        const html = document.documentElement;
-        cancelBtn.addEventListener('click', (e) => {
-            e.preventDefault();
-            html.classList.toggle('dark');
-        });
+          </section>
+        </form>
+      </main>
+      <div
+        class="absolute bottom-0 w-full bg-white/95 dark:bg-surface-dark/95 backdrop-blur-md border-t border-gray-100 dark:border-gray-800 p-6 z-30"
+      >
+        <button
+          class="w-full bg-primary hover:bg-primary-dark text-white font-bold py-4 rounded-2xl shadow-lg shadow-blue-500/30 flex items-center justify-center gap-2 transition-all transform active:scale-[0.98]"
+        >
+          <span class="material-symbols-outlined">save</span>
+          Save Expense
+        </button>
+      </div>
+    </div>
+    <script>
+      // Simple theme toggle for demonstration
+      const cancelBtn = document.querySelector("header .text-primary");
+      const html = document.documentElement;
+      cancelBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        html.classList.toggle("dark");
+      });
     </script>
-
-</body></html>
+  </body>
+</html>

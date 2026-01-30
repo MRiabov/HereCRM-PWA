@@ -17,6 +17,7 @@ spec-kitty agent workflow implement $ARGUMENTS --agent <your-name>
 If no WP ID is provided, it will automatically find the first work package with `lane: "planned"` and move it to "doing" for you.
 
 **After implementation, scroll to the bottom and run**:
+
 ```bash
 spec-kitty agent tasks move-task WP## --to for_review --note "Ready for review: <summary>"
 ```

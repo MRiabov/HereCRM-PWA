@@ -1,198 +1,299 @@
-<!DOCTYPE html>
-<html lang="en"><head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>HereCRM - Mass Marketing</title>
-<link href="https://fonts.googleapis.com" rel="preconnect"/>
-<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
-<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-<script>
-        tailwind.config = {
-            darkMode: "class",
-            theme: {
-                extend: {
-                    colors: {
-                        primary: "#0066FF",
-                        "primary-dark": "#0052CC",
-                        "background-light": "#F3F4F6",
-                        "background-dark": "#0B1120",
-                        "surface-light": "#FFFFFF",
-                        "surface-dark": "#1F2937",
-                        "success": "#10B981",
-                    },
-                    fontFamily: {
-                        display: ["Inter", "sans-serif"],
-                        body: ["Inter", "sans-serif"],
-                    },
-                    borderRadius: {
-                        DEFAULT: "1rem",
-                        'xl': '1rem',
-                        '2xl': '1.5rem',
-                        'chat': '1.25rem',
-                    },
-                    boxShadow: {
-                        'soft': '0 4px 20px -2px rgba(0, 0, 0, 0.05)',
-                        'glow': '0 0 15px rgba(0, 102, 255, 0.3)',
-                    }
-                },
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>HereCRM - Mass Marketing</title>
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              primary: "#0066FF",
+              "primary-dark": "#0052CC",
+              "background-light": "#F3F4F6",
+              "background-dark": "#0B1120",
+              "surface-light": "#FFFFFF",
+              "surface-dark": "#1F2937",
+              success: "#10B981",
             },
-        };
+            fontFamily: {
+              display: ["Inter", "sans-serif"],
+              body: ["Inter", "sans-serif"],
+            },
+            borderRadius: {
+              DEFAULT: "1rem",
+              xl: "1rem",
+              "2xl": "1.5rem",
+              chat: "1.25rem",
+            },
+            boxShadow: {
+              soft: "0 4px 20px -2px rgba(0, 0, 0, 0.05)",
+              glow: "0 0 15px rgba(0, 102, 255, 0.3)",
+            },
+          },
+        },
+      };
     </script>
-<style type="text/tailwindcss">
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        .chat-bubble-user {
-            @apply bg-primary text-white rounded-tr-none rounded-2xl px-4 py-2.5 max-w-[80%] self-end shadow-sm;
-        }
-        .chat-bubble-system {
-            @apply bg-white dark:bg-surface-dark text-gray-800 dark:text-gray-100 rounded-tl-none rounded-2xl px-4 py-2.5 max-w-[85%] self-start shadow-soft border border-gray-100 dark:border-gray-800;
-        }
-        .ios-input-shadow {
-            box-shadow: 0 -2px 10px rgba(0,0,0,0.03);
-        }
-        .marketing-card {
-            @apply bg-white dark:bg-surface-dark border border-gray-200 dark:border-gray-700 rounded-2xl shadow-lg overflow-hidden;
-        }
+    <style type="text/tailwindcss">
+      .no-scrollbar::-webkit-scrollbar {
+        display: none;
+      }
+      .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+      }
+      .chat-bubble-user {
+        @apply bg-primary text-white rounded-tr-none rounded-2xl px-4 py-2.5 max-w-[80%] self-end shadow-sm;
+      }
+      .chat-bubble-system {
+        @apply bg-white dark:bg-surface-dark text-gray-800 dark:text-gray-100 rounded-tl-none rounded-2xl px-4 py-2.5 max-w-[85%] self-start shadow-soft border border-gray-100 dark:border-gray-800;
+      }
+      .ios-input-shadow {
+        box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.03);
+      }
+      .marketing-card {
+        @apply bg-white dark:bg-surface-dark border border-gray-200 dark:border-gray-700 rounded-2xl shadow-lg overflow-hidden;
+      }
     </style>
-<style>
-        body {
-            min-height: max(884px, 100dvh);
-        }
+    <style>
+      body {
+        min-height: max(884px, 100dvh);
+      }
     </style>
-<style>
-    body {
-      min-height: max(884px, 100dvh);
-    }
-  </style>
+    <style>
+      body {
+        min-height: max(884px, 100dvh);
+      }
+    </style>
   </head>
-<body class="bg-background-light dark:bg-background-dark font-body text-gray-800 dark:text-gray-100 min-h-screen flex justify-center selection:bg-primary selection:text-white antialiased">
-<div class="w-full max-w-md bg-background-light dark:bg-background-dark min-h-screen relative shadow-2xl overflow-hidden flex flex-col">
-<header class="pt-12 pb-4 px-6 flex items-center justify-between bg-surface-light/80 dark:bg-surface-dark/80 backdrop-blur-md sticky top-0 z-20 border-b border-gray-200 dark:border-gray-800">
-<div class="flex items-center gap-3">
-<button class="text-gray-500">
-<span class="material-symbols-outlined text-2xl">arrow_back_ios</span>
-</button>
-<div class="w-10 h-10 bg-primary rounded-xl flex items-center justify-center text-white font-bold text-xl shadow-glow">
-<span class="material-symbols-outlined">campaign</span>
-</div>
-<div>
-<h1 class="text-lg font-bold text-gray-900 dark:text-white leading-tight">Mass Marketing</h1>
-<div class="flex items-center gap-1.5">
-<span class="w-2 h-2 bg-success rounded-full"></span>
-<p class="text-[10px] text-gray-500 dark:text-gray-400 font-medium uppercase tracking-wider">Campaign Ready</p>
-</div>
-</div>
-</div>
-<button class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors text-gray-600 dark:text-gray-300">
-<span class="material-symbols-outlined text-2xl">more_horiz</span>
-</button>
-</header>
-<main class="flex-1 overflow-y-auto no-scrollbar p-4 flex flex-col gap-4 pb-40">
-<div class="flex flex-col gap-1 self-end items-end">
-<div class="chat-bubble-user">
-<p class="text-sm font-medium">Send a promo to all leads</p>
-</div>
-<div class="flex items-center gap-1 mr-2">
-<span class="text-[10px] text-gray-400">11:05 AM</span>
-<span class="material-symbols-outlined text-[12px] text-primary">done_all</span>
-</div>
-</div>
-<div class="marketing-card w-full max-w-[95%]">
-<div class="bg-primary px-4 py-3 flex items-center justify-between">
-<div class="flex items-center gap-2">
-<span class="material-symbols-outlined text-white text-xl">rocket_launch</span>
-<h3 class="text-white font-bold text-sm">Marketing Campaign</h3>
-</div>
-<span class="bg-white/20 text-white text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider">Draft</span>
-</div>
-<div class="p-4 space-y-4">
-<div>
-<label class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1.5">Recipients</label>
-<div class="flex items-center gap-2 bg-gray-50 dark:bg-gray-800/50 p-2.5 rounded-xl border border-gray-100 dark:border-gray-700">
-<span class="material-symbols-outlined text-primary">groups</span>
-<div class="flex-1">
-<p class="text-sm font-semibold">All Leads</p>
-<p class="text-xs text-gray-500">42 contacts matched</p>
-</div>
-<span class="material-symbols-outlined text-gray-400">chevron_right</span>
-</div>
-</div>
-<div>
-<label class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1.5">Message Template</label>
-<div class="relative">
-<select class="w-full bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 rounded-xl text-sm py-2.5 pl-3 pr-10 appearance-none focus:ring-primary focus:border-primary">
-<option>Summer Seasonal Promotion</option>
-<option>First-Time Customer Discount</option>
-<option>Referral Program Invite</option>
-<option>Custom Message...</option>
-</select>
-<div class="absolute inset-y-0 right-3 flex items-center pointer-events-none">
-<span class="material-symbols-outlined text-gray-400">unfold_more</span>
-</div>
-</div>
-</div>
-<div class="bg-gray-50 dark:bg-gray-800/50 rounded-xl p-3 border border-dashed border-gray-300 dark:border-gray-700">
-<label class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Subject Preview</label>
-<p class="text-sm font-medium text-gray-900 dark:text-gray-100 mb-1">Exclusive: 20% off your next service! ☀️</p>
-<p class="text-xs text-gray-500 line-clamp-2">Hi [Name], summer is here! Book your next cleaning before Friday to save 20%...</p>
-</div>
-<div class="pt-2">
-<button class="w-full bg-primary hover:bg-primary-dark text-white font-bold py-3.5 rounded-xl shadow-glow flex items-center justify-center gap-2 transition-transform active:scale-[0.98]">
-<span class="material-symbols-outlined text-lg">send</span>
-                            Send Campaign
-                        </button>
-<div class="mt-3 flex items-start gap-1.5 px-1">
-<span class="material-symbols-outlined text-gray-400 text-xs mt-0.5">info</span>
-<p class="text-[10px] text-gray-400 leading-tight">
-                                This campaign will use <span class="text-gray-600 dark:text-gray-200 font-medium">42 messaging credits</span>. Remaining balance: 1,240.
-                            </p>
-</div>
-</div>
-</div>
-</div>
-<span class="text-[10px] text-gray-400 ml-2">Just now</span>
-</main>
-<div class="absolute bottom-0 w-full bg-white/90 dark:bg-surface-dark/90 backdrop-blur-md border-t border-gray-200 dark:border-gray-800 pb-10 pt-3 px-4 z-30 ios-input-shadow">
-<div class="flex items-end gap-2">
-<button class="p-2 text-primary">
-<span class="material-symbols-outlined text-2xl">add_circle</span>
-</button>
-<div class="flex-1 bg-gray-100 dark:bg-gray-800 rounded-3xl px-4 py-2 border border-gray-200 dark:border-gray-700">
-<input class="w-full bg-transparent border-none focus:ring-0 text-sm py-1 placeholder-gray-500 dark:placeholder-gray-400" placeholder="Type a message..." type="text"/>
-</div>
-<button class="w-10 h-10 bg-primary rounded-full flex items-center justify-center text-white shadow-glow">
-<span class="material-symbols-outlined text-xl">mic</span>
-</button>
-</div>
-<div class="mt-4 flex justify-around text-gray-400">
-<button class="flex flex-col items-center gap-0.5 text-primary">
-<span class="material-symbols-outlined text-2xl" style="font-variation-settings: 'FILL' 1">chat</span>
-<span class="text-[10px] font-semibold">Chat</span>
-</button>
-<button class="flex flex-col items-center gap-0.5">
-<span class="material-symbols-outlined text-2xl">calendar_today</span>
-<span class="text-[10px] font-medium">Schedule</span>
-</button>
-<button class="flex flex-col items-center gap-0.5">
-<span class="material-symbols-outlined text-2xl">filter_alt</span>
-<span class="text-[10px] font-medium">Pipeline</span>
-</button>
-<button class="flex flex-col items-center gap-0.5">
-<span class="material-symbols-outlined text-2xl">settings</span>
-<span class="text-[10px] font-medium">Settings</span>
-</button>
-</div>
-</div>
-<div class="absolute bottom-32 left-0 right-0 px-6 flex flex-wrap gap-2 pointer-events-none justify-center">
-<button class="pointer-events-auto bg-white/80 dark:bg-surface-dark/80 backdrop-blur-sm border border-gray-200 dark:border-gray-700 rounded-full px-4 py-1.5 text-xs font-medium text-gray-600 dark:text-gray-300 shadow-sm">
-                Edit Template
-            </button>
-<button class="pointer-events-auto bg-white/80 dark:bg-surface-dark/80 backdrop-blur-sm border border-gray-200 dark:border-gray-700 rounded-full px-4 py-1.5 text-xs font-medium text-gray-600 dark:text-gray-300 shadow-sm">
-                Schedule for Later
-            </button>
-</div>
-</div>
-
-</body></html>
+  <body
+    class="bg-background-light dark:bg-background-dark font-body text-gray-800 dark:text-gray-100 min-h-screen flex justify-center selection:bg-primary selection:text-white antialiased"
+  >
+    <div
+      class="w-full max-w-md bg-background-light dark:bg-background-dark min-h-screen relative shadow-2xl overflow-hidden flex flex-col"
+    >
+      <header
+        class="pt-12 pb-4 px-6 flex items-center justify-between bg-surface-light/80 dark:bg-surface-dark/80 backdrop-blur-md sticky top-0 z-20 border-b border-gray-200 dark:border-gray-800"
+      >
+        <div class="flex items-center gap-3">
+          <button class="text-gray-500">
+            <span class="material-symbols-outlined text-2xl"
+              >arrow_back_ios</span
+            >
+          </button>
+          <div
+            class="w-10 h-10 bg-primary rounded-xl flex items-center justify-center text-white font-bold text-xl shadow-glow"
+          >
+            <span class="material-symbols-outlined">campaign</span>
+          </div>
+          <div>
+            <h1
+              class="text-lg font-bold text-gray-900 dark:text-white leading-tight"
+            >
+              Mass Marketing
+            </h1>
+            <div class="flex items-center gap-1.5">
+              <span class="w-2 h-2 bg-success rounded-full"></span>
+              <p
+                class="text-[10px] text-gray-500 dark:text-gray-400 font-medium uppercase tracking-wider"
+              >
+                Campaign Ready
+              </p>
+            </div>
+          </div>
+        </div>
+        <button
+          class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors text-gray-600 dark:text-gray-300"
+        >
+          <span class="material-symbols-outlined text-2xl">more_horiz</span>
+        </button>
+      </header>
+      <main
+        class="flex-1 overflow-y-auto no-scrollbar p-4 flex flex-col gap-4 pb-40"
+      >
+        <div class="flex flex-col gap-1 self-end items-end">
+          <div class="chat-bubble-user">
+            <p class="text-sm font-medium">Send a promo to all leads</p>
+          </div>
+          <div class="flex items-center gap-1 mr-2">
+            <span class="text-[10px] text-gray-400">11:05 AM</span>
+            <span class="material-symbols-outlined text-[12px] text-primary"
+              >done_all</span
+            >
+          </div>
+        </div>
+        <div class="marketing-card w-full max-w-[95%]">
+          <div class="bg-primary px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-white text-xl"
+                >rocket_launch</span
+              >
+              <h3 class="text-white font-bold text-sm">Marketing Campaign</h3>
+            </div>
+            <span
+              class="bg-white/20 text-white text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider"
+              >Draft</span
+            >
+          </div>
+          <div class="p-4 space-y-4">
+            <div>
+              <label
+                class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1.5"
+                >Recipients</label
+              >
+              <div
+                class="flex items-center gap-2 bg-gray-50 dark:bg-gray-800/50 p-2.5 rounded-xl border border-gray-100 dark:border-gray-700"
+              >
+                <span class="material-symbols-outlined text-primary"
+                  >groups</span
+                >
+                <div class="flex-1">
+                  <p class="text-sm font-semibold">All Leads</p>
+                  <p class="text-xs text-gray-500">42 contacts matched</p>
+                </div>
+                <span class="material-symbols-outlined text-gray-400"
+                  >chevron_right</span
+                >
+              </div>
+            </div>
+            <div>
+              <label
+                class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1.5"
+                >Message Template</label
+              >
+              <div class="relative">
+                <select
+                  class="w-full bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 rounded-xl text-sm py-2.5 pl-3 pr-10 appearance-none focus:ring-primary focus:border-primary"
+                >
+                  <option>Summer Seasonal Promotion</option>
+                  <option>First-Time Customer Discount</option>
+                  <option>Referral Program Invite</option>
+                  <option>Custom Message...</option>
+                </select>
+                <div
+                  class="absolute inset-y-0 right-3 flex items-center pointer-events-none"
+                >
+                  <span class="material-symbols-outlined text-gray-400"
+                    >unfold_more</span
+                  >
+                </div>
+              </div>
+            </div>
+            <div
+              class="bg-gray-50 dark:bg-gray-800/50 rounded-xl p-3 border border-dashed border-gray-300 dark:border-gray-700"
+            >
+              <label
+                class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1"
+                >Subject Preview</label
+              >
+              <p
+                class="text-sm font-medium text-gray-900 dark:text-gray-100 mb-1"
+              >
+                Exclusive: 20% off your next service! ☀️
+              </p>
+              <p class="text-xs text-gray-500 line-clamp-2">
+                Hi [Name], summer is here! Book your next cleaning before Friday
+                to save 20%...
+              </p>
+            </div>
+            <div class="pt-2">
+              <button
+                class="w-full bg-primary hover:bg-primary-dark text-white font-bold py-3.5 rounded-xl shadow-glow flex items-center justify-center gap-2 transition-transform active:scale-[0.98]"
+              >
+                <span class="material-symbols-outlined text-lg">send</span>
+                Send Campaign
+              </button>
+              <div class="mt-3 flex items-start gap-1.5 px-1">
+                <span
+                  class="material-symbols-outlined text-gray-400 text-xs mt-0.5"
+                  >info</span
+                >
+                <p class="text-[10px] text-gray-400 leading-tight">
+                  This campaign will use
+                  <span class="text-gray-600 dark:text-gray-200 font-medium"
+                    >42 messaging credits</span
+                  >. Remaining balance: 1,240.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <span class="text-[10px] text-gray-400 ml-2">Just now</span>
+      </main>
+      <div
+        class="absolute bottom-0 w-full bg-white/90 dark:bg-surface-dark/90 backdrop-blur-md border-t border-gray-200 dark:border-gray-800 pb-10 pt-3 px-4 z-30 ios-input-shadow"
+      >
+        <div class="flex items-end gap-2">
+          <button class="p-2 text-primary">
+            <span class="material-symbols-outlined text-2xl">add_circle</span>
+          </button>
+          <div
+            class="flex-1 bg-gray-100 dark:bg-gray-800 rounded-3xl px-4 py-2 border border-gray-200 dark:border-gray-700"
+          >
+            <input
+              class="w-full bg-transparent border-none focus:ring-0 text-sm py-1 placeholder-gray-500 dark:placeholder-gray-400"
+              placeholder="Type a message..."
+              type="text"
+            />
+          </div>
+          <button
+            class="w-10 h-10 bg-primary rounded-full flex items-center justify-center text-white shadow-glow"
+          >
+            <span class="material-symbols-outlined text-xl">mic</span>
+          </button>
+        </div>
+        <div class="mt-4 flex justify-around text-gray-400">
+          <button class="flex flex-col items-center gap-0.5 text-primary">
+            <span
+              class="material-symbols-outlined text-2xl"
+              style="font-variation-settings: &quot;FILL&quot; 1"
+              >chat</span
+            >
+            <span class="text-[10px] font-semibold">Chat</span>
+          </button>
+          <button class="flex flex-col items-center gap-0.5">
+            <span class="material-symbols-outlined text-2xl"
+              >calendar_today</span
+            >
+            <span class="text-[10px] font-medium">Schedule</span>
+          </button>
+          <button class="flex flex-col items-center gap-0.5">
+            <span class="material-symbols-outlined text-2xl">filter_alt</span>
+            <span class="text-[10px] font-medium">Pipeline</span>
+          </button>
+          <button class="flex flex-col items-center gap-0.5">
+            <span class="material-symbols-outlined text-2xl">settings</span>
+            <span class="text-[10px] font-medium">Settings</span>
+          </button>
+        </div>
+      </div>
+      <div
+        class="absolute bottom-32 left-0 right-0 px-6 flex flex-wrap gap-2 pointer-events-none justify-center"
+      >
+        <button
+          class="pointer-events-auto bg-white/80 dark:bg-surface-dark/80 backdrop-blur-sm border border-gray-200 dark:border-gray-700 rounded-full px-4 py-1.5 text-xs font-medium text-gray-600 dark:text-gray-300 shadow-sm"
+        >
+          Edit Template
+        </button>
+        <button
+          class="pointer-events-auto bg-white/80 dark:bg-surface-dark/80 backdrop-blur-sm border border-gray-200 dark:border-gray-700 rounded-full px-4 py-1.5 text-xs font-medium text-gray-600 dark:text-gray-300 shadow-sm"
+        >
+          Schedule for Later
+        </button>
+      </div>
+    </div>
+  </body>
+</html>

@@ -1,6 +1,7 @@
 ---
 FILE: /home/maksym/Work/proj/HereCRM-PWA/kitty-specs/001-whatsapp-ai-crm/spec.md
 ---
+
 # Feature Specification: WhatsApp AI CRM
 
 **Feature**: WhatsApp AI CRM
@@ -33,11 +34,9 @@ The system must parse free-form messages to perform structured actions.
   - Action: Create Customer record ONLY. No Job is created.
   - Definition: A "Lead" is a Customer with no associated Jobs.
   - Extraction: Name, Phone, Address (Street, City, Country - default from settings if missing), Original Address Input, Description (stored in Customer details).
-  
 - **Schedule**:
   - Input: "schedule 085123123 at 14:00" or "schedule: john wanted his windows cleaned tomorrow 14:00"
   - Action: Update Job or Customer record with a time/date. Triggered if "schedule:" is used or a specific time in the future is supplied.
-  
 - **Store Request**:
   - Input: "add request: john wanted his windows cleaned tomorrow, 12 windows"
   - Input: "add request: john wanted his windows cleaned tomorrow, 12 windows"
@@ -145,8 +144,9 @@ The system must parse free-form messages to perform structured actions.
 - **Phone Numbers**: Assumed to be unique identifiers for users.
 
 ---
-FILE: /home/maksym/Work/proj/HereCRM-PWA/kitty-specs/002-pipeline-progression/spec.md
----
+
+## FILE: /home/maksym/Work/proj/HereCRM-PWA/kitty-specs/002-pipeline-progression/spec.md
+
 # Feature Specification: Pipeline Progression Logic
 
 **Feature Branch**: `002-pipeline-progression`  
@@ -154,7 +154,7 @@ FILE: /home/maksym/Work/proj/HereCRM-PWA/kitty-specs/002-pipeline-progression/sp
 **Status**: Draft  
 **Input**: User description: "Implement a CRM pipeline with the following stages: Not Contacted (default for no jobs), Contacted (auto-triggered), Converted Once (1 job), Converted Recurrent (1+ jobs), Not Interested, and Lost. Users should be able to query counts per stage and filter customers by stage in search."
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Automatic Pipeline Progression (Priority: P1)
 
@@ -217,7 +217,7 @@ As a user, I want to manually move customers to certain stages like "Not Interes
 - **Mixed Automatic/Manual**: If a customer is manually marked as "Lost" but then a job is added, should they move to "Converted Once"? (Assumption: Yes, activity overrides terminal manual statuses unless otherwise specified).
 - **Contacted Status**: How is "Contacted" triggered? (Assumption: Any incoming message from the customer or any outgoing message to them that isn't the first interaction).
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
@@ -236,7 +236,7 @@ As a user, I want to manually move customers to certain stages like "Not Interes
 
 - **Customer**: Updated to include `pipeline_stage` (ENUM or String).
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 
@@ -245,8 +245,9 @@ As a user, I want to manually move customers to certain stages like "Not Interes
 - **SC-003**: Search results accurately filter by stage with 100% precision.
 
 ---
-FILE: /home/maksym/Work/proj/HereCRM-PWA/kitty-specs/003-automatic-customer-messaging/spec.md
----
+
+## FILE: /home/maksym/Work/proj/HereCRM-PWA/kitty-specs/003-automatic-customer-messaging/spec.md
+
 # 003 Automatic Customer Messaging
 
 ## Goal
@@ -303,8 +304,9 @@ Currently, businesses have to manually message customers for routine updates. Th
 - Configuration for enabling/disabling SMS vs WhatsApp.
 
 ---
-FILE: /home/maksym/Work/proj/HereCRM-PWA/kitty-specs/004-line-items-and-service-catalog/spec.md
----
+
+## FILE: /home/maksym/Work/proj/HereCRM-PWA/kitty-specs/004-line-items-and-service-catalog/spec.md
+
 # Feature Specification: Line Items & Service Catalog
 
 **Feature Branch**: `004-line-items-and-service-catalog`  
@@ -312,7 +314,7 @@ FILE: /home/maksym/Work/proj/HereCRM-PWA/kitty-specs/004-line-items-and-service-
 **Status**: Draft  
 **Input**: User description regarding jobber-like line items, service catalog management, and intelligent inference.
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Intelligent Job Creation (Priority: P1)
 
@@ -367,7 +369,7 @@ As a user, I want to see the breakdown of line items when viewing a job/quote so
 - **Ambiguous Input**: If input is "Clean for $50" and multiple "Clean" services exist, system should ask for clarification or default to a generic "Clean" item.
 - **Micro-penny rounding**: When inferring unit price (e.g., 50 / 12), ensuring the total matches exactly $50 (checking for rounding errors).
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
@@ -386,7 +388,7 @@ As a user, I want to see the breakdown of line items when viewing a job/quote so
 - **LineItem**: Instance on a job. Attributes: `description` (snapshot), `quantity`, `unit_price`, `total_price`, `service_id` (optional reference).
 - **Job**: Existing entity, updated to include `line_items` list.
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 
@@ -396,8 +398,9 @@ As a user, I want to see the breakdown of line items when viewing a job/quote so
 - **SC-004**: Usability: Users can add a standard job with line items in the same number of interactions as a plain text job (1 command).
 
 ---
-FILE: /home/maksym/Work/proj/HereCRM-PWA/kitty-specs/005-unified-search/spec.md
----
+
+## FILE: /home/maksym/Work/proj/HereCRM-PWA/kitty-specs/005-unified-search/spec.md
+
 # Feature Specification: Advanced Search
 
 **Feature Branch**: `005-unified-search`  
@@ -406,7 +409,7 @@ FILE: /home/maksym/Work/proj/HereCRM-PWA/kitty-specs/005-unified-search/spec.md
 **Status**: Draft  
 **Input**: User description: "Implement a central Search functionality in the application. It should use an LLM to automatically identify what is being searched for (job, request, customer) and the fields effectively. support 'detailed' keyword. maintain existing formatting. Handle edge cases. Support Proximity search using OpenStreetMap. It should be a unified SearchService."
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Flexible Entity Search (Priority: P1)
 
@@ -478,7 +481,7 @@ Users need to filter by specific attributes like phone number, date, or status.
 
 - **Large Result Sets**: If "Show all jobs" returns 100 items, system should truncate or paginate to avoid WhatsApp message limits.
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
@@ -499,7 +502,7 @@ Users need to filter by specific attributes like phone number, date, or status.
 - **SearchRequest**: Value object representing the parsed intent (target entity, filters, flags).
 - **GeocodingService**: (Wrapper around OSM) to convert Address -> Lat/Long.
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 
@@ -509,8 +512,9 @@ Users need to filter by specific attributes like phone number, date, or status.
 - **SC-004**: Ambiguous queries (e.g., common names) return results from multiple categories if applicable, rather than failing.
 
 ---
-FILE: /home/maksym/Work/proj/HereCRM-PWA/kitty-specs/006-professional-invoices/spec.md
----
+
+## FILE: /home/maksym/Work/proj/HereCRM-PWA/kitty-specs/006-professional-invoices/spec.md
+
 # Feature Specification: Professional Invoices
 
 **Feature Branch**: `006-professional-invoices`
@@ -518,7 +522,7 @@ FILE: /home/maksym/Work/proj/HereCRM-PWA/kitty-specs/006-professional-invoices/s
 **Status**: Draft
 **Input**: User wants professional PDF invoices sent via WhatsApp/SMS/Email, preventing duplicates, defaulting to the last job.
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Send Invoice for Last Job (Priority: P1)
 
@@ -579,12 +583,12 @@ As a business owner, I want to add my own payment link (Stripe, PayPal, etc.) to
 
 ---
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
 - **FR-001**: System MUST be able to identify the target customer from natural language (Name, Phone, or Address) using the existing Search/Lookup logic.
-- **FR-002**: System MUST identify the *last performed job* for the target customer to invoice by default.
+- **FR-002**: System MUST identify the _last performed job_ for the target customer to invoice by default.
 - **FR-003**: System MUST verify if an `Invoice` already exists for the selected Job. If yes, return a warning before proceeding.
 - **FR-004**: System MUST generate a PDF file from the Job data ensuring professional formatting.
 - **FR-005**: System MUST store the generated PDF using a persistent storage mechanism.
@@ -608,7 +612,7 @@ As a business owner, I want to add my own payment link (Stripe, PayPal, etc.) to
 - **Business**: Existing entity.
   - `payment_link`: URL for customer payments.
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 
@@ -658,8 +662,9 @@ Invoices must clearly show:
 - Business and customer location data is accurate for tax calculation purposes.
 
 ---
-FILE: /home/maksym/Work/proj/HereCRM-PWA/kitty-specs/007-customer-import-export/spec.md
----
+
+## FILE: /home/maksym/Work/proj/HereCRM-PWA/kitty-specs/007-customer-import-export/spec.md
+
 # Feature Specification: Customer Data Import & Export
 
 **Feature Branch**: `007-customer-import-export`
@@ -667,7 +672,7 @@ FILE: /home/maksym/Work/proj/HereCRM-PWA/kitty-specs/007-customer-import-export/
 **Status**: Draft
 **Input**: User description: "Implement customer import and export functionality with a dedicated screen. Key features: LLM-powered natural language export queries, flexible import parsing with strict validation (preferring imported data for duplicates), support for CSV/JSON/Excel formats, and smart header mapping. Imports should include customer details and associated jobs. Safety mechanisms must prevent database corruption."
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Smart Data Import (Priority: P1)
 
@@ -681,7 +686,7 @@ Users need to bulk import customer and job data from various legacy formats (CSV
 
 1. **Given** a CSV file with "Client Phone" and "Client Name" headers, **When** user uploads it for import, **Then** system intelligently maps these to "phone" and "name" and imports records.
 2. **Given** an import file contains a customer that already exists (match by phone/email), **When** import functions runs, **Then** system updates the existing customer details with new data and adds any new jobs from the file.
-3. **Given** a malformed file (e.g., missing required fields for some rows), **When** user attempts import, **Then** system rejects the *completely* and provides specific error feedback.
+3. **Given** a malformed file (e.g., missing required fields for some rows), **When** user attempts import, **Then** system rejects the _completely_ and provides specific error feedback.
 
 ---
 
@@ -721,7 +726,7 @@ Users need a safe, dedicated area to perform these sensitive bulk operations to 
 - **Partial Failures**: Import MUST be atomic. If row 99 of 100 fails validation, the entire batch of 100 MUST be rolled back.
 - **Export Volume**: If an export query matches >10,000 records, system should warn the user or stream the response to prevent memory exhaustion.
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
@@ -741,7 +746,7 @@ Users need a safe, dedicated area to perform these sensitive bulk operations to 
 - **ExportRequest**: Represents a user's request to extract data (Query, Format, Status).
 - **DataMapping**: The schema map generated by the LLM (Source Column -> Target Field).
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 
@@ -751,8 +756,9 @@ Users need a safe, dedicated area to perform these sensitive bulk operations to 
 - **SC-004**: System handles files up to 10MB or 5000 records within 30 seconds.
 
 ---
-FILE: /home/maksym/Work/proj/HereCRM-PWA/kitty-specs/008-intelligent-product-assistant/spec.md
----
+
+## FILE: /home/maksym/Work/proj/HereCRM-PWA/kitty-specs/008-intelligent-product-assistant/spec.md
+
 # Feature Specification: Intelligent Product Assistant & Documentation
 
 **Feature Branch**: `008-intelligent-product-assistant`  
@@ -760,7 +766,7 @@ FILE: /home/maksym/Work/proj/HereCRM-PWA/kitty-specs/008-intelligent-product-ass
 **Status**: Draft  
 **Input**: User documentation and a LLM RAG assistant. "how do I add a lead?", "why did my last prompt fail", "what can I do to use you better?". Access to last 5 messages/tool calls.
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - "How-To" Guidance (Priority: P1)
 
@@ -812,7 +818,7 @@ As a user, I want to ask "What can I do?" or "Show me what you can do" so that I
 - **Manual missing**: System should have a fallback help message if the RAG document is unavailable.
 - **Ambiguous failure**: If the LLM itself failed (e.g., API error), the assistant should explain that it was a system error rather than a user input error.
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
@@ -824,12 +830,12 @@ As a user, I want to ask "What can I do?" or "Show me what you can do" so that I
 - **FR-006**: Assistant MUST prioritize information from the product manual for "how-to" queries.
 - **FR-007**: System MUST provide a `HelpTool` that triggers this assistant flow.
 
-### Key Entities *(include if feature involves data)*
+### Key Entities _(include if feature involves data)_
 
 - **Message**: Represents previous interactions stored in the database, including role (user/assistant), body, and `log_metadata` (containing tool call details).
 - **Product Manual**: A markdown file(s) containing feature descriptions and usage guides.
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 
@@ -839,8 +845,9 @@ As a user, I want to ask "What can I do?" or "Show me what you can do" so that I
 - **SC-004**: User "re-try" success rate increases (users successfully format requests after being told why they failed).
 
 ---
-FILE: /home/maksym/Work/proj/HereCRM-PWA/kitty-specs/009-multi-channel-communication/spec.md
----
+
+## FILE: /home/maksym/Work/proj/HereCRM-PWA/kitty-specs/009-multi-channel-communication/spec.md
+
 # Feature Specification: Multi-channel Communication
 
 **Feature Branch**: `009-multi-channel-communication`  
@@ -848,7 +855,7 @@ FILE: /home/maksym/Work/proj/HereCRM-PWA/kitty-specs/009-multi-channel-communica
 **Status**: Draft  
 **Input**: User description: "Add support for SMS (Twilio), Email (Postmark), and Generic Webhook channels. Includes User model refactoring for identity management and channel-specific configuration with auto-confirmation logic."
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Multi-channel Engagement (Priority: P1)
 
@@ -898,14 +905,14 @@ External systems (e.g., Zapier, Contact Forms) can inject messages or leads into
 ### Edge Cases
 
 - **Concurrent Channel Usage**: User sends an SMS and an Email simultaneously. System should handle race conditions cleanly (likely sequential processing).
-- **Identity Merging**: User starts on SMS, then emails. System might initially treat them as separate users unless an explicit "merge" or "link" feature exists (Out of scope for this MVP? Assumed separate unless matching handle provided). *Assumption: Matching by exact phone or email if provided.*
+- **Identity Merging**: User starts on SMS, then emails. System might initially treat them as separate users unless an explicit "merge" or "link" feature exists (Out of scope for this MVP? Assumed separate unless matching handle provided). _Assumption: Matching by exact phone or email if provided._
 - **Invalid Channel Config**: System attempts to send SMS but Twilio config is missing. Should fail gracefully and log error.
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
-- **FR-001**: System MUST support **TextGrid** as the *default* SMS provider for outbound/inbound SMS.
+- **FR-001**: System MUST support **TextGrid** as the _default_ SMS provider for outbound/inbound SMS.
 - **FR-001a**: System MUST maintain **Twilio** support as a configurable option (default disabled) using a common `SMSMessagingService` interface.
 - **FR-002**: System MUST support **Postmark** for inbound/outbound Email (including threading logic).
 - **FR-003**: System MUST provide a **Generic Webhook** endpoint accepting a standard JSON schema for inbound messages.
@@ -922,7 +929,7 @@ External systems (e.g., Zapier, Contact Forms) can inject messages or leads into
 - **User**: Refactored to have Integer ID, `email` (nullable), `phone` (nullable, but one is required).
 - **ChannelConfig**: (Concept/File) Stores settings like `provider`, `auto_confirm_enabled`, `auto_confirm_timeout`, `max_length` for each channel type.
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 
@@ -933,8 +940,9 @@ External systems (e.g., Zapier, Contact Forms) can inject messages or leads into
 - **SC-004**: System handles concurrent inputs from different channels for the same user without data corruption.
 
 ---
-FILE: /home/maksym/Work/proj/HereCRM-PWA/kitty-specs/010-conversational-billing/spec.md
----
+
+## FILE: /home/maksym/Work/proj/HereCRM-PWA/kitty-specs/010-conversational-billing/spec.md
+
 # Feature Specification: Conversational Customer Billing & Addons
 
 **Feature Branch**: `010-conversational-billing`  
@@ -942,7 +950,7 @@ FILE: /home/maksym/Work/proj/HereCRM-PWA/kitty-specs/010-conversational-billing/
 **Status**: Draft  
 **Input**: User description: "customer billing: in 'settings'->'billing settings' users can see their a) billing status b) an option to add employees (expand seats, for a price) c) an option to add addons. Addons expand functionality like 1. Employee management addon 2. Customer campaign messaging addon 3. Etc. configurable via yaml. Tools require a 'scope'. Users can request 'add [addon name] to my subscription' which prompts payment. Payment procedure: 1. User requests pay. 2. App calculates total. 3. App sends subtotal and link. 4. Stripe link. 5. Automatic registration."
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - View Billing Status (Priority: P1)
 
@@ -1058,7 +1066,7 @@ As a high-volume user, I want to pre-pay for message credits in bulk (top-ups), 
 - **Pro-ration Complexity**: How are mid-cycle additions calculated? (MVP: Simply charge a calculated "pending" amount passed from the app logic, or rely on Stripe's proration if using Subscriptions API. For MVP, we will assume the app calculates a specific "pay now" amount for the remainder or a fixed setup fee, as specified "app calculates total").
 - **Addon Removal**: How do users downgrade? (MVP: Instruct them to contact support, or "remove addon" command that cancels at period end).
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
@@ -1066,7 +1074,7 @@ As a high-volume user, I want to pre-pay for message credits in bulk (top-ups), 
 - **FR-002**: System MUST load available addons, prices, and their required scopes from a configuration file (`billing_config.yaml` or similar).
 - **FR-003**: System MUST store a business's "subscription status" including: Plan Tier, Seat Count, and List of Active Addons.
 - **FR-004**: System MUST implement a `Scope` check mechanism in the Tool Executor or Service layer that validates if the calling business possesses the required scope for a tool before execution.
-- **FR-005**: System MUST be able to calculate a total price for a requested upgrade (Seats * Price + Addon Price) and generate a Stripe Payment Link.
+- **FR-005**: System MUST be able to calculate a total price for a requested upgrade (Seats \* Price + Addon Price) and generate a Stripe Payment Link.
 - **FR-006**: System MUST expose a generic webhook endpoint (or specific Stripe endpoint) to receive `checkout.session.completed` (or similar) events and update the business's entitlements securely.
 - **FR-007**: System MUST allow adding "Seats" independently of "Addons".
 - **FR-008**: System MUST provide a clear confirmation message with the total amount before generating the payment link.
@@ -1083,7 +1091,7 @@ As a high-volume user, I want to pre-pay for message credits in bulk (top-ups), 
 - **AddonConfig**: In-memory representation of the YAML config (id, name, description, price, required_scope).
 - **ToolDefinition**: Updates existing tool definitions to include an optional `required_scope` field.
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 
@@ -1093,8 +1101,9 @@ As a high-volume user, I want to pre-pay for message credits in bulk (top-ups), 
 - **SC-004**: Valid payment webhooks result in updated business entitlements in the database within 5 seconds of receipt.
 
 ---
-FILE: /home/maksym/Work/proj/HereCRM-PWA/kitty-specs/011-employee-management-dashboard/spec.md
----
+
+## FILE: /home/maksym/Work/proj/HereCRM-PWA/kitty-specs/011-employee-management-dashboard/spec.md
+
 # Feature Specification: Employee Management Dashboard
 
 **Feature Branch**: `011-employee-management-dashboard`  
@@ -1102,7 +1111,7 @@ FILE: /home/maksym/Work/proj/HereCRM-PWA/kitty-specs/011-employee-management-das
 **Status**: Draft  
 **Input**: User description: "Employee management system. We currently have job scheduled for a day, and have employees working between them. Add a screen (see what state machine functionality we have in the system), where an employer can assign jobs to employees, kind of like Jobber and other systems do it. Employees management: John's schedule: 8:00 - job A... Unscheduled jobs: [jobs]. To schedule, say 'Assing #120, 121, 122 to John'..."
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - View Employee Schedule Dashboard (Priority: P1)
 
@@ -1155,7 +1164,7 @@ As a Business Owner, I want to move a job from one employee to another or unassi
 - **Non-Employee Users**: User acts on a valid User ID who is not a 'member' or 'employee'. System should probably allow it but warn, or strictly enforce roles.
 - **Completed Jobs**: Assigning a job that is already 'completed'. System should probably block or warn.
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
@@ -1167,14 +1176,14 @@ As a Business Owner, I want to move a job from one employee to another or unassi
   - All Jobs with status 'pending' (and unassigned) as "Unscheduled".
 - **FR-004**: The output format MUST match the user's requested layout:
 
-    ```
-    Employees management:
-    [Name]'s schedule:
-    [Time/Order] - [Description] #[ID] (Location)
-    ...
-    Unscheduled jobs:
-    [Description] #[ID]
-    ```
+  ```
+  Employees management:
+  [Name]'s schedule:
+  [Time/Order] - [Description] #[ID] (Location)
+  ...
+  Unscheduled jobs:
+  [Description] #[ID]
+  ```
 
 - **FR-005**: The system MUST parse commands matching patterns like "Assign #[ID] to [Name]" or "Move #[ID] to [Name]".
 - **FR-006**: This functionality MUST be restricted to Users with `role='owner'`.
@@ -1185,7 +1194,7 @@ As a Business Owner, I want to move a job from one employee to another or unassi
 - **Job**: Modified to include `employee_id` (FK to User) and potentially `scheduled_time` if not present.
 - **User**: Used as Employee entity. Filtered by role.
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 
@@ -1194,8 +1203,9 @@ As a Business Owner, I want to move a job from one employee to another or unassi
 - **SC-003**: The system successfully handles identical names by prompting for clarification or using unique identifiers.
 
 ---
-FILE: /home/maksym/Work/proj/HereCRM-PWA/kitty-specs/012-conversational-quotations/spec.md
----
+
+## FILE: /home/maksym/Work/proj/HereCRM-PWA/kitty-specs/012-conversational-quotations/spec.md
+
 # Feature Specification: Conversational Quotations
 
 **Feature Branch**: `012-conversational-quotations`
@@ -1217,9 +1227,9 @@ As a business owner, I want to say "send a quote to John for 10 windows at $50" 
 **Acceptance Scenarios**:
 
 1. **Given** a customer "John" and a "Window Cleaning" service in the catalog ($5 default), **When** the user says "Send quote to John, clean 10 windows for $50", **Then** the system:
-    - Identifies John's phone number.
-    - Creates a Quote with a "Window Cleaning" line item (Qty 10, Unit Price $5, Total $50).
-    - Generates a PDF/Link and sends it via the configured channel (WhatsApp/SMS).
+   - Identifies John's phone number.
+   - Creates a Quote with a "Window Cleaning" line item (Qty 10, Unit Price $5, Total $50).
+   - Generates a PDF/Link and sends it via the configured channel (WhatsApp/SMS).
 2. **Given** ambiguous Johns, **When** "Send quote to John..." is requested, **Then** the system performs resolution (asking which John).
 
 ### User Story 2 - Customer Confirmation via Text (Priority: P1)
@@ -1229,9 +1239,9 @@ As a customer, I want to reply "Confirm" to a quote message to book the job imme
 **Acceptance Scenarios**:
 
 1. **Given** a Quote has been sent to a customer, **When** the customer replies "Confirm" or "Confirm invoice", **Then** the system:
-    - Updates the Quote status to `ACCEPTED`.
-    - Automatically creates a `Job` record for the customer with the line items from the quote.
-    - Notifies the business owner that a new job has been booked.
+   - Updates the Quote status to `ACCEPTED`.
+   - Automatically creates a `Job` record for the customer with the line items from the quote.
+   - Notifies the business owner that a new job has been booked.
 
 ### User Story 3 - Confirmation via External Website (Priority: P2)
 
@@ -1248,9 +1258,9 @@ As a business owner, I want to satisfy a customer request by sending them a form
 **Acceptance Scenarios**:
 
 1. **Given** an existing customer request (e.g., "I need my roof fixed"), **When** the business owner chooses to "Promote to Quote", **Then** the system:
-    - Creates a new Quote based on the request content.
-    - Links the Quote to the original Request (or resolves the Request).
-    - Allows the user to review/send the quote.
+   - Creates a new Quote based on the request content.
+   - Links the Quote to the original Request (or resolves the Request).
+   - Allows the user to review/send the quote.
 
 ---
 
@@ -1336,8 +1346,9 @@ Quotes must clearly show:
 - **Risk**: Text-based confirmation might be triggered by accident if the customer's "Confirm" refers to something else (mitigated by checking context/timeouts).
 
 ---
-FILE: /home/maksym/Work/proj/HereCRM-PWA/kitty-specs/013-autoroute-optimization/spec.md
----
+
+## FILE: /home/maksym/Work/proj/HereCRM-PWA/kitty-specs/013-autoroute-optimization/spec.md
+
 # Feature Specification: Autoroute Optimization
 
 **Feature Branch**: `013-autoroute-optimization`
@@ -1345,7 +1356,7 @@ FILE: /home/maksym/Work/proj/HereCRM-PWA/kitty-specs/013-autoroute-optimization/
 **Status**: Draft
 **Mission**: software-dev
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Run Autoroute Optimization (Priority: P1)
 
@@ -1400,7 +1411,7 @@ As a Business Owner or Employee, I want to define where the employee starts thei
 
 ---
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
@@ -1425,7 +1436,7 @@ As a Business Owner or Employee, I want to define where the employee starts thei
 - **Job**: Add `estimated_duration` (int, minutes).
 - **Service**: Add `estimated_duration` (int, minutes).
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 
@@ -1437,11 +1448,12 @@ As a Business Owner or Employee, I want to define where the employee starts thei
 
 - OpenRouteService API key is available in environment variables.
 - We trust ORS travel time estimates.
-- "Availability" is stored in a simple JSON structure for now (e.g., `[{"start": "09:00", "end": "12:00", "day": "monday"}]` or specific dates? User said "specific time windows... set by business... tommorrow 10am to 12am"). We will store specific datetime ranges or day-of-week recurrence. *Assumption*: For the MVP, we store specific date-time ranges or simple "daily" windows. Let's start with a flexible JSON definition.
+- "Availability" is stored in a simple JSON structure for now (e.g., `[{"start": "09:00", "end": "12:00", "day": "monday"}]` or specific dates? User said "specific time windows... set by business... tommorrow 10am to 12am"). We will store specific datetime ranges or day-of-week recurrence. _Assumption_: For the MVP, we store specific date-time ranges or simple "daily" windows. Let's start with a flexible JSON definition.
 
 ---
-FILE: /home/maksym/Work/proj/HereCRM-PWA/kitty-specs/014-live-location-tracking/spec.md
----
+
+## FILE: /home/maksym/Work/proj/HereCRM-PWA/kitty-specs/014-live-location-tracking/spec.md
+
 # Feature Specification: Live Location Tracking
 
 **Feature Branch**: `014-live-location-tracking`
@@ -1449,7 +1461,7 @@ FILE: /home/maksym/Work/proj/HereCRM-PWA/kitty-specs/014-live-location-tracking/
 **Status**: Draft
 **Mission**: software-dev
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Employee Checks In with Live Location (Priority: P1)
 
@@ -1549,14 +1561,14 @@ As a Business Owner with multiple employees, I want to ask "where is my employee
 
 ---
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
 - **FR-001**: System MUST be able to receive and parse `location` type messages from the messaging provider (WhatsApp) OR text messages containing standard map URLs (Google/Apple Maps).
 - **FR-002**: `User` model MUST store `current_latitude` (float), `current_longitude` (float), and `location_updated_at` (datetime).
 - **FR-003**: System MUST provide a mechanism to find the "active job" for a Customer based on their phone number and current time.
-  - *Logic*: Find Job where `customer_phone == sender` AND `scheduled_start <= now <= scheduled_end + buffer`.
+  - _Logic_: Find Job where `customer_phone == sender` AND `scheduled_start <= now <= scheduled_end + buffer`.
 - **FR-004**: System MUST integrate with OpenRouteService (ORS) Routing API (or Matrix API) to calculate driving time between `Employee.current_location` and `Job.location`.
 - **FR-005**: System MUST respond to semantic queries (LLM intent "check_eta" or similar) with the calculated duration rounded UP to the nearest 5 minutes (e.g. 7 mins -> 10 mins).
 - **FR-006**: (Smart Inference) If a Business Owner or Manager invokes location tools (CheckETA/Locate) without a specific target, and the business has exactly **one** other employee, the system MUST infer that employee is the target.
@@ -1570,7 +1582,7 @@ As a Business Owner with multiple employees, I want to ask "where is my employee
   - `location_updated_at`
 - **Job**: Used to link Customer to Employee.
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 
@@ -1581,15 +1593,16 @@ As a Business Owner with multiple employees, I want to ask "where is my employee
 ## Assumptions
 
 - **Messaging Provider Capabilities**: We assume the underlying WhatsApp integration (e.g., Twilio API) forwards "Live Location" updates as regular webhooks, or at least sends the initial location and subsequent static updates.
-  - *Note*: If "Live Location" is a streaming connection effectively held by the client, we might only get the *initial* pin unless the API supports live updates. We assume for MVP that the employee might need to re-share or the API provides updates.
-  - *Refinement*: If the API only gives us the static location at the moment of sharing, the "Live" aspect relies on the employee sharing it *recently*. We will treat any location received as the "current" location.
-- **Job Assignment**: We assume the customer asking has a job *currently* assigned to an employee.
+  - _Note_: If "Live Location" is a streaming connection effectively held by the client, we might only get the _initial_ pin unless the API supports live updates. We assume for MVP that the employee might need to re-share or the API provides updates.
+  - _Refinement_: If the API only gives us the static location at the moment of sharing, the "Live" aspect relies on the employee sharing it _recently_. We will treat any location received as the "current" location.
+- **Job Assignment**: We assume the customer asking has a job _currently_ assigned to an employee.
 - **ORS Availability**: OpenRouteService is up and we have quota.
 - **Identification**: We assume we can identify the "Active Job" for a customer purely by their phone number keying into the `Job` -> `Customer` relationship.
 
 ---
-FILE: /home/maksym/Work/proj/HereCRM-PWA/kitty-specs/015-ad-automation-integrations/spec.md
----
+
+## FILE: /home/maksym/Work/proj/HereCRM-PWA/kitty-specs/015-ad-automation-integrations/spec.md
+
 # 015 - Ad Automation & Integrations
 
 ## 1. Overview
@@ -1651,16 +1664,18 @@ This feature introduces a secure integration layer to HereCRM, enabling automate
 
 ### 4.6 Edge Cases
 
-* **Invalid/Expired API Key**: Request is denied with 401 Unauthorized.
-- **Duplicate Customer**: If a lead matches an existing phone number, update the existing record or log a note (do not create duplicate).
-- **External Service Failure**: If Meta CAPI or a Webhook endpoint is down (500/timeout), the system logs the failure without crashing the main transaction. Retry logic is out of scope for MVP but failure must be visible.
-- **Missing Data**: If a booked job lacks a customer email/phone (rare), the Meta event is sent with minimal data (or skipped with a warning log), as PII is required for matching.
+- **Invalid/Expired API Key**: Request is denied with 401 Unauthorized.
+
+* **Duplicate Customer**: If a lead matches an existing phone number, update the existing record or log a note (do not create duplicate).
+* **External Service Failure**: If Meta CAPI or a Webhook endpoint is down (500/timeout), the system logs the failure without crashing the main transaction. Retry logic is out of scope for MVP but failure must be visible.
+* **Missing Data**: If a booked job lacks a customer email/phone (rare), the Meta event is sent with minimal data (or skipped with a warning log), as PII is required for matching.
 
 ## 5. Non-Functional Requirements
 
-* **Performance**: Webhook dispatch must not increase the latency of the "Book Job" user action.
-- **Reliability**: Failure to send a webhook should be logged but shouldn't rollback the database transaction.
-- **Security**: API Keys must be long-ended random strings. Verification must use constant-time comparison to prevent timing attacks.
+- **Performance**: Webhook dispatch must not increase the latency of the "Book Job" user action.
+
+* **Reliability**: Failure to send a webhook should be logged but shouldn't rollback the database transaction.
+* **Security**: API Keys must be long-ended random strings. Verification must use constant-time comparison to prevent timing attacks.
 
 ## 6. Success Criteria
 
@@ -1669,8 +1684,9 @@ This feature introduces a secure integration layer to HereCRM, enabling automate
 3. **Secure Handoff**: A 3rd-party webhook receiver can cryptographically verify that a "Job Booked" notification originated from HereCRM using the provided signature.
 
 ---
-FILE: /home/maksym/Work/proj/HereCRM-PWA/kitty-specs/016-Employee Guided Workflow/spec.md
----
+
+## FILE: /home/maksym/Work/proj/HereCRM-PWA/kitty-specs/016-Employee Guided Workflow/spec.md
+
 # Feature Specification: Employee Guided Workflow
 
 **Feature Branch**: `016-employee-guided-workflow`  
@@ -1678,7 +1694,7 @@ FILE: /home/maksym/Work/proj/HereCRM-PWA/kitty-specs/016-Employee Guided Workflo
 **Status**: Draft  
 **Input**: User description: "Specification closely related to 011-employee-management-dashboard, except on the employee side. At the beginning of a working day, employees will receive bookings of which jobs they are meant to fulfil for the day, and their route for the day, said as addresses. They will get google maps links to their next location... Shown the name of the customer and their phone number. In addition, a business owner can configure certain reminder for them... As they will start their jobs, they will be prompted 'type XYZ to finish the job'. Basically, a convenience layer for the employees."
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Daily Schedule Overlook (Priority: P1)
 
@@ -1794,7 +1810,7 @@ As a Business Owner, I want to remove an employee from my business via the **Emp
 - **Re-routing**: If the schedule changes mid-day, the "Next Job" logic should reflect the updated sequence.
 - **Invite Expiration/Duplicate**: Handling cases where an invite is sent to someone already in the business or multiple invites are pending.
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
@@ -1818,7 +1834,7 @@ As a Business Owner, I want to remove an employee from my business via the **Emp
 - **User (Employee)**: Stores shift start time, preferred communication channel (WhatsApp/SMS), and role (Employee/Manager/Owner).
 - **Invitation**: (New) Tracks pending invitations, including inviter, invitee identifier, and status.
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 
@@ -1829,8 +1845,9 @@ As a Business Owner, I want to remove an employee from my business via the **Emp
 - **SC-005**: 100% of invitation flows result in either an accepted "Join" or a clear pending status.
 
 ---
-FILE: /home/maksym/Work/proj/HereCRM-PWA/kitty-specs/017-strict-tool-level-rbac/spec.md
----
+
+## FILE: /home/maksym/Work/proj/HereCRM-PWA/kitty-specs/017-strict-tool-level-rbac/spec.md
+
 # Feature Specification: Strict Tool-Level RBAC and Persona Enforcement
 
 **Feature Branch**: `017-strict-tool-level-rbac`  
@@ -1838,7 +1855,7 @@ FILE: /home/maksym/Work/proj/HereCRM-PWA/kitty-specs/017-strict-tool-level-rbac/
 **Status**: Draft  
 **Input**: User description: "strict role-based access control: All tools that a LLM can call are now scoped. Scoped by accessibility - a business owner can only access them, or an employee. For example, an employee shouldn't have access to billing, to exporting all customers, to sending invoices, etc. Also, an intelligent assistant must be able to only answer queries as an assistant. Also, I suggest adding a \"Manager\" role, who is able to access all tools except billing."
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Restricted Tool Access (Priority: P1)
 
@@ -1890,7 +1907,7 @@ As an **Associate** (Employee or Manager), I ask the assistant a query that requ
 - **Friendly Name Translation**: If a tool lacks a defined "friendly name" in the configuration, but is called, the system should gracefully handle the error (perhaps using a fallback or raw name if necessary, though the requirement is for friendly names).
 - **Multiple Tool Calls**: If an LLM attempts to call multiple tools in a single turn, some authorized and some not, each should be evaluated independently.
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
@@ -1902,12 +1919,12 @@ As an **Associate** (Employee or Manager), I ask the assistant a query that requ
 - **FR-006**: Friendly Tool Naming: Each tool in the RBAC configuration MUST have a human-readable "friendly name" (e.g., "export jobs" instead of `ExportJobsTool`).
 - **FR-007**: Persona Disclaimer: If the current user's role is not `OWNER`, the assistant MUST append the following string to its response when discussing restricted features: `"The user does not have role-based access to this feature because he doesn't have a status."`
 
-### Key Entities *(include if feature involves data)*
+### Key Entities _(include if feature involves data)_
 
 - **User Role**: An attribute of the User entity determining their access level (`OWNER`, `MANAGER`, `EMPLOYEE`).
 - **RBAC Configuration**: A YAML structure mapping tool identifiers to authorized roles and friendly descriptions.
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 
@@ -1917,8 +1934,9 @@ As an **Associate** (Employee or Manager), I ask the assistant a query that requ
 - **SC-004**: Assistant responses to non-owners regarding restricted data consistently include the mandatory status disclaimer.
 
 ---
-FILE: /home/maksym/Work/proj/HereCRM-PWA/kitty-specs/018-Stripe Payment Integration/spec.md
----
+
+## FILE: /home/maksym/Work/proj/HereCRM-PWA/kitty-specs/018-Stripe Payment Integration/spec.md
+
 # Feature Specification: Stripe Payment Integration
 
 **Feature**: Stripe Payment Integration
@@ -1971,7 +1989,7 @@ This feature integrates **Stripe Connect** into the Whatsapp AI CRM to enable bu
 ## 3. Data Model Enhancements
 
 - **Business Entity**:
-  - `stripe_account_id` (String, nullable): The connected Stripe Account ID (acct_...).
+  - `stripe_account_id` (String, nullable): The connected Stripe Account ID (acct\_...).
   - `legal_name` (String, nullable)
   - `legal_address` (JSON/String, nullable)
   - `tax_id` (String, nullable)
@@ -2019,8 +2037,9 @@ This feature integrates **Stripe Connect** into the Whatsapp AI CRM to enable bu
 - **Compliance**: The platform (HereCRM) acts as a technology provider, not the merchant of record. The connected business is liable for refunds/disputes.
 
 ---
-FILE: /home/maksym/Work/proj/HereCRM-PWA/kitty-specs/019-business-workflow-defaults/spec.md
----
+
+## FILE: /home/maksym/Work/proj/HereCRM-PWA/kitty-specs/019-business-workflow-defaults/spec.md
+
 # Feature Specification: Business Workflow Defaults
 
 **Feature**: Business Workflow Defaults
@@ -2049,12 +2068,10 @@ Controls how the business handles customer invoicing.
   - Hide all invoice-related UI elements (tabs, buttons, menu items)
   - Disable invoice-related tool calls (e.g., `SendInvoiceTool`)
   - Invoice functionality is completely unavailable
-  
 - **Manual**: Business sends invoices when needed
   - Show invoice UI in menus and customer/job views
   - User must explicitly initiate invoice creation/sending
   - No automatic prompts or suggestions
-  
 - **Automatic**: Business regularly sends invoices
   - Show invoice UI
   - System prompts user to send invoices for completed jobs
@@ -2072,12 +2089,10 @@ Controls how the business handles customer quotes.
   - Hide all quote-related UI elements
   - Disable quote-related tool calls (e.g., `SendQuoteTool`)
   - Quote functionality is completely unavailable
-  
 - **Manual**: Business sends quotes when needed
   - Show quote UI in menus and customer views
   - User must explicitly initiate quote creation/sending
   - No automatic prompts
-  
 - **Automatic**: Business regularly sends quotes
   - Show quote UI
   - System prompts user to send quotes for new leads or requests
@@ -2095,12 +2110,10 @@ Controls default payment behavior and UI visibility for payment tracking.
   - Automatically set `Job.paid = true` for all new jobs
   - Hide payment tracking UI (payment status fields, "mark as paid" buttons)
   - Payment recording functionality is unavailable
-  
 - **Usually paid on spot**: Most jobs are paid immediately, but exceptions exist
   - Show payment tracking UI
   - Allow manual payment status updates
   - Default `Job.paid = false` (user can mark as paid)
-  
 - **Paid later**: Jobs are typically invoiced with payment terms
   - Show payment tracking UI
   - Default `Job.paid = false`
@@ -2185,7 +2198,6 @@ Business owners must be able to view and update workflow settings through a conv
 
 - **View current settings**: "show workflow settings" or "show my settings"
   - System displays current workflow configuration in a readable format
-  
 - **Update settings**: "change workflow settings" or "update settings"
   - System presents each setting with current value and available options
   - User selects new values
@@ -2239,7 +2251,7 @@ For existing businesses without workflow settings:
 
 ### 3.1. Business Entity
 
- The `Business` entity will be updated with the following columns:
+The `Business` entity will be updated with the following columns:
 
 - `workflow_invoicing`
 - `workflow_quoting`
@@ -2328,8 +2340,9 @@ For existing businesses without workflow settings:
 - **Performance**: Reading settings from JSON field on every request should not impact performance significantly (settings can be cached per business)
 
 ---
-FILE: /home/maksym/Work/proj/HereCRM-PWA/kitty-specs/020-quickbooks-accounting-integration/spec.md
----
+
+## FILE: /home/maksym/Work/proj/HereCRM-PWA/kitty-specs/020-quickbooks-accounting-integration/spec.md
+
 # Feature Specification: QuickBooks Accounting Integration
 
 **Feature**: QuickBooks Accounting Integration
@@ -2552,12 +2565,12 @@ Businesses authenticate once via OAuth 2.0, and the system handles all subsequen
 
    ```
    📊 QuickBooks Sync Status
-   
+
    Connection: ✅ Connected
    Last Sync: 15 minutes ago
    Last Batch: 12 records synced
    Pending Errors: 1
-   
+
    ⚠️ 1 invoice failed to sync (missing customer data)
    ```
 
@@ -2694,8 +2707,9 @@ The following enhancements are explicitly out of scope for this feature but may 
 - **Conflict Resolution**: Handle scenarios where records are modified in both systems
 
 ---
-FILE: /home/maksym/Work/proj/HereCRM-PWA/kitty-specs/021-expenses-payroll-ledger/spec.md
----
+
+## FILE: /home/maksym/Work/proj/HereCRM-PWA/kitty-specs/021-expenses-payroll-ledger/spec.md
+
 # Feature Specification: Expenses & Payroll Ledger
 
 **Feature Branch**: `021-expenses-payroll-ledger`
@@ -2703,7 +2717,7 @@ FILE: /home/maksym/Work/proj/HereCRM-PWA/kitty-specs/021-expenses-payroll-ledger
 **Status**: Draft
 **Input**: Integrated request for expense tracking, job costing, and employee payroll ledger with variable wage models (commission, hourly, daily).
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Manual Expense Tracking (Priority: P1)
 
@@ -2741,7 +2755,7 @@ As a Business Owner, I want employee wages to be calculated automatically based 
 
 **Why this priority**: Reduces administrative burden and errors in payroll.
 
-**Independent Test**: Configure an employee as "Hourly", have them "Check In" and "Check Out" via chat, and verify their Ledger Balance increases by (Hours * Rate).
+**Independent Test**: Configure an employee as "Hourly", have them "Check In" and "Check Out" via chat, and verify their Ledger Balance increases by (Hours \* Rate).
 
 **Acceptance Scenarios**:
 
@@ -2788,7 +2802,7 @@ As a Field Employee, I want to "Check In" and "Start Job" via text commands so t
 - **Negative Balance**: The system should allow "Advance Payments" (Payout > Balance) resulting in a negative balance, which future wages will offset.
 - **Deleted Jobs**: If a Job is deleted, linked Expenses should be preserved (orphaned or unlinked) rather than deleted, to maintain financial records.
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
@@ -2815,7 +2829,7 @@ As a Field Employee, I want to "Check In" and "Start Job" via text commands so t
 - **LedgerEntry**: A credit (wage earned) or debit (payout) transaction for an Employee.
 - **WageConfiguration**: Stores the model (Hourly/Commission) and Rate for an employee.
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 
@@ -2825,8 +2839,9 @@ As a Field Employee, I want to "Check In" and "Start Job" via text commands so t
 - **SC-004**: Manual Payouts immediately reflect in the employee's running balance.
 
 ---
-FILE: /home/maksym/Work/proj/HereCRM-PWA/kitty-specs/022-job-documents-attachments/spec.md
----
+
+## FILE: /home/maksym/Work/proj/HereCRM-PWA/kitty-specs/022-job-documents-attachments/spec.md
+
 # Feature Specification: Job Documents & Attachments
 
 **Feature**: Job Documents & Attachments
@@ -2891,7 +2906,7 @@ This feature enables customers and business owners to upload, store, and retriev
   - **Size Limit**: Enforce a maximum file size (e.g., 10MB) to prevent system abuse.
 - **Tenant Isolation**:
   - All document access must be strictly scoped to the specific Business.
-  - Customers can only access documents linked to *their* jobs/profile.
+  - Customers can only access documents linked to _their_ jobs/profile.
 
 ## 3. Data Model (Conceptual)
 
@@ -2947,8 +2962,9 @@ This feature enables customers and business owners to upload, store, and retriev
 - **Storage Metrics**: High-res images may consume significant storage; lifecycle policies (e.g., auto-archive after 1 year) are out of scope for MVP but recommended later.
 
 ---
-FILE: /home/maksym/Work/proj/HereCRM-PWA/kitty-specs/023-broadcast-marketing-campaigns/spec.md
----
+
+## FILE: /home/maksym/Work/proj/HereCRM-PWA/kitty-specs/023-broadcast-marketing-campaigns/spec.md
+
 # 023 Broadcast Marketing Campaigns
 
 ## Goal
@@ -2973,7 +2989,7 @@ Currently, the CRM is reactive (managing incoming work). Owners have no tools to
 3. Drafts message.
 4. Pauses and shows "Blast Report": "Targeting 42 customers. Channel: WhatsApp. Cost estimate: $X."
 5. Requires typed confirmation: "CONFIRM BLAST".
-**Result**: 42 messages sent. 3 book jobs. Friday is full.
+   **Result**: 42 messages sent. 3 book jobs. Friday is full.
 
 ## Functional Requirements
 
@@ -3033,8 +3049,9 @@ Currently, the CRM is reactive (managing incoming work). Owners have no tools to
 - **Safety**: "Draft & Review" + Typed Confirmation.
 
 ---
-FILE: /home/maksym/Work/proj/HereCRM-PWA/kitty-specs/024-google-calendar-integration/spec.md
----
+
+## FILE: /home/maksym/Work/proj/HereCRM-PWA/kitty-specs/024-google-calendar-integration/spec.md
+
 # Feature Specification: Google Calendar Integration
 
 **Feature**: Google Calendar Integration
@@ -3105,7 +3122,7 @@ This feature provides an optional, one-way synchronization of scheduled jobs fro
 ### 3.2. Job/Appointment Entity Updates
 
 - `gcal_event_id`: Store the Google Calendar Event ID to allow updates/deletions.
-  - *Note*: If a job is reassigned, this ID is used to delete the event from the old user's calendar.
+  - _Note_: If a job is reassigned, this ID is used to delete the event from the old user's calendar.
 
 ## 4. User Scenarios
 
@@ -3152,8 +3169,9 @@ This feature provides an optional, one-way synchronization of scheduled jobs fro
 - **Risk**: Token expiry (requires re-auth flow).
 
 ---
-FILE: /home/maksym/Work/proj/HereCRM-PWA/kitty-specs/025-clerk-authentication-pwa/spec.md
----
+
+## FILE: /home/maksym/Work/proj/HereCRM-PWA/kitty-specs/025-clerk-authentication-pwa/spec.md
+
 # Clerk Authentication & User Management
 
 **Status**: Draft
@@ -3168,9 +3186,9 @@ Implement Clerk-based authentication and authorization for HereCRM, modeling Bus
 
 HereCRM serves Businesses (Tenants).
 
-* **Businesses** are represented as Clerk Organizations.
-* **Employees/Owners** are Clerk Users within an Organization.
-* **Customers** of the Businesses do **not** register; they are simply Contact records.
+- **Businesses** are represented as Clerk Organizations.
+- **Employees/Owners** are Clerk Users within an Organization.
+- **Customers** of the Businesses do **not** register; they are simply Contact records.
 
 The system interacts with users via PWA and messaging channels (WhatsApp/SMS). Communication from the "outside world" to the CRM is assumed to be from authorized Business Users. Unknown senders must be authenticated before allowed to interact.
 
@@ -3179,26 +3197,26 @@ The system interacts with users via PWA and messaging channels (WhatsApp/SMS). C
 ### Functional Requirements
 
 1. **Clerk Authentication (PWA)**:
-    * Secure all `/api/v1/*` endpoints using Clerk JWT verification.
-    * Validate session claims (Expiration, Issuer).
+   - Secure all `/api/v1/*` endpoints using Clerk JWT verification.
+   - Validate session claims (Expiration, Issuer).
 
 2. **Identity Mapping**:
-    * Map Clerk `User` to internal `User` entity.
-    * Map Clerk `Organization` to internal `Business` (Tenant).
-    * Support multiple organizations per user (if Clerk supports it, ensure context switching or default org).
+   - Map Clerk `User` to internal `User` entity.
+   - Map Clerk `Organization` to internal `Business` (Tenant).
+   - Support multiple organizations per user (if Clerk supports it, ensure context switching or default org).
 
 3. **Messaging Ingress & Registration Flow**:
-    * **Intercept**: Listen for incoming messages on WhatsApp/SMS channels.
-    * **Lookup**: Check if the sender's phone number matches an existing registered `User`.
-    * **Unknown Sender**:
-        * If the number is not recognized, the system must **not** process the message as a command.
-        * Reply with a message: "Welcome to HereCRM. To verify your identity and start using the system, please register here: [Clerk Sign-up Link]".
-        * The link should point to the Clerk-hosted (or custom) signup/login flow.
-    * **Return to Chat**:
-        * After successful registration/login, the user should be guided to return to the messaging app (e.g., via a deep link or "Back to WhatsApp" button on the completion page).
+   - **Intercept**: Listen for incoming messages on WhatsApp/SMS channels.
+   - **Lookup**: Check if the sender's phone number matches an existing registered `User`.
+   - **Unknown Sender**:
+     - If the number is not recognized, the system must **not** process the message as a command.
+     - Reply with a message: "Welcome to HereCRM. To verify your identity and start using the system, please register here: [Clerk Sign-up Link]".
+     - The link should point to the Clerk-hosted (or custom) signup/login flow.
+   - **Return to Chat**:
+     - After successful registration/login, the user should be guided to return to the messaging app (e.g., via a deep link or "Back to WhatsApp" button on the completion page).
 
 4. **Customer Isolation**:
-    * Ensure that "Customers" (contacts of the business) are **never** prompted to register as Users. This flow specifically applies to the "CRM Control" channels, not customer support lines (unless shared, in which case logic must distinguish intent or destination). *Assumption: The number receiving these messages is the CRM System Line, not a specific Business Line, OR the system assumes unmapped numbers on the Business Line are potential new Team Members or errors.* -> **Refinement**: "Only businesses should be able to text with us" implies this is the System Bot.
+   - Ensure that "Customers" (contacts of the business) are **never** prompted to register as Users. This flow specifically applies to the "CRM Control" channels, not customer support lines (unless shared, in which case logic must distinguish intent or destination). _Assumption: The number receiving these messages is the CRM System Line, not a specific Business Line, OR the system assumes unmapped numbers on the Business Line are potential new Team Members or errors._ -> **Refinement**: "Only businesses should be able to text with us" implies this is the System Bot.
 
 ### Non-Functional Requirements
 
@@ -3209,21 +3227,21 @@ The system interacts with users via PWA and messaging channels (WhatsApp/SMS). C
 
 ### 1. New Business User via WhatsApp
 
-* **Actor**: New User (Alice).
-* **Action**: Alice sends "Hello" to the HereCRM WhatsApp number.
-* **System**: Checks DB for Alice's phone number. No match found.
-* **System**: Replies "Please register to access HereCRM: [Link]".
-* **Actor**: Clicks link, completes Clerk registration (Email/Phone).
-* **System**: Webhook/Callback links Alice's Clerk ID to her Phone Number in `users` table.
-* **Actor**: Returns to WhatsApp, sends "Hello" again.
-* **System**: Recognizes Alice, processes message.
+- **Actor**: New User (Alice).
+- **Action**: Alice sends "Hello" to the HereCRM WhatsApp number.
+- **System**: Checks DB for Alice's phone number. No match found.
+- **System**: Replies "Please register to access HereCRM: [Link]".
+- **Actor**: Clicks link, completes Clerk registration (Email/Phone).
+- **System**: Webhook/Callback links Alice's Clerk ID to her Phone Number in `users` table.
+- **Actor**: Returns to WhatsApp, sends "Hello" again.
+- **System**: Recognizes Alice, processes message.
 
 ### 2. Existing Employee Login (PWA)
 
-* **Actor**: Employee (Bob).
-* **Action**: Opens PWA, enters email/password via Clerk.
-* **System**: Validates credentials, issues JWT.
-* **System**: Backend verifies JWT on API calls, grants access to Bob's Organization data.
+- **Actor**: Employee (Bob).
+- **Action**: Opens PWA, enters email/password via Clerk.
+- **System**: Validates credentials, issues JWT.
+- **System**: Backend verifies JWT on API calls, grants access to Bob's Organization data.
 
 ## Success Criteria
 
@@ -3237,4 +3255,3 @@ The system interacts with users via PWA and messaging channels (WhatsApp/SMS). C
 1. We are using Clerk's "Organizations" feature for multi-tenancy.
 2. The Messaging Provider (Twilio/Meta) sends the sender's phone number reliably.
 3. We handle the Clerk `user.created` webhook to sync data to our local DB.
-

@@ -1,284 +1,464 @@
-<!DOCTYPE html>
-<html lang="en"><head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
-<title>HereCRM - Chat Job Entry</title>
-<link href="https://fonts.googleapis.com" rel="preconnect"/>
-<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet"/>
-<script src="https://cdn.tailwindcss.com?plugins=forms,typography,container-queries"></script>
-<script>
-        tailwind.config = {
-            darkMode: "class",
-            theme: {
-                extend: {
-                    colors: {
-                        primary: "#007BFF",
-                        secondary: "#E6F2FF",
-                        "background-light": "#F8FAFC",
-                        "background-dark": "#0F172A",
-                        "surface-light": "#FFFFFF",
-                        "surface-dark": "#1E293B",
-                        "text-light": "#1E293B",
-                        "text-dark": "#F1F5F9",
-                        "border-light": "#E2E8F0",
-                        "border-dark": "#334155",
-                    },
-                    fontFamily: {
-                        sans: ["Inter", "sans-serif"],
-                    },
-                    borderRadius: {
-                        DEFAULT: "0.75rem",
-                        'xl': "1rem",
-                        '2xl': "1.5rem",
-                    },
-                    boxShadow: {
-                        'soft': '0 4px 20px -2px rgba(0, 0, 0, 0.05)',
-                        'card': '0 10px 30px -5px rgba(0, 0, 0, 0.08)',
-                        'ios-nav': '0 -1px 0 0 rgba(0,0,0,0.05)',
-                    }
-                },
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+      name="viewport"
+    />
+    <title>HereCRM - Chat Job Entry</title>
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/icon?family=Material+Icons+Round"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,typography,container-queries"></script>
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              primary: "#007BFF",
+              secondary: "#E6F2FF",
+              "background-light": "#F8FAFC",
+              "background-dark": "#0F172A",
+              "surface-light": "#FFFFFF",
+              "surface-dark": "#1E293B",
+              "text-light": "#1E293B",
+              "text-dark": "#F1F5F9",
+              "border-light": "#E2E8F0",
+              "border-dark": "#334155",
             },
-        };
+            fontFamily: {
+              sans: ["Inter", "sans-serif"],
+            },
+            borderRadius: {
+              DEFAULT: "0.75rem",
+              xl: "1rem",
+              "2xl": "1.5rem",
+            },
+            boxShadow: {
+              soft: "0 4px 20px -2px rgba(0, 0, 0, 0.05)",
+              card: "0 10px 30px -5px rgba(0, 0, 0, 0.08)",
+              "ios-nav": "0 -1px 0 0 rgba(0,0,0,0.05)",
+            },
+          },
+        },
+      };
     </script>
-<style type="text/tailwindcss">
-        :root {
-            --safe-area-inset-bottom: env(safe-area-inset-bottom, 0px);
-        }
-        body {
-            -webkit-tap-highlight-color: transparent;
-            padding-top: env(safe-area-inset-top);
-        }
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
-        .ios-bottom-sheet {
-            transform: translateY(100%);
-            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        .bottom-sheet-open .ios-bottom-sheet {
-            transform: translateY(0);
-        }
-        .bottom-sheet-overlay {
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.3s ease;
-        }
-        .bottom-sheet-open .bottom-sheet-overlay {
-            opacity: 1;
-            pointer-events: auto;
-        }
-        .material-symbols-outlined {
-            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
-        }
+    <style type="text/tailwindcss">
+      :root {
+        --safe-area-inset-bottom: env(safe-area-inset-bottom, 0px);
+      }
+      body {
+        -webkit-tap-highlight-color: transparent;
+        padding-top: env(safe-area-inset-top);
+      }
+      .no-scrollbar::-webkit-scrollbar {
+        display: none;
+      }
+      .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+      }
+      .ios-bottom-sheet {
+        transform: translateY(100%);
+        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      .bottom-sheet-open .ios-bottom-sheet {
+        transform: translateY(0);
+      }
+      .bottom-sheet-overlay {
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.3s ease;
+      }
+      .bottom-sheet-open .bottom-sheet-overlay {
+        opacity: 1;
+        pointer-events: auto;
+      }
+      .material-symbols-outlined {
+        font-variation-settings:
+          "FILL" 0,
+          "wght" 400,
+          "GRAD" 0,
+          "opsz" 24;
+      }
     </style>
-<style>
-    body {
-      min-height: max(884px, 100dvh);
-    }
-  </style>
+    <style>
+      body {
+        min-height: max(884px, 100dvh);
+      }
+    </style>
   </head>
-<body class="bg-background-light dark:bg-background-dark text-text-light dark:text-text-dark font-sans antialiased h-screen flex flex-col overflow-hidden transition-colors duration-200">
-<header class="flex items-center justify-between px-4 py-3 bg-surface-light dark:bg-surface-dark border-b border-border-light dark:border-border-dark shrink-0 z-10 shadow-sm">
-<div class="flex items-center gap-3">
-<button class="p-2 -ml-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-slate-500 dark:text-slate-400">
-<span class="material-icons-round text-2xl">chevron_left</span>
-</button>
-<div class="flex items-center gap-2">
-<div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white font-bold text-sm shadow-md">
-<span class="material-icons-round text-lg">smart_toy</span>
-</div>
-<div>
-<h1 class="font-bold text-base text-slate-900 dark:text-white leading-tight">HereCRM AI</h1>
-<p class="text-xs text-green-500 font-medium flex items-center gap-1">
-<span class="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"></span> Online
-                    </p>
-</div>
-</div>
-</div>
-<button class="p-2 -mr-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-primary">
-<span class="material-icons-round">more_vert</span>
-</button>
-</header>
-<main class="flex-1 overflow-y-auto p-4 space-y-6 no-scrollbar bg-slate-50 dark:bg-background-dark pb-32">
-<div class="flex justify-center">
-<span class="text-xs font-medium text-slate-400 dark:text-slate-500 bg-slate-100 dark:bg-slate-800/50 px-3 py-1 rounded-full">Today, 10:23 AM</span>
-</div>
-<div class="flex gap-3 max-w-[85%]">
-<div class="w-8 h-8 rounded-full bg-primary shrink-0 flex items-center justify-center text-white shadow-sm self-end mb-1">
-<span class="material-icons-round text-sm">smart_toy</span>
-</div>
-<div class="flex flex-col gap-1">
-<div class="bg-white dark:bg-surface-dark p-3.5 rounded-2xl rounded-bl-sm shadow-sm border border-slate-100 dark:border-slate-700/50">
-<p class="text-[15px] leading-relaxed text-slate-700 dark:text-slate-200">
-                        Good morning! Ready to manage your day. Just text me the details when you finish a job or need to schedule one.
-                    </p>
-</div>
-<span class="text-[10px] text-slate-400 ml-1">10:23 AM</span>
-</div>
-</div>
-<div class="flex justify-end gap-3">
-<div class="flex flex-col items-end gap-1 max-w-[85%]">
-<div class="bg-primary text-white p-3.5 rounded-2xl rounded-br-sm shadow-md">
-<p class="text-[15px] leading-relaxed font-medium">
-                        Add job Fix faucet for Bob at 42 Wallaby Way $80
-                    </p>
-</div>
-<span class="text-[10px] text-slate-400 mr-1">10:24 AM</span>
-</div>
-</div>
-<div class="flex gap-3 w-full">
-<div class="w-8 h-8 rounded-full bg-primary shrink-0 flex items-center justify-center text-white shadow-sm self-end mb-1">
-<span class="material-icons-round text-sm">smart_toy</span>
-</div>
-<div class="flex flex-col gap-1 w-full max-w-sm">
-<div class="bg-white dark:bg-surface-dark p-3.5 rounded-2xl rounded-bl-sm shadow-sm border border-slate-100 dark:border-slate-700/50 w-fit mb-1">
-<p class="text-[15px] text-slate-700 dark:text-slate-200">
-                        Got it. I've extracted the details. Does this look right?
-                    </p>
-</div>
-<div class="bg-white dark:bg-surface-dark rounded-xl shadow-card border border-border-light dark:border-border-dark overflow-hidden">
-<div class="bg-gradient-to-r from-blue-50 to-white dark:from-slate-800 dark:to-slate-800/50 px-4 py-3 border-b border-border-light dark:border-border-dark flex justify-between items-center">
-<div class="flex items-center gap-2">
-<span class="material-icons-round text-primary text-sm bg-blue-100 dark:bg-blue-900/30 p-1 rounded-md">verified</span>
-<span class="text-xs font-bold text-primary tracking-wide uppercase">New Job Draft</span>
-</div>
-<button class="text-xs font-medium text-slate-500 hover:text-primary dark:text-slate-400 dark:hover:text-white transition-colors flex items-center gap-1">
-                            Edit <span class="material-icons-round text-[14px]">edit</span>
-</button>
-</div>
-<div class="p-4 space-y-4">
-<div class="flex items-start gap-3">
-<div class="mt-0.5 p-1.5 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400">
-<span class="material-icons-round text-lg">person</span>
-</div>
-<div class="flex-1">
-<p class="text-[11px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-0.5">Customer</p>
-<p class="text-sm font-semibold text-slate-800 dark:text-white">Bob</p>
-</div>
-</div>
-<div class="flex items-start gap-3">
-<div class="mt-0.5 p-1.5 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400">
-<span class="material-icons-round text-lg">build</span>
-</div>
-<div class="flex-1">
-<p class="text-[11px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-0.5">Service</p>
-<p class="text-sm font-medium text-slate-800 dark:text-white">Fix faucet</p>
-</div>
-</div>
-<div class="flex items-start gap-3">
-<div class="mt-0.5 p-1.5 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400">
-<span class="material-icons-round text-lg">location_on</span>
-</div>
-<div class="flex-1">
-<p class="text-[11px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-0.5">Location</p>
-<p class="text-sm font-medium text-slate-800 dark:text-white">42 Wallaby Way</p>
-</div>
-</div>
-<div class="border-t border-slate-100 dark:border-slate-700/50 my-2"></div>
-<div class="flex items-center justify-between">
-<span class="text-sm text-slate-500 dark:text-slate-400">Total Estimate</span>
-<span class="text-xl font-bold text-slate-900 dark:text-white">$80.00</span>
-</div>
-</div>
-<div class="p-3 pt-0">
-<button class="w-full bg-primary hover:bg-blue-600 text-white font-semibold py-3 px-4 rounded-lg shadow-md hover:shadow-lg transition-all active:scale-[0.98] flex items-center justify-center gap-2">
-<span>Confirm &amp; Create Job</span>
-<span class="material-icons-round text-lg">arrow_forward</span>
-</button>
-</div>
-</div>
-<span class="text-[10px] text-slate-400 ml-1">10:24 AM</span>
-</div>
-</div>
-</main>
-<div class="fixed inset-x-0 bottom-0 z-40 bg-white/80 dark:bg-surface-dark/80 backdrop-blur-lg border-t border-border-light dark:border-border-dark shadow-ios-nav">
-<div class="px-4 py-2 flex items-end gap-3">
-<div class="flex-1 bg-slate-100 dark:bg-slate-800 rounded-[20px] px-4 py-2 flex items-center gap-2 focus-within:ring-2 focus-within:ring-primary/20 transition-all">
-<input class="bg-transparent border-none focus:ring-0 p-0 w-full text-[15px] text-slate-800 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 resize-none" id="chat-input" placeholder="Type a message..." type="text"/>
-</div>
-<button class="p-2.5 rounded-full bg-primary hover:bg-blue-600 text-white shadow-md transition-all active:scale-95" id="send-btn">
-<span class="material-icons-round text-xl flex items-center justify-center">mic</span>
-</button>
-</div>
-<nav class="flex items-center justify-between px-6 py-2 pb-[calc(var(--safe-area-inset-bottom)+8px)]">
-<button class="flex flex-col items-center gap-1 text-primary">
-<span class="material-symbols-outlined text-2xl font-bold">chat</span>
-<span class="text-[10px] font-medium uppercase tracking-tight">Chat</span>
-</button>
-<button class="flex flex-col items-center gap-1 text-slate-400 dark:text-slate-500">
-<span class="material-symbols-outlined text-2xl">calendar_today</span>
-<span class="text-[10px] font-medium uppercase tracking-tight">Schedule</span>
-</button>
-<button class="flex flex-col items-center gap-1 text-slate-400 dark:text-slate-500">
-<span class="material-symbols-outlined text-2xl">group</span>
-<span class="text-[10px] font-medium uppercase tracking-tight">Clients</span>
-</button>
-<div class="relative">
-<button class="w-12 h-12 bg-primary rounded-full flex items-center justify-center text-white shadow-lg active:scale-95 transition-transform z-50" id="fab-trigger">
-<span class="material-icons-round text-3xl">add</span>
-</button>
-</div>
-</nav>
-</div>
-<div class="bottom-sheet-overlay fixed inset-0 bg-black/40 backdrop-blur-[2px] z-[60]" id="bottom-sheet-overlay" onclick="toggleBottomSheet()"></div>
-<div class="ios-bottom-sheet fixed inset-x-0 bottom-0 bg-white dark:bg-surface-dark z-[70] rounded-t-[32px] px-6 pt-2 pb-[calc(var(--safe-area-inset-bottom)+24px)] shadow-2xl border-t border-slate-200 dark:border-slate-800" id="bottom-sheet">
-<div class="w-10 h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full mx-auto my-3"></div>
-<div class="py-4">
-<h2 class="text-xl font-bold text-slate-900 dark:text-white mb-6">Quick Actions</h2>
-<div class="grid grid-cols-2 gap-4">
-<button class="flex flex-col items-center justify-center p-4 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-100 dark:border-slate-800 active:bg-slate-100 transition-colors gap-2">
-<div class="w-12 h-12 rounded-full bg-blue-100 dark:bg-blue-900/40 flex items-center justify-center text-primary">
-<span class="material-symbols-outlined text-2xl font-semibold">assignment_add</span>
-</div>
-<span class="text-sm font-semibold text-slate-700 dark:text-slate-200">Create Job</span>
-</button>
-<button class="flex flex-col items-center justify-center p-4 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-100 dark:border-slate-800 active:bg-slate-100 transition-colors gap-2">
-<div class="w-12 h-12 rounded-full bg-amber-100 dark:bg-amber-900/40 flex items-center justify-center text-amber-600">
-<span class="material-symbols-outlined text-2xl font-semibold">payments</span>
-</div>
-<span class="text-sm font-semibold text-slate-700 dark:text-slate-200">Add Expense</span>
-</button>
-<button class="flex flex-col items-center justify-center p-4 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-100 dark:border-slate-800 active:bg-slate-100 transition-colors gap-2">
-<div class="w-12 h-12 rounded-full bg-emerald-100 dark:bg-emerald-900/40 flex items-center justify-center text-emerald-600">
-<span class="material-symbols-outlined text-2xl font-semibold">receipt_long</span>
-</div>
-<span class="text-sm font-semibold text-slate-700 dark:text-slate-200">New Invoice</span>
-</button>
-<button class="flex flex-col items-center justify-center p-4 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-100 dark:border-slate-800 active:bg-slate-100 transition-colors gap-2">
-<div class="w-12 h-12 rounded-full bg-purple-100 dark:bg-purple-900/40 flex items-center justify-center text-purple-600">
-<span class="material-symbols-outlined text-2xl font-semibold">person_add</span>
-</div>
-<span class="text-sm font-semibold text-slate-700 dark:text-slate-200">Add Customer</span>
-</button>
-</div>
-<button class="w-full mt-6 py-4 bg-slate-100 dark:bg-slate-800 rounded-xl text-slate-600 dark:text-slate-400 font-bold active:bg-slate-200 transition-colors" onclick="toggleBottomSheet()">
-                Cancel
-            </button>
-</div>
-</div>
-<script>
-        const input = document.getElementById('chat-input');
-        const sendBtnIcon = document.querySelector('#send-btn span');
-        const fab = document.getElementById('fab-trigger');
-        const body = document.body;
-        input.addEventListener('input', (e) => {
-            if (e.target.value.length > 0) {
-                sendBtnIcon.textContent = 'send';
-            } else {
-                sendBtnIcon.textContent = 'mic';
-            }
-        });
-        function toggleBottomSheet() {
-            body.classList.toggle('bottom-sheet-open');
+  <body
+    class="bg-background-light dark:bg-background-dark text-text-light dark:text-text-dark font-sans antialiased h-screen flex flex-col overflow-hidden transition-colors duration-200"
+  >
+    <header
+      class="flex items-center justify-between px-4 py-3 bg-surface-light dark:bg-surface-dark border-b border-border-light dark:border-border-dark shrink-0 z-10 shadow-sm"
+    >
+      <div class="flex items-center gap-3">
+        <button
+          class="p-2 -ml-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-slate-500 dark:text-slate-400"
+        >
+          <span class="material-icons-round text-2xl">chevron_left</span>
+        </button>
+        <div class="flex items-center gap-2">
+          <div
+            class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white font-bold text-sm shadow-md"
+          >
+            <span class="material-icons-round text-lg">smart_toy</span>
+          </div>
+          <div>
+            <h1
+              class="font-bold text-base text-slate-900 dark:text-white leading-tight"
+            >
+              HereCRM AI
+            </h1>
+            <p
+              class="text-xs text-green-500 font-medium flex items-center gap-1"
+            >
+              <span
+                class="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"
+              ></span>
+              Online
+            </p>
+          </div>
+        </div>
+      </div>
+      <button
+        class="p-2 -mr-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-primary"
+      >
+        <span class="material-icons-round">more_vert</span>
+      </button>
+    </header>
+    <main
+      class="flex-1 overflow-y-auto p-4 space-y-6 no-scrollbar bg-slate-50 dark:bg-background-dark pb-32"
+    >
+      <div class="flex justify-center">
+        <span
+          class="text-xs font-medium text-slate-400 dark:text-slate-500 bg-slate-100 dark:bg-slate-800/50 px-3 py-1 rounded-full"
+          >Today, 10:23 AM</span
+        >
+      </div>
+      <div class="flex gap-3 max-w-[85%]">
+        <div
+          class="w-8 h-8 rounded-full bg-primary shrink-0 flex items-center justify-center text-white shadow-sm self-end mb-1"
+        >
+          <span class="material-icons-round text-sm">smart_toy</span>
+        </div>
+        <div class="flex flex-col gap-1">
+          <div
+            class="bg-white dark:bg-surface-dark p-3.5 rounded-2xl rounded-bl-sm shadow-sm border border-slate-100 dark:border-slate-700/50"
+          >
+            <p
+              class="text-[15px] leading-relaxed text-slate-700 dark:text-slate-200"
+            >
+              Good morning! Ready to manage your day. Just text me the details
+              when you finish a job or need to schedule one.
+            </p>
+          </div>
+          <span class="text-[10px] text-slate-400 ml-1">10:23 AM</span>
+        </div>
+      </div>
+      <div class="flex justify-end gap-3">
+        <div class="flex flex-col items-end gap-1 max-w-[85%]">
+          <div
+            class="bg-primary text-white p-3.5 rounded-2xl rounded-br-sm shadow-md"
+          >
+            <p class="text-[15px] leading-relaxed font-medium">
+              Add job Fix faucet for Bob at 42 Wallaby Way $80
+            </p>
+          </div>
+          <span class="text-[10px] text-slate-400 mr-1">10:24 AM</span>
+        </div>
+      </div>
+      <div class="flex gap-3 w-full">
+        <div
+          class="w-8 h-8 rounded-full bg-primary shrink-0 flex items-center justify-center text-white shadow-sm self-end mb-1"
+        >
+          <span class="material-icons-round text-sm">smart_toy</span>
+        </div>
+        <div class="flex flex-col gap-1 w-full max-w-sm">
+          <div
+            class="bg-white dark:bg-surface-dark p-3.5 rounded-2xl rounded-bl-sm shadow-sm border border-slate-100 dark:border-slate-700/50 w-fit mb-1"
+          >
+            <p class="text-[15px] text-slate-700 dark:text-slate-200">
+              Got it. I've extracted the details. Does this look right?
+            </p>
+          </div>
+          <div
+            class="bg-white dark:bg-surface-dark rounded-xl shadow-card border border-border-light dark:border-border-dark overflow-hidden"
+          >
+            <div
+              class="bg-gradient-to-r from-blue-50 to-white dark:from-slate-800 dark:to-slate-800/50 px-4 py-3 border-b border-border-light dark:border-border-dark flex justify-between items-center"
+            >
+              <div class="flex items-center gap-2">
+                <span
+                  class="material-icons-round text-primary text-sm bg-blue-100 dark:bg-blue-900/30 p-1 rounded-md"
+                  >verified</span
+                >
+                <span
+                  class="text-xs font-bold text-primary tracking-wide uppercase"
+                  >New Job Draft</span
+                >
+              </div>
+              <button
+                class="text-xs font-medium text-slate-500 hover:text-primary dark:text-slate-400 dark:hover:text-white transition-colors flex items-center gap-1"
+              >
+                Edit <span class="material-icons-round text-[14px]">edit</span>
+              </button>
+            </div>
+            <div class="p-4 space-y-4">
+              <div class="flex items-start gap-3">
+                <div
+                  class="mt-0.5 p-1.5 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400"
+                >
+                  <span class="material-icons-round text-lg">person</span>
+                </div>
+                <div class="flex-1">
+                  <p
+                    class="text-[11px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-0.5"
+                  >
+                    Customer
+                  </p>
+                  <p
+                    class="text-sm font-semibold text-slate-800 dark:text-white"
+                  >
+                    Bob
+                  </p>
+                </div>
+              </div>
+              <div class="flex items-start gap-3">
+                <div
+                  class="mt-0.5 p-1.5 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400"
+                >
+                  <span class="material-icons-round text-lg">build</span>
+                </div>
+                <div class="flex-1">
+                  <p
+                    class="text-[11px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-0.5"
+                  >
+                    Service
+                  </p>
+                  <p class="text-sm font-medium text-slate-800 dark:text-white">
+                    Fix faucet
+                  </p>
+                </div>
+              </div>
+              <div class="flex items-start gap-3">
+                <div
+                  class="mt-0.5 p-1.5 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400"
+                >
+                  <span class="material-icons-round text-lg">location_on</span>
+                </div>
+                <div class="flex-1">
+                  <p
+                    class="text-[11px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-0.5"
+                  >
+                    Location
+                  </p>
+                  <p class="text-sm font-medium text-slate-800 dark:text-white">
+                    42 Wallaby Way
+                  </p>
+                </div>
+              </div>
+              <div
+                class="border-t border-slate-100 dark:border-slate-700/50 my-2"
+              ></div>
+              <div class="flex items-center justify-between">
+                <span class="text-sm text-slate-500 dark:text-slate-400"
+                  >Total Estimate</span
+                >
+                <span class="text-xl font-bold text-slate-900 dark:text-white"
+                  >$80.00</span
+                >
+              </div>
+            </div>
+            <div class="p-3 pt-0">
+              <button
+                class="w-full bg-primary hover:bg-blue-600 text-white font-semibold py-3 px-4 rounded-lg shadow-md hover:shadow-lg transition-all active:scale-[0.98] flex items-center justify-center gap-2"
+              >
+                <span>Confirm &amp; Create Job</span>
+                <span class="material-icons-round text-lg">arrow_forward</span>
+              </button>
+            </div>
+          </div>
+          <span class="text-[10px] text-slate-400 ml-1">10:24 AM</span>
+        </div>
+      </div>
+    </main>
+    <div
+      class="fixed inset-x-0 bottom-0 z-40 bg-white/80 dark:bg-surface-dark/80 backdrop-blur-lg border-t border-border-light dark:border-border-dark shadow-ios-nav"
+    >
+      <div class="px-4 py-2 flex items-end gap-3">
+        <div
+          class="flex-1 bg-slate-100 dark:bg-slate-800 rounded-[20px] px-4 py-2 flex items-center gap-2 focus-within:ring-2 focus-within:ring-primary/20 transition-all"
+        >
+          <input
+            class="bg-transparent border-none focus:ring-0 p-0 w-full text-[15px] text-slate-800 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 resize-none"
+            id="chat-input"
+            placeholder="Type a message..."
+            type="text"
+          />
+        </div>
+        <button
+          class="p-2.5 rounded-full bg-primary hover:bg-blue-600 text-white shadow-md transition-all active:scale-95"
+          id="send-btn"
+        >
+          <span
+            class="material-icons-round text-xl flex items-center justify-center"
+            >mic</span
+          >
+        </button>
+      </div>
+      <nav
+        class="flex items-center justify-between px-6 py-2 pb-[calc(var(--safe-area-inset-bottom)+8px)]"
+      >
+        <button class="flex flex-col items-center gap-1 text-primary">
+          <span class="material-symbols-outlined text-2xl font-bold">chat</span>
+          <span class="text-[10px] font-medium uppercase tracking-tight"
+            >Chat</span
+          >
+        </button>
+        <button
+          class="flex flex-col items-center gap-1 text-slate-400 dark:text-slate-500"
+        >
+          <span class="material-symbols-outlined text-2xl">calendar_today</span>
+          <span class="text-[10px] font-medium uppercase tracking-tight"
+            >Schedule</span
+          >
+        </button>
+        <button
+          class="flex flex-col items-center gap-1 text-slate-400 dark:text-slate-500"
+        >
+          <span class="material-symbols-outlined text-2xl">group</span>
+          <span class="text-[10px] font-medium uppercase tracking-tight"
+            >Clients</span
+          >
+        </button>
+        <div class="relative">
+          <button
+            class="w-12 h-12 bg-primary rounded-full flex items-center justify-center text-white shadow-lg active:scale-95 transition-transform z-50"
+            id="fab-trigger"
+          >
+            <span class="material-icons-round text-3xl">add</span>
+          </button>
+        </div>
+      </nav>
+    </div>
+    <div
+      class="bottom-sheet-overlay fixed inset-0 bg-black/40 backdrop-blur-[2px] z-[60]"
+      id="bottom-sheet-overlay"
+      onclick="toggleBottomSheet()"
+    ></div>
+    <div
+      class="ios-bottom-sheet fixed inset-x-0 bottom-0 bg-white dark:bg-surface-dark z-[70] rounded-t-[32px] px-6 pt-2 pb-[calc(var(--safe-area-inset-bottom)+24px)] shadow-2xl border-t border-slate-200 dark:border-slate-800"
+      id="bottom-sheet"
+    >
+      <div
+        class="w-10 h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full mx-auto my-3"
+      ></div>
+      <div class="py-4">
+        <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-6">
+          Quick Actions
+        </h2>
+        <div class="grid grid-cols-2 gap-4">
+          <button
+            class="flex flex-col items-center justify-center p-4 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-100 dark:border-slate-800 active:bg-slate-100 transition-colors gap-2"
+          >
+            <div
+              class="w-12 h-12 rounded-full bg-blue-100 dark:bg-blue-900/40 flex items-center justify-center text-primary"
+            >
+              <span class="material-symbols-outlined text-2xl font-semibold"
+                >assignment_add</span
+              >
+            </div>
+            <span
+              class="text-sm font-semibold text-slate-700 dark:text-slate-200"
+              >Create Job</span
+            >
+          </button>
+          <button
+            class="flex flex-col items-center justify-center p-4 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-100 dark:border-slate-800 active:bg-slate-100 transition-colors gap-2"
+          >
+            <div
+              class="w-12 h-12 rounded-full bg-amber-100 dark:bg-amber-900/40 flex items-center justify-center text-amber-600"
+            >
+              <span class="material-symbols-outlined text-2xl font-semibold"
+                >payments</span
+              >
+            </div>
+            <span
+              class="text-sm font-semibold text-slate-700 dark:text-slate-200"
+              >Add Expense</span
+            >
+          </button>
+          <button
+            class="flex flex-col items-center justify-center p-4 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-100 dark:border-slate-800 active:bg-slate-100 transition-colors gap-2"
+          >
+            <div
+              class="w-12 h-12 rounded-full bg-emerald-100 dark:bg-emerald-900/40 flex items-center justify-center text-emerald-600"
+            >
+              <span class="material-symbols-outlined text-2xl font-semibold"
+                >receipt_long</span
+              >
+            </div>
+            <span
+              class="text-sm font-semibold text-slate-700 dark:text-slate-200"
+              >New Invoice</span
+            >
+          </button>
+          <button
+            class="flex flex-col items-center justify-center p-4 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-100 dark:border-slate-800 active:bg-slate-100 transition-colors gap-2"
+          >
+            <div
+              class="w-12 h-12 rounded-full bg-purple-100 dark:bg-purple-900/40 flex items-center justify-center text-purple-600"
+            >
+              <span class="material-symbols-outlined text-2xl font-semibold"
+                >person_add</span
+              >
+            </div>
+            <span
+              class="text-sm font-semibold text-slate-700 dark:text-slate-200"
+              >Add Customer</span
+            >
+          </button>
+        </div>
+        <button
+          class="w-full mt-6 py-4 bg-slate-100 dark:bg-slate-800 rounded-xl text-slate-600 dark:text-slate-400 font-bold active:bg-slate-200 transition-colors"
+          onclick="toggleBottomSheet()"
+        >
+          Cancel
+        </button>
+      </div>
+    </div>
+    <script>
+      const input = document.getElementById("chat-input");
+      const sendBtnIcon = document.querySelector("#send-btn span");
+      const fab = document.getElementById("fab-trigger");
+      const body = document.body;
+      input.addEventListener("input", (e) => {
+        if (e.target.value.length > 0) {
+          sendBtnIcon.textContent = "send";
+        } else {
+          sendBtnIcon.textContent = "mic";
         }
-        fab.addEventListener('click', toggleBottomSheet);
+      });
+      function toggleBottomSheet() {
+        body.classList.toggle("bottom-sheet-open");
+      }
+      fab.addEventListener("click", toggleBottomSheet);
     </script>
-
-</body></html>
+  </body>
+</html>

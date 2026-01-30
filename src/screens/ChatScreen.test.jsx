@@ -1,379 +1,424 @@
-import React from 'react';
-import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
-import { vi, describe, it, expect, beforeEach } from 'vitest';
-import ChatScreen from './ChatScreen';
-import { api } from '../services/api';
-import { BrowserRouter } from 'react-router-dom';
+import React from "react";
+import {
+	render,
+	screen,
+	fireEvent,
+	waitFor,
+	act,
+} from "@testing-library/react";
+import { vi, describe, it, expect, beforeEach } from "vitest";
+import ChatScreen from "./ChatScreen";
+import { api } from "../services/api";
+import { BrowserRouter } from "react-router-dom";
 
 // Mock API
-vi.mock('../services/api', () => ({
-    api: {
-        getChatHistory: vi.fn(),
-        getCustomer: vi.fn(),
-        sendMessage: vi.fn(),
-        sendAssistantMessage: vi.fn(),
-        executeToolCall: vi.fn()
-    }
+vi.mock("../services/api", () => ({
+	api: {
+		getChatHistory: vi.fn(),
+		getCustomer: vi.fn(),
+		sendMessage: vi.fn(),
+		sendAssistantMessage: vi.fn(),
+		executeToolCall: vi.fn(),
+	},
 }));
 
 // Mock React Router
 const mockNavigate = vi.fn();
 const mockUseParams = vi.fn();
-vi.mock('react-router-dom', async () => {
-    const actual = await vi.importActual('react-router-dom');
-    return {
-        ...actual,
-        useNavigate: () => mockNavigate,
-        useParams: () => mockUseParams(),
-    };
+vi.mock("react-router-dom", async () => {
+	const actual = await vi.importActual("react-router-dom");
+	return {
+		...actual,
+		useNavigate: () => mockNavigate,
+		useParams: () => mockUseParams(),
+	};
 });
 
 // Mock ChatToolCard to simplify testing
-vi.mock('../components/ChatToolCard', () => ({
-    default: ({ tool, data, onExecute }) => (
-        <div data-testid="chat-tool-card">
-            <span>Tool: {tool}</span>
-            <button onClick={() => onExecute(tool, data)}>Execute Tool</button>
-        </div>
-    )
+vi.mock("../components/ChatToolCard", () => ({
+	default: ({ tool, data, onExecute }) => (
+		<div data-testid="chat-tool-card">
+			<span>Tool: {tool}</span>
+			<button onClick={() => onExecute(tool, data)}>Execute Tool</button>
+		</div>
+	),
 }));
 
 // Mock Header to simplify testing
-vi.mock('../components/Header', () => ({
-    default: ({ title }) => <div data-testid="header">{title}</div>
+vi.mock("../components/Header", () => ({
+	default: ({ title }) => <div data-testid="header">{title}</div>,
 }));
 
-describe('ChatScreen', () => {
-    beforeEach(() => {
-        vi.clearAllMocks();
-        mockUseParams.mockReturnValue({ id: undefined }); // Default to no ID (AI chat)
-        
-        // Default API mocks
-        api.getChatHistory.mockResolvedValue([]);
-        api.getCustomer.mockResolvedValue(null);
-        api.sendMessage.mockResolvedValue({
-            is_outbound: true,
-            text: 'Response',
-            timestamp: new Date().toISOString()
-        });
-        api.sendAssistantMessage.mockResolvedValue({
-            text: 'AI Response',
-            content: 'AI Response'
-        });
-    });
+describe("ChatScreen", () => {
+	beforeEach(() => {
+		vi.clearAllMocks();
+		mockUseParams.mockReturnValue({ id: undefined }); // Default to no ID (AI chat)
 
-    it('renders loading state initially', async () => {
-        mockUseParams.mockReturnValue({ id: '123' });
-        // Don't resolve promises immediately to test loading state
-        let resolveHistory;
-        api.getChatHistory.mockReturnValue(new Promise(r => resolveHistory = r));
-        
-        render(
-            <BrowserRouter>
-                <ChatScreen />
-            </BrowserRouter>
-        );
+		// Default API mocks
+		api.getChatHistory.mockResolvedValue([]);
+		api.getCustomer.mockResolvedValue(null);
+		api.sendMessage.mockResolvedValue({
+			is_outbound: true,
+			text: "Response",
+			timestamp: new Date().toISOString(),
+		});
+		api.sendAssistantMessage.mockResolvedValue({
+			text: "AI Response",
+			content: "AI Response",
+		});
+	});
 
-        expect(screen.getByTestId('header')).toBeInTheDocument();
-        // Since loading state is controlled by state variable which defaults to !!id
-        // and we have id='123', loading should be true.
-        // However, the component sets loading=true inside useEffect again.
-        // We look for the spinner
-        const spinner = document.querySelector('.animate-spin'); 
-        // Note: Using querySelector because spinner might not have accessible role/text
-        expect(spinner).toBeInTheDocument();
-        
-        // Clean up promise to avoid hanging test
-        await act(async () => {
-            resolveHistory([]);
-        });
-    });
+	it("renders loading state initially", async () => {
+		mockUseParams.mockReturnValue({ id: "123" });
+		// Don't resolve promises immediately to test loading state
+		let resolveHistory;
+		api.getChatHistory.mockReturnValue(
+			new Promise((r) => (resolveHistory = r)),
+		);
 
-    it('renders empty state when no history (AI chat)', async () => {
-        mockUseParams.mockReturnValue({ id: undefined });
-        api.getChatHistory.mockResolvedValue([]);
+		render(
+			<BrowserRouter>
+				<ChatScreen />
+			</BrowserRouter>,
+		);
 
-        render(
-            <BrowserRouter>
-                <ChatScreen />
-            </BrowserRouter>
-        );
+		expect(screen.getByTestId("header")).toBeInTheDocument();
+		// Since loading state is controlled by state variable which defaults to !!id
+		// and we have id='123', loading should be true.
+		// However, the component sets loading=true inside useEffect again.
+		// We look for the spinner
+		const spinner = document.querySelector(".animate-spin");
+		// Note: Using querySelector because spinner might not have accessible role/text
+		expect(spinner).toBeInTheDocument();
 
-        await waitFor(() => {
-            expect(screen.getByText("Welcome to HereCRM! I am ready to manage your day. Just text me the details when you finish a job or need to schedule one.")).toBeInTheDocument();
-        });
-    });
+		// Clean up promise to avoid hanging test
+		await act(async () => {
+			resolveHistory([]);
+		});
+	});
 
-    it('renders empty state for new customer chat', async () => {
-        mockUseParams.mockReturnValue({ id: '123' });
-        api.getChatHistory.mockResolvedValue([]);
-        api.getCustomer.mockResolvedValue({ name: 'John Doe' });
+	it("renders empty state when no history (AI chat)", async () => {
+		mockUseParams.mockReturnValue({ id: undefined });
+		api.getChatHistory.mockResolvedValue([]);
 
-        render(
-            <BrowserRouter>
-                <ChatScreen />
-            </BrowserRouter>
-        );
+		render(
+			<BrowserRouter>
+				<ChatScreen />
+			</BrowserRouter>,
+		);
 
-        await waitFor(() => {
-            expect(screen.getByText('No messages yet')).toBeInTheDocument();
-        });
-        expect(screen.getByTestId('header')).toHaveTextContent('John Doe');
-    });
+		await waitFor(() => {
+			expect(
+				screen.getByText(
+					"Welcome to HereCRM! I am ready to manage your day. Just text me the details when you finish a job or need to schedule one.",
+				),
+			).toBeInTheDocument();
+		});
+	});
 
-    it('loads and displays chat history', async () => {
-        mockUseParams.mockReturnValue({ id: '123' });
-        const history = [
-            { role: 'user', content: 'Hello', timestamp: new Date().toISOString() },
-            { role: 'assistant', content: 'Hi there', timestamp: new Date().toISOString() }
-        ];
-        api.getChatHistory.mockResolvedValue(history);
-        api.getCustomer.mockResolvedValue({ name: 'John Doe' });
+	it("renders empty state for new customer chat", async () => {
+		mockUseParams.mockReturnValue({ id: "123" });
+		api.getChatHistory.mockResolvedValue([]);
+		api.getCustomer.mockResolvedValue({ name: "John Doe" });
 
-        render(
-            <BrowserRouter>
-                <ChatScreen />
-            </BrowserRouter>
-        );
+		render(
+			<BrowserRouter>
+				<ChatScreen />
+			</BrowserRouter>,
+		);
 
-        await waitFor(() => {
-            expect(screen.getByText('Hello')).toBeInTheDocument();
-            expect(screen.getByText('Hi there')).toBeInTheDocument();
-        });
-    });
+		await waitFor(() => {
+			expect(screen.getByText("No messages yet")).toBeInTheDocument();
+		});
+		expect(screen.getByTestId("header")).toHaveTextContent("John Doe");
+	});
 
-    it('sends a message to AI agent', async () => {
-        mockUseParams.mockReturnValue({ id: undefined });
-        api.getChatHistory.mockResolvedValue([]);
-        
-        render(
-            <BrowserRouter>
-                <ChatScreen />
-            </BrowserRouter>
-        );
+	it("loads and displays chat history", async () => {
+		mockUseParams.mockReturnValue({ id: "123" });
+		const history = [
+			{ role: "user", content: "Hello", timestamp: new Date().toISOString() },
+			{
+				role: "assistant",
+				content: "Hi there",
+				timestamp: new Date().toISOString(),
+			},
+		];
+		api.getChatHistory.mockResolvedValue(history);
+		api.getCustomer.mockResolvedValue({ name: "John Doe" });
 
-        // Wait for initial load
-        await waitFor(() => expect(screen.getByPlaceholderText('Type a message...')).toBeInTheDocument());
+		render(
+			<BrowserRouter>
+				<ChatScreen />
+			</BrowserRouter>,
+		);
 
-        const input = screen.getByPlaceholderText('Type a message...');
-        fireEvent.change(input, { target: { value: 'Hello AI' } });
-        
-        const sendButton = screen.getByText('send').closest('button');
-        fireEvent.click(sendButton);
+		await waitFor(() => {
+			expect(screen.getByText("Hello")).toBeInTheDocument();
+			expect(screen.getByText("Hi there")).toBeInTheDocument();
+		});
+	});
 
-        // Optimistic update
-        expect(screen.getByText('Hello AI')).toBeInTheDocument();
+	it("sends a message to AI agent", async () => {
+		mockUseParams.mockReturnValue({ id: undefined });
+		api.getChatHistory.mockResolvedValue([]);
 
-        await waitFor(() => {
-            expect(api.sendAssistantMessage).toHaveBeenCalledWith({ message: 'Hello AI' });
-        });
-        
-        // AI Response
-        await waitFor(() => {
-            expect(screen.getByText('AI Response')).toBeInTheDocument();
-        });
-    });
+		render(
+			<BrowserRouter>
+				<ChatScreen />
+			</BrowserRouter>,
+		);
 
-    it('sends a message to customer', async () => {
-        mockUseParams.mockReturnValue({ id: '123' });
-        api.getChatHistory.mockResolvedValue([]);
-        api.getCustomer.mockResolvedValue({ name: 'John Doe' });
-        api.sendMessage.mockResolvedValue({
-            is_outbound: true,
-            content: 'Response from server', // Backend returns plain content sometimes or parsed
-            text: 'Response from server', // Component expects this after parsing
-            timestamp: new Date().toISOString()
-        });
-        
-        render(
-            <BrowserRouter>
-                <ChatScreen />
-            </BrowserRouter>
-        );
+		// Wait for initial load
+		await waitFor(() =>
+			expect(
+				screen.getByPlaceholderText("Type a message..."),
+			).toBeInTheDocument(),
+		);
 
-        await waitFor(() => expect(screen.getByPlaceholderText('Type a message...')).toBeInTheDocument());
+		const input = screen.getByPlaceholderText("Type a message...");
+		fireEvent.change(input, { target: { value: "Hello AI" } });
 
-        const input = screen.getByPlaceholderText('Type a message...');
-        fireEvent.change(input, { target: { value: 'Hello Customer' } });
-        
-        const sendButton = screen.getByText('send').closest('button');
-        fireEvent.click(sendButton);
+		const sendButton = screen.getByText("send").closest("button");
+		fireEvent.click(sendButton);
 
-        await waitFor(() => {
-            expect(api.sendMessage).toHaveBeenCalledWith({ customer_id: 123, message: 'Hello Customer' });
-        });
-    });
+		// Optimistic update
+		expect(screen.getByText("Hello AI")).toBeInTheDocument();
 
-    it('handles quick suggestion clicks', async () => {
-        render(
-            <BrowserRouter>
-                <ChatScreen />
-            </BrowserRouter>
-        );
+		await waitFor(() => {
+			expect(api.sendAssistantMessage).toHaveBeenCalledWith({
+				message: "Hello AI",
+			});
+		});
 
-        await waitFor(() => expect(screen.getByText('Add Job')).toBeInTheDocument());
+		// AI Response
+		await waitFor(() => {
+			expect(screen.getByText("AI Response")).toBeInTheDocument();
+		});
+	});
 
-        fireEvent.click(screen.getByText('Add Job'));
+	it("sends a message to customer", async () => {
+		mockUseParams.mockReturnValue({ id: "123" });
+		api.getChatHistory.mockResolvedValue([]);
+		api.getCustomer.mockResolvedValue({ name: "John Doe" });
+		api.sendMessage.mockResolvedValue({
+			is_outbound: true,
+			content: "Response from server", // Backend returns plain content sometimes or parsed
+			text: "Response from server", // Component expects this after parsing
+			timestamp: new Date().toISOString(),
+		});
 
-        const input = screen.getByPlaceholderText('Type a message...');
-        expect(input.value).toContain('line items:');
-    });
+		render(
+			<BrowserRouter>
+				<ChatScreen />
+			</BrowserRouter>,
+		);
 
-    it('handles file attachment simulation', async () => {
-        const consoleSpy = vi.spyOn(console, 'log'); 
-        
-        const { container } = render(
-            <BrowserRouter>
-                <ChatScreen />
-            </BrowserRouter>
-        );
+		await waitFor(() =>
+			expect(
+				screen.getByPlaceholderText("Type a message..."),
+			).toBeInTheDocument(),
+		);
 
-        // Wait for initial load to complete to avoid race condition where loadChat overwrites state
-        await waitFor(() => {
-            expect(screen.getByText(/Welcome to HereCRM/i)).toBeInTheDocument();
-        });
-        
-        const fileInput = container.querySelector('input[type="file"]');
-        const file = new File(['dummy content'], 'test.png', { type: 'image/png' });
-        
-        fireEvent.change(fileInput, { target: { files: [file] } });
+		const input = screen.getByPlaceholderText("Type a message...");
+		fireEvent.change(input, { target: { value: "Hello Customer" } });
 
-        const message = await screen.findByText(/Attached: test\.png/, {}, { timeout: 3000 });
-        expect(message).toBeInTheDocument();
-        
-        expect(consoleSpy).toHaveBeenCalledWith("Selected file:", "test.png");
-        consoleSpy.mockRestore();
-    });
+		const sendButton = screen.getByText("send").closest("button");
+		fireEvent.click(sendButton);
 
-    it('handles tool execution success', async () => {
-        mockUseParams.mockReturnValue({ id: undefined });
-        const toolMsg = {
-            role: 'assistant',
-            content: JSON.stringify({
-                tool: 'TestTool',
-                data: { foo: 'bar' },
-                text: 'Please confirm'
-            }),
-            timestamp: new Date().toISOString()
-        };
-        api.getChatHistory.mockResolvedValue([toolMsg]);
-        api.executeToolCall.mockResolvedValue({
-            text: 'Tool Executed Successfully'
-        });
+		await waitFor(() => {
+			expect(api.sendMessage).toHaveBeenCalledWith({
+				customer_id: 123,
+				message: "Hello Customer",
+			});
+		});
+	});
 
-        render(
-            <BrowserRouter>
-                <ChatScreen />
-            </BrowserRouter>
-        );
+	it("handles quick suggestion clicks", async () => {
+		render(
+			<BrowserRouter>
+				<ChatScreen />
+			</BrowserRouter>,
+		);
 
-        await waitFor(() => {
-            expect(screen.getByTestId('chat-tool-card')).toBeInTheDocument();
-        });
+		await waitFor(() =>
+			expect(screen.getByText("Add Job")).toBeInTheDocument(),
+		);
 
-        const executeButton = screen.getByText('Execute Tool');
-        fireEvent.click(executeButton);
+		fireEvent.click(screen.getByText("Add Job"));
 
-        await waitFor(() => {
-            expect(api.executeToolCall).toHaveBeenCalledWith('TestTool', { foo: 'bar' });
-            expect(screen.getByText('Tool Executed Successfully')).toBeInTheDocument();
-        });
-    });
+		const input = screen.getByPlaceholderText("Type a message...");
+		expect(input.value).toContain("line items:");
+	});
 
-    it('handles tool execution failure with retry logic ("no pending tool")', async () => {
-        mockUseParams.mockReturnValue({ id: undefined });
-        const toolMsg = {
-            role: 'assistant',
-            content: JSON.stringify({
-                tool: 'TestTool',
-                data: { foo: 'bar' },
-                text: 'Please confirm'
-            }),
-            timestamp: new Date().toISOString()
-        };
-        api.getChatHistory.mockResolvedValue([toolMsg]);
-        
-        // First execution fails with "no pending tool"
-        api.executeToolCall.mockRejectedValueOnce(new Error('no pending tool to confirm'));
-        
-        // Re-proposal succeeds
-        api.sendAssistantMessage.mockResolvedValue({
-            content: JSON.stringify({
-                tool: 'TestTool',
-                data: { foo: 'bar' },
-                text: 'Re-drafted'
-            })
-        });
-        
-        // Second execution succeeds
-        api.executeToolCall.mockResolvedValueOnce({
-            text: 'Tool Executed Successfully After Retry'
-        });
+	it("handles file attachment simulation", async () => {
+		const consoleSpy = vi.spyOn(console, "log");
 
-        render(
-            <BrowserRouter>
-                <ChatScreen />
-            </BrowserRouter>
-        );
+		const { container } = render(
+			<BrowserRouter>
+				<ChatScreen />
+			</BrowserRouter>,
+		);
 
-        await waitFor(() => {
-            expect(screen.getByTestId('chat-tool-card')).toBeInTheDocument();
-        });
+		// Wait for initial load to complete to avoid race condition where loadChat overwrites state
+		await waitFor(() => {
+			expect(screen.getByText(/Welcome to HereCRM/i)).toBeInTheDocument();
+		});
 
-        const executeButton = screen.getByText('Execute Tool');
-        fireEvent.click(executeButton);
+		const fileInput = container.querySelector('input[type="file"]');
+		const file = new File(["dummy content"], "test.png", { type: "image/png" });
 
-        // Verify flow
-        await waitFor(() => {
-            // 1. Initial fail
-            expect(api.executeToolCall).toHaveBeenCalledTimes(1);
-        });
+		fireEvent.change(fileInput, { target: { files: [file] } });
 
-        await waitFor(() => {
-             // 2. Re-proposal
-             expect(api.sendAssistantMessage).toHaveBeenCalled();
-        });
-        
-        await waitFor(() => {
-            // 3. Retry execution
-            expect(api.executeToolCall).toHaveBeenCalledTimes(2);
-            expect(screen.getByText('Tool Executed Successfully After Retry')).toBeInTheDocument();
-        });
-    });
+		const message = await screen.findByText(
+			/Attached: test\.png/,
+			{},
+			{ timeout: 3000 },
+		);
+		expect(message).toBeInTheDocument();
 
-    it('handles tool execution failure without retry (generic error)', async () => {
-        mockUseParams.mockReturnValue({ id: undefined });
-        const toolMsg = {
-            role: 'assistant',
-            content: JSON.stringify({
-                tool: 'TestTool',
-                data: { foo: 'bar' },
-                text: 'Please confirm'
-            }),
-            timestamp: new Date().toISOString()
-        };
-        api.getChatHistory.mockResolvedValue([toolMsg]);
-        
-        // Generic failure
-        api.executeToolCall.mockRejectedValue(new Error('Generic Error'));
+		expect(consoleSpy).toHaveBeenCalledWith("Selected file:", "test.png");
+		consoleSpy.mockRestore();
+	});
 
-        render(
-            <BrowserRouter>
-                <ChatScreen />
-            </BrowserRouter>
-        );
+	it("handles tool execution success", async () => {
+		mockUseParams.mockReturnValue({ id: undefined });
+		const toolMsg = {
+			role: "assistant",
+			content: JSON.stringify({
+				tool: "TestTool",
+				data: { foo: "bar" },
+				text: "Please confirm",
+			}),
+			timestamp: new Date().toISOString(),
+		};
+		api.getChatHistory.mockResolvedValue([toolMsg]);
+		api.executeToolCall.mockResolvedValue({
+			text: "Tool Executed Successfully",
+		});
 
-        await waitFor(() => {
-            expect(screen.getByTestId('chat-tool-card')).toBeInTheDocument();
-        });
+		render(
+			<BrowserRouter>
+				<ChatScreen />
+			</BrowserRouter>,
+		);
 
-        const executeButton = screen.getByText('Execute Tool');
-        fireEvent.click(executeButton);
+		await waitFor(() => {
+			expect(screen.getByTestId("chat-tool-card")).toBeInTheDocument();
+		});
 
-        await waitFor(() => {
-            expect(screen.getByText('Error executing TestTool: Generic Error')).toBeInTheDocument();
-            // Should NOT have called re-proposal
-            expect(api.sendAssistantMessage).not.toHaveBeenCalled();
-        });
-    });
+		const executeButton = screen.getByText("Execute Tool");
+		fireEvent.click(executeButton);
+
+		await waitFor(() => {
+			expect(api.executeToolCall).toHaveBeenCalledWith("TestTool", {
+				foo: "bar",
+			});
+			expect(
+				screen.getByText("Tool Executed Successfully"),
+			).toBeInTheDocument();
+		});
+	});
+
+	it('handles tool execution failure with retry logic ("no pending tool")', async () => {
+		mockUseParams.mockReturnValue({ id: undefined });
+		const toolMsg = {
+			role: "assistant",
+			content: JSON.stringify({
+				tool: "TestTool",
+				data: { foo: "bar" },
+				text: "Please confirm",
+			}),
+			timestamp: new Date().toISOString(),
+		};
+		api.getChatHistory.mockResolvedValue([toolMsg]);
+
+		// First execution fails with "no pending tool"
+		api.executeToolCall.mockRejectedValueOnce(
+			new Error("no pending tool to confirm"),
+		);
+
+		// Re-proposal succeeds
+		api.sendAssistantMessage.mockResolvedValue({
+			content: JSON.stringify({
+				tool: "TestTool",
+				data: { foo: "bar" },
+				text: "Re-drafted",
+			}),
+		});
+
+		// Second execution succeeds
+		api.executeToolCall.mockResolvedValueOnce({
+			text: "Tool Executed Successfully After Retry",
+		});
+
+		render(
+			<BrowserRouter>
+				<ChatScreen />
+			</BrowserRouter>,
+		);
+
+		await waitFor(() => {
+			expect(screen.getByTestId("chat-tool-card")).toBeInTheDocument();
+		});
+
+		const executeButton = screen.getByText("Execute Tool");
+		fireEvent.click(executeButton);
+
+		// Verify flow
+		await waitFor(() => {
+			// 1. Initial fail
+			expect(api.executeToolCall).toHaveBeenCalledTimes(1);
+		});
+
+		await waitFor(() => {
+			// 2. Re-proposal
+			expect(api.sendAssistantMessage).toHaveBeenCalled();
+		});
+
+		await waitFor(() => {
+			// 3. Retry execution
+			expect(api.executeToolCall).toHaveBeenCalledTimes(2);
+			expect(
+				screen.getByText("Tool Executed Successfully After Retry"),
+			).toBeInTheDocument();
+		});
+	});
+
+	it("handles tool execution failure without retry (generic error)", async () => {
+		mockUseParams.mockReturnValue({ id: undefined });
+		const toolMsg = {
+			role: "assistant",
+			content: JSON.stringify({
+				tool: "TestTool",
+				data: { foo: "bar" },
+				text: "Please confirm",
+			}),
+			timestamp: new Date().toISOString(),
+		};
+		api.getChatHistory.mockResolvedValue([toolMsg]);
+
+		// Generic failure
+		api.executeToolCall.mockRejectedValue(new Error("Generic Error"));
+
+		render(
+			<BrowserRouter>
+				<ChatScreen />
+			</BrowserRouter>,
+		);
+
+		await waitFor(() => {
+			expect(screen.getByTestId("chat-tool-card")).toBeInTheDocument();
+		});
+
+		const executeButton = screen.getByText("Execute Tool");
+		fireEvent.click(executeButton);
+
+		await waitFor(() => {
+			expect(
+				screen.getByText("Error executing TestTool: Generic Error"),
+			).toBeInTheDocument();
+			// Should NOT have called re-proposal
+			expect(api.sendAssistantMessage).not.toHaveBeenCalled();
+		});
+	});
 });

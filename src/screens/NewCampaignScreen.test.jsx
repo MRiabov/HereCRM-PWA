@@ -1,144 +1,161 @@
-import React from 'react';
-import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
-import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { MemoryRouter } from 'react-router-dom';
-import NewCampaignScreen from './NewCampaignScreen';
-import { api } from '../services/api';
+import React from "react";
+import {
+	render,
+	screen,
+	fireEvent,
+	waitFor,
+	act,
+} from "@testing-library/react";
+import { vi, describe, it, expect, beforeEach, afterEach } from "vitest";
+import { MemoryRouter } from "react-router-dom";
+import NewCampaignScreen from "./NewCampaignScreen";
+import { api } from "../services/api";
 
 // Mock API
-vi.mock('../services/api', () => ({
-    api: {
-        previewAudience: vi.fn(),
-        createCampaign: vi.fn(),
-        executeCampaign: vi.fn()
-    }
+vi.mock("../services/api", () => ({
+	api: {
+		previewAudience: vi.fn(),
+		createCampaign: vi.fn(),
+		executeCampaign: vi.fn(),
+	},
 }));
 
 const mockNavigate = vi.fn();
-vi.mock('react-router-dom', async () => {
-    const actual = await vi.importActual('react-router-dom');
-    return {
-        ...actual,
-        useNavigate: () => mockNavigate
-    };
+vi.mock("react-router-dom", async () => {
+	const actual = await vi.importActual("react-router-dom");
+	return {
+		...actual,
+		useNavigate: () => mockNavigate,
+	};
 });
 
-describe('NewCampaignScreen', () => {
-    beforeEach(() => {
-        vi.clearAllMocks();
-        api.previewAudience.mockResolvedValue({ count: 10, samples: ['John', 'Jane', 'Bob'] });
-    });
+describe("NewCampaignScreen", () => {
+	beforeEach(() => {
+		vi.clearAllMocks();
+		api.previewAudience.mockResolvedValue({
+			count: 10,
+			samples: ["John", "Jane", "Bob"],
+		});
+	});
 
-    afterEach(() => {
-        vi.useRealTimers();
-    });
+	afterEach(() => {
+		vi.useRealTimers();
+	});
 
-    it('renders correctly', async () => {
-        render(
-            <MemoryRouter>
-                <NewCampaignScreen />
-            </MemoryRouter>
-        );
+	it("renders correctly", async () => {
+		render(
+			<MemoryRouter>
+				<NewCampaignScreen />
+			</MemoryRouter>,
+		);
 
-        expect(screen.getByText('Broadcast')).toBeInTheDocument();
-        expect(screen.getByText('1. Recipients')).toBeInTheDocument();
-        
-        await waitFor(() => {
-            expect(api.previewAudience).toHaveBeenCalledWith('ALL', 'WHATSAPP');
-        });
-        expect(screen.getByText(/Targeting 10 active leads/i)).toBeInTheDocument();
-    });
+		expect(screen.getByText("Broadcast")).toBeInTheDocument();
+		expect(screen.getByText("1. Recipients")).toBeInTheDocument();
 
-    it('changes channel', async () => {
-        render(
-            <MemoryRouter>
-                <NewCampaignScreen />
-            </MemoryRouter>
-        );
+		await waitFor(() => {
+			expect(api.previewAudience).toHaveBeenCalledWith("ALL", "WHATSAPP");
+		});
+		expect(screen.getByText(/Targeting 10 active leads/i)).toBeInTheDocument();
+	});
 
-        const emailBtn = screen.getByText('Email').closest('button');
-        fireEvent.click(emailBtn);
+	it("changes channel", async () => {
+		render(
+			<MemoryRouter>
+				<NewCampaignScreen />
+			</MemoryRouter>,
+		);
 
-        await waitFor(() => {
-            expect(api.previewAudience).toHaveBeenCalledWith('ALL', 'EMAIL');
-        });
-    });
+		const emailBtn = screen.getByText("Email").closest("button");
+		fireEvent.click(emailBtn);
 
-    it('shows custom query input when Custom is selected', async () => {
-        render(
-            <MemoryRouter>
-                <NewCampaignScreen />
-            </MemoryRouter>
-        );
+		await waitFor(() => {
+			expect(api.previewAudience).toHaveBeenCalledWith("ALL", "EMAIL");
+		});
+	});
 
-        const customBtn = screen.getByText('Custom').closest('button');
-        fireEvent.click(customBtn);
+	it("shows custom query input when Custom is selected", async () => {
+		render(
+			<MemoryRouter>
+				<NewCampaignScreen />
+			</MemoryRouter>,
+		);
 
-        const input = screen.getByPlaceholderText(/e.g. 'Customers in Dublin'/i);
-        expect(input).toBeInTheDocument();
+		const customBtn = screen.getByText("Custom").closest("button");
+		fireEvent.click(customBtn);
 
-        fireEvent.change(input, { target: { value: 'Dublin' } });
+		const input = screen.getByPlaceholderText(/e.g. 'Customers in Dublin'/i);
+		expect(input).toBeInTheDocument();
 
-        // Debounce is 300ms, so we wait
-        await waitFor(() => {
-            expect(api.previewAudience).toHaveBeenCalledWith('Dublin', 'WHATSAPP');
-        }, { timeout: 2000 });
-    });
+		fireEvent.change(input, { target: { value: "Dublin" } });
 
-    it('debounces custom query search', async () => {
-        render(
-            <MemoryRouter>
-                <NewCampaignScreen />
-            </MemoryRouter>
-        );
+		// Debounce is 300ms, so we wait
+		await waitFor(
+			() => {
+				expect(api.previewAudience).toHaveBeenCalledWith("Dublin", "WHATSAPP");
+			},
+			{ timeout: 2000 },
+		);
+	});
 
-        fireEvent.click(screen.getByText('Custom').closest('button'));
-        
-        const input = await screen.findByPlaceholderText(/e.g. 'Customers in Dublin'/i);
+	it("debounces custom query search", async () => {
+		render(
+			<MemoryRouter>
+				<NewCampaignScreen />
+			</MemoryRouter>,
+		);
 
-        fireEvent.change(input, { target: { value: 'Dublin' } });
+		fireEvent.click(screen.getByText("Custom").closest("button"));
 
-        // Debounce is 300ms, so we wait long enough
-        await waitFor(() => {
-            expect(api.previewAudience).toHaveBeenCalledWith('Dublin', 'WHATSAPP');
-        }, { timeout: 2000 });
-    });
+		const input = await screen.findByPlaceholderText(
+			/e.g. 'Customers in Dublin'/i,
+		);
 
-    it('does not crash when navigating back (ReferenceError check)', async () => {
-        render(
-            <MemoryRouter>
-                <NewCampaignScreen />
-            </MemoryRouter>
-        );
+		fireEvent.change(input, { target: { value: "Dublin" } });
 
-        const backBtn = screen.getByText('arrow_back_ios').closest('button');
-        fireEvent.click(backBtn);
+		// Debounce is 300ms, so we wait long enough
+		await waitFor(
+			() => {
+				expect(api.previewAudience).toHaveBeenCalledWith("Dublin", "WHATSAPP");
+			},
+			{ timeout: 2000 },
+		);
+	});
 
-        expect(mockNavigate).toHaveBeenCalledWith(-1);
-    });
+	it("does not crash when navigating back (ReferenceError check)", async () => {
+		render(
+			<MemoryRouter>
+				<NewCampaignScreen />
+			</MemoryRouter>,
+		);
 
-    it('sends campaign after confirmation', async () => {
-        api.createCampaign.mockResolvedValue({ id: 1 });
-        api.executeCampaign.mockResolvedValue({ success: true });
+		const backBtn = screen.getByText("arrow_back_ios").closest("button");
+		fireEvent.click(backBtn);
 
-        render(
-            <MemoryRouter>
-                <NewCampaignScreen />
-            </MemoryRouter>
-        );
+		expect(mockNavigate).toHaveBeenCalledWith(-1);
+	});
 
-        const sendBtn = screen.getByText('Send Broadcast').closest('button');
-        const input = screen.getByPlaceholderText('EXECUTE');
-        
-        fireEvent.change(input, { target: { value: 'EXECUTE' } });
-        expect(sendBtn).not.toBeDisabled();
-        
-        fireEvent.click(sendBtn);
+	it("sends campaign after confirmation", async () => {
+		api.createCampaign.mockResolvedValue({ id: 1 });
+		api.executeCampaign.mockResolvedValue({ success: true });
 
-        await waitFor(() => {
-            expect(api.createCampaign).toHaveBeenCalled();
-            expect(api.executeCampaign).toHaveBeenCalledWith(1);
-            expect(mockNavigate).toHaveBeenCalledWith('/marketing');
-        });
-    });
+		render(
+			<MemoryRouter>
+				<NewCampaignScreen />
+			</MemoryRouter>,
+		);
+
+		const sendBtn = screen.getByText("Send Broadcast").closest("button");
+		const input = screen.getByPlaceholderText("EXECUTE");
+
+		fireEvent.change(input, { target: { value: "EXECUTE" } });
+		expect(sendBtn).not.toBeDisabled();
+
+		fireEvent.click(sendBtn);
+
+		await waitFor(() => {
+			expect(api.createCampaign).toHaveBeenCalled();
+			expect(api.executeCampaign).toHaveBeenCalledWith(1);
+			expect(mockNavigate).toHaveBeenCalledWith("/marketing");
+		});
+	});
 });

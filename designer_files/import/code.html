@@ -1,201 +1,291 @@
-<!DOCTYPE html>
-<html lang="en"><head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>HereCRM - Smart Import Mapping</title>
-<link href="https://fonts.googleapis.com" rel="preconnect"/>
-<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
-<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-<script>
-        tailwind.config = {
-            darkMode: "class",
-            theme: {
-                extend: {
-                    colors: {
-                        primary: "#0066FF",
-                        "primary-dark": "#0052CC",
-                        "background-light": "#F3F4F6",
-                        "background-dark": "#0B1120",
-                        "surface-light": "#FFFFFF",
-                        "surface-dark": "#1F2937",
-                    },
-                    fontFamily: {
-                        display: ["Inter", "sans-serif"],
-                        body: ["Inter", "sans-serif"],
-                    },
-                    borderRadius: {
-                        DEFAULT: "1rem",
-                        'xl': '1rem',
-                        '2xl': '1.5rem',
-                    },
-                    boxShadow: {
-                        'soft': '0 4px 20px -2px rgba(0, 0, 0, 0.05)',
-                        'glow': '0 0 15px rgba(0, 102, 255, 0.3)',
-                    }
-                },
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>HereCRM - Smart Import Mapping</title>
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              primary: "#0066FF",
+              "primary-dark": "#0052CC",
+              "background-light": "#F3F4F6",
+              "background-dark": "#0B1120",
+              "surface-light": "#FFFFFF",
+              "surface-dark": "#1F2937",
             },
-        };
+            fontFamily: {
+              display: ["Inter", "sans-serif"],
+              body: ["Inter", "sans-serif"],
+            },
+            borderRadius: {
+              DEFAULT: "1rem",
+              xl: "1rem",
+              "2xl": "1.5rem",
+            },
+            boxShadow: {
+              soft: "0 4px 20px -2px rgba(0, 0, 0, 0.05)",
+              glow: "0 0 15px rgba(0, 102, 255, 0.3)",
+            },
+          },
+        },
+      };
     </script>
-<style type="text/tailwindcss">
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        @supports (-webkit-touch-callout: none) {
-            .safe-bottom {
-                padding-bottom: env(safe-area-inset-bottom);
-            }
+    <style type="text/tailwindcss">
+      .no-scrollbar::-webkit-scrollbar {
+        display: none;
+      }
+      .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+      }
+      @supports (-webkit-touch-callout: none) {
+        .safe-bottom {
+          padding-bottom: env(safe-area-inset-bottom);
         }
-        .material-symbols-outlined {
-            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
-        }
-        .ios-blur {
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-        }
+      }
+      .material-symbols-outlined {
+        font-variation-settings:
+          "FILL" 0,
+          "wght" 400,
+          "GRAD" 0,
+          "opsz" 24;
+      }
+      .ios-blur {
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+      }
     </style>
-<style>
-    body {
-      min-height: max(884px, 100dvh);
-    }
-  </style>
+    <style>
+      body {
+        min-height: max(884px, 100dvh);
+      }
+    </style>
   </head>
-<body class="bg-background-light dark:bg-background-dark font-body text-gray-800 dark:text-gray-100 min-h-screen flex justify-center selection:bg-primary selection:text-white antialiased">
-<div class="w-full max-w-md bg-background-light dark:bg-background-dark min-h-screen relative shadow-2xl overflow-hidden flex flex-col">
-<header class="pt-12 pb-4 px-6 flex items-center justify-between bg-surface-light/80 dark:bg-surface-dark/80 ios-blur sticky top-0 z-20 border-b border-gray-200 dark:border-gray-800">
-<div class="flex items-center gap-3">
-<button class="text-gray-500">
-<span class="material-symbols-outlined">arrow_back_ios_new</span>
-</button>
-<div>
-<h1 class="text-lg font-bold text-gray-900 dark:text-white leading-tight">Header Mapping</h1>
-<p class="text-xs text-gray-500 font-medium">Verify AI suggestions</p>
-</div>
-</div>
-<div class="w-8 h-8 bg-blue-50 dark:bg-blue-900/30 rounded-full flex items-center justify-center text-primary">
-<span class="material-symbols-outlined text-lg">auto_awesome</span>
-</div>
-</header>
-<main class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-6">
-<div class="bg-primary/5 dark:bg-primary/10 border border-primary/20 rounded-2xl p-4 flex items-start gap-3">
-<span class="material-symbols-outlined text-primary">info</span>
-<p class="text-xs leading-relaxed text-gray-700 dark:text-gray-300">
-                    We've automatically mapped your CSV headers to CRM fields. Review the connections below before proceeding.
-                </p>
-</div>
-<div class="space-y-3">
-<div class="flex items-center justify-between px-2 text-[10px] font-bold text-gray-400 uppercase tracking-widest">
-<span>Your Header</span>
-<span>Mapped Field</span>
-</div>
-<div class="space-y-2">
-<div class="bg-white dark:bg-surface-dark border border-gray-200 dark:border-gray-800 rounded-xl p-3 flex items-center justify-between shadow-soft">
-<div class="flex flex-col">
-<span class="text-xs font-bold text-gray-500 mb-0.5">CSV Column</span>
-<span class="text-sm font-semibold">Client Name</span>
-</div>
-<span class="material-symbols-outlined text-gray-300">trending_flat</span>
-<div class="w-1/2">
-<select class="w-full bg-gray-50 dark:bg-gray-800 border-none rounded-lg text-sm font-medium focus:ring-1 focus:ring-primary py-2 px-3">
-<option selected="">name</option>
-<option>first_name</option>
-<option>last_name</option>
-<option>company</option>
-</select>
-</div>
-</div>
-<div class="bg-white dark:bg-surface-dark border border-gray-200 dark:border-gray-800 rounded-xl p-3 flex items-center justify-between shadow-soft">
-<div class="flex flex-col">
-<span class="text-xs font-bold text-gray-500 mb-0.5">CSV Column</span>
-<span class="text-sm font-semibold">Phone #</span>
-</div>
-<span class="material-symbols-outlined text-gray-300">trending_flat</span>
-<div class="w-1/2">
-<select class="w-full bg-gray-50 dark:bg-gray-800 border-none rounded-lg text-sm font-medium focus:ring-1 focus:ring-primary py-2 px-3">
-<option selected="">phone</option>
-<option>mobile</option>
-<option>work_phone</option>
-<option>fax</option>
-</select>
-</div>
-</div>
-<div class="bg-white dark:bg-surface-dark border border-gray-200 dark:border-gray-800 rounded-xl p-3 flex items-center justify-between shadow-soft">
-<div class="flex flex-col">
-<span class="text-xs font-bold text-gray-500 mb-0.5">CSV Column</span>
-<span class="text-sm font-semibold">Home Address</span>
-</div>
-<span class="material-symbols-outlined text-gray-300">trending_flat</span>
-<div class="w-1/2">
-<select class="w-full bg-gray-50 dark:bg-gray-800 border-none rounded-lg text-sm font-medium focus:ring-1 focus:ring-primary py-2 px-3">
-<option selected="">address_line_1</option>
-<option>city</option>
-<option>postal_code</option>
-<option>Ignore Field</option>
-</select>
-</div>
-</div>
-<div class="bg-white dark:bg-surface-dark border border-gray-200 dark:border-gray-800 rounded-xl p-3 flex items-center justify-between shadow-soft border-l-4 border-l-amber-400">
-<div class="flex flex-col">
-<span class="text-xs font-bold text-amber-500 mb-0.5 text-opacity-80">Uncertain Match</span>
-<span class="text-sm font-semibold">Notes / History</span>
-</div>
-<span class="material-symbols-outlined text-gray-300">trending_flat</span>
-<div class="w-1/2">
-<select class="w-full bg-amber-50 dark:bg-amber-900/20 border-none rounded-lg text-sm font-medium focus:ring-1 focus:ring-amber-400 py-2 px-3">
-<option selected="">description</option>
-<option>tags</option>
-<option>internal_notes</option>
-<option>Ignore Field</option>
-</select>
-</div>
-</div>
-</div>
-</div>
-<div class="bg-gray-100 dark:bg-gray-800/50 rounded-2xl p-4">
-<div class="flex items-center gap-2 mb-2 text-amber-600 dark:text-amber-500">
-<span class="material-symbols-outlined text-lg">warning</span>
-<span class="text-xs font-bold uppercase tracking-wider">Atomic Import Policy</span>
-</div>
-<p class="text-[11px] text-gray-500 dark:text-gray-400 leading-relaxed">
-                    This import is <strong>atomic</strong>. If a single row fails validation (e.g. invalid email format), the entire batch of 142 records will be rolled back to ensure data integrity.
-                </p>
-</div>
-</main>
-<div class="bg-white/95 dark:bg-surface-dark/95 ios-blur border-t border-gray-200 dark:border-gray-800 p-6 safe-bottom">
-<div class="flex flex-col gap-3">
-<button class="w-full bg-primary hover:bg-primary-dark text-white font-bold py-4 rounded-2xl shadow-glow transition-all active:scale-[0.98] flex items-center justify-center gap-2">
-<span class="material-symbols-outlined">upload_file</span>
-                    Start Atomic Import
-                </button>
-<button class="w-full bg-transparent text-gray-500 dark:text-gray-400 font-semibold py-2 text-sm hover:text-gray-700 dark:hover:text-gray-200 transition-colors">
-                    Cancel &amp; Upload Different File
-                </button>
-</div>
-</div>
-<nav class="pb-8 pt-2 px-6 bg-white dark:bg-surface-dark border-t border-gray-100 dark:border-gray-800">
-<div class="flex justify-between items-center">
-<button class="flex flex-col items-center gap-1 text-gray-400">
-<span class="material-symbols-outlined text-2xl">chat</span>
-<span class="text-[10px] font-medium">Chat</span>
-</button>
-<button class="flex flex-col items-center gap-1 text-gray-400">
-<span class="material-symbols-outlined text-2xl">calendar_today</span>
-<span class="text-[10px] font-medium">Schedule</span>
-</button>
-<button class="flex flex-col items-center gap-1 text-primary">
-<span class="material-symbols-outlined text-2xl" style="font-variation-settings: 'FILL' 1">database</span>
-<span class="text-[10px] font-bold">Data</span>
-</button>
-<button class="flex flex-col items-center gap-1 text-gray-400">
-<span class="material-symbols-outlined text-2xl">receipt_long</span>
-<span class="text-[10px] font-medium">Invoices</span>
-</button>
-<button class="flex flex-col items-center gap-1 text-gray-400">
-<span class="material-symbols-outlined text-2xl">settings</span>
-<span class="text-[10px] font-medium">Settings</span>
-</button>
-</div>
-</nav>
-</div>
-
-</body></html>
+  <body
+    class="bg-background-light dark:bg-background-dark font-body text-gray-800 dark:text-gray-100 min-h-screen flex justify-center selection:bg-primary selection:text-white antialiased"
+  >
+    <div
+      class="w-full max-w-md bg-background-light dark:bg-background-dark min-h-screen relative shadow-2xl overflow-hidden flex flex-col"
+    >
+      <header
+        class="pt-12 pb-4 px-6 flex items-center justify-between bg-surface-light/80 dark:bg-surface-dark/80 ios-blur sticky top-0 z-20 border-b border-gray-200 dark:border-gray-800"
+      >
+        <div class="flex items-center gap-3">
+          <button class="text-gray-500">
+            <span class="material-symbols-outlined">arrow_back_ios_new</span>
+          </button>
+          <div>
+            <h1
+              class="text-lg font-bold text-gray-900 dark:text-white leading-tight"
+            >
+              Header Mapping
+            </h1>
+            <p class="text-xs text-gray-500 font-medium">
+              Verify AI suggestions
+            </p>
+          </div>
+        </div>
+        <div
+          class="w-8 h-8 bg-blue-50 dark:bg-blue-900/30 rounded-full flex items-center justify-center text-primary"
+        >
+          <span class="material-symbols-outlined text-lg">auto_awesome</span>
+        </div>
+      </header>
+      <main class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-6">
+        <div
+          class="bg-primary/5 dark:bg-primary/10 border border-primary/20 rounded-2xl p-4 flex items-start gap-3"
+        >
+          <span class="material-symbols-outlined text-primary">info</span>
+          <p class="text-xs leading-relaxed text-gray-700 dark:text-gray-300">
+            We've automatically mapped your CSV headers to CRM fields. Review
+            the connections below before proceeding.
+          </p>
+        </div>
+        <div class="space-y-3">
+          <div
+            class="flex items-center justify-between px-2 text-[10px] font-bold text-gray-400 uppercase tracking-widest"
+          >
+            <span>Your Header</span>
+            <span>Mapped Field</span>
+          </div>
+          <div class="space-y-2">
+            <div
+              class="bg-white dark:bg-surface-dark border border-gray-200 dark:border-gray-800 rounded-xl p-3 flex items-center justify-between shadow-soft"
+            >
+              <div class="flex flex-col">
+                <span class="text-xs font-bold text-gray-500 mb-0.5"
+                  >CSV Column</span
+                >
+                <span class="text-sm font-semibold">Client Name</span>
+              </div>
+              <span class="material-symbols-outlined text-gray-300"
+                >trending_flat</span
+              >
+              <div class="w-1/2">
+                <select
+                  class="w-full bg-gray-50 dark:bg-gray-800 border-none rounded-lg text-sm font-medium focus:ring-1 focus:ring-primary py-2 px-3"
+                >
+                  <option selected="">name</option>
+                  <option>first_name</option>
+                  <option>last_name</option>
+                  <option>company</option>
+                </select>
+              </div>
+            </div>
+            <div
+              class="bg-white dark:bg-surface-dark border border-gray-200 dark:border-gray-800 rounded-xl p-3 flex items-center justify-between shadow-soft"
+            >
+              <div class="flex flex-col">
+                <span class="text-xs font-bold text-gray-500 mb-0.5"
+                  >CSV Column</span
+                >
+                <span class="text-sm font-semibold">Phone #</span>
+              </div>
+              <span class="material-symbols-outlined text-gray-300"
+                >trending_flat</span
+              >
+              <div class="w-1/2">
+                <select
+                  class="w-full bg-gray-50 dark:bg-gray-800 border-none rounded-lg text-sm font-medium focus:ring-1 focus:ring-primary py-2 px-3"
+                >
+                  <option selected="">phone</option>
+                  <option>mobile</option>
+                  <option>work_phone</option>
+                  <option>fax</option>
+                </select>
+              </div>
+            </div>
+            <div
+              class="bg-white dark:bg-surface-dark border border-gray-200 dark:border-gray-800 rounded-xl p-3 flex items-center justify-between shadow-soft"
+            >
+              <div class="flex flex-col">
+                <span class="text-xs font-bold text-gray-500 mb-0.5"
+                  >CSV Column</span
+                >
+                <span class="text-sm font-semibold">Home Address</span>
+              </div>
+              <span class="material-symbols-outlined text-gray-300"
+                >trending_flat</span
+              >
+              <div class="w-1/2">
+                <select
+                  class="w-full bg-gray-50 dark:bg-gray-800 border-none rounded-lg text-sm font-medium focus:ring-1 focus:ring-primary py-2 px-3"
+                >
+                  <option selected="">address_line_1</option>
+                  <option>city</option>
+                  <option>postal_code</option>
+                  <option>Ignore Field</option>
+                </select>
+              </div>
+            </div>
+            <div
+              class="bg-white dark:bg-surface-dark border border-gray-200 dark:border-gray-800 rounded-xl p-3 flex items-center justify-between shadow-soft border-l-4 border-l-amber-400"
+            >
+              <div class="flex flex-col">
+                <span
+                  class="text-xs font-bold text-amber-500 mb-0.5 text-opacity-80"
+                  >Uncertain Match</span
+                >
+                <span class="text-sm font-semibold">Notes / History</span>
+              </div>
+              <span class="material-symbols-outlined text-gray-300"
+                >trending_flat</span
+              >
+              <div class="w-1/2">
+                <select
+                  class="w-full bg-amber-50 dark:bg-amber-900/20 border-none rounded-lg text-sm font-medium focus:ring-1 focus:ring-amber-400 py-2 px-3"
+                >
+                  <option selected="">description</option>
+                  <option>tags</option>
+                  <option>internal_notes</option>
+                  <option>Ignore Field</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="bg-gray-100 dark:bg-gray-800/50 rounded-2xl p-4">
+          <div
+            class="flex items-center gap-2 mb-2 text-amber-600 dark:text-amber-500"
+          >
+            <span class="material-symbols-outlined text-lg">warning</span>
+            <span class="text-xs font-bold uppercase tracking-wider"
+              >Atomic Import Policy</span
+            >
+          </div>
+          <p
+            class="text-[11px] text-gray-500 dark:text-gray-400 leading-relaxed"
+          >
+            This import is <strong>atomic</strong>. If a single row fails
+            validation (e.g. invalid email format), the entire batch of 142
+            records will be rolled back to ensure data integrity.
+          </p>
+        </div>
+      </main>
+      <div
+        class="bg-white/95 dark:bg-surface-dark/95 ios-blur border-t border-gray-200 dark:border-gray-800 p-6 safe-bottom"
+      >
+        <div class="flex flex-col gap-3">
+          <button
+            class="w-full bg-primary hover:bg-primary-dark text-white font-bold py-4 rounded-2xl shadow-glow transition-all active:scale-[0.98] flex items-center justify-center gap-2"
+          >
+            <span class="material-symbols-outlined">upload_file</span>
+            Start Atomic Import
+          </button>
+          <button
+            class="w-full bg-transparent text-gray-500 dark:text-gray-400 font-semibold py-2 text-sm hover:text-gray-700 dark:hover:text-gray-200 transition-colors"
+          >
+            Cancel &amp; Upload Different File
+          </button>
+        </div>
+      </div>
+      <nav
+        class="pb-8 pt-2 px-6 bg-white dark:bg-surface-dark border-t border-gray-100 dark:border-gray-800"
+      >
+        <div class="flex justify-between items-center">
+          <button class="flex flex-col items-center gap-1 text-gray-400">
+            <span class="material-symbols-outlined text-2xl">chat</span>
+            <span class="text-[10px] font-medium">Chat</span>
+          </button>
+          <button class="flex flex-col items-center gap-1 text-gray-400">
+            <span class="material-symbols-outlined text-2xl"
+              >calendar_today</span
+            >
+            <span class="text-[10px] font-medium">Schedule</span>
+          </button>
+          <button class="flex flex-col items-center gap-1 text-primary">
+            <span
+              class="material-symbols-outlined text-2xl"
+              style="font-variation-settings: &quot;FILL&quot; 1"
+              >database</span
+            >
+            <span class="text-[10px] font-bold">Data</span>
+          </button>
+          <button class="flex flex-col items-center gap-1 text-gray-400">
+            <span class="material-symbols-outlined text-2xl">receipt_long</span>
+            <span class="text-[10px] font-medium">Invoices</span>
+          </button>
+          <button class="flex flex-col items-center gap-1 text-gray-400">
+            <span class="material-symbols-outlined text-2xl">settings</span>
+            <span class="text-[10px] font-medium">Settings</span>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </body>
+</html>

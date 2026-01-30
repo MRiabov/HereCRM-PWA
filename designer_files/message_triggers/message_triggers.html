@@ -1,224 +1,370 @@
-<!DOCTYPE html>
-<html lang="en"><head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>HereCRM - Automated Triggers</title>
-<link href="https://fonts.googleapis.com" rel="preconnect"/>
-<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
-<script src="https://cdn.tailwindcss.com?plugins=forms,typography,container-queries"></script>
-<script>
-        tailwind.config = {
-            darkMode: "class",
-            theme: {
-                extend: {
-                    colors: {
-                        primary: "#0066FF",
-                        "primary-dark": "#0052CC",
-                        "background-light": "#F3F4F6",
-                        "background-dark": "#0B1120",
-                        "surface-light": "#FFFFFF",
-                        "surface-dark": "#1F2937",
-                        "whatsapp": "#25D366",
-                    },
-                    fontFamily: {
-                        display: ["Inter", "sans-serif"],
-                        body: ["Inter", "sans-serif"],
-                    },
-                    borderRadius: {
-                        DEFAULT: "1rem",
-                        'xl': '1rem',
-                        '2xl': '1.5rem',
-                    },
-                    boxShadow: {
-                        'soft': '0 4px 20px -2px rgba(0, 0, 0, 0.05)',
-                    }
-                },
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>HereCRM - Automated Triggers</title>
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,typography,container-queries"></script>
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              primary: "#0066FF",
+              "primary-dark": "#0052CC",
+              "background-light": "#F3F4F6",
+              "background-dark": "#0B1120",
+              "surface-light": "#FFFFFF",
+              "surface-dark": "#1F2937",
+              whatsapp: "#25D366",
             },
-        };
+            fontFamily: {
+              display: ["Inter", "sans-serif"],
+              body: ["Inter", "sans-serif"],
+            },
+            borderRadius: {
+              DEFAULT: "1rem",
+              xl: "1rem",
+              "2xl": "1.5rem",
+            },
+            boxShadow: {
+              soft: "0 4px 20px -2px rgba(0, 0, 0, 0.05)",
+            },
+          },
+        },
+      };
     </script>
-<style type="text/tailwindcss">
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
-        .ios-toggle:checked ~ .toggle-bg {
-            background-color: #0066FF;
-        }
-        .ios-toggle:checked ~ .toggle-dot {
-            transform: translateX(1.25rem);
-        }
-        .material-symbols-outlined {
-            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
-        }
+    <style type="text/tailwindcss">
+      .no-scrollbar::-webkit-scrollbar {
+        display: none;
+      }
+      .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+      }
+      .ios-toggle:checked ~ .toggle-bg {
+        background-color: #0066ff;
+      }
+      .ios-toggle:checked ~ .toggle-dot {
+        transform: translateX(1.25rem);
+      }
+      .material-symbols-outlined {
+        font-variation-settings:
+          "FILL" 0,
+          "wght" 400,
+          "GRAD" 0,
+          "opsz" 24;
+      }
     </style>
-<style>
-    body {
-      min-height: max(884px, 100dvh);
-    }
-  </style>
+    <style>
+      body {
+        min-height: max(884px, 100dvh);
+      }
+    </style>
   </head>
-<body class="bg-background-light dark:bg-background-dark font-body text-gray-800 dark:text-gray-100 min-h-screen flex justify-center selection:bg-primary selection:text-white antialiased">
-<div class="w-full max-w-md bg-background-light dark:bg-background-dark min-h-screen relative shadow-2xl overflow-hidden flex flex-col">
-<header class="pt-12 pb-4 px-6 flex items-center justify-between bg-surface-light/80 dark:bg-surface-dark/80 backdrop-blur-md sticky top-0 z-20 border-b border-gray-200 dark:border-gray-800">
-<div class="flex items-center gap-3">
-<button class="p-1 -ml-2 text-primary">
-<span class="material-symbols-outlined text-2xl">chevron_left</span>
-</button>
-<div>
-<h1 class="text-lg font-bold text-gray-900 dark:text-white leading-tight">Message Triggers</h1>
-<p class="text-xs text-gray-500 dark:text-gray-400 font-medium">Automated Customer Updates</p>
-</div>
-</div>
-<button class="text-primary font-semibold text-sm">Save</button>
-</header>
-<main class="flex-1 px-4 py-6 overflow-y-auto no-scrollbar">
-<div class="mb-6 px-2">
-<h2 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">Core Event Triggers</h2>
-<div class="space-y-3">
-<div class="bg-white dark:bg-surface-dark rounded-2xl p-4 shadow-soft border border-gray-100 dark:border-gray-700">
-<div class="flex items-center justify-between mb-4">
-<div class="flex items-center gap-3">
-<div class="w-10 h-10 bg-blue-50 dark:bg-blue-900/20 rounded-xl flex items-center justify-center text-primary">
-<span class="material-symbols-outlined">event_available</span>
-</div>
-<div>
-<h3 class="font-bold text-gray-900 dark:text-white">Job Booked</h3>
-<div class="flex items-center gap-1.5 mt-0.5">
-<span class="material-symbols-outlined text-[14px] text-whatsapp">chat</span>
-<span class="material-symbols-outlined text-[14px] text-gray-400">sms</span>
-<span class="text-[10px] font-medium text-gray-400">WhatsApp + SMS</span>
-</div>
-</div>
-</div>
-<label class="relative inline-flex items-center cursor-pointer">
-<input checked="" class="sr-only ios-toggle" type="checkbox"/>
-<div class="toggle-bg w-11 h-6 bg-gray-200 dark:bg-gray-700 rounded-full transition-colors"></div>
-<div class="toggle-dot absolute left-0.5 top-0.5 bg-white w-5 h-5 rounded-full transition-transform shadow-sm"></div>
-</label>
-</div>
-<div class="flex gap-2">
-<button class="flex-1 py-2.5 px-4 rounded-xl bg-gray-50 dark:bg-gray-800 text-gray-600 dark:text-gray-300 text-sm font-semibold flex items-center justify-center gap-2 border border-gray-100 dark:border-gray-700">
-<span class="material-symbols-outlined text-lg">visibility</span>
-                                Preview Message
-                            </button>
-</div>
-</div>
-<div class="bg-white dark:bg-surface-dark rounded-2xl p-4 shadow-soft border border-gray-100 dark:border-gray-700">
-<div class="flex items-center justify-between mb-4">
-<div class="flex items-center gap-3">
-<div class="w-10 h-10 bg-orange-50 dark:bg-orange-900/20 rounded-xl flex items-center justify-center text-orange-500">
-<span class="material-symbols-outlined">directions_car</span>
-</div>
-<div>
-<h3 class="font-bold text-gray-900 dark:text-white">On My Way</h3>
-<div class="flex items-center gap-1.5 mt-0.5">
-<span class="material-symbols-outlined text-[14px] text-whatsapp">chat</span>
-<span class="text-[10px] font-medium text-gray-400">WhatsApp only</span>
-</div>
-</div>
-</div>
-<label class="relative inline-flex items-center cursor-pointer">
-<input checked="" class="sr-only ios-toggle" type="checkbox"/>
-<div class="toggle-bg w-11 h-6 bg-gray-200 dark:bg-gray-700 rounded-full transition-colors"></div>
-<div class="toggle-dot absolute left-0.5 top-0.5 bg-white w-5 h-5 rounded-full transition-transform shadow-sm"></div>
-</label>
-</div>
-<div class="flex gap-2">
-<button class="flex-1 py-2.5 px-4 rounded-xl bg-gray-50 dark:bg-gray-800 text-gray-600 dark:text-gray-300 text-sm font-semibold flex items-center justify-center gap-2 border border-gray-100 dark:border-gray-700">
-<span class="material-symbols-outlined text-lg">visibility</span>
-                                Preview Message
-                            </button>
-</div>
-</div>
-<div class="bg-white dark:bg-surface-dark rounded-2xl p-4 shadow-soft border border-gray-100 dark:border-gray-700">
-<div class="flex items-center justify-between mb-4">
-<div class="flex items-center gap-3">
-<div class="w-10 h-10 bg-green-50 dark:bg-green-900/20 rounded-xl flex items-center justify-center text-green-500">
-<span class="material-symbols-outlined text-fill-1">task_alt</span>
-</div>
-<div>
-<h3 class="font-bold text-gray-900 dark:text-white">Job Completed</h3>
-<div class="flex items-center gap-1.5 mt-0.5">
-<span class="material-symbols-outlined text-[14px] text-whatsapp">chat</span>
-<span class="material-symbols-outlined text-[14px] text-gray-400">sms</span>
-<span class="text-[10px] font-medium text-gray-400">Includes Invoice Link</span>
-</div>
-</div>
-</div>
-<label class="relative inline-flex items-center cursor-pointer">
-<input class="sr-only ios-toggle" type="checkbox"/>
-<div class="toggle-bg w-11 h-6 bg-gray-200 dark:bg-gray-700 rounded-full transition-colors"></div>
-<div class="toggle-dot absolute left-0.5 top-0.5 bg-white w-5 h-5 rounded-full transition-transform shadow-sm"></div>
-</label>
-</div>
-<div class="flex gap-2">
-<button class="flex-1 py-2.5 px-4 rounded-xl bg-gray-50 dark:bg-gray-800 text-gray-600 dark:text-gray-300 text-sm font-semibold flex items-center justify-center gap-2 border border-gray-100 dark:border-gray-700">
-<span class="material-symbols-outlined text-lg">visibility</span>
-                                Preview Message
-                            </button>
-</div>
-</div>
-</div>
-</div>
-<div class="mb-6 px-2">
-<h2 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">Follow-ups</h2>
-<div class="bg-white dark:bg-surface-dark rounded-2xl p-4 shadow-soft border border-gray-100 dark:border-gray-700">
-<div class="flex items-center justify-between">
-<div class="flex items-center gap-3">
-<div class="w-10 h-10 bg-purple-50 dark:bg-purple-900/20 rounded-xl flex items-center justify-center text-purple-500">
-<span class="material-symbols-outlined">reviews</span>
-</div>
-<div>
-<h3 class="font-bold text-gray-900 dark:text-white">Review Request</h3>
-<p class="text-xs text-gray-400">24h after completion</p>
-</div>
-</div>
-<label class="relative inline-flex items-center cursor-pointer">
-<input checked="" class="sr-only ios-toggle" type="checkbox"/>
-<div class="toggle-bg w-11 h-6 bg-gray-200 dark:bg-gray-700 rounded-full transition-colors"></div>
-<div class="toggle-dot absolute left-0.5 top-0.5 bg-white w-5 h-5 rounded-full transition-transform shadow-sm"></div>
-</label>
-</div>
-</div>
-</div>
-<div class="px-2 mt-4">
-<div class="bg-primary/10 dark:bg-primary/5 p-4 rounded-2xl border border-primary/20">
-<div class="flex gap-3">
-<span class="material-symbols-outlined text-primary">info</span>
-<p class="text-sm text-primary-dark dark:text-blue-400 leading-relaxed font-medium">
-                            Automation messages are only sent between 8:00 AM and 8:00 PM local time to ensure professional communication.
-                        </p>
-</div>
-</div>
-</div>
-</main>
-<nav class="bg-white dark:bg-surface-dark border-t border-gray-200 dark:border-gray-800 pb-8 pt-3 px-6 z-30">
-<div class="flex justify-between items-center">
-<button class="flex flex-col items-center gap-1 text-gray-400 hover:text-primary transition-colors group">
-<span class="material-symbols-outlined text-2xl group-hover:scale-110 transition-transform">chat</span>
-<span class="text-[10px] font-medium">Chat</span>
-</button>
-<button class="flex flex-col items-center gap-1 text-gray-400 hover:text-primary transition-colors group">
-<span class="material-symbols-outlined text-2xl group-hover:scale-110 transition-transform">calendar_today</span>
-<span class="text-[10px] font-medium">Schedule</span>
-</button>
-<button class="flex flex-col items-center gap-1 text-gray-400 hover:text-primary transition-colors group">
-<span class="material-symbols-outlined text-2xl group-hover:scale-110 transition-transform">receipt_long</span>
-<span class="text-[10px] font-medium">Invoices</span>
-</button>
-<button class="flex flex-col items-center gap-1 text-primary">
-<div class="bg-blue-50 dark:bg-blue-900/20 px-4 py-1 rounded-full flex flex-col items-center">
-<span class="material-symbols-outlined text-2xl" style="font-variation-settings: 'FILL' 1">settings</span>
-</div>
-<span class="text-[10px] font-bold">Settings</span>
-</button>
-</div>
-</nav>
-</div>
-
-</body></html>
+  <body
+    class="bg-background-light dark:bg-background-dark font-body text-gray-800 dark:text-gray-100 min-h-screen flex justify-center selection:bg-primary selection:text-white antialiased"
+  >
+    <div
+      class="w-full max-w-md bg-background-light dark:bg-background-dark min-h-screen relative shadow-2xl overflow-hidden flex flex-col"
+    >
+      <header
+        class="pt-12 pb-4 px-6 flex items-center justify-between bg-surface-light/80 dark:bg-surface-dark/80 backdrop-blur-md sticky top-0 z-20 border-b border-gray-200 dark:border-gray-800"
+      >
+        <div class="flex items-center gap-3">
+          <button class="p-1 -ml-2 text-primary">
+            <span class="material-symbols-outlined text-2xl">chevron_left</span>
+          </button>
+          <div>
+            <h1
+              class="text-lg font-bold text-gray-900 dark:text-white leading-tight"
+            >
+              Message Triggers
+            </h1>
+            <p class="text-xs text-gray-500 dark:text-gray-400 font-medium">
+              Automated Customer Updates
+            </p>
+          </div>
+        </div>
+        <button class="text-primary font-semibold text-sm">Save</button>
+      </header>
+      <main class="flex-1 px-4 py-6 overflow-y-auto no-scrollbar">
+        <div class="mb-6 px-2">
+          <h2
+            class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3"
+          >
+            Core Event Triggers
+          </h2>
+          <div class="space-y-3">
+            <div
+              class="bg-white dark:bg-surface-dark rounded-2xl p-4 shadow-soft border border-gray-100 dark:border-gray-700"
+            >
+              <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-3">
+                  <div
+                    class="w-10 h-10 bg-blue-50 dark:bg-blue-900/20 rounded-xl flex items-center justify-center text-primary"
+                  >
+                    <span class="material-symbols-outlined"
+                      >event_available</span
+                    >
+                  </div>
+                  <div>
+                    <h3 class="font-bold text-gray-900 dark:text-white">
+                      Job Booked
+                    </h3>
+                    <div class="flex items-center gap-1.5 mt-0.5">
+                      <span
+                        class="material-symbols-outlined text-[14px] text-whatsapp"
+                        >chat</span
+                      >
+                      <span
+                        class="material-symbols-outlined text-[14px] text-gray-400"
+                        >sms</span
+                      >
+                      <span class="text-[10px] font-medium text-gray-400"
+                        >WhatsApp + SMS</span
+                      >
+                    </div>
+                  </div>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer">
+                  <input
+                    checked=""
+                    class="sr-only ios-toggle"
+                    type="checkbox"
+                  />
+                  <div
+                    class="toggle-bg w-11 h-6 bg-gray-200 dark:bg-gray-700 rounded-full transition-colors"
+                  ></div>
+                  <div
+                    class="toggle-dot absolute left-0.5 top-0.5 bg-white w-5 h-5 rounded-full transition-transform shadow-sm"
+                  ></div>
+                </label>
+              </div>
+              <div class="flex gap-2">
+                <button
+                  class="flex-1 py-2.5 px-4 rounded-xl bg-gray-50 dark:bg-gray-800 text-gray-600 dark:text-gray-300 text-sm font-semibold flex items-center justify-center gap-2 border border-gray-100 dark:border-gray-700"
+                >
+                  <span class="material-symbols-outlined text-lg"
+                    >visibility</span
+                  >
+                  Preview Message
+                </button>
+              </div>
+            </div>
+            <div
+              class="bg-white dark:bg-surface-dark rounded-2xl p-4 shadow-soft border border-gray-100 dark:border-gray-700"
+            >
+              <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-3">
+                  <div
+                    class="w-10 h-10 bg-orange-50 dark:bg-orange-900/20 rounded-xl flex items-center justify-center text-orange-500"
+                  >
+                    <span class="material-symbols-outlined"
+                      >directions_car</span
+                    >
+                  </div>
+                  <div>
+                    <h3 class="font-bold text-gray-900 dark:text-white">
+                      On My Way
+                    </h3>
+                    <div class="flex items-center gap-1.5 mt-0.5">
+                      <span
+                        class="material-symbols-outlined text-[14px] text-whatsapp"
+                        >chat</span
+                      >
+                      <span class="text-[10px] font-medium text-gray-400"
+                        >WhatsApp only</span
+                      >
+                    </div>
+                  </div>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer">
+                  <input
+                    checked=""
+                    class="sr-only ios-toggle"
+                    type="checkbox"
+                  />
+                  <div
+                    class="toggle-bg w-11 h-6 bg-gray-200 dark:bg-gray-700 rounded-full transition-colors"
+                  ></div>
+                  <div
+                    class="toggle-dot absolute left-0.5 top-0.5 bg-white w-5 h-5 rounded-full transition-transform shadow-sm"
+                  ></div>
+                </label>
+              </div>
+              <div class="flex gap-2">
+                <button
+                  class="flex-1 py-2.5 px-4 rounded-xl bg-gray-50 dark:bg-gray-800 text-gray-600 dark:text-gray-300 text-sm font-semibold flex items-center justify-center gap-2 border border-gray-100 dark:border-gray-700"
+                >
+                  <span class="material-symbols-outlined text-lg"
+                    >visibility</span
+                  >
+                  Preview Message
+                </button>
+              </div>
+            </div>
+            <div
+              class="bg-white dark:bg-surface-dark rounded-2xl p-4 shadow-soft border border-gray-100 dark:border-gray-700"
+            >
+              <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-3">
+                  <div
+                    class="w-10 h-10 bg-green-50 dark:bg-green-900/20 rounded-xl flex items-center justify-center text-green-500"
+                  >
+                    <span class="material-symbols-outlined text-fill-1"
+                      >task_alt</span
+                    >
+                  </div>
+                  <div>
+                    <h3 class="font-bold text-gray-900 dark:text-white">
+                      Job Completed
+                    </h3>
+                    <div class="flex items-center gap-1.5 mt-0.5">
+                      <span
+                        class="material-symbols-outlined text-[14px] text-whatsapp"
+                        >chat</span
+                      >
+                      <span
+                        class="material-symbols-outlined text-[14px] text-gray-400"
+                        >sms</span
+                      >
+                      <span class="text-[10px] font-medium text-gray-400"
+                        >Includes Invoice Link</span
+                      >
+                    </div>
+                  </div>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer">
+                  <input class="sr-only ios-toggle" type="checkbox" />
+                  <div
+                    class="toggle-bg w-11 h-6 bg-gray-200 dark:bg-gray-700 rounded-full transition-colors"
+                  ></div>
+                  <div
+                    class="toggle-dot absolute left-0.5 top-0.5 bg-white w-5 h-5 rounded-full transition-transform shadow-sm"
+                  ></div>
+                </label>
+              </div>
+              <div class="flex gap-2">
+                <button
+                  class="flex-1 py-2.5 px-4 rounded-xl bg-gray-50 dark:bg-gray-800 text-gray-600 dark:text-gray-300 text-sm font-semibold flex items-center justify-center gap-2 border border-gray-100 dark:border-gray-700"
+                >
+                  <span class="material-symbols-outlined text-lg"
+                    >visibility</span
+                  >
+                  Preview Message
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="mb-6 px-2">
+          <h2
+            class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3"
+          >
+            Follow-ups
+          </h2>
+          <div
+            class="bg-white dark:bg-surface-dark rounded-2xl p-4 shadow-soft border border-gray-100 dark:border-gray-700"
+          >
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div
+                  class="w-10 h-10 bg-purple-50 dark:bg-purple-900/20 rounded-xl flex items-center justify-center text-purple-500"
+                >
+                  <span class="material-symbols-outlined">reviews</span>
+                </div>
+                <div>
+                  <h3 class="font-bold text-gray-900 dark:text-white">
+                    Review Request
+                  </h3>
+                  <p class="text-xs text-gray-400">24h after completion</p>
+                </div>
+              </div>
+              <label class="relative inline-flex items-center cursor-pointer">
+                <input checked="" class="sr-only ios-toggle" type="checkbox" />
+                <div
+                  class="toggle-bg w-11 h-6 bg-gray-200 dark:bg-gray-700 rounded-full transition-colors"
+                ></div>
+                <div
+                  class="toggle-dot absolute left-0.5 top-0.5 bg-white w-5 h-5 rounded-full transition-transform shadow-sm"
+                ></div>
+              </label>
+            </div>
+          </div>
+        </div>
+        <div class="px-2 mt-4">
+          <div
+            class="bg-primary/10 dark:bg-primary/5 p-4 rounded-2xl border border-primary/20"
+          >
+            <div class="flex gap-3">
+              <span class="material-symbols-outlined text-primary">info</span>
+              <p
+                class="text-sm text-primary-dark dark:text-blue-400 leading-relaxed font-medium"
+              >
+                Automation messages are only sent between 8:00 AM and 8:00 PM
+                local time to ensure professional communication.
+              </p>
+            </div>
+          </div>
+        </div>
+      </main>
+      <nav
+        class="bg-white dark:bg-surface-dark border-t border-gray-200 dark:border-gray-800 pb-8 pt-3 px-6 z-30"
+      >
+        <div class="flex justify-between items-center">
+          <button
+            class="flex flex-col items-center gap-1 text-gray-400 hover:text-primary transition-colors group"
+          >
+            <span
+              class="material-symbols-outlined text-2xl group-hover:scale-110 transition-transform"
+              >chat</span
+            >
+            <span class="text-[10px] font-medium">Chat</span>
+          </button>
+          <button
+            class="flex flex-col items-center gap-1 text-gray-400 hover:text-primary transition-colors group"
+          >
+            <span
+              class="material-symbols-outlined text-2xl group-hover:scale-110 transition-transform"
+              >calendar_today</span
+            >
+            <span class="text-[10px] font-medium">Schedule</span>
+          </button>
+          <button
+            class="flex flex-col items-center gap-1 text-gray-400 hover:text-primary transition-colors group"
+          >
+            <span
+              class="material-symbols-outlined text-2xl group-hover:scale-110 transition-transform"
+              >receipt_long</span
+            >
+            <span class="text-[10px] font-medium">Invoices</span>
+          </button>
+          <button class="flex flex-col items-center gap-1 text-primary">
+            <div
+              class="bg-blue-50 dark:bg-blue-900/20 px-4 py-1 rounded-full flex flex-col items-center"
+            >
+              <span
+                class="material-symbols-outlined text-2xl"
+                style="font-variation-settings: &quot;FILL&quot; 1"
+                >settings</span
+              >
+            </div>
+            <span class="text-[10px] font-bold">Settings</span>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </body>
+</html>

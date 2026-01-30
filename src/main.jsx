@@ -1,41 +1,41 @@
-import React from 'react'
-import ReactDOM from 'react-dom/client'
-import { ClerkProvider } from '@clerk/clerk-react'
-import posthog from 'posthog-js'
-import { PostHogProvider } from 'posthog-js/react'
-import App from './App'
-import './index.css'
+import React from "react";
+import ReactDOM from "react-dom/client";
+import { ClerkProvider } from "@clerk/clerk-react";
+import posthog from "posthog-js";
+import { PostHogProvider } from "posthog-js/react";
+import App from "./App";
+import "./index.css";
 
-const PUBLISHABLE_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY
+const PUBLISHABLE_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
 
 if (!PUBLISHABLE_KEY) {
-  throw new Error("Missing Publishable Key")
+	throw new Error("Missing Publishable Key");
 }
 
 if (import.meta.env.VITE_POSTHOG_KEY) {
-  posthog.init(import.meta.env.VITE_POSTHOG_KEY, {
-    api_host: '/api/v1/pwa/analytics/proxy',
-    ui_host: 'https://eu.posthog.com',
-    person_profiles: 'identified_only',
-  })
+	posthog.init(import.meta.env.VITE_POSTHOG_KEY, {
+		api_host: "/api/v1/pwa/analytics/proxy",
+		ui_host: "https://eu.posthog.com",
+		person_profiles: "identified_only",
+	});
 }
 
 // Handle Service Worker updates
-if ('serviceWorker' in navigator) {
-  let refreshing = false;
-  navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (refreshing) return;
-    refreshing = true;
-    window.location.reload();
-  });
+if ("serviceWorker" in navigator) {
+	let refreshing = false;
+	navigator.serviceWorker.addEventListener("controllerchange", () => {
+		if (refreshing) return;
+		refreshing = true;
+		window.location.reload();
+	});
 }
 
-ReactDOM.createRoot(document.getElementById('root')).render(
-  <React.StrictMode>
-    <ClerkProvider publishableKey={PUBLISHABLE_KEY} afterSignOutUrl="/">
-      <PostHogProvider client={posthog}>
-        <App />
-      </PostHogProvider>
-    </ClerkProvider>
-  </React.StrictMode>
-)
+ReactDOM.createRoot(document.getElementById("root")).render(
+	<React.StrictMode>
+		<ClerkProvider publishableKey={PUBLISHABLE_KEY} afterSignOutUrl="/">
+			<PostHogProvider client={posthog}>
+				<App />
+			</PostHogProvider>
+		</ClerkProvider>
+	</React.StrictMode>,
+);

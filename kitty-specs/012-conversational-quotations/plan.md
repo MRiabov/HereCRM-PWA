@@ -7,9 +7,11 @@
 **Status**: Planning
 
 ### Summary
+
 The Quotations system allows business owners to send formal price proposals to customers. It supports creation via Natural Language (Chat) or structured Web Forms. Accepted quotes become Jobs.
 
 ### Dependencies
+
 - Existing CRM Core
 - Web/PWA Framework
 - Clerk Authentication (for User/Business Identity)
@@ -23,10 +25,12 @@ The Quotations system allows business owners to send formal price proposals to c
 ## 3. Phase 1: Design & Contracts
 
 ### Data Model
-*Refers to `spec.md` Section 3 (Data Model) and `data-model.md` (if generated).*
+
+_Refers to `spec.md` Section 3 (Data Model) and `data-model.md` (if generated)._
 
 ### API Contracts
-*Refers to `spec.md` Section 2 (Functional Requirements).*
+
+_Refers to `spec.md` Section 2 (Functional Requirements)._
 
 ## 4. Execution Strategy
 

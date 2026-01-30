@@ -2,7 +2,6 @@
 description: Execute the implementation planning workflow using the plan template to generate design artifacts.
 ---
 
-
 # /spec-kitty.plan - Create Implementation Plan
 
 **Version**: 0.11.0+
@@ -104,6 +103,7 @@ Planning requirements (scale to complexity):
    - For each integration → patterns task
 
 2. **Generate and dispatch research agents**:
+
    ```
    For each unknown in Technical Context:
      Task: "Research {unknown} for {feature context}"
@@ -139,7 +139,7 @@ Planning requirements (scale to complexity):
    - Add only new technology from current plan
    - Preserve manual additions between markers
 
-**Output**: data-model.md, /contracts/*, quickstart.md, agent-specific file
+**Output**: data-model.md, /contracts/\*, quickstart.md, agent-specific file
 
 ## Key rules
 
@@ -153,6 +153,7 @@ Planning requirements (scale to complexity):
 **This command is COMPLETE after generating planning artifacts.**
 
 After reporting:
+
 - `plan.md` path
 - `research.md` path (if generated)
 - `data-model.md` path (if generated)
@@ -162,6 +163,7 @@ After reporting:
 **YOU MUST STOP HERE.**
 
 Do NOT:
+
 - ❌ Generate `tasks.md`
 - ❌ Create work package (WP) files
 - ❌ Create `tasks/` subdirectories

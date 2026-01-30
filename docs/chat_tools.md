@@ -45,64 +45,64 @@ This document lists every chat tool that currently requires a custom UI card des
    - **Fields**: `job_id` (Required), `assign_to_name` (Required).
 
 3. **Pipeline Summary (`GetPipelineTool`)**
-    - **Description**: View the sales funnel health.
-    - **Fields**: None.
+   - **Description**: View the sales funnel health.
+   - **Fields**: None.
 
 4. **Update Stage (`UpdateCustomerStageTool`)**
-    - **Description**: Move a customer to a different pipeline stage (e.g., 'Lost').
-    - **Fields**: `query` (Required), `stage` (Required).
+   - **Description**: Move a customer to a different pipeline stage (e.g., 'Lost').
+   - **Fields**: `query` (Required), `stage` (Required).
 
 5. **Convert Request (`ConvertRequestTool`)**
-    - **Description**: Turn a fuzzy request into a specific quote or job.
-    - **Fields**: `query` (Required), `action` (Required), `time`.
+   - **Description**: Turn a fuzzy request into a specific quote or job.
+   - **Fields**: `query` (Required), `action` (Required), `time`.
 
 6. **Mass Broadcast (`MassEmailTool`)**
-    - **Description**: Send a campaign to many customers at once.
-    - **Fields**: `subject` (Required), `body` (Required), `recipient_query`, `channel`.
+   - **Description**: Send a campaign to many customers at once.
+   - **Fields**: `subject` (Required), `body` (Required), `recipient_query`, `channel`.
 
 7. **Send Invoice (`SendInvoiceTool`)**
-    - **Description**: Prepare and dispatch an invoice to a customer.
-    - **Fields**: `query` (Required), `force_regenerate`.
+   - **Description**: Prepare and dispatch an invoice to a customer.
+   - **Fields**: `query` (Required), `force_regenerate`.
 
 ---
 
 ## Owner & Admin Tools (13)
 
 1. **Update Setting (`UpdateSettingsTool`)**
-    - **Description**: Change a specific business setting (e.g., timezone).
-    - **Fields**: `setting_key` (Required), `setting_value` (Required).
+   - **Description**: Change a specific business setting (e.g., timezone).
+   - **Fields**: `setting_key` (Required), `setting_value` (Required).
 
 2. **Add Service (`AddServiceTool`)**
-    - **Description**: Add a new service type to the product catalog.
-    - **Fields**: `name` (Required), `price` (Required).
+   - **Description**: Add a new service type to the product catalog.
+   - **Fields**: `name` (Required), `price` (Required).
 
 3. **Edit Service (`EditServiceTool`)**
-    - **Description**: Update pricing or name of a catalog service.
-    - **Fields**: `original_name` (Required), `new_name`, `new_price`.
+   - **Description**: Update pricing or name of a catalog service.
+   - **Fields**: `original_name` (Required), `new_name`, `new_price`.
 
 4. **Delete Service (`DeleteServiceTool`)**
-    - **Description**: Remove a service from the catalog.
-    - **Fields**: `name` (Required).
+   - **Description**: Remove a service from the catalog.
+   - **Fields**: `name` (Required).
 
 5. **Billing Status (`GetBillingStatusTool`)**
-    - **Description**: Check current plan limits and usage.
-    - **Fields**: None.
+   - **Description**: Check current plan limits and usage.
+   - **Fields**: None.
 
 6. **Manage Employees (`ManageEmployeesTool`)**
-    - **Description**: Access hiring/roles/availability features.
-    - **Fields**: `action` (Required), `details`.
+   - **Description**: Access hiring/roles/availability features.
+   - **Fields**: `action` (Required), `details`.
 
 7. **Promote User (`PromoteUserTool`)**
-    - **Description**: Change an employee to a manager role.
-    - **Fields**: `employee_query` (Required).
+   - **Description**: Change an employee to a manager role.
+   - **Fields**: `employee_query` (Required).
 
 8. **Dismiss User (`DismissUserTool`)**
-    - **Description**: Revoke a user's access to the business.
-    - **Fields**: `employee_query` (Required).
+   - **Description**: Revoke a user's access to the business.
+   - **Fields**: `employee_query` (Required).
 
 9. **Exit Data Management (`ExitDataManagementTool`)**
-    - **Description**: Exit the administrative data management mode.
-    - **Fields**: None.
+   - **Description**: Exit the administrative data management mode.
+   - **Fields**: None.
 
 10. **Get Workflow Settings (`GetWorkflowSettingsTool`)**
     - **Description**: View current invoicing/quoting logic.

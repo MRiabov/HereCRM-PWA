@@ -1,210 +1,321 @@
-<!DOCTYPE html>
-<html lang="en"><head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
-<title>Chat Lead Entry &amp; Confirmation</title>
-<link href="https://fonts.googleapis.com" rel="preconnect"/>
-<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
-<script src="https://cdn.tailwindcss.com?plugins=forms,typography,container-queries"></script>
-<script>
-        tailwind.config = {
-            darkMode: "class",
-            theme: {
-                extend: {
-                    colors: {
-                        primary: "#007BFF",
-                        secondary: "#E6F2FF",
-                        "background-light": "#F8FAFC",
-                        "background-dark": "#0F172A",
-                        "surface-light": "#FFFFFF",
-                        "surface-dark": "#1E293B",
-                        "text-light": "#1E293B",
-                        "text-dark": "#F1F5F9",
-                        "border-light": "#E2E8F0",
-                        "border-dark": "#334155",
-                    },
-                    fontFamily: {
-                        sans: ["Inter", "sans-serif"],
-                    },
-                    borderRadius: {
-                        DEFAULT: "0.75rem",
-                        'xl': "1rem",
-                        '2xl': "1.5rem",
-                    },
-                    boxShadow: {
-                        'soft': '0 4px 20px -2px rgba(0, 0, 0, 0.05)',
-                        'card': '0 10px 30px -5px rgba(0, 0, 0, 0.08)',
-                    }
-                },
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+      name="viewport"
+    />
+    <title>Chat Lead Entry &amp; Confirmation</title>
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/icon?family=Material+Icons+Round"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,typography,container-queries"></script>
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              primary: "#007BFF",
+              secondary: "#E6F2FF",
+              "background-light": "#F8FAFC",
+              "background-dark": "#0F172A",
+              "surface-light": "#FFFFFF",
+              "surface-dark": "#1E293B",
+              "text-light": "#1E293B",
+              "text-dark": "#F1F5F9",
+              "border-light": "#E2E8F0",
+              "border-dark": "#334155",
             },
-        };
+            fontFamily: {
+              sans: ["Inter", "sans-serif"],
+            },
+            borderRadius: {
+              DEFAULT: "0.75rem",
+              xl: "1rem",
+              "2xl": "1.5rem",
+            },
+            boxShadow: {
+              soft: "0 4px 20px -2px rgba(0, 0, 0, 0.05)",
+              card: "0 10px 30px -5px rgba(0, 0, 0, 0.08)",
+            },
+          },
+        },
+      };
     </script>
-<style type="text/tailwindcss">
-        body {
-            -webkit-tap-highlight-color: transparent;
-            padding-top: env(safe-area-inset-top);
-            padding-bottom: env(safe-area-inset-bottom);
-        }
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
-        .material-symbols-outlined {
-            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
-        }
+    <style type="text/tailwindcss">
+      body {
+        -webkit-tap-highlight-color: transparent;
+        padding-top: env(safe-area-inset-top);
+        padding-bottom: env(safe-area-inset-bottom);
+      }
+      .no-scrollbar::-webkit-scrollbar {
+        display: none;
+      }
+      .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+      }
+      .material-symbols-outlined {
+        font-variation-settings:
+          "FILL" 0,
+          "wght" 400,
+          "GRAD" 0,
+          "opsz" 24;
+      }
     </style>
-<style>
-        body {
-            min-height: max(884px, 100dvh);
-        }
+    <style>
+      body {
+        min-height: max(884px, 100dvh);
+      }
     </style>
-<style>
-    body {
-      min-height: max(884px, 100dvh);
-    }
-  </style>
+    <style>
+      body {
+        min-height: max(884px, 100dvh);
+      }
+    </style>
   </head>
-<body class="bg-background-light dark:bg-background-dark text-text-light dark:text-text-dark font-sans antialiased h-screen flex flex-col overflow-hidden transition-colors duration-200">
-<header class="flex items-center justify-between px-4 py-3 bg-surface-light dark:bg-surface-dark border-b border-border-light dark:border-border-dark shrink-0 z-10 shadow-sm">
-<div class="flex items-center gap-3">
-<button class="p-2 -ml-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-slate-500 dark:text-slate-400">
-<span class="material-icons-round text-2xl">chevron_left</span>
-</button>
-<div class="flex items-center gap-2">
-<div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white font-bold text-sm shadow-md">
-<span class="material-icons-round text-lg">smart_toy</span>
-</div>
-<div>
-<h1 class="font-bold text-base text-slate-900 dark:text-white leading-tight">HereCRM AI</h1>
-<p class="text-xs text-green-500 font-medium flex items-center gap-1">
-<span class="w-1.5 h-1.5 bg-green-500 rounded-full"></span> Online
-                    </p>
-</div>
-</div>
-</div>
-<button class="p-2 -mr-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-primary">
-<span class="material-icons-round">more_vert</span>
-</button>
-</header>
-<main class="flex-1 overflow-y-auto p-4 space-y-6 no-scrollbar bg-slate-50 dark:bg-background-dark">
-<div class="flex justify-center">
-<span class="text-xs font-medium text-slate-400 dark:text-slate-500 bg-slate-100 dark:bg-slate-800/50 px-3 py-1 rounded-full">Today, 2:15 PM</span>
-</div>
-<div class="flex gap-3 max-w-[85%]">
-<div class="w-8 h-8 rounded-full bg-primary shrink-0 flex items-center justify-center text-white shadow-sm self-end mb-1">
-<span class="material-icons-round text-sm">smart_toy</span>
-</div>
-<div class="flex flex-col gap-1">
-<div class="bg-white dark:bg-surface-dark p-3.5 rounded-2xl rounded-bl-sm shadow-sm border border-slate-100 dark:border-slate-700/50">
-<p class="text-[15px] leading-relaxed text-slate-700 dark:text-slate-200">
-                        Hello! I can help you add leads, schedule jobs, or send invoices. What can I do for you?
-                    </p>
-</div>
-<span class="text-[10px] text-slate-400 ml-1">2:15 PM</span>
-</div>
-</div>
-<div class="flex justify-end gap-3">
-<div class="flex flex-col items-end gap-1 max-w-[85%]">
-<div class="bg-primary text-white p-3.5 rounded-2xl rounded-br-sm shadow-md">
-<p class="text-[15px] leading-relaxed font-medium">
-                        Add lead John +1 (555) 123-4567
-                    </p>
-</div>
-<span class="text-[10px] text-slate-400 mr-1">2:16 PM</span>
-</div>
-</div>
-<div class="flex gap-3 w-full">
-<div class="w-8 h-8 rounded-full bg-primary shrink-0 flex items-center justify-center text-white shadow-sm self-end mb-1">
-<span class="material-icons-round text-sm">smart_toy</span>
-</div>
-<div class="flex flex-col gap-1 w-full max-w-sm">
-<div class="bg-white dark:bg-surface-dark p-3.5 rounded-2xl rounded-bl-sm shadow-sm border border-slate-100 dark:border-slate-700/50 w-fit mb-1">
-<p class="text-[15px] text-slate-700 dark:text-slate-200">
-                        Got it. I've created a lead draft for John.
-                    </p>
-</div>
-<div class="bg-white dark:bg-surface-dark rounded-xl shadow-card border border-border-light dark:border-border-dark overflow-hidden transition-all duration-300">
-<div class="bg-gradient-to-r from-blue-50 to-white dark:from-slate-800 dark:to-slate-800/50 px-4 py-3 border-b border-border-light dark:border-border-dark flex justify-between items-center">
-<div class="flex items-center gap-2">
-<span class="material-symbols-outlined text-primary text-xl">person_add</span>
-<span class="text-xs font-bold text-primary tracking-wide uppercase">New Lead Draft</span>
-</div>
-<button class="text-xs font-medium text-slate-500 hover:text-primary dark:text-slate-400 dark:hover:text-white transition-colors flex items-center gap-1">
-                            Edit <span class="material-icons-round text-[14px]">edit</span>
-</button>
-</div>
-<div class="p-4 space-y-4">
-<div class="flex items-start gap-3">
-<div class="mt-0.5 p-1.5 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400">
-<span class="material-icons-round text-lg">person</span>
-</div>
-<div class="flex-1">
-<p class="text-[11px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-0.5">Name</p>
-<p class="text-sm font-semibold text-slate-800 dark:text-white">John</p>
-</div>
-</div>
-<div class="flex items-start gap-3">
-<div class="mt-0.5 p-1.5 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400">
-<span class="material-icons-round text-lg">call</span>
-</div>
-<div class="flex-1">
-<p class="text-[11px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-0.5">Phone</p>
-<p class="text-sm font-medium text-slate-800 dark:text-white">+1 (555) 123-4567</p>
-</div>
-</div>
-</div>
-<div class="p-3 pt-0">
-<button class="w-full bg-primary hover:bg-blue-600 text-white font-semibold py-3 px-4 rounded-lg shadow-md hover:shadow-lg transition-all active:scale-[0.98] flex items-center justify-center gap-2">
-<span>Confirm &amp; Save Lead</span>
-<span class="material-icons-round text-lg">check_circle</span>
-</button>
-</div>
-</div>
-<div class="flex gap-2 mt-2 flex-wrap">
-<button class="flex items-center gap-1.5 px-3 py-1.5 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-semibold rounded-full border border-slate-200 dark:border-slate-700 shadow-sm active:bg-slate-50">
-<span class="material-icons-round text-sm text-primary">chat</span>
-                        Send Welcome Message
-                    </button>
-<button class="flex items-center gap-1.5 px-3 py-1.5 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-semibold rounded-full border border-slate-200 dark:border-slate-700 shadow-sm active:bg-slate-50">
-<span class="material-icons-round text-sm text-primary">assignment</span>
-                        Convert to Job
-                    </button>
-</div>
-<span class="text-[10px] text-slate-400 ml-1 mt-1">2:16 PM</span>
-</div>
-</div>
-<div class="h-4"></div>
-</main>
-<footer class="bg-surface-light dark:bg-surface-dark border-t border-border-light dark:border-border-dark px-4 py-3 shrink-0 pb-safe z-20">
-<div class="flex gap-2 overflow-x-auto no-scrollbar mb-3 pb-1">
-<button class="whitespace-nowrap px-3 py-1.5 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-medium rounded-full border border-transparent hover:border-slate-300 dark:hover:border-slate-600 transition-all">
-                Update Phone
+  <body
+    class="bg-background-light dark:bg-background-dark text-text-light dark:text-text-dark font-sans antialiased h-screen flex flex-col overflow-hidden transition-colors duration-200"
+  >
+    <header
+      class="flex items-center justify-between px-4 py-3 bg-surface-light dark:bg-surface-dark border-b border-border-light dark:border-border-dark shrink-0 z-10 shadow-sm"
+    >
+      <div class="flex items-center gap-3">
+        <button
+          class="p-2 -ml-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-slate-500 dark:text-slate-400"
+        >
+          <span class="material-icons-round text-2xl">chevron_left</span>
+        </button>
+        <div class="flex items-center gap-2">
+          <div
+            class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white font-bold text-sm shadow-md"
+          >
+            <span class="material-icons-round text-lg">smart_toy</span>
+          </div>
+          <div>
+            <h1
+              class="font-bold text-base text-slate-900 dark:text-white leading-tight"
+            >
+              HereCRM AI
+            </h1>
+            <p
+              class="text-xs text-green-500 font-medium flex items-center gap-1"
+            >
+              <span class="w-1.5 h-1.5 bg-green-500 rounded-full"></span> Online
+            </p>
+          </div>
+        </div>
+      </div>
+      <button
+        class="p-2 -mr-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-primary"
+      >
+        <span class="material-icons-round">more_vert</span>
+      </button>
+    </header>
+    <main
+      class="flex-1 overflow-y-auto p-4 space-y-6 no-scrollbar bg-slate-50 dark:bg-background-dark"
+    >
+      <div class="flex justify-center">
+        <span
+          class="text-xs font-medium text-slate-400 dark:text-slate-500 bg-slate-100 dark:bg-slate-800/50 px-3 py-1 rounded-full"
+          >Today, 2:15 PM</span
+        >
+      </div>
+      <div class="flex gap-3 max-w-[85%]">
+        <div
+          class="w-8 h-8 rounded-full bg-primary shrink-0 flex items-center justify-center text-white shadow-sm self-end mb-1"
+        >
+          <span class="material-icons-round text-sm">smart_toy</span>
+        </div>
+        <div class="flex flex-col gap-1">
+          <div
+            class="bg-white dark:bg-surface-dark p-3.5 rounded-2xl rounded-bl-sm shadow-sm border border-slate-100 dark:border-slate-700/50"
+          >
+            <p
+              class="text-[15px] leading-relaxed text-slate-700 dark:text-slate-200"
+            >
+              Hello! I can help you add leads, schedule jobs, or send invoices.
+              What can I do for you?
+            </p>
+          </div>
+          <span class="text-[10px] text-slate-400 ml-1">2:15 PM</span>
+        </div>
+      </div>
+      <div class="flex justify-end gap-3">
+        <div class="flex flex-col items-end gap-1 max-w-[85%]">
+          <div
+            class="bg-primary text-white p-3.5 rounded-2xl rounded-br-sm shadow-md"
+          >
+            <p class="text-[15px] leading-relaxed font-medium">
+              Add lead John +1 (555) 123-4567
+            </p>
+          </div>
+          <span class="text-[10px] text-slate-400 mr-1">2:16 PM</span>
+        </div>
+      </div>
+      <div class="flex gap-3 w-full">
+        <div
+          class="w-8 h-8 rounded-full bg-primary shrink-0 flex items-center justify-center text-white shadow-sm self-end mb-1"
+        >
+          <span class="material-icons-round text-sm">smart_toy</span>
+        </div>
+        <div class="flex flex-col gap-1 w-full max-w-sm">
+          <div
+            class="bg-white dark:bg-surface-dark p-3.5 rounded-2xl rounded-bl-sm shadow-sm border border-slate-100 dark:border-slate-700/50 w-fit mb-1"
+          >
+            <p class="text-[15px] text-slate-700 dark:text-slate-200">
+              Got it. I've created a lead draft for John.
+            </p>
+          </div>
+          <div
+            class="bg-white dark:bg-surface-dark rounded-xl shadow-card border border-border-light dark:border-border-dark overflow-hidden transition-all duration-300"
+          >
+            <div
+              class="bg-gradient-to-r from-blue-50 to-white dark:from-slate-800 dark:to-slate-800/50 px-4 py-3 border-b border-border-light dark:border-border-dark flex justify-between items-center"
+            >
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary text-xl"
+                  >person_add</span
+                >
+                <span
+                  class="text-xs font-bold text-primary tracking-wide uppercase"
+                  >New Lead Draft</span
+                >
+              </div>
+              <button
+                class="text-xs font-medium text-slate-500 hover:text-primary dark:text-slate-400 dark:hover:text-white transition-colors flex items-center gap-1"
+              >
+                Edit <span class="material-icons-round text-[14px]">edit</span>
+              </button>
+            </div>
+            <div class="p-4 space-y-4">
+              <div class="flex items-start gap-3">
+                <div
+                  class="mt-0.5 p-1.5 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400"
+                >
+                  <span class="material-icons-round text-lg">person</span>
+                </div>
+                <div class="flex-1">
+                  <p
+                    class="text-[11px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-0.5"
+                  >
+                    Name
+                  </p>
+                  <p
+                    class="text-sm font-semibold text-slate-800 dark:text-white"
+                  >
+                    John
+                  </p>
+                </div>
+              </div>
+              <div class="flex items-start gap-3">
+                <div
+                  class="mt-0.5 p-1.5 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400"
+                >
+                  <span class="material-icons-round text-lg">call</span>
+                </div>
+                <div class="flex-1">
+                  <p
+                    class="text-[11px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-0.5"
+                  >
+                    Phone
+                  </p>
+                  <p class="text-sm font-medium text-slate-800 dark:text-white">
+                    +1 (555) 123-4567
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div class="p-3 pt-0">
+              <button
+                class="w-full bg-primary hover:bg-blue-600 text-white font-semibold py-3 px-4 rounded-lg shadow-md hover:shadow-lg transition-all active:scale-[0.98] flex items-center justify-center gap-2"
+              >
+                <span>Confirm &amp; Save Lead</span>
+                <span class="material-icons-round text-lg">check_circle</span>
+              </button>
+            </div>
+          </div>
+          <div class="flex gap-2 mt-2 flex-wrap">
+            <button
+              class="flex items-center gap-1.5 px-3 py-1.5 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-semibold rounded-full border border-slate-200 dark:border-slate-700 shadow-sm active:bg-slate-50"
+            >
+              <span class="material-icons-round text-sm text-primary"
+                >chat</span
+              >
+              Send Welcome Message
             </button>
-<button class="whitespace-nowrap px-3 py-1.5 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-medium rounded-full border border-transparent hover:border-slate-300 dark:hover:border-slate-600 transition-all">
-                Add Email
+            <button
+              class="flex items-center gap-1.5 px-3 py-1.5 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-semibold rounded-full border border-slate-200 dark:border-slate-700 shadow-sm active:bg-slate-50"
+            >
+              <span class="material-icons-round text-sm text-primary"
+                >assignment</span
+              >
+              Convert to Job
             </button>
-<button class="whitespace-nowrap px-3 py-1.5 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-medium rounded-full border border-transparent hover:border-slate-300 dark:hover:border-slate-600 transition-all">
-                Set Reminder
-            </button>
-</div>
-<div class="flex items-end gap-3">
-<button class="p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors">
-<span class="material-icons-round text-2xl">add_circle_outline</span>
-</button>
-<div class="flex-1 bg-slate-100 dark:bg-slate-800 rounded-[20px] px-4 py-2.5 flex items-center gap-2 focus-within:ring-2 focus-within:ring-primary/20 transition-all">
-<input class="bg-transparent border-none focus:ring-0 p-0 w-full text-[15px] text-slate-800 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 resize-none max-h-24 overflow-y-auto" placeholder="Type a message..." type="text"/>
-</div>
-<button class="p-2.5 rounded-full bg-primary hover:bg-blue-600 text-white shadow-md hover:shadow-lg transition-all active:scale-95">
-<span class="material-icons-round text-xl flex items-center justify-center">mic</span>
-</button>
-</div>
-<div class="h-1 bg-transparent"></div>
-</footer>
-
-</body></html>
+          </div>
+          <span class="text-[10px] text-slate-400 ml-1 mt-1">2:16 PM</span>
+        </div>
+      </div>
+      <div class="h-4"></div>
+    </main>
+    <footer
+      class="bg-surface-light dark:bg-surface-dark border-t border-border-light dark:border-border-dark px-4 py-3 shrink-0 pb-safe z-20"
+    >
+      <div class="flex gap-2 overflow-x-auto no-scrollbar mb-3 pb-1">
+        <button
+          class="whitespace-nowrap px-3 py-1.5 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-medium rounded-full border border-transparent hover:border-slate-300 dark:hover:border-slate-600 transition-all"
+        >
+          Update Phone
+        </button>
+        <button
+          class="whitespace-nowrap px-3 py-1.5 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-medium rounded-full border border-transparent hover:border-slate-300 dark:hover:border-slate-600 transition-all"
+        >
+          Add Email
+        </button>
+        <button
+          class="whitespace-nowrap px-3 py-1.5 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-medium rounded-full border border-transparent hover:border-slate-300 dark:hover:border-slate-600 transition-all"
+        >
+          Set Reminder
+        </button>
+      </div>
+      <div class="flex items-end gap-3">
+        <button
+          class="p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors"
+        >
+          <span class="material-icons-round text-2xl">add_circle_outline</span>
+        </button>
+        <div
+          class="flex-1 bg-slate-100 dark:bg-slate-800 rounded-[20px] px-4 py-2.5 flex items-center gap-2 focus-within:ring-2 focus-within:ring-primary/20 transition-all"
+        >
+          <input
+            class="bg-transparent border-none focus:ring-0 p-0 w-full text-[15px] text-slate-800 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 resize-none max-h-24 overflow-y-auto"
+            placeholder="Type a message..."
+            type="text"
+          />
+        </div>
+        <button
+          class="p-2.5 rounded-full bg-primary hover:bg-blue-600 text-white shadow-md hover:shadow-lg transition-all active:scale-95"
+        >
+          <span
+            class="material-icons-round text-xl flex items-center justify-center"
+            >mic</span
+          >
+        </button>
+      </div>
+      <div class="h-1 bg-transparent"></div>
+    </footer>
+  </body>
+</html>

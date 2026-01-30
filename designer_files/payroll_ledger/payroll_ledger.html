@@ -1,248 +1,440 @@
-<!DOCTYPE html>
-<html lang="en"><head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>HereCRM - Payroll &amp; Expense Ledger</title>
-<link href="https://fonts.googleapis.com" rel="preconnect"/>
-<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
-<script src="https://cdn.tailwindcss.com?plugins=forms,typography,container-queries"></script>
-<script>
-        tailwind.config = {
-            darkMode: "class",
-            theme: {
-                extend: {
-                    colors: {
-                        primary: "#0066FF",
-                        "primary-dark": "#0052CC",
-                        "background-light": "#F3F4F6",
-                        "background-dark": "#0B1120",
-                        "surface-light": "#FFFFFF",
-                        "surface-dark": "#1F2937",
-                    },
-                    fontFamily: {
-                        display: ["Inter", "sans-serif"],
-                        body: ["Inter", "sans-serif"],
-                    },
-                    borderRadius: {
-                        DEFAULT: "1rem",
-                        'xl': '1rem',
-                        '2xl': '1.5rem',
-                    },
-                    boxShadow: {
-                        'soft': '0 4px 20px -2px rgba(0, 0, 0, 0.05)',
-                        'glow': '0 0 15px rgba(0, 102, 255, 0.3)',
-                    }
-                },
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>HereCRM - Payroll &amp; Expense Ledger</title>
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,typography,container-queries"></script>
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              primary: "#0066FF",
+              "primary-dark": "#0052CC",
+              "background-light": "#F3F4F6",
+              "background-dark": "#0B1120",
+              "surface-light": "#FFFFFF",
+              "surface-dark": "#1F2937",
             },
-        };
+            fontFamily: {
+              display: ["Inter", "sans-serif"],
+              body: ["Inter", "sans-serif"],
+            },
+            borderRadius: {
+              DEFAULT: "1rem",
+              xl: "1rem",
+              "2xl": "1.5rem",
+            },
+            boxShadow: {
+              soft: "0 4px 20px -2px rgba(0, 0, 0, 0.05)",
+              glow: "0 0 15px rgba(0, 102, 255, 0.3)",
+            },
+          },
+        },
+      };
     </script>
-<style type="text/tailwindcss">
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        .material-symbols-outlined {
-            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
-        }
-        body { min-height: max(884px, 100dvh); }
-        .ios-tab-active {
-            @apply bg-white dark:bg-gray-600 text-gray-900 dark:text-white shadow-sm;
-        }
+    <style type="text/tailwindcss">
+      .no-scrollbar::-webkit-scrollbar {
+        display: none;
+      }
+      .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+      }
+      .material-symbols-outlined {
+        font-variation-settings:
+          "FILL" 0,
+          "wght" 400,
+          "GRAD" 0,
+          "opsz" 24;
+      }
+      body {
+        min-height: max(884px, 100dvh);
+      }
+      .ios-tab-active {
+        @apply bg-white dark:bg-gray-600 text-gray-900 dark:text-white shadow-sm;
+      }
     </style>
-<style>
-    body {
-      min-height: max(884px, 100dvh);
-    }
-  </style>
+    <style>
+      body {
+        min-height: max(884px, 100dvh);
+      }
+    </style>
   </head>
-<body class="bg-background-light dark:bg-background-dark font-body text-gray-800 dark:text-gray-100 min-h-screen flex justify-center selection:bg-primary selection:text-white antialiased">
-<div class="w-full max-w-md bg-background-light dark:bg-background-dark min-h-screen relative shadow-2xl overflow-hidden flex flex-col">
-<header class="pt-12 pb-4 px-6 flex items-center justify-between bg-surface-light/80 dark:bg-surface-dark/80 backdrop-blur-md sticky top-0 z-20 border-b border-gray-200 dark:border-gray-800">
-<div class="flex items-center gap-3">
-<div class="w-10 h-10 bg-primary rounded-xl flex items-center justify-center text-white font-bold shadow-glow">
-<span class="material-symbols-outlined">account_balance_wallet</span>
-</div>
-<div>
-<h1 class="text-lg font-bold text-gray-900 dark:text-white leading-tight">Ledger</h1>
-<p class="text-xs text-gray-500 dark:text-gray-400 font-medium">Payroll &amp; Expenses</p>
-</div>
-</div>
-<button class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors text-gray-600 dark:text-gray-300">
-<span class="material-symbols-outlined">more_horiz</span>
-</button>
-</header>
-<section class="px-6 py-6 bg-surface-light dark:bg-surface-dark border-b border-gray-100 dark:border-gray-800">
-<div class="grid grid-cols-2 gap-4">
-<div class="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-2xl">
-<p class="text-[10px] font-bold text-primary uppercase tracking-wider mb-1">Total Payroll</p>
-<p class="text-2xl font-bold text-gray-900 dark:text-white">$4,820<span class="text-sm font-normal text-gray-500">.50</span></p>
-</div>
-<div class="p-4 bg-orange-50 dark:bg-orange-900/20 rounded-2xl">
-<p class="text-[10px] font-bold text-orange-600 dark:text-orange-400 uppercase tracking-wider mb-1">Total Expenses</p>
-<p class="text-2xl font-bold text-gray-900 dark:text-white">$1,240<span class="text-sm font-normal text-gray-500">.12</span></p>
-</div>
-</div>
-</section>
-<div class="px-6 py-4">
-<div class="bg-gray-200/50 dark:bg-gray-800 p-1 rounded-xl flex">
-<button class="flex-1 py-1.5 text-sm font-semibold rounded-[0.5rem] ios-tab-active">
-                    Payroll
-                </button>
-<button class="flex-1 py-1.5 text-sm font-semibold text-gray-500 dark:text-gray-400 rounded-[0.5rem]">
-                    Expenses
-                </button>
-</div>
-</div>
-<main class="flex-1 px-6 pb-32 overflow-y-auto no-scrollbar">
-<div class="flex items-center justify-between mb-4">
-<h3 class="text-sm font-bold text-gray-500 dark:text-gray-400 uppercase tracking-tight">This Week (Jan 15 - 21)</h3>
-<span class="text-xs font-medium text-primary">View History</span>
-</div>
-<div class="space-y-3">
-<div class="bg-white dark:bg-surface-dark p-4 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-soft">
-<div class="flex justify-between items-start mb-4">
-<div class="flex items-center gap-3">
-<div class="w-10 h-10 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center font-bold text-gray-600 dark:text-gray-300">AS</div>
-<div>
-<h4 class="font-bold text-gray-900 dark:text-white">Alice Smith</h4>
-<p class="text-xs text-gray-500 dark:text-gray-400">Technician • Lead</p>
-</div>
-</div>
-<div class="text-right">
-<p class="text-lg font-bold text-gray-900 dark:text-white">$1,250.00</p>
-<p class="text-[10px] text-green-600 dark:text-green-400 font-bold uppercase">Pending</p>
-</div>
-</div>
-<div class="grid grid-cols-2 gap-4 mb-4 border-y border-gray-50 dark:border-gray-800 py-3">
-<div>
-<p class="text-[10px] text-gray-400 uppercase font-bold">Hours</p>
-<p class="text-sm font-semibold text-gray-700 dark:text-gray-300">38.5 hrs <span class="text-xs font-normal text-gray-400">($25/hr)</span></p>
-</div>
-<div>
-<p class="text-[10px] text-gray-400 uppercase font-bold">Commissions</p>
-<p class="text-sm font-semibold text-gray-700 dark:text-gray-300">$287.50 <span class="text-xs font-normal text-gray-400">(5%)</span></p>
-</div>
-</div>
-<button class="w-full bg-primary hover:bg-primary-dark text-white font-semibold py-2.5 rounded-xl shadow-lg shadow-blue-500/20 flex items-center justify-center gap-2 transition-all active:scale-[0.98]">
-<span class="material-symbols-outlined text-lg">check_circle</span>
-                        Mark as Paid
-                    </button>
-</div>
-<div class="bg-white dark:bg-surface-dark p-4 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-soft">
-<div class="flex justify-between items-start mb-4">
-<div class="flex items-center gap-3">
-<div class="w-10 h-10 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center font-bold text-gray-600 dark:text-gray-300">BJ</div>
-<div>
-<h4 class="font-bold text-gray-900 dark:text-white">Bob Jones</h4>
-<p class="text-xs text-gray-500 dark:text-gray-400">Junior Tech</p>
-</div>
-</div>
-<div class="text-right">
-<p class="text-lg font-bold text-gray-900 dark:text-white">$980.00</p>
-<p class="text-[10px] text-green-600 dark:text-green-400 font-bold uppercase">Pending</p>
-</div>
-</div>
-<div class="grid grid-cols-2 gap-4 mb-4 border-y border-gray-50 dark:border-gray-800 py-3">
-<div>
-<p class="text-[10px] text-gray-400 uppercase font-bold">Hours</p>
-<p class="text-sm font-semibold text-gray-700 dark:text-gray-300">40.0 hrs <span class="text-xs font-normal text-gray-400">($22/hr)</span></p>
-</div>
-<div>
-<p class="text-[10px] text-gray-400 uppercase font-bold">Commissions</p>
-<p class="text-sm font-semibold text-gray-700 dark:text-gray-300">$100.00 <span class="text-xs font-normal text-gray-400">(Fixed)</span></p>
-</div>
-</div>
-<button class="w-full bg-primary hover:bg-primary-dark text-white font-semibold py-2.5 rounded-xl shadow-lg shadow-blue-500/20 flex items-center justify-center gap-2 transition-all active:scale-[0.98]">
-<span class="material-symbols-outlined text-lg">check_circle</span>
-                        Mark as Paid
-                    </button>
-</div>
-<div class="bg-white/50 dark:bg-surface-dark/50 p-4 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm opacity-80">
-<div class="flex justify-between items-start mb-4">
-<div class="flex items-center gap-3">
-<div class="w-10 h-10 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center font-bold text-gray-400">CB</div>
-<div>
-<h4 class="font-bold text-gray-900 dark:text-white">Charlie Brown</h4>
-<p class="text-xs text-gray-500 dark:text-gray-400">Helper</p>
-</div>
-</div>
-<div class="text-right">
-<p class="text-lg font-bold text-gray-400">$640.00</p>
-<div class="flex items-center justify-end gap-1 text-[10px] text-gray-400 font-bold uppercase">
-<span class="material-symbols-outlined text-[12px]">verified</span>
-                                Paid
-                            </div>
-</div>
-</div>
-<button class="w-full bg-gray-100 dark:bg-gray-800 text-gray-400 font-semibold py-2.5 rounded-xl flex items-center justify-center gap-2 cursor-not-allowed" disabled="">
-<span class="material-symbols-outlined text-lg">done_all</span>
-                        Paid on Jan 14
-                    </button>
-</div>
-</div>
-<div class="mt-8 mb-4">
-<h3 class="text-sm font-bold text-gray-500 dark:text-gray-400 uppercase tracking-tight mb-4">Recent Expenses</h3>
-<div class="space-y-2">
-<div class="flex items-center justify-between p-3 bg-white dark:bg-surface-dark rounded-xl border border-gray-50 dark:border-gray-800">
-<div class="flex items-center gap-3">
-<div class="w-9 h-9 rounded-lg bg-orange-100 dark:bg-orange-900/30 text-orange-600 flex items-center justify-center">
-<span class="material-symbols-outlined text-xl">local_gas_station</span>
-</div>
-<div>
-<p class="text-sm font-bold dark:text-white">Shell Station</p>
-<p class="text-[10px] text-gray-400">Fuel • Today, 10:30 AM</p>
-</div>
-</div>
-<p class="text-sm font-bold text-gray-900 dark:text-white">-$85.20</p>
-</div>
-<div class="flex items-center justify-between p-3 bg-white dark:bg-surface-dark rounded-xl border border-gray-50 dark:border-gray-800">
-<div class="flex items-center gap-3">
-<div class="w-9 h-9 rounded-lg bg-blue-100 dark:bg-blue-900/30 text-blue-600 flex items-center justify-center">
-<span class="material-symbols-outlined text-xl">build</span>
-</div>
-<div>
-<p class="text-sm font-bold dark:text-white">Home Depot</p>
-<p class="text-[10px] text-gray-400">Supplies • Yesterday</p>
-</div>
-</div>
-<p class="text-sm font-bold text-gray-900 dark:text-white">-$342.15</p>
-</div>
-</div>
-</div>
-</main>
-<nav class="absolute bottom-0 w-full bg-white/95 dark:bg-surface-dark/95 backdrop-blur-md border-t border-gray-200 dark:border-gray-800 pb-8 pt-3 px-6 z-30">
-<div class="flex justify-between items-center">
-<button class="flex flex-col items-center gap-1 text-gray-400 hover:text-primary transition-colors group">
-<span class="material-symbols-outlined text-2xl group-hover:scale-110 transition-transform">chat</span>
-<span class="text-[10px] font-medium">Chat</span>
-</button>
-<button class="flex flex-col items-center gap-1 text-gray-400 hover:text-primary transition-colors group">
-<span class="material-symbols-outlined text-2xl group-hover:scale-110 transition-transform">calendar_today</span>
-<span class="text-[10px] font-medium">Schedule</span>
-</button>
-<button class="flex flex-col items-center gap-1 text-primary">
-<div class="bg-blue-50 dark:bg-blue-900/20 px-4 py-1 rounded-full flex flex-col items-center">
-<span class="material-symbols-outlined text-2xl">receipt_long</span>
-</div>
-<span class="text-[10px] font-bold">Ledger</span>
-</button>
-<button class="flex flex-col items-center gap-1 text-gray-400 hover:text-primary transition-colors group">
-<span class="material-symbols-outlined text-2xl group-hover:scale-110 transition-transform">settings</span>
-<span class="text-[10px] font-medium">Settings</span>
-</button>
-</div>
-</nav>
-<button class="absolute bottom-28 right-6 w-14 h-14 bg-primary rounded-full shadow-lg shadow-blue-500/40 flex items-center justify-center text-white z-20 hover:bg-primary-dark transition-colors transform active:scale-95">
-<span class="material-symbols-outlined text-3xl">add</span>
-</button>
-</div>
-<script>
-        // Simple toggle for demo purposes
-        const moreBtn = document.querySelector('header button');
-        const html = document.documentElement;
-        moreBtn.addEventListener('click', () => {
-            html.classList.toggle('dark');
-        });
+  <body
+    class="bg-background-light dark:bg-background-dark font-body text-gray-800 dark:text-gray-100 min-h-screen flex justify-center selection:bg-primary selection:text-white antialiased"
+  >
+    <div
+      class="w-full max-w-md bg-background-light dark:bg-background-dark min-h-screen relative shadow-2xl overflow-hidden flex flex-col"
+    >
+      <header
+        class="pt-12 pb-4 px-6 flex items-center justify-between bg-surface-light/80 dark:bg-surface-dark/80 backdrop-blur-md sticky top-0 z-20 border-b border-gray-200 dark:border-gray-800"
+      >
+        <div class="flex items-center gap-3">
+          <div
+            class="w-10 h-10 bg-primary rounded-xl flex items-center justify-center text-white font-bold shadow-glow"
+          >
+            <span class="material-symbols-outlined"
+              >account_balance_wallet</span
+            >
+          </div>
+          <div>
+            <h1
+              class="text-lg font-bold text-gray-900 dark:text-white leading-tight"
+            >
+              Ledger
+            </h1>
+            <p class="text-xs text-gray-500 dark:text-gray-400 font-medium">
+              Payroll &amp; Expenses
+            </p>
+          </div>
+        </div>
+        <button
+          class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors text-gray-600 dark:text-gray-300"
+        >
+          <span class="material-symbols-outlined">more_horiz</span>
+        </button>
+      </header>
+      <section
+        class="px-6 py-6 bg-surface-light dark:bg-surface-dark border-b border-gray-100 dark:border-gray-800"
+      >
+        <div class="grid grid-cols-2 gap-4">
+          <div class="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-2xl">
+            <p
+              class="text-[10px] font-bold text-primary uppercase tracking-wider mb-1"
+            >
+              Total Payroll
+            </p>
+            <p class="text-2xl font-bold text-gray-900 dark:text-white">
+              $4,820<span class="text-sm font-normal text-gray-500">.50</span>
+            </p>
+          </div>
+          <div class="p-4 bg-orange-50 dark:bg-orange-900/20 rounded-2xl">
+            <p
+              class="text-[10px] font-bold text-orange-600 dark:text-orange-400 uppercase tracking-wider mb-1"
+            >
+              Total Expenses
+            </p>
+            <p class="text-2xl font-bold text-gray-900 dark:text-white">
+              $1,240<span class="text-sm font-normal text-gray-500">.12</span>
+            </p>
+          </div>
+        </div>
+      </section>
+      <div class="px-6 py-4">
+        <div class="bg-gray-200/50 dark:bg-gray-800 p-1 rounded-xl flex">
+          <button
+            class="flex-1 py-1.5 text-sm font-semibold rounded-[0.5rem] ios-tab-active"
+          >
+            Payroll
+          </button>
+          <button
+            class="flex-1 py-1.5 text-sm font-semibold text-gray-500 dark:text-gray-400 rounded-[0.5rem]"
+          >
+            Expenses
+          </button>
+        </div>
+      </div>
+      <main class="flex-1 px-6 pb-32 overflow-y-auto no-scrollbar">
+        <div class="flex items-center justify-between mb-4">
+          <h3
+            class="text-sm font-bold text-gray-500 dark:text-gray-400 uppercase tracking-tight"
+          >
+            This Week (Jan 15 - 21)
+          </h3>
+          <span class="text-xs font-medium text-primary">View History</span>
+        </div>
+        <div class="space-y-3">
+          <div
+            class="bg-white dark:bg-surface-dark p-4 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-soft"
+          >
+            <div class="flex justify-between items-start mb-4">
+              <div class="flex items-center gap-3">
+                <div
+                  class="w-10 h-10 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center font-bold text-gray-600 dark:text-gray-300"
+                >
+                  AS
+                </div>
+                <div>
+                  <h4 class="font-bold text-gray-900 dark:text-white">
+                    Alice Smith
+                  </h4>
+                  <p class="text-xs text-gray-500 dark:text-gray-400">
+                    Technician • Lead
+                  </p>
+                </div>
+              </div>
+              <div class="text-right">
+                <p class="text-lg font-bold text-gray-900 dark:text-white">
+                  $1,250.00
+                </p>
+                <p
+                  class="text-[10px] text-green-600 dark:text-green-400 font-bold uppercase"
+                >
+                  Pending
+                </p>
+              </div>
+            </div>
+            <div
+              class="grid grid-cols-2 gap-4 mb-4 border-y border-gray-50 dark:border-gray-800 py-3"
+            >
+              <div>
+                <p class="text-[10px] text-gray-400 uppercase font-bold">
+                  Hours
+                </p>
+                <p
+                  class="text-sm font-semibold text-gray-700 dark:text-gray-300"
+                >
+                  38.5 hrs
+                  <span class="text-xs font-normal text-gray-400"
+                    >($25/hr)</span
+                  >
+                </p>
+              </div>
+              <div>
+                <p class="text-[10px] text-gray-400 uppercase font-bold">
+                  Commissions
+                </p>
+                <p
+                  class="text-sm font-semibold text-gray-700 dark:text-gray-300"
+                >
+                  $287.50
+                  <span class="text-xs font-normal text-gray-400">(5%)</span>
+                </p>
+              </div>
+            </div>
+            <button
+              class="w-full bg-primary hover:bg-primary-dark text-white font-semibold py-2.5 rounded-xl shadow-lg shadow-blue-500/20 flex items-center justify-center gap-2 transition-all active:scale-[0.98]"
+            >
+              <span class="material-symbols-outlined text-lg"
+                >check_circle</span
+              >
+              Mark as Paid
+            </button>
+          </div>
+          <div
+            class="bg-white dark:bg-surface-dark p-4 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-soft"
+          >
+            <div class="flex justify-between items-start mb-4">
+              <div class="flex items-center gap-3">
+                <div
+                  class="w-10 h-10 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center font-bold text-gray-600 dark:text-gray-300"
+                >
+                  BJ
+                </div>
+                <div>
+                  <h4 class="font-bold text-gray-900 dark:text-white">
+                    Bob Jones
+                  </h4>
+                  <p class="text-xs text-gray-500 dark:text-gray-400">
+                    Junior Tech
+                  </p>
+                </div>
+              </div>
+              <div class="text-right">
+                <p class="text-lg font-bold text-gray-900 dark:text-white">
+                  $980.00
+                </p>
+                <p
+                  class="text-[10px] text-green-600 dark:text-green-400 font-bold uppercase"
+                >
+                  Pending
+                </p>
+              </div>
+            </div>
+            <div
+              class="grid grid-cols-2 gap-4 mb-4 border-y border-gray-50 dark:border-gray-800 py-3"
+            >
+              <div>
+                <p class="text-[10px] text-gray-400 uppercase font-bold">
+                  Hours
+                </p>
+                <p
+                  class="text-sm font-semibold text-gray-700 dark:text-gray-300"
+                >
+                  40.0 hrs
+                  <span class="text-xs font-normal text-gray-400"
+                    >($22/hr)</span
+                  >
+                </p>
+              </div>
+              <div>
+                <p class="text-[10px] text-gray-400 uppercase font-bold">
+                  Commissions
+                </p>
+                <p
+                  class="text-sm font-semibold text-gray-700 dark:text-gray-300"
+                >
+                  $100.00
+                  <span class="text-xs font-normal text-gray-400">(Fixed)</span>
+                </p>
+              </div>
+            </div>
+            <button
+              class="w-full bg-primary hover:bg-primary-dark text-white font-semibold py-2.5 rounded-xl shadow-lg shadow-blue-500/20 flex items-center justify-center gap-2 transition-all active:scale-[0.98]"
+            >
+              <span class="material-symbols-outlined text-lg"
+                >check_circle</span
+              >
+              Mark as Paid
+            </button>
+          </div>
+          <div
+            class="bg-white/50 dark:bg-surface-dark/50 p-4 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm opacity-80"
+          >
+            <div class="flex justify-between items-start mb-4">
+              <div class="flex items-center gap-3">
+                <div
+                  class="w-10 h-10 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center font-bold text-gray-400"
+                >
+                  CB
+                </div>
+                <div>
+                  <h4 class="font-bold text-gray-900 dark:text-white">
+                    Charlie Brown
+                  </h4>
+                  <p class="text-xs text-gray-500 dark:text-gray-400">Helper</p>
+                </div>
+              </div>
+              <div class="text-right">
+                <p class="text-lg font-bold text-gray-400">$640.00</p>
+                <div
+                  class="flex items-center justify-end gap-1 text-[10px] text-gray-400 font-bold uppercase"
+                >
+                  <span class="material-symbols-outlined text-[12px]"
+                    >verified</span
+                  >
+                  Paid
+                </div>
+              </div>
+            </div>
+            <button
+              class="w-full bg-gray-100 dark:bg-gray-800 text-gray-400 font-semibold py-2.5 rounded-xl flex items-center justify-center gap-2 cursor-not-allowed"
+              disabled=""
+            >
+              <span class="material-symbols-outlined text-lg">done_all</span>
+              Paid on Jan 14
+            </button>
+          </div>
+        </div>
+        <div class="mt-8 mb-4">
+          <h3
+            class="text-sm font-bold text-gray-500 dark:text-gray-400 uppercase tracking-tight mb-4"
+          >
+            Recent Expenses
+          </h3>
+          <div class="space-y-2">
+            <div
+              class="flex items-center justify-between p-3 bg-white dark:bg-surface-dark rounded-xl border border-gray-50 dark:border-gray-800"
+            >
+              <div class="flex items-center gap-3">
+                <div
+                  class="w-9 h-9 rounded-lg bg-orange-100 dark:bg-orange-900/30 text-orange-600 flex items-center justify-center"
+                >
+                  <span class="material-symbols-outlined text-xl"
+                    >local_gas_station</span
+                  >
+                </div>
+                <div>
+                  <p class="text-sm font-bold dark:text-white">Shell Station</p>
+                  <p class="text-[10px] text-gray-400">
+                    Fuel • Today, 10:30 AM
+                  </p>
+                </div>
+              </div>
+              <p class="text-sm font-bold text-gray-900 dark:text-white">
+                -$85.20
+              </p>
+            </div>
+            <div
+              class="flex items-center justify-between p-3 bg-white dark:bg-surface-dark rounded-xl border border-gray-50 dark:border-gray-800"
+            >
+              <div class="flex items-center gap-3">
+                <div
+                  class="w-9 h-9 rounded-lg bg-blue-100 dark:bg-blue-900/30 text-blue-600 flex items-center justify-center"
+                >
+                  <span class="material-symbols-outlined text-xl">build</span>
+                </div>
+                <div>
+                  <p class="text-sm font-bold dark:text-white">Home Depot</p>
+                  <p class="text-[10px] text-gray-400">Supplies • Yesterday</p>
+                </div>
+              </div>
+              <p class="text-sm font-bold text-gray-900 dark:text-white">
+                -$342.15
+              </p>
+            </div>
+          </div>
+        </div>
+      </main>
+      <nav
+        class="absolute bottom-0 w-full bg-white/95 dark:bg-surface-dark/95 backdrop-blur-md border-t border-gray-200 dark:border-gray-800 pb-8 pt-3 px-6 z-30"
+      >
+        <div class="flex justify-between items-center">
+          <button
+            class="flex flex-col items-center gap-1 text-gray-400 hover:text-primary transition-colors group"
+          >
+            <span
+              class="material-symbols-outlined text-2xl group-hover:scale-110 transition-transform"
+              >chat</span
+            >
+            <span class="text-[10px] font-medium">Chat</span>
+          </button>
+          <button
+            class="flex flex-col items-center gap-1 text-gray-400 hover:text-primary transition-colors group"
+          >
+            <span
+              class="material-symbols-outlined text-2xl group-hover:scale-110 transition-transform"
+              >calendar_today</span
+            >
+            <span class="text-[10px] font-medium">Schedule</span>
+          </button>
+          <button class="flex flex-col items-center gap-1 text-primary">
+            <div
+              class="bg-blue-50 dark:bg-blue-900/20 px-4 py-1 rounded-full flex flex-col items-center"
+            >
+              <span class="material-symbols-outlined text-2xl"
+                >receipt_long</span
+              >
+            </div>
+            <span class="text-[10px] font-bold">Ledger</span>
+          </button>
+          <button
+            class="flex flex-col items-center gap-1 text-gray-400 hover:text-primary transition-colors group"
+          >
+            <span
+              class="material-symbols-outlined text-2xl group-hover:scale-110 transition-transform"
+              >settings</span
+            >
+            <span class="text-[10px] font-medium">Settings</span>
+          </button>
+        </div>
+      </nav>
+      <button
+        class="absolute bottom-28 right-6 w-14 h-14 bg-primary rounded-full shadow-lg shadow-blue-500/40 flex items-center justify-center text-white z-20 hover:bg-primary-dark transition-colors transform active:scale-95"
+      >
+        <span class="material-symbols-outlined text-3xl">add</span>
+      </button>
+    </div>
+    <script>
+      // Simple toggle for demo purposes
+      const moreBtn = document.querySelector("header button");
+      const html = document.documentElement;
+      moreBtn.addEventListener("click", () => {
+        html.classList.toggle("dark");
+      });
     </script>
-
-</body></html>
+  </body>
+</html>

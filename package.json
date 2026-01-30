@@ -19,6 +19,7 @@
   "dependencies": {
     "@clerk/clerk-react": "^5.59.6",
     "@geoapify/geocoder-autocomplete": "^3.0.1",
+    "biome": "^0.3.3",
     "leaflet": "^1.9.4",
     "lucide-react": "^0.563.0",
     "posthog-js": "^1.335.5",

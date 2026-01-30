@@ -1,263 +1,310 @@
-import React from 'react';
-import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
-import { vi, describe, it, expect, beforeEach } from 'vitest';
-import WorkflowSettingsScreen from './WorkflowSettingsScreen';
-import { useSettings } from '../context/SettingsContext';
-import { useClerk } from '@clerk/clerk-react';
-import { BrowserRouter } from 'react-router-dom';
+import React from "react";
+import {
+	render,
+	screen,
+	fireEvent,
+	waitFor,
+	within,
+} from "@testing-library/react";
+import { vi, describe, it, expect, beforeEach } from "vitest";
+import WorkflowSettingsScreen from "./WorkflowSettingsScreen";
+import { useSettings } from "../context/SettingsContext";
+import { useClerk } from "@clerk/clerk-react";
+import { BrowserRouter } from "react-router-dom";
 
 // Mock React Router
 const mockNavigate = vi.fn();
-vi.mock('react-router-dom', async () => {
-    const actual = await vi.importActual('react-router-dom');
-    return {
-        ...actual,
-        useNavigate: () => mockNavigate,
-    };
+vi.mock("react-router-dom", async () => {
+	const actual = await vi.importActual("react-router-dom");
+	return {
+		...actual,
+		useNavigate: () => mockNavigate,
+	};
 });
 
 // Mock Clerk
-vi.mock('@clerk/clerk-react', () => ({
-    useClerk: vi.fn(),
+vi.mock("@clerk/clerk-react", () => ({
+	useClerk: vi.fn(),
 }));
 
 // Mock SettingsContext
-vi.mock('../context/SettingsContext', () => ({
-    useSettings: vi.fn(),
+vi.mock("../context/SettingsContext", () => ({
+	useSettings: vi.fn(),
 }));
 
 // Mock Header
-vi.mock('../components/Header', () => ({
-    default: ({ title, subtitle }) => (
-        <div data-testid="header">
-            <h1>{title}</h1>
-            <p>{subtitle}</p>
-        </div>
-    )
+vi.mock("../components/Header", () => ({
+	default: ({ title, subtitle }) => (
+		<div data-testid="header">
+			<h1>{title}</h1>
+			<p>{subtitle}</p>
+		</div>
+	),
 }));
 
-describe('WorkflowSettingsScreen', () => {
-    const mockSettings = {
-        workflow_invoicing: 'manual',
-        workflow_quoting: 'manual',
-        workflow_payment_timing: 'usually_paid_on_spot',
-        workflow_tax_inclusive: true,
-        workflow_include_payment_terms: false,
-        workflow_enable_reminders: false,
-        workflow_job_creation_default: 'unscheduled',
-        default_city: 'Dublin',
-        default_country: 'Ireland',
-        payment_link: 'https://stripe.com/pay'
-    };
+describe("WorkflowSettingsScreen", () => {
+	const mockSettings = {
+		workflow_invoicing: "manual",
+		workflow_quoting: "manual",
+		workflow_payment_timing: "usually_paid_on_spot",
+		workflow_tax_inclusive: true,
+		workflow_include_payment_terms: false,
+		workflow_enable_reminders: false,
+		workflow_job_creation_default: "unscheduled",
+		default_city: "Dublin",
+		default_country: "Ireland",
+		payment_link: "https://stripe.com/pay",
+	};
 
-    const mockUpdateSettings = vi.fn();
-    const mockFetchSettings = vi.fn();
+	const mockUpdateSettings = vi.fn();
+	const mockFetchSettings = vi.fn();
 
-    beforeEach(() => {
-        vi.clearAllMocks();
-        
-        useClerk.mockReturnValue({
-            user: { publicMetadata: { role: 'OWNER' } }
-        });
+	beforeEach(() => {
+		vi.clearAllMocks();
 
-        useSettings.mockReturnValue({
-            settings: mockSettings,
-            loading: false,
-            updateSettings: mockUpdateSettings,
-            fetchSettings: mockFetchSettings
-        });
-    });
+		useClerk.mockReturnValue({
+			user: { publicMetadata: { role: "OWNER" } },
+		});
 
-    it('renders loading state', () => {
-        useSettings.mockReturnValue({
-            loading: true
-        });
+		useSettings.mockReturnValue({
+			settings: mockSettings,
+			loading: false,
+			updateSettings: mockUpdateSettings,
+			fetchSettings: mockFetchSettings,
+		});
+	});
 
-        const { container } = render(
-            <BrowserRouter>
-                <WorkflowSettingsScreen />
-            </BrowserRouter>
-        );
+	it("renders loading state", () => {
+		useSettings.mockReturnValue({
+			loading: true,
+		});
 
-        expect(container.querySelector('.animate-spin')).toBeInTheDocument();
-    });
+		const { container } = render(
+			<BrowserRouter>
+				<WorkflowSettingsScreen />
+			</BrowserRouter>,
+		);
 
-    it('renders initial settings correctly', () => {
-        render(
-            <BrowserRouter>
-                <WorkflowSettingsScreen />
-            </BrowserRouter>
-        );
+		expect(container.querySelector(".animate-spin")).toBeInTheDocument();
+	});
 
-        expect(screen.getByPlaceholderText('e.g. Dublin').value).toBe('Dublin');
-        expect(screen.getByPlaceholderText('e.g. Ireland').value).toBe('Ireland');
-        
-        // Scope to Invoicing section
-        const invoicingSection = screen.getByText('Invoicing Workflow').closest('section');
-        const manualInvoicing = within(invoicingSection).getByText('manual').closest('button');
-        expect(manualInvoicing).toHaveClass('bg-primary/5');
+	it("renders initial settings correctly", () => {
+		render(
+			<BrowserRouter>
+				<WorkflowSettingsScreen />
+			</BrowserRouter>,
+		);
 
-        expect(screen.getByDisplayValue('https://stripe.com/pay')).toBeInTheDocument();
-    });
+		expect(screen.getByPlaceholderText("e.g. Dublin").value).toBe("Dublin");
+		expect(screen.getByPlaceholderText("e.g. Ireland").value).toBe("Ireland");
 
-    it('handles input changes', () => {
-        render(
-            <BrowserRouter>
-                <WorkflowSettingsScreen />
-            </BrowserRouter>
-        );
+		// Scope to Invoicing section
+		const invoicingSection = screen
+			.getByText("Invoicing Workflow")
+			.closest("section");
+		const manualInvoicing = within(invoicingSection)
+			.getByText("manual")
+			.closest("button");
+		expect(manualInvoicing).toHaveClass("bg-primary/5");
 
-        const cityInput = screen.getByPlaceholderText('e.g. Dublin');
-        fireEvent.change(cityInput, { target: { value: 'Cork' } });
-        expect(cityInput.value).toBe('Cork');
+		expect(
+			screen.getByDisplayValue("https://stripe.com/pay"),
+		).toBeInTheDocument();
+	});
 
-        const countryInput = screen.getByPlaceholderText('e.g. Ireland');
-        fireEvent.change(countryInput, { target: { value: 'UK' } });
-        expect(countryInput.value).toBe('UK');
-    });
+	it("handles input changes", () => {
+		render(
+			<BrowserRouter>
+				<WorkflowSettingsScreen />
+			</BrowserRouter>,
+		);
 
-    it('handles workflow option selection', () => {
-        render(
-            <BrowserRouter>
-                <WorkflowSettingsScreen />
-            </BrowserRouter>
-        );
+		const cityInput = screen.getByPlaceholderText("e.g. Dublin");
+		fireEvent.change(cityInput, { target: { value: "Cork" } });
+		expect(cityInput.value).toBe("Cork");
 
-        // Scope to Invoicing section to avoid duplicates
-        const invoicingSection = screen.getByText('Invoicing Workflow').closest('section');
-        const automaticInvoicing = within(invoicingSection).getByText('automatic').closest('button');
-        fireEvent.click(automaticInvoicing);
-        expect(automaticInvoicing).toHaveClass('bg-primary/5');
+		const countryInput = screen.getByPlaceholderText("e.g. Ireland");
+		fireEvent.change(countryInput, { target: { value: "UK" } });
+		expect(countryInput.value).toBe("UK");
+	});
 
-        const quotingSection = screen.getByText('Quoting Workflow').closest('section');
-        const neverQuoting = within(quotingSection).getByText('never').closest('button');
-        fireEvent.click(neverQuoting);
-        expect(neverQuoting).toHaveClass('bg-primary/5');
-    });
+	it("handles workflow option selection", () => {
+		render(
+			<BrowserRouter>
+				<WorkflowSettingsScreen />
+			</BrowserRouter>,
+		);
 
-    it('handles toggle switches', () => {
-        render(
-            <BrowserRouter>
-                <WorkflowSettingsScreen />
-            </BrowserRouter>
-        );
+		// Scope to Invoicing section to avoid duplicates
+		const invoicingSection = screen
+			.getByText("Invoicing Workflow")
+			.closest("section");
+		const automaticInvoicing = within(invoicingSection)
+			.getByText("automatic")
+			.closest("button");
+		fireEvent.click(automaticInvoicing);
+		expect(automaticInvoicing).toHaveClass("bg-primary/5");
 
-        // Prices Include Tax toggle
-        const taxToggleLabel = screen.getByText('Prices Include Tax');
-        const taxToggle = within(taxToggleLabel.parentElement.parentElement).getByRole('button');
-        fireEvent.click(taxToggle);
+		const quotingSection = screen
+			.getByText("Quoting Workflow")
+			.closest("section");
+		const neverQuoting = within(quotingSection)
+			.getByText("never")
+			.closest("button");
+		fireEvent.click(neverQuoting);
+		expect(neverQuoting).toHaveClass("bg-primary/5");
+	});
 
-        // Include Payment Terms toggle
-        const termsToggleLabel = screen.getByText('Include Payment Terms');
-        const termsToggle = within(termsToggleLabel.parentElement.parentElement).getByRole('button');
-        fireEvent.click(termsToggle);
+	it("handles toggle switches", () => {
+		render(
+			<BrowserRouter>
+				<WorkflowSettingsScreen />
+			</BrowserRouter>,
+		);
 
-        // Enable Reminders toggle
-        const remindersToggleLabel = screen.getByText('Enable Reminders');
-        const remindersToggle = within(remindersToggleLabel.parentElement.parentElement).getByRole('button');
-        fireEvent.click(remindersToggle);
+		// Prices Include Tax toggle
+		const taxToggleLabel = screen.getByText("Prices Include Tax");
+		const taxToggle = within(
+			taxToggleLabel.parentElement.parentElement,
+		).getByRole("button");
+		fireEvent.click(taxToggle);
 
-        // Show WhatsApp Button toggle
-        const whatsappToggleLabel = screen.getByText('Show WhatsApp Button');
-        const whatsappToggle = within(whatsappToggleLabel.parentElement.parentElement).getByRole('button');
-        fireEvent.click(whatsappToggle);
-    });
+		// Include Payment Terms toggle
+		const termsToggleLabel = screen.getByText("Include Payment Terms");
+		const termsToggle = within(
+			termsToggleLabel.parentElement.parentElement,
+		).getByRole("button");
+		fireEvent.click(termsToggle);
 
-    it('fetches settings on mount', () => {
-        render(
-            <BrowserRouter>
-                <WorkflowSettingsScreen />
-            </BrowserRouter>
-        );
+		// Enable Reminders toggle
+		const remindersToggleLabel = screen.getByText("Enable Reminders");
+		const remindersToggle = within(
+			remindersToggleLabel.parentElement.parentElement,
+		).getByRole("button");
+		fireEvent.click(remindersToggle);
 
-        expect(mockFetchSettings).toHaveBeenCalled();
-    });
+		// Show WhatsApp Button toggle
+		const whatsappToggleLabel = screen.getByText("Show WhatsApp Button");
+		const whatsappToggle = within(
+			whatsappToggleLabel.parentElement.parentElement,
+		).getByRole("button");
+		fireEvent.click(whatsappToggle);
+	});
 
-    it('handles save successfully', async () => {
-        mockUpdateSettings.mockResolvedValue(true);
+	it("fetches settings on mount", () => {
+		render(
+			<BrowserRouter>
+				<WorkflowSettingsScreen />
+			</BrowserRouter>,
+		);
 
-        render(
-            <BrowserRouter>
-                <WorkflowSettingsScreen />
-            </BrowserRouter>
-        );
+		expect(mockFetchSettings).toHaveBeenCalled();
+	});
 
-        const saveButton = screen.getByText('Save Preferences').closest('button');
-        fireEvent.click(saveButton);
+	it("handles save successfully", async () => {
+		mockUpdateSettings.mockResolvedValue(true);
 
-        expect(mockUpdateSettings).toHaveBeenCalledWith(expect.objectContaining({
-            default_city: 'Dublin',
-            workflow_invoicing: 'manual'
-        }));
+		render(
+			<BrowserRouter>
+				<WorkflowSettingsScreen />
+			</BrowserRouter>,
+		);
 
-        await waitFor(() => {
-            expect(screen.getByText('✅ Settings saved successfully')).toBeInTheDocument();
-        });
-    });
+		const saveButton = screen.getByText("Save Preferences").closest("button");
+		fireEvent.click(saveButton);
 
-    it('handles save failure', async () => {
-        mockUpdateSettings.mockRejectedValue(new Error('API Error'));
+		expect(mockUpdateSettings).toHaveBeenCalledWith(
+			expect.objectContaining({
+				default_city: "Dublin",
+				workflow_invoicing: "manual",
+			}),
+		);
 
-        render(
-            <BrowserRouter>
-                <WorkflowSettingsScreen />
-            </BrowserRouter>
-        );
+		await waitFor(() => {
+			expect(
+				screen.getByText("✅ Settings saved successfully"),
+			).toBeInTheDocument();
+		});
+	});
 
-        const saveButton = screen.getByText('Save Preferences').closest('button');
-        fireEvent.click(saveButton);
+	it("handles save failure", async () => {
+		mockUpdateSettings.mockRejectedValue(new Error("API Error"));
 
-        await waitFor(() => {
-            expect(screen.getByText('Failed to save settings. Please try again.')).toBeInTheDocument();
-        });
-    });
+		render(
+			<BrowserRouter>
+				<WorkflowSettingsScreen />
+			</BrowserRouter>,
+		);
 
-    it('restricts Invoice Payment Link to OWNER', () => {
-        useClerk.mockReturnValue({
-            user: { publicMetadata: { role: 'MANAGER' } }
-        });
+		const saveButton = screen.getByText("Save Preferences").closest("button");
+		fireEvent.click(saveButton);
 
-        render(
-            <BrowserRouter>
-                <WorkflowSettingsScreen />
-            </BrowserRouter>
-        );
+		await waitFor(() => {
+			expect(
+				screen.getByText("Failed to save settings. Please try again."),
+			).toBeInTheDocument();
+		});
+	});
 
-        expect(screen.queryByLabelText('Invoice Payment Link')).not.toBeInTheDocument();
-        expect(screen.queryByPlaceholderText('https://link.to/your-payment-provider')).not.toBeInTheDocument();
-    });
+	it("restricts Invoice Payment Link to OWNER", () => {
+		useClerk.mockReturnValue({
+			user: { publicMetadata: { role: "MANAGER" } },
+		});
 
-    it('redirects legacy QuickBooks callbacks', () => {
-        // Mock URL search params
-        const originalLocation = window.location;
-        delete window.location;
-        window.location = {
-            ...originalLocation,
-            search: '?qb_success=true',
-            href: 'http://localhost/settings/workflow?qb_success=true'
-        };
+		render(
+			<BrowserRouter>
+				<WorkflowSettingsScreen />
+			</BrowserRouter>,
+		);
 
-        render(
-            <BrowserRouter>
-                <WorkflowSettingsScreen />
-            </BrowserRouter>
-        );
+		expect(
+			screen.queryByLabelText("Invoice Payment Link"),
+		).not.toBeInTheDocument();
+		expect(
+			screen.queryByPlaceholderText("https://link.to/your-payment-provider"),
+		).not.toBeInTheDocument();
+	});
 
-        expect(mockNavigate).toHaveBeenCalledWith('/settings/quickbooks?qb_success=true', { replace: true });
-        
-        window.location = originalLocation;
-    });
+	it("redirects legacy QuickBooks callbacks", () => {
+		// Mock URL search params
+		const originalLocation = window.location;
+		delete window.location;
+		window.location = {
+			...originalLocation,
+			search: "?qb_success=true",
+			href: "http://localhost/settings/workflow?qb_success=true",
+		};
 
-    it('renders updated Payment Timing labels', () => {
-        render(
-            <BrowserRouter>
-                <WorkflowSettingsScreen />
-            </BrowserRouter>
-        );
+		render(
+			<BrowserRouter>
+				<WorkflowSettingsScreen />
+			</BrowserRouter>,
+		);
 
-        const paymentSection = screen.getByText('Payment Timing').closest('section');
-        expect(within(paymentSection).getAllByText('Manual tracking, default paid')[0]).toBeInTheDocument();
-        expect(within(paymentSection).getByText('Always paid on spot')).toBeInTheDocument();
-        expect(within(paymentSection).getByText('Paid later')).toBeInTheDocument();
-    });
+		expect(mockNavigate).toHaveBeenCalledWith(
+			"/settings/quickbooks?qb_success=true",
+			{ replace: true },
+		);
+
+		window.location = originalLocation;
+	});
+
+	it("renders updated Payment Timing labels", () => {
+		render(
+			<BrowserRouter>
+				<WorkflowSettingsScreen />
+			</BrowserRouter>,
+		);
+
+		const paymentSection = screen
+			.getByText("Payment Timing")
+			.closest("section");
+		expect(
+			within(paymentSection).getAllByText("Manual tracking, default paid")[0],
+		).toBeInTheDocument();
+		expect(
+			within(paymentSection).getByText("Always paid on spot"),
+		).toBeInTheDocument();
+		expect(within(paymentSection).getByText("Paid later")).toBeInTheDocument();
+	});
 });
