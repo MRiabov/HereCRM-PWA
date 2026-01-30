@@ -29,6 +29,7 @@
     "react-router-dom": "^7.13.0"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.3.13",
     "@clerk/testing": "^1.13.31",
     "@playwright/test": "^1.58.0",
     "@tailwindcss/forms": "^0.5.11",
