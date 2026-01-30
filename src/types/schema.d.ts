@@ -794,6 +794,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pwa/data-management/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Trigger Import */
+        post: operations["trigger_import_api_v1_pwa_data_management_import_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pwa/data-management/activity": {
         parameters: {
             query?: never;
@@ -1295,6 +1312,11 @@ export interface components {
          */
         DistanceUnit: "mi" | "km";
         /**
+         * EntityType
+         * @enum {string}
+         */
+        EntityType: "JOB" | "REQUEST" | "EXPENSE" | "LEDGER" | "CUSTOMER" | "LEAD" | "QUOTE" | "INVOICE" | "ALL";
+        /**
          * ExpenseCategory
          * @enum {string}
          */
@@ -1387,6 +1409,13 @@ export interface components {
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** ImportCreateRequest */
+        ImportCreateRequest: {
+            /** File Url */
+            file_url: string;
+            /** @default CUSTOMER */
+            entity_type: components["schemas"]["EntityType"];
         };
         /** ImportJobSchema */
         ImportJobSchema: {
@@ -3976,6 +4005,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ExportRequestSchema"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    trigger_import_api_v1_pwa_data_management_import_post: {
+        parameters: {
+            query?: {
+                request?: unknown | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImportCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportJobSchema"];
                 };
             };
             /** @description Validation Error */
