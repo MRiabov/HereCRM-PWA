@@ -78,4 +78,28 @@ describe('api service', () => {
         expect(url).toContain('customer_id=123');
         expect(url).toContain('employee_id=456');
     });
+
+    it('correctly creates a quote', async () => {
+        const quoteData = {
+            customer_id: 1,
+            items: [{ description: 'Test Item', quantity: 1, unit_price: 100 }],
+            total_amount: 100
+        };
+
+        global.fetch.mockResolvedValue({
+            ok: true,
+            json: async () => ({ id: 123, ...quoteData })
+        });
+
+        const result = await api.createQuote(quoteData);
+
+        expect(global.fetch).toHaveBeenCalledWith(
+            expect.stringContaining('/quotes/'),
+            expect.objectContaining({
+                method: 'POST',
+                body: JSON.stringify(quoteData)
+            })
+        );
+        expect(result).toEqual({ id: 123, ...quoteData });
+    });
 });
