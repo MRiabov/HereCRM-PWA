@@ -9,6 +9,7 @@ const MessengerSettingsScreen = () => {
 	const { settings, fetchSettings, isOwner } = useSettings();
 	const [loading, setLoading] = useState(false);
 	const [saving, setSaving] = useState(false);
+	const [error, setError] = useState(null);
 	const [formData, setFormData] = useState({
 		meta_access_token: "",
 		waba_id: "",
@@ -25,9 +26,15 @@ const MessengerSettingsScreen = () => {
 		}
 	}, [settings]);
 
+	const handleInputChange = (field, value) => {
+		setFormData((prev) => ({ ...prev, [field]: value }));
+		if (error) setError(null);
+	};
+
 	const handleSave = async () => {
 		if (!isOwner) return;
 		setSaving(true);
+		setError(null);
 		try {
 			await api.updateBusinessSettings({
 				messenger_settings: {
@@ -38,7 +45,7 @@ const MessengerSettingsScreen = () => {
 			navigate(-1);
 		} catch (err) {
 			console.error("Failed to save messenger settings:", err);
-			alert("Failed to save settings: " + err.message);
+			setError(err.message);
 		} finally {
 			setSaving(false);
 		}
@@ -56,6 +63,20 @@ const MessengerSettingsScreen = () => {
 
 			<main className="flex-1 overflow-y-auto px-6 py-6 pb-12">
 				<div className="max-w-md mx-auto space-y-8">
+					{error && (
+						<div className="bg-red-50 dark:bg-red-900/20 border border-red-100 dark:border-red-900/30 p-4 rounded-2xl flex items-start gap-3 animate-in fade-in slide-in-from-top-2">
+							<span className="material-symbols-outlined text-red-600">
+								error
+							</span>
+							<div>
+								<p className="text-sm font-bold text-red-600">
+									Validation Failed
+								</p>
+								<p className="text-xs text-red-500 mt-1">{error}</p>
+							</div>
+						</div>
+					)}
+
 					<section className="bg-white dark:bg-surface-dark p-6 rounded-3xl border border-gray-100 dark:border-gray-800 shadow-soft">
 						<div className="flex items-center gap-4 mb-6">
 							<div className="w-12 h-12 bg-blue-50 dark:bg-blue-900/20 text-blue-600 rounded-2xl flex items-center justify-center">
@@ -102,7 +123,7 @@ const MessengerSettingsScreen = () => {
 										placeholder="EAA..."
 										value={formData.meta_access_token}
 										onChange={(e) =>
-											setFormData({ ...formData, meta_access_token: e.target.value })
+											handleInputChange("meta_access_token", e.target.value)
 										}
 									/>
 									<p className="text-[10px] text-gray-400 mt-2 px-1">
@@ -120,7 +141,7 @@ const MessengerSettingsScreen = () => {
 										placeholder="1234567890..."
 										value={formData.waba_id}
 										onChange={(e) =>
-											setFormData({ ...formData, waba_id: e.target.value })
+											handleInputChange("waba_id", e.target.value)
 										}
 									/>
 								</div>
@@ -135,7 +156,7 @@ const MessengerSettingsScreen = () => {
 										placeholder="1234567890..."
 										value={formData.phone_number_id}
 										onChange={(e) =>
-											setFormData({ ...formData, phone_number_id: e.target.value })
+											handleInputChange("phone_number_id", e.target.value)
 										}
 									/>
 								</div>
