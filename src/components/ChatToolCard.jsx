@@ -16,6 +16,9 @@ import ExportQueryCard from "./chat/cards/ExportQueryCard";
 import ScheduleCard from "./chat/cards/ScheduleCard";
 import AddExpenseCard from "./chat/cards/AddExpenseCard";
 import CheckInCard from "./chat/cards/CheckInCard";
+import StartJobCard from "./chat/cards/StartJobCard";
+import AssignJobCard from "./chat/cards/AssignJobCard";
+import LocateEmployeeCard from "./chat/cards/LocateEmployeeCard";
 import DefaultToolCard from "./chat/cards/DefaultToolCard";
 import SearchCard from "./chat/cards/SearchCard";
 import SendStatusCard from "./chat/cards/SendStatusCard";
@@ -51,11 +54,11 @@ const ChatToolCard = ({ tool, data, onExecute, isExecuted = false }) => {
 		AddExpenseTool: AddExpenseCard,
 		CheckInTool: CheckInCard,
 		CheckOutTool: CheckOutCard,
-		StartJobTool: DefaultToolCard,
+		StartJobTool: StartJobCard,
 
 		// Manager Level
-		LocateEmployeeTool: DefaultToolCard,
-		AssignJobTool: DefaultToolCard,
+		LocateEmployeeTool: LocateEmployeeCard,
+		AssignJobTool: AssignJobCard,
 		GetPipelineTool: DefaultToolCard,
 		UpdateCustomerStageTool: DefaultToolCard,
 		// ConvertRequestTool removed from here as it is mapped above
