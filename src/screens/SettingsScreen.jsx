@@ -184,6 +184,17 @@ const SettingsScreen = () => {
 					bgColor: "bg-pink-50 dark:bg-pink-900/20",
 					onClick: () => navigate("/marketing"),
 				},
+				isOwner && {
+					id: "messenger",
+					title: "Messenger",
+					subtitle: integrations?.messenger?.connected
+						? "Connected & Active"
+						: "Connect WhatsApp Business API",
+					icon: "chat",
+					color: "text-blue-500",
+					bgColor: "bg-blue-50 dark:bg-blue-900/20",
+					onClick: () => navigate("/settings/messenger"),
+				},
 				{
 					id: "invoices",
 					title: "Automatic Messaging",

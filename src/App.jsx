@@ -56,6 +56,9 @@ const EmployeeSettingsScreen = lazy(
 const QuickBooksSettingsScreen = lazy(
 	() => import("./screens/QuickBooksSettingsScreen"),
 );
+const MessengerSettingsScreen = lazy(
+	() => import("./screens/MessengerSettingsScreen"),
+);
 const AccountingSettingsScreen = lazy(
 	() => import("./screens/AccountingSettingsScreen"),
 );
@@ -348,6 +351,16 @@ const AppContent = () => {
 														element={
 															isOwner ? (
 																<QuickBooksSettingsScreen />
+															) : (
+																<SettingsScreen />
+															)
+														}
+													/>
+													<Route
+														path="/settings/messenger"
+														element={
+															isOwner ? (
+																<MessengerSettingsScreen />
 															) : (
 																<SettingsScreen />
 															)

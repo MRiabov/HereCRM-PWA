@@ -6,6 +6,7 @@ import type { DistanceUnit } from './DistanceUnit';
 import type { InvoicingWorkflow } from './InvoicingWorkflow';
 import type { JobCreationDefault } from './JobCreationDefault';
 import type { MarketingSettingsSchema } from './MarketingSettingsSchema';
+import type { MessengerSettingsSchema } from './MessengerSettingsSchema';
 import type { PaymentTiming } from './PaymentTiming';
 import type { QuotingWorkflow } from './QuotingWorkflow';
 export type BusinessSettingsUpdate = {
@@ -29,5 +30,6 @@ export type BusinessSettingsUpdate = {
     default_country?: (string | null);
     default_tax_rate?: (number | null);
     marketing_settings?: (MarketingSettingsSchema | null);
+    messenger_settings?: (MessengerSettingsSchema | null);
 };
 

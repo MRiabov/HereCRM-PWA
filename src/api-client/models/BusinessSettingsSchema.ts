@@ -6,6 +6,7 @@ import type { DistanceUnit } from './DistanceUnit';
 import type { InvoicingWorkflow } from './InvoicingWorkflow';
 import type { JobCreationDefault } from './JobCreationDefault';
 import type { MarketingSettingsSchema } from './MarketingSettingsSchema';
+import type { MessengerSettingsSchema } from './MessengerSettingsSchema';
 import type { PaymentTiming } from './PaymentTiming';
 import type { QuotingWorkflow } from './QuotingWorkflow';
 export type BusinessSettingsSchema = {
@@ -35,5 +36,6 @@ export type BusinessSettingsSchema = {
     invite_code?: (string | null);
     billing_cycle_anchor?: (string | null);
     marketing_settings?: (MarketingSettingsSchema | null);
+    messenger_settings?: (MessengerSettingsSchema | null);
 };
 

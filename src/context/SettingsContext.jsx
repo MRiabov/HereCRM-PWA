@@ -116,6 +116,7 @@ export const SettingsProvider = ({ children }) => {
 	const [loading, setLoading] = useState(true);
 	const [integrations, setIntegrations] = useState({
 		google_calendar: { connected: false, email: null },
+		messenger: { connected: false },
 	});
 	const [employees, setEmployees] = useState([]);
 	const [error, setError] = useState(null);

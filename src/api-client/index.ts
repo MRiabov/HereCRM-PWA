@@ -58,6 +58,7 @@ export type { MarketingSettingsSchema } from './models/MarketingSettingsSchema';
 export type { MarketingTemplateSchema } from './models/MarketingTemplateSchema';
 export type { MarketingTriggerSettingsSchema } from './models/MarketingTriggerSettingsSchema';
 export { MessageRole } from './models/MessageRole';
+export type { MessengerSettingsSchema } from './models/MessengerSettingsSchema';
 export type { OnboardingChoice } from './models/OnboardingChoice';
 export { OnboardingChoiceType } from './models/OnboardingChoiceType';
 export { PaymentTiming } from './models/PaymentTiming';

@@ -1039,6 +1039,7 @@ export interface components {
             /** Billing Cycle Anchor */
             billing_cycle_anchor?: string | null;
             marketing_settings?: components["schemas"]["MarketingSettingsSchema"] | null;
+            messenger_settings?: components["schemas"]["MessengerSettingsSchema"] | null;
         };
         /** BusinessSettingsUpdate */
         BusinessSettingsUpdate: {
@@ -1076,6 +1077,7 @@ export interface components {
             /** Default Tax Rate */
             default_tax_rate?: number | null;
             marketing_settings?: components["schemas"]["MarketingSettingsSchema"] | null;
+            messenger_settings?: components["schemas"]["MessengerSettingsSchema"] | null;
         };
         /**
          * CampaignChannel
@@ -1670,6 +1672,20 @@ export interface components {
          * @enum {string}
          */
         MessageRole: "USER" | "ASSISTANT";
+        /** MessengerSettingsSchema */
+        MessengerSettingsSchema: {
+            /** Meta Access Token */
+            meta_access_token?: string | null;
+            /** Waba Id */
+            waba_id?: string | null;
+            /** Phone Number Id */
+            phone_number_id?: string | null;
+            /**
+             * Is Connected
+             * @default false
+             */
+            is_connected: boolean;
+        };
         /** OnboardingChoice */
         OnboardingChoice: {
             choice: components["schemas"]["OnboardingChoiceType"];
