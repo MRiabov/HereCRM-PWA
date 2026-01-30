@@ -8,6 +8,7 @@ import Header from '../components/Header';
 import LoadingState from '../components/LoadingState';
 import ErrorState from '../components/ErrorState';
 import UnscheduledJobs from '../components/UnscheduledJobs';
+import JobCardSkeleton from '../components/JobCardSkeleton';
 
 const JobTimer = ({ begunAt, totalDurationSeconds, status }) => {
     const [elapsed, setElapsed] = useState(0);
@@ -325,7 +326,15 @@ const ScheduleScreen = () => {
             </section>
 
             <main className="flex-1 px-6 pb-24 overflow-y-auto relative">
-                {loading && <LoadingState message="Fetching your schedule..." />}
+                {loading && (
+                    <div className="relative animate-in fade-in duration-500">
+                        {/* Timeline vertical line - scoped to container */}
+                        <div className="absolute left-[3.25rem] top-0 bottom-0 w-0.5 bg-gray-200 dark:bg-gray-700 z-0"></div>
+                        <JobCardSkeleton />
+                        <JobCardSkeleton />
+                        <JobCardSkeleton />
+                    </div>
+                )}
                 
                 {error && !loading && (
                     <ErrorState 
