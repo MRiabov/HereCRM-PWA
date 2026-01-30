@@ -17,6 +17,7 @@ if (import.meta.env.VITE_POSTHOG_KEY) {
 		api_host: "/api/v1/pwa/analytics/proxy",
 		ui_host: "https://eu.posthog.com",
 		person_profiles: "identified_only",
+		enable_exception_autocapture: true
 	});
 }
 
