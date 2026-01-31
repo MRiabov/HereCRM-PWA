@@ -317,6 +317,12 @@ export const api = {
 			body: JSON.stringify(data),
 		});
 	},
+	updateEmployeeRole: async (employeeId, role) => {
+		return request(`${BASE_URL}/business/employees/${employeeId}/role`, {
+			method: "PATCH",
+			body: JSON.stringify({ role }),
+		});
+	},
 
 	// Business Registration
 	createBusiness: async (data) => {

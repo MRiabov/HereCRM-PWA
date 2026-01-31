@@ -99,6 +99,29 @@ const EmployeeSettingsScreen = () => {
 			setSaving(false);
 		}
 	};
+	const handleUpdateRole = async (newRole) => {
+		if (!selectedEmployee) return;
+
+		try {
+			setSaving(true);
+			await api.updateEmployeeRole(selectedEmployee.id, newRole);
+
+			const updatedEmployees = employees.map((emp) => {
+				if (emp.id === selectedEmployee.id) {
+					return { ...emp, role: newRole };
+				}
+				return emp;
+			});
+			setEmployees(updatedEmployees);
+			setSelectedEmployee({ ...selectedEmployee, role: newRole });
+			alert(`Employee successfully ${newRole === "MANAGER" ? "promoted to Manager" : "demoted to Employee"}!`);
+		} catch (err) {
+			console.error("Failed to update role:", err);
+			alert("Failed to update role: " + err.message);
+		} finally {
+			setSaving(false);
+		}
+	};
 
 	if (loading) {
 		return (
@@ -151,12 +174,21 @@ const EmployeeSettingsScreen = () => {
 												{emp.name?.charAt(0) || "?"}
 											</div>
 											<div className="text-left">
-												<p
-													className={`font-bold text-sm ${selectedEmployee?.id === emp.id ? "text-gray-900 dark:text-white" : "text-gray-600 dark:text-gray-400"}`}
-												>
-													{emp.name}{" "}
-													{emp.id === businessInfo?.owner_id ? "(You)" : ""}
-												</p>
+												<div className="flex items-center gap-2">
+													<p
+														className={`font-bold text-sm ${selectedEmployee?.id === emp.id ? "text-gray-900 dark:text-white" : "text-gray-600 dark:text-gray-400"}`}
+													>
+														{emp.name}{" "}
+														{emp.id === businessInfo?.owner_id ? "(You)" : ""}
+													</p>
+													{emp.role !== "EMPLOYEE" && (
+														<span
+															className={`text-[8px] font-bold px-1.5 py-0.5 rounded uppercase tracking-tighter ${emp.role === "OWNER" ? "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400" : "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400"}`}
+														>
+															{emp.role}
+														</span>
+													)}
+												</div>
 												<p
 													className={`text-xs ${selectedEmployee?.id === emp.id ? "text-primary font-semibold" : "text-gray-400 font-medium"}`}
 												>
@@ -331,6 +363,47 @@ const EmployeeSettingsScreen = () => {
 								</div>
 							</div>
 						</section>
+
+						{/* Role Management Section */}
+						{selectedEmployee.role !== "OWNER" && (
+							<section className="space-y-4">
+								<h2 className="text-[11px] font-bold text-gray-400 uppercase tracking-widest px-2">
+									Role Management
+								</h2>
+								<div className="bg-white dark:bg-surface-dark rounded-2xl shadow-soft p-5 border border-gray-100 dark:border-gray-800 space-y-4">
+									<div className="flex justify-between items-center">
+										<div>
+											<p className="text-sm font-bold text-gray-900 dark:text-white">
+												Current Role:{" "}
+												<span className="text-primary capitalize">
+													{selectedEmployee.role.toLowerCase()}
+												</span>
+											</p>
+											<p className="text-[11px] text-gray-500">
+												{selectedEmployee.role === "MANAGER"
+													? "Managers can manage jobs, customers, and other employees."
+													: "Employees can only view and complete their assigned jobs."}
+											</p>
+										</div>
+										<button
+											onClick={() =>
+												handleUpdateRole(
+													selectedEmployee.role === "MANAGER"
+														? "EMPLOYEE"
+														: "MANAGER",
+												)
+											}
+											disabled={saving}
+											className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${selectedEmployee.role === "MANAGER" ? "bg-red-50 text-red-600 border border-red-100 dark:bg-red-900/20 dark:text-red-400 dark:border-red-800/30" : "bg-primary/10 text-primary border border-primary/20 hover:bg-primary hover:text-white"}`}
+										>
+											{selectedEmployee.role === "MANAGER"
+												? "Demote to Employee"
+												: "Promote to Manager"}
+										</button>
+									</div>
+								</div>
+							</section>
+						)}
 
 						<div className="pt-4 pb-12">
 							<button

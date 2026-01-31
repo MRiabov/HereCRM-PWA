@@ -83,6 +83,7 @@ export type { ServiceSchema } from './models/ServiceSchema';
 export { SyncLogStatus } from './models/SyncLogStatus';
 export { Urgency } from './models/Urgency';
 export { UserRole } from './models/UserRole';
+export type { UserRoleUpdate } from './models/UserRoleUpdate';
 export type { UserSchema } from './models/UserSchema';
 export type { ValidationError } from './models/ValidationError';
 export type { WageConfigurationSchema } from './models/WageConfigurationSchema';

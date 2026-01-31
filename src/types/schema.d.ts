@@ -716,6 +716,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pwa/business/employees/{employee_id}/role": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update Employee Role
+         * @description Updates the role for a specific employee.
+         *     Only owners and managers can update roles.
+         *     Cannot change the role of an OWNER.
+         */
+        patch: operations["update_employee_role_api_v1_pwa_business_employees__employee_id__role_patch"];
+        trace?: never;
+    };
     "/api/v1/pwa/business/employees": {
         parameters: {
             query?: never;
@@ -1378,6 +1400,8 @@ export interface components {
             /** Query */
             query?: string | null;
             format: components["schemas"]["ExportFormat"];
+            /** @default ALL */
+            entity_type: components["schemas"]["EntityType"] | null;
         };
         /**
          * ExportFormat
@@ -1997,6 +2021,10 @@ export interface components {
          * @enum {string}
          */
         UserRole: "OWNER" | "MANAGER" | "EMPLOYEE";
+        /** UserRoleUpdate */
+        UserRoleUpdate: {
+            role: components["schemas"]["UserRole"];
+        };
         /** UserSchema */
         UserSchema: {
             /** Id */
@@ -3896,6 +3924,43 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_employee_role_api_v1_pwa_business_employees__employee_id__role_patch: {
+        parameters: {
+            query?: {
+                request?: unknown | null;
+            };
+            header?: never;
+            path: {
+                employee_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UserRoleUpdate"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
