@@ -25,6 +25,9 @@ import SendStatusCard from "./chat/cards/SendStatusCard";
 import BroadcastToolCard from "./chat/cards/BroadcastToolCard";
 import ConvertRequestCard from "./chat/cards/ConvertRequestCard";
 import CheckOutCard from "./chat/cards/CheckOutCard";
+import GetPipelineCard from "./chat/cards/GetPipelineCard";
+import LeaveBusinessCard from "./chat/cards/LeaveBusinessCard";
+import SendInvoiceCard from "./chat/cards/SendInvoiceCard";
 
 const ChatToolCard = ({ tool, data, onExecute, isExecuted = false }) => {
 	// Map tool names from rbac_tools.yaml to card components
@@ -50,7 +53,7 @@ const ChatToolCard = ({ tool, data, onExecute, isExecuted = false }) => {
 		AddRequestTool: AddRequestCard,
 		SearchTool: SearchCard,
 		SendStatusTool: SendStatusCard,
-		LeaveBusinessTool: DefaultToolCard,
+		LeaveBusinessTool: LeaveBusinessCard,
 		AddExpenseTool: AddExpenseCard,
 		CheckInTool: CheckInCard,
 		CheckOutTool: CheckOutCard,
@@ -59,12 +62,12 @@ const ChatToolCard = ({ tool, data, onExecute, isExecuted = false }) => {
 		// Manager Level
 		LocateEmployeeTool: LocateEmployeeCard,
 		AssignJobTool: AssignJobCard,
-		GetPipelineTool: DefaultToolCard,
+		GetPipelineTool: GetPipelineCard,
 		UpdateCustomerStageTool: DefaultToolCard,
 		// ConvertRequestTool removed from here as it is mapped above
 		MassEmailTool: BroadcastToolCard,
 		ExecuteBlastTool: BroadcastToolCard,
-		SendInvoiceTool: DefaultToolCard,
+		SendInvoiceTool: SendInvoiceCard,
 
 		// Owner Level
 		UpdateSettingsTool: DefaultToolCard,
