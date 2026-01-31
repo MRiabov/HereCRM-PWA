@@ -3,9 +3,11 @@ import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useUser } from "@clerk/clerk-react";
 import { api } from "../services/api";
 import { useSettings } from "../context/SettingsContext";
+import { useToast } from "../context/ToastContext";
 import { calculateDistance } from "../utils/distance";
 import Header from "../components/Header";
 import LoadingState from "../components/LoadingState";
+import JobCardSkeleton from "../components/JobCardSkeleton";
 import ErrorState from "../components/ErrorState";
 import UnscheduledJobs from "../components/UnscheduledJobs";
 
@@ -54,6 +56,7 @@ const ScheduleScreen = () => {
 	const location = useLocation();
 	const { user } = useUser();
 	const { employees, isSingleUserBusiness, settings } = useSettings();
+	const { showToast } = useToast();
 
 	// Parse employee_id from query params
 	const queryParams = useMemo(
@@ -193,7 +196,7 @@ const ScheduleScreen = () => {
 			console.error("Failed to start job:", err);
 			// Better error message for the user if it's the "already in progress" constraint
 			const errorMsg = err.response?.data?.detail || err.message;
-			alert(errorMsg);
+			showToast(errorMsg, "error");
 		}
 	};
 
@@ -206,9 +209,10 @@ const ScheduleScreen = () => {
 					job.id === jobId ? { ...job, ...updatedJob } : job,
 				),
 			);
+			showToast("Job completed successfully!", "success");
 		} catch (err) {
 			console.error("Failed to complete job:", err);
-			alert("Failed to complete job: " + err.message);
+			showToast("Failed to complete job: " + err.message, "error");
 		}
 	};
 
@@ -223,7 +227,7 @@ const ScheduleScreen = () => {
 			);
 		} catch (err) {
 			console.error("Failed to pause job:", err);
-			alert("Failed to pause job: " + err.message);
+			showToast("Failed to pause job: " + err.message, "error");
 		}
 	};
 
@@ -368,7 +372,13 @@ const ScheduleScreen = () => {
 			</section>
 
 			<main className="flex-1 px-6 pb-24 overflow-y-auto relative">
-				{loading && <LoadingState message="Fetching your schedule..." />}
+				{loading && (
+					<div className="pt-2 animate-in fade-in duration-500">
+						<JobCardSkeleton />
+						<JobCardSkeleton />
+						<JobCardSkeleton />
+					</div>
+				)}
 
 				{error && !loading && (
 					<ErrorState message={error} onRetry={() => fetchJobs()} />
@@ -384,13 +394,20 @@ const ScheduleScreen = () => {
 						<h3 className="text-lg font-bold text-gray-900 dark:text-white mb-1">
 							{isSingleUserBusiness ? "Schedule is clear" : "No jobs found"}
 						</h3>
-						<p className="text-sm text-gray-500 dark:text-gray-400 max-w-[200px] mx-auto">
+						<p className="text-sm text-gray-500 dark:text-gray-400 max-w-[200px] mx-auto mb-6">
 							{isSingleUserBusiness
 								? "No jobs scheduled for this day"
 								: selectedEmployeeId
 									? "No jobs scheduled for this technician"
 									: "No jobs scheduled for the team"}
 						</p>
+						<button
+							onClick={() => navigate("/jobs/new")}
+							className="px-6 py-3 bg-primary text-white font-bold rounded-xl shadow-lg shadow-blue-500/20 active:scale-95 transition-all flex items-center gap-2 mx-auto hover:bg-primary-dark"
+						>
+							<span className="material-icons-round">add</span>
+							Create Job
+						</button>
 					</div>
 				)}
 
