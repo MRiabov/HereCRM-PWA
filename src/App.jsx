@@ -113,6 +113,7 @@ const AppContent = () => {
 	const showInvoices = settings?.workflow_invoicing !== "never";
 	const showQuotes = settings?.workflow_quoting !== "never";
 	const showMarketing = import.meta.env.VITE_ENABLE_MARKETING !== "false";
+	const showQuickBooks = import.meta.env.VITE_ENABLE_QUICKBOOKS !== "false";
 
 	useEffect(() => {
 		if (effectiveUser && posthog) {
@@ -347,16 +348,18 @@ const AppContent = () => {
 															)
 														}
 													/>
-													<Route
-														path="/settings/quickbooks"
-														element={
-															isOwner ? (
-																<QuickBooksSettingsScreen />
-															) : (
-																<SettingsScreen />
-															)
-														}
-													/>
+													{showQuickBooks && (
+														<Route
+															path="/settings/quickbooks"
+															element={
+																isOwner ? (
+																	<QuickBooksSettingsScreen />
+																) : (
+																	<SettingsScreen />
+																)
+															}
+														/>
+													)}
 													<Route
 														path="/settings/messenger"
 														element={

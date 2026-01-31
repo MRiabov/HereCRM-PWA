@@ -1,10 +1,18 @@
 import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { api } from "../services/api";
 import { useSettings } from "../context/SettingsContext";
 import Header from "../components/Header";
 
 const QuickBooksSettingsScreen = () => {
+	const navigate = useNavigate();
 	const { settings: contextSettings, fetchSettings } = useSettings();
+
+	useEffect(() => {
+		if (import.meta.env.VITE_ENABLE_QUICKBOOKS === "false") {
+			navigate("/settings");
+		}
+	}, [navigate]);
 
 	const [settings, setSettings] = useState({
 		quickbooks_connected: false,

@@ -108,29 +108,31 @@ const AccountingSettingsScreen = () => {
 							</span>
 							<h2 className="text-lg font-bold">Integrations</h2>
 						</div>
-						<button
-							onClick={() => navigate("/settings/quickbooks")}
-							className="w-full bg-white dark:bg-surface-dark p-4 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm hover:border-primary/30 transition-all flex items-center gap-4 group text-left active:scale-[0.98]"
-						>
-							<div className="w-12 h-12 bg-green-50 dark:bg-green-900/20 text-green-600 rounded-xl flex items-center justify-center transition-transform group-hover:scale-110">
-								<span className="material-icons-round text-2xl">
-									account_balance
+						{import.meta.env.VITE_ENABLE_QUICKBOOKS !== "false" && (
+							<button
+								onClick={() => navigate("/settings/quickbooks")}
+								className="w-full bg-white dark:bg-surface-dark p-4 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm hover:border-primary/30 transition-all flex items-center gap-4 group text-left active:scale-[0.98]"
+							>
+								<div className="w-12 h-12 bg-green-50 dark:bg-green-900/20 text-green-600 rounded-xl flex items-center justify-center transition-transform group-hover:scale-110">
+									<span className="material-icons-round text-2xl">
+										account_balance
+									</span>
+								</div>
+								<div className="flex-1">
+									<h3 className="font-bold text-gray-900 dark:text-white text-base leading-tight">
+										QuickBooks
+									</h3>
+									<p className="text-xs text-gray-500 dark:text-gray-400 mt-1 font-medium">
+										{contextSettings?.quickbooks_connected
+											? "Connected"
+											: "Sync your accounting software"}
+									</p>
+								</div>
+								<span className="material-icons-round text-gray-300 dark:text-gray-600 group-hover:text-primary transition-colors">
+									chevron_right
 								</span>
-							</div>
-							<div className="flex-1">
-								<h3 className="font-bold text-gray-900 dark:text-white text-base leading-tight">
-									QuickBooks
-								</h3>
-								<p className="text-xs text-gray-500 dark:text-gray-400 mt-1 font-medium">
-									{contextSettings?.quickbooks_connected
-										? "Connected"
-										: "Sync your accounting software"}
-								</p>
-							</div>
-							<span className="material-icons-round text-gray-300 dark:text-gray-600 group-hover:text-primary transition-colors">
-								chevron_right
-							</span>
-						</button>
+							</button>
+						)}
 					</section>
 				</div>
 			</main>
