@@ -27,10 +27,11 @@ vi.mock("../context/SettingsContext", () => ({
 
 // Mock Header
 vi.mock("../components/Header", () => ({
-	default: ({ title, subtitle }) => (
+	default: ({ title, subtitle, rightAction }) => (
 		<div data-testid="header">
 			<h1>{title}</h1>
 			<p>{subtitle}</p>
+			{rightAction && <div data-testid="right-action">{rightAction}</div>}
 		</div>
 	),
 }));
@@ -95,6 +96,9 @@ describe("EmployeeSettingsScreen", () => {
 		// John Owner should be selected
 		expect(screen.getByText("Wage Configuration: John")).toBeInTheDocument();
 		expect(screen.getByDisplayValue("25")).toBeInTheDocument();
+
+		// Check for invite button in header
+		expect(screen.getByLabelText("Invite Team Member")).toBeInTheDocument();
 	});
 
 	it("switches employee when clicked", async () => {
@@ -113,6 +117,9 @@ describe("EmployeeSettingsScreen", () => {
 		expect(screen.getByText("Wage Configuration: Jane")).toBeInTheDocument();
 		// Jane has no config, should show defaults (rate 0)
 		expect(screen.getByLabelText("RATE ($)")).toHaveValue(0);
+
+		// Check for invite button in header even after switch
+		expect(screen.getByLabelText("Invite Team Member")).toBeInTheDocument();
 	});
 
 	it("updates wage model and rate", async () => {

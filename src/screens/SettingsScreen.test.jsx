@@ -97,6 +97,9 @@ describe("SettingsScreen", () => {
 		// Mock window.location.href
 		delete window.location;
 		window.location = { href: "" };
+
+		// Ensure Marketing is enabled by default for tests
+		vi.stubEnv("VITE_ENABLE_MARKETING", "true");
 	});
 
 	it("renders all sections for an OWNER", () => {
@@ -110,6 +113,9 @@ describe("SettingsScreen", () => {
 		expect(screen.getByText("Operations")).toBeInTheDocument();
 		expect(
 			screen.getByText("Marketing", { selector: "h2" }),
+		).toBeInTheDocument();
+		expect(
+			screen.getByText("Accounting", { selector: "h2" }),
 		).toBeInTheDocument();
 		expect(screen.getByText("Integrations")).toBeInTheDocument();
 		expect(screen.getByText("Billing", { selector: "h2" })).toBeInTheDocument();
@@ -223,6 +229,25 @@ describe("SettingsScreen", () => {
 			screen.getByText("Billing", { selector: "h3" }).closest("button"),
 		);
 		expect(mockNavigate).toHaveBeenCalledWith("/settings/billing");
+	});
+	
+	it("shows 'Invite Team' even when seats are full", () => {
+		useSettings.mockReturnValue({
+			settings: { seat_count: 2, employee_count: 2 },
+			integrations: mockIntegrations,
+			fetchIntegrations: mockFetchIntegrations,
+			isAtLeastManager: true,
+			isOwner: true,
+		});
+
+		render(
+			<BrowserRouter>
+				<SettingsScreen />
+			</BrowserRouter>,
+		);
+
+		expect(screen.getByText("Invite Team")).toBeInTheDocument();
+		expect(screen.getByText("Manage seats and invite team members")).toBeInTheDocument();
 	});
 
 	describe("Google Calendar Integration", () => {
