@@ -110,6 +110,7 @@ export { PwaDevService } from './services/PwaDevService';
 export { PwaExpensesService } from './services/PwaExpensesService';
 export { PwaInvoicesService } from './services/PwaInvoicesService';
 export { PwaJobsService } from './services/PwaJobsService';
+export { PwaMaintenanceService } from './services/PwaMaintenanceService';
 export { PwaMarketingService } from './services/PwaMarketingService';
 export { PwaOnboardingService } from './services/PwaOnboardingService';
 export { PwaQuickbooksService } from './services/PwaQuickbooksService';

@@ -61,6 +61,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pwa/maintenance/migrate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Trigger Migration
+         * @description Endpoint to manually trigger Alembic migrations.
+         *     Protected by a secret header instead of Clerk auth.
+         */
+        post: operations["trigger_migration_api_v1_pwa_maintenance_migrate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pwa/onboarding/choice/": {
         parameters: {
             query?: never;
@@ -2340,6 +2361,37 @@ export interface operations {
             };
             header?: {
                 "x-cron-secret"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    trigger_migration_api_v1_pwa_maintenance_migrate_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-admin-secret"?: string;
             };
             path?: never;
             cookie?: never;
