@@ -104,3 +104,4 @@ playwright/.clerk
 # E2E Testing environment
 .env.testing
 scripts/throwaway/
+.env.prod

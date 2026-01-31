@@ -87,6 +87,7 @@ export default defineConfig({
     chunkSizeWarningLimit: 600,
   },
   server: {
+    host: true,
     proxy: {
       "/api": {
         target: `http://localhost:${process.env.BACKEND_PORT || 8000}`,
