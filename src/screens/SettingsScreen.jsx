@@ -138,10 +138,12 @@ const SettingsScreen = () => {
 					bgColor: "bg-blue-50 dark:bg-blue-900/20",
 					onClick: () => navigate("/settings/employees"),
 				},
-				hasAvailableSeats && {
+				{
 					id: "invite",
 					title: "Invite Team",
-					subtitle: "Add new employees to your business",
+					subtitle: hasAvailableSeats
+						? "Add new employees to your business"
+						: "Manage seats and invite team members",
 					icon: "person_add",
 					color: "text-emerald-600",
 					bgColor: "bg-emerald-50 dark:bg-emerald-900/20",

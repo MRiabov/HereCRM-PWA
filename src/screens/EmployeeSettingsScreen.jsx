@@ -117,6 +117,15 @@ const EmployeeSettingsScreen = () => {
 				title="Payroll Settings"
 				subtitle="Manage team compensation"
 				backButton={true}
+				rightAction={
+					<button
+						onClick={() => navigate("/settings/invite")}
+						className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 text-primary transition-colors flex items-center justify-center"
+						aria-label="Invite Team Member"
+					>
+						<span className="material-icons-round text-2xl">person_add</span>
+					</button>
+				}
 			/>
 
 			<main className="flex-1 overflow-y-auto px-4 py-6 pb-24 space-y-6 no-scrollbar">
