@@ -6,7 +6,8 @@ import { api } from "../services/api";
 const DataManagementScreen = () => {
 	const navigate = useNavigate();
 	const [exportQuery, setExportQuery] = useState("");
-	const [exportFormat, setExportFormat] = useState("CSV");
+	const [exportEntity, setExportEntity] = useState("ALL");
+	const [exportFormat, setExportFormat] = useState("Excel");
 	const [isExporting, setIsExporting] = useState(false);
 	const [activity, setActivity] = useState({ imports: [], exports: [] });
 	const [isLoadingActivity, setIsLoadingActivity] = useState(true);
@@ -32,6 +33,7 @@ const DataManagementScreen = () => {
 			await api.generateExport({
 				query: exportQuery,
 				format: exportFormat,
+				entity_type: exportEntity,
 			});
 			// Refresh activity to show the new export request
 			await fetchActivity();
@@ -155,59 +157,59 @@ const DataManagementScreen = () => {
 						<h2 className="text-sm font-bold text-gray-500 uppercase tracking-widest">
 							Export Data
 						</h2>
-						<button
-							onClick={() => {
-								setExportQuery("all");
-								setExportFormat("ZIP");
-							}}
-							className="text-[10px] bg-primary/10 text-primary px-2 py-0.5 rounded-full font-bold hover:bg-primary/20 transition-colors"
-						>
-							Export Everything
-						</button>
 					</div>
-					<div className="bg-white dark:bg-surface-dark rounded-2xl p-5 shadow-soft border border-gray-200 dark:border-gray-800 space-y-4">
+					<div className="bg-white dark:bg-surface-dark rounded-2xl p-5 shadow-soft border border-gray-200 dark:border-gray-800 space-y-5">
+						
+						{/* Entity Selection */}
 						<div className="space-y-2">
 							<label className="text-[11px] font-bold text-gray-400 uppercase ml-1">
-								Natural Language Export
+								Data to Export
 							</label>
-							<div className="relative">
-								<textarea
-									className="w-full bg-gray-50 dark:bg-gray-800/50 border-gray-200 dark:border-gray-700 rounded-xl text-sm p-4 focus:ring-primary focus:border-primary min-h-[100px] resize-none"
-									placeholder="e.g., 'Export all customers in Dublin added last week' or 'all'"
-									value={exportQuery}
-									onChange={(e) => setExportQuery(e.target.value)}
-								></textarea>
-								<div className="absolute bottom-3 right-3">
-									<span className="material-symbols-outlined text-primary text-xl opacity-50">
-										smart_toy
-									</span>
-								</div>
+							<select
+								value={exportEntity}
+								onChange={(e) => setExportEntity(e.target.value)}
+								className="w-full bg-gray-50 dark:bg-gray-800/50 border-gray-200 dark:border-gray-700 rounded-xl text-sm p-3 focus:ring-primary focus:border-primary"
+							>
+								<option value="ALL">Everything (Multi-sheet)</option>
+								<option value="CUSTOMER">Customers</option>
+								<option value="JOB">Jobs</option>
+								<option value="REQUEST">Requests</option>
+								<option value="EXPENSE">Expenses</option>
+								<option value="LEDGER">Ledger</option>
+								<option value="QUOTE">Quotes</option>
+								<option value="INVOICE">Invoices</option>
+							</select>
+						</div>
+
+						{/* Format Selection */}
+						<div className="space-y-2">
+							<label className="text-[11px] font-bold text-gray-400 uppercase ml-1">
+								Format
+							</label>
+							<div className="grid grid-cols-2 gap-3">
+								{["Excel", "ZIP"].map((format) => (
+									<button
+										key={format}
+										onClick={() => setExportFormat(format)}
+										className={`flex flex-col items-center justify-center p-3 rounded-xl border-2 transition-all ${
+											exportFormat === format
+												? "border-primary bg-primary/5 text-primary"
+												: "border-transparent bg-gray-50 dark:bg-gray-800 text-gray-400"
+										}`}
+									>
+										<span className="material-symbols-outlined mb-1">
+											{format === "Excel"
+													? "table_view"
+													: "folder_zip"}
+										</span>
+										<span className="text-[10px] font-bold uppercase">
+											{format}
+										</span>
+									</button>
+								))}
 							</div>
 						</div>
-						<div className="grid grid-cols-3 gap-3">
-							{["CSV", "Excel", "ZIP"].map((format) => (
-								<button
-									key={format}
-									onClick={() => setExportFormat(format)}
-									className={`flex flex-col items-center justify-center p-3 rounded-xl border-2 transition-all ${
-										exportFormat === format
-											? "border-primary bg-primary/5 text-primary"
-											: "border-transparent bg-gray-50 dark:bg-gray-800 text-gray-400"
-									}`}
-								>
-									<span className="material-symbols-outlined mb-1">
-										{format === "CSV"
-											? "csv"
-											: format === "Excel"
-												? "table_view"
-												: "folder_zip"}
-									</span>
-									<span className="text-[10px] font-bold uppercase">
-										{format}
-									</span>
-								</button>
-							))}
-						</div>
+
 						<button
 							onClick={handleGenerateExport}
 							disabled={isExporting}
