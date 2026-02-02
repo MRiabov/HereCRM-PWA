@@ -5,6 +5,7 @@ import { vi, describe, it, expect, beforeEach } from "vitest";
 import ChatScreen from "./ChatScreen";
 import { api } from "../services/api";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { ToastProvider } from "../context/ToastContext";
 
 // Mock dependencies
 vi.mock("../services/api", () => ({
@@ -107,11 +108,13 @@ describe("ChatScreen Performance", () => {
 		api.getCustomer.mockResolvedValue({ id: 123, name: "Test Customer" });
 
 		render(
-			<MemoryRouter initialEntries={[`/chat/${customerId}`]}>
-				<Routes>
-					<Route path="/chat/:id" element={<ChatScreen />} />
-				</Routes>
-			</MemoryRouter>,
+			<ToastProvider>
+				<MemoryRouter initialEntries={[`/chat/${customerId}`]}>
+					<Routes>
+						<Route path="/chat/:id" element={<ChatScreen />} />
+					</Routes>
+				</MemoryRouter>
+			</ToastProvider>,
 		);
 
 		// Wait for initial load

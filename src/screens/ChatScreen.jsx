@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { api } from "../services/api";
+import { useToast } from "../context/ToastContext";
 import Header from "../components/Header";
 import ChatMessage from "../components/chat/ChatMessage";
 import HelpModal from "../components/HelpModal";
@@ -92,6 +93,7 @@ const parseResponse = (content) => {
 
 const ChatScreen = () => {
 	const navigate = useNavigate();
+	const { showToast } = useToast();
 	const { id } = useParams(); // customer_id
 	const [message, setMessage] = useState("");
 	const [showHelp, setShowHelp] = useState(false);
@@ -598,29 +600,33 @@ const ChatScreen = () => {
 
 	// Optimized to be stable (no dependencies) to prevent re-renders of all ChatMessage components
 	// Benchmark: Reduces re-renders from N to 1 when typing in a message.
-	const saveEdit = useCallback(async (id, content) => {
-		if (!id || !content.trim()) return;
+	const saveEdit = useCallback(
+		async (id, content) => {
+			if (!id || !content.trim()) return;
 
-		// Optimistic update
-		setChatHistory((prev) =>
-			prev.map((msg) => (msg.id === id ? { ...msg, text: content } : msg)),
-		);
+			// Optimistic update
+			setChatHistory((prev) =>
+				prev.map((msg) => (msg.id === id ? { ...msg, text: content } : msg)),
+			);
 
-		setEditingId(null);
-		setEditContent("");
+			setEditingId(null);
+			setEditContent("");
 
-		try {
-			// Placeholder for API update
-			console.log("Saved edit:", content);
-		} catch (err) {
-			console.error("Failed to save edit:", err);
-		}
-	}, []);
+			try {
+				await api.updateMessage(id, content);
+			} catch (err) {
+				console.error("Failed to save edit:", err);
+				showToast("Failed to save message edit", "error");
+			}
+		},
+		[showToast],
+	);
 
 	const handleFileChange = (e) => {
 		const file = e.target.files?.[0];
 		if (file) {
 			console.log("Selected file:", file.name);
+			showToast("File uploads are coming soon!", "info");
 			// In a real app, you'd upload this file or add it to the chat
 			// For now, we'll just show a local notification
 			const optimisticMsg = {
