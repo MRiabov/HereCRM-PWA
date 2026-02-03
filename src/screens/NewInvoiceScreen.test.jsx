@@ -4,23 +4,27 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { MemoryRouter, Routes, Route } from "react-router-dom";
 import NewInvoiceScreen from "./NewInvoiceScreen";
 import { api } from "../services/api";
+import { ToastProvider } from "../context/ToastContext";
 
 // Mock dependencies
 vi.mock("../services/api", () => ({
 	api: {
 		listJobs: vi.fn(),
+		getJob: vi.fn(),
 		createInvoice: vi.fn(),
 	},
 }));
 
 const renderWithRouter = (initialEntries = ["/invoices/new"]) => {
 	return render(
-		<MemoryRouter initialEntries={initialEntries}>
-			<Routes>
-				<Route path="/invoices/new" element={<NewInvoiceScreen />} />
-				<Route path="/invoices" element={<div>Invoices List</div>} />
-			</Routes>
-		</MemoryRouter>,
+		<ToastProvider>
+			<MemoryRouter initialEntries={initialEntries}>
+				<Routes>
+					<Route path="/invoices/new" element={<NewInvoiceScreen />} />
+					<Route path="/invoices" element={<div>Invoices List</div>} />
+				</Routes>
+			</MemoryRouter>
+		</ToastProvider>,
 	);
 };
 
@@ -28,6 +32,13 @@ describe("NewInvoiceScreen", () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 		api.listJobs.mockResolvedValue([]);
+		api.getJob.mockResolvedValue({
+			id: 1,
+			title: "Selected Job",
+			customer: { name: "Test Customer" },
+			status: "Completed",
+			value: 150,
+		});
 		api.createInvoice.mockResolvedValue({ id: 101, status: "GENERATED" });
 	});
 
@@ -117,16 +128,18 @@ describe("NewInvoiceScreen", () => {
 	});
 
 	it("pre-selects job if jobId is in URL", async () => {
-		// Since we don't have api.getJob call in NewInvoiceScreen yet (it relies on list),
-		// we might need to mock how it gets selectedJob.
-		// Actually, the current NewInvoiceScreen implementation has a limitation:
-		// if step is 'details' but selectedJob is null, it might not render well.
-		// But let's test the current logic.
+		// Mock listJobs to return empty or different jobs so we are forced to fetch
+		api.listJobs.mockResolvedValue([]);
 
 		renderWithRouter(["/invoices/new?jobId=1"]);
 
-		// It should start in details step
+		await waitFor(() => {
+			expect(api.getJob).toHaveBeenCalledWith("1");
+		});
+
+		// It should start in details step and show job details
 		expect(screen.getByText("New Invoice")).toBeInTheDocument();
+		expect(screen.getByText("For: Selected Job")).toBeInTheDocument();
 	});
 
 	it("submits invoice successfully", async () => {

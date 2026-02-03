@@ -75,6 +75,36 @@ const NewInvoiceScreen = () => {
 		}
 	}, [step]);
 
+	// Load specific job details if pre-selected via URL and not in list
+	useEffect(() => {
+		const loadPreSelectedJob = async () => {
+			if (preSelectedJobId && !selectedJob && step === "details") {
+				// Check if it's already in the jobs list
+				const foundInList = jobs.find(
+					(j) => j.id === parseInt(preSelectedJobId) || j.id === preSelectedJobId,
+				);
+
+				if (foundInList) {
+					setSelectedJob(foundInList);
+				} else {
+					// Fetch directly
+					try {
+						const job = await api.getJob(preSelectedJobId);
+						if (job) {
+							setSelectedJob(job);
+						}
+					} catch (err) {
+						console.error("Failed to fetch pre-selected job:", err);
+						showToast("Failed to load the selected job.", "error");
+						setStep("select-job");
+					}
+				}
+			}
+		};
+
+		loadPreSelectedJob();
+	}, [preSelectedJobId, jobs, selectedJob, step, showToast]);
+
 	// Load specific job details if pre-selected or selected from list
 	useEffect(() => {
 		if (step === "details" && selectedJob) {

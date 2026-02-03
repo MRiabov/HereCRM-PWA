@@ -19,7 +19,7 @@ const BroadcastToolCard = ({
 	const [templates, setTemplates] = useState([]);
 	const [isLoadingCount, setIsLoadingCount] = useState(false);
 	const [preparedCampaign, setPreparedCampaign] = useState(
-		data?.status === "prepared" ? data : null,
+		data?.status === "prepared" || data?.status === "executed" ? data : null,
 	);
 
 	useEffect(() => {
@@ -54,7 +54,10 @@ const BroadcastToolCard = ({
 
 	// Handle incoming data updates (e.g. after MassEmailTool execution)
 	useEffect(() => {
-		if (data?.status === "prepared" && data?.campaign_id) {
+		if (
+			(data?.status === "prepared" || data?.status === "executed") &&
+			data?.campaign_id
+		) {
 			setPreparedCampaign(data);
 		}
 	}, [data]);
