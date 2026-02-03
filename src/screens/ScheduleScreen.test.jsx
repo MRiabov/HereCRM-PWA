@@ -5,6 +5,7 @@ import { MemoryRouter } from "react-router-dom";
 import ScheduleScreen from "./ScheduleScreen";
 import { api } from "../services/api";
 import { useSettings } from "../context/SettingsContext";
+import { ToastProvider } from "../context/ToastContext";
 
 // Mock dependencies
 vi.mock("../services/api", () => ({
@@ -37,9 +38,11 @@ vi.mock("@mui/icons-material", () => ({
 
 const renderWithRouter = (initialEntries = ["/schedule"]) => {
 	return render(
-		<MemoryRouter initialEntries={initialEntries}>
-			<ScheduleScreen />
-		</MemoryRouter>,
+		<ToastProvider>
+			<MemoryRouter initialEntries={initialEntries}>
+				<ScheduleScreen />
+			</MemoryRouter>
+		</ToastProvider>,
 	);
 };
 
