@@ -1,13 +1,41 @@
-import React from "react";
+import React, { useState } from "react";
 import ChatToolCard from "../ChatToolCard";
+
+const EditView = ({ initialContent, onSave, onCancel }) => {
+	const [content, setContent] = useState(initialContent);
+
+	return (
+		<div className="min-w-[200px]">
+			<textarea
+				value={content}
+				onChange={(e) => setContent(e.target.value)}
+				className="w-full bg-white/20 text-white placeholder-white/70 border border-white/30 rounded p-1 text-[15px] focus:outline-none resize-none mb-2"
+				rows={Math.max(2, content.split("\n").length)}
+				autoFocus
+			/>
+			<div className="flex justify-end gap-2">
+				<button
+					onClick={onCancel}
+					className="px-2 py-1 text-xs bg-black/20 hover:bg-black/30 rounded text-white transition-colors"
+				>
+					Cancel
+				</button>
+				<button
+					onClick={() => onSave(content)}
+					className="px-2 py-1 text-xs bg-white text-primary font-bold rounded shadow-sm hover:bg-slate-100 transition-colors"
+				>
+					Save
+				</button>
+			</div>
+		</div>
+	);
+};
 
 const ChatMessage = ({
 	msg,
 	index,
 	customer,
 	isEditing,
-	editContent,
-	setEditContent,
 	onStartEdit,
 	onCancelEdit,
 	onSaveEdit,
@@ -57,29 +85,11 @@ const ChatMessage = ({
 						className={`relative group ${msg.type === "sent" ? "bg-primary text-white rounded-br-sm" : "bg-white dark:bg-surface-dark text-slate-700 dark:text-slate-200 border border-slate-100 dark:border-slate-700/50 rounded-bl-sm"} p-3.5 rounded-2xl shadow-sm ${msg.status === "PENDING" ? "opacity-70" : ""}`}
 					>
 						{isEditing ? (
-							<div className="min-w-[200px]">
-								<textarea
-									value={editContent}
-									onChange={(e) => setEditContent(e.target.value)}
-									className="w-full bg-white/20 text-white placeholder-white/70 border border-white/30 rounded p-1 text-[15px] focus:outline-none resize-none mb-2"
-									rows={Math.max(2, editContent.split("\n").length)}
-									autoFocus
-								/>
-								<div className="flex justify-end gap-2">
-									<button
-										onClick={onCancelEdit}
-										className="px-2 py-1 text-xs bg-black/20 hover:bg-black/30 rounded text-white transition-colors"
-									>
-										Cancel
-									</button>
-									<button
-										onClick={() => onSaveEdit(msg.id, editContent)}
-										className="px-2 py-1 text-xs bg-white text-primary font-bold rounded shadow-sm hover:bg-slate-100 transition-colors"
-									>
-										Save
-									</button>
-								</div>
-							</div>
+							<EditView
+								initialContent={msg.text}
+								onSave={(content) => onSaveEdit(msg.id, content)}
+								onCancel={onCancelEdit}
+							/>
 						) : (
 							<>
 								<p className="text-[15px] leading-relaxed whitespace-pre-wrap">
