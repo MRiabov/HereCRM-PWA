@@ -70,7 +70,9 @@ describe("PipelineScreen", () => {
 
 	it("renders loading state initially", () => {
 		renderWithProviders(<PipelineScreen />);
-		expect(document.querySelector(".animate-spin")).toBeInTheDocument();
+		// Check for skeletons instead of spinner
+		const skeletons = screen.getAllByTestId("skeleton");
+		expect(skeletons.length).toBeGreaterThan(0);
 	});
 
 	it("renders customer list and stats after loading", async () => {
