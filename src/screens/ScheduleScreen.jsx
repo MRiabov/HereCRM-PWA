@@ -1,13 +1,13 @@
-import React, { useState, useEffect, useMemo } from "react";
-import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useUser } from "@clerk/clerk-react";
-import { api } from "../services/api";
-import { useSettings } from "../context/SettingsContext";
-import { calculateDistance } from "../utils/distance";
-import Header from "../components/Header";
-import LoadingState from "../components/LoadingState";
+import { Fragment, useEffect, useMemo, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import ErrorState from "../components/ErrorState";
+import Header from "../components/Header";
+import JobCardSkeleton from "../components/JobCardSkeleton";
 import UnscheduledJobs from "../components/UnscheduledJobs";
+import { useSettings } from "../context/SettingsContext";
+import { api } from "../services/api";
+import { calculateDistance } from "../utils/distance";
 
 const JobTimer = ({ begunAt, totalDurationSeconds, status }) => {
 	const [elapsed, setElapsed] = useState(0);
@@ -178,6 +178,7 @@ const ScheduleScreen = () => {
 
 	useEffect(() => {
 		fetchJobs();
+		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [currentFullDate, selectedEmployeeId]);
 
 	const handleStartJob = async (jobId) => {
@@ -280,6 +281,7 @@ const ScheduleScreen = () => {
 					isManager && (
 						<div className="flex items-center gap-2">
 							<button
+								type="button"
 								onClick={() => navigate("/route-preview")}
 								className="p-2 rounded-xl bg-blue-50 dark:bg-primary/20 text-primary hover:bg-blue-100 transition-colors flex items-center justify-center font-bold"
 								title="Optimize Routes"
@@ -317,6 +319,7 @@ const ScheduleScreen = () => {
 					</h2>
 					<div className="flex gap-2">
 						<button
+							type="button"
 							onClick={handlePrev}
 							className="p-1.5 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 active:scale-75 active:bg-gray-300 dark:active:bg-gray-600 transition-all duration-300 ease-out"
 						>
@@ -325,6 +328,7 @@ const ScheduleScreen = () => {
 							</span>
 						</button>
 						<button
+							type="button"
 							onClick={handleNext}
 							className="p-1.5 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 active:scale-75 active:bg-gray-300 dark:active:bg-gray-600 transition-all duration-300 ease-out"
 						>
@@ -341,6 +345,13 @@ const ScheduleScreen = () => {
 							<div
 								key={d.fullDate}
 								onClick={() => setSelectedDate(d.dateObj)}
+								onKeyDown={(e) => {
+									if (e.key === "Enter" || e.key === " ") {
+										setSelectedDate(d.dateObj);
+									}
+								}}
+								role="button"
+								tabIndex={0}
 								style={{ animationDelay: `${i * 50}ms` }}
 								className={`flex flex-col items-center justify-center min-w-[60px] h-[80px] rounded-2xl border shrink-0 transition-all duration-300 ease-spring cursor-pointer ${
 									active
@@ -368,7 +379,13 @@ const ScheduleScreen = () => {
 			</section>
 
 			<main className="flex-1 px-6 pb-24 overflow-y-auto relative">
-				{loading && <LoadingState message="Fetching your schedule..." />}
+				{loading && (
+					<div className="animate-in fade-in duration-500 mt-4">
+						<JobCardSkeleton />
+						<JobCardSkeleton />
+						<JobCardSkeleton />
+					</div>
+				)}
 
 				{error && !loading && (
 					<ErrorState message={error} onRetry={() => fetchJobs()} />
@@ -418,10 +435,12 @@ const ScheduleScreen = () => {
 							const { distanceInfo } = job;
 
 							return (
-								<React.Fragment key={job.id}>
+								<Fragment key={job.id}>
 									{distanceInfo && (
 										<div
 											className="relative z-10 flex gap-4 -mt-4 mb-2 cursor-pointer group"
+											role="button"
+											tabIndex={0}
 											onClick={(e) => {
 												e.stopPropagation();
 												const prevJob = jobs[index - 1];
@@ -435,6 +454,22 @@ const ScheduleScreen = () => {
 													`https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${destination}`,
 													"_blank",
 												);
+											}}
+											onKeyDown={(e) => {
+												if (e.key === "Enter" || e.key === " ") {
+													e.stopPropagation();
+													const prevJob = jobs[index - 1];
+													const origin = prevJob.location
+														? encodeURIComponent(prevJob.location)
+														: `${prevJob.latitude},${prevJob.longitude}`;
+													const destination = job.location
+														? encodeURIComponent(job.location)
+														: `${job.latitude},${job.longitude}`;
+													window.open(
+														`https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${destination}`,
+														"_blank",
+													);
+												}
 											}}
 										>
 											<div className="min-w-[3.5rem]"></div>
@@ -465,6 +500,13 @@ const ScheduleScreen = () => {
 
 										<div
 											onClick={() => navigate(`/jobs/${job.id}/edit`)}
+											onKeyDown={(e) => {
+												if (e.key === "Enter" || e.key === " ") {
+													navigate(`/jobs/${job.id}/edit`);
+												}
+											}}
+											role="button"
+											tabIndex={0}
 											className={`flex-1 bg-white dark:bg-surface-dark rounded-2xl p-5 shadow-sm border ${isActive || isPaused ? "shadow-soft dark:shadow-none border-l-4 border-l-primary dark:border-l-primary border-t border-r border-b border-gray-100 dark:border-gray-800" : "border-gray-100 dark:border-gray-800"} cursor-pointer hover:border-primary/30 transition-all`}
 										>
 											{isActive && (
@@ -552,6 +594,7 @@ const ScheduleScreen = () => {
 											{isActive && (
 												<div className="flex gap-2">
 													<button
+														type="button"
 														onClick={(e) => {
 															e.stopPropagation();
 															handleCompleteJob(job.id);
@@ -564,6 +607,7 @@ const ScheduleScreen = () => {
 														Finish Job
 													</button>
 													<button
+														type="button"
 														onClick={(e) => {
 															e.stopPropagation();
 															handlePauseJob(job.id);
@@ -581,6 +625,7 @@ const ScheduleScreen = () => {
 											{isPaused && (
 												<div className="flex gap-2">
 													<button
+														type="button"
 														onClick={(e) => {
 															e.stopPropagation();
 															handleStartJob(job.id);
@@ -593,6 +638,7 @@ const ScheduleScreen = () => {
 														Continue
 													</button>
 													<button
+														type="button"
 														onClick={(e) => {
 															e.stopPropagation();
 															handleCompleteJob(job.id);
@@ -610,6 +656,7 @@ const ScheduleScreen = () => {
 											{!isActive && !isPaused && !isCompleted && (
 												<div className="flex gap-2 mt-2">
 													<button
+														type="button"
 														onClick={(e) => {
 															e.stopPropagation();
 															handleStartJob(job.id);
@@ -619,6 +666,7 @@ const ScheduleScreen = () => {
 														Start Job
 													</button>
 													<button
+														type="button"
 														onClick={(e) => {
 															e.stopPropagation();
 															navigate(`/jobs/${job.id}/edit`);
@@ -631,7 +679,7 @@ const ScheduleScreen = () => {
 											)}
 										</div>
 									</div>
-								</React.Fragment>
+								</Fragment>
 							);
 						})}
 					</div>
