@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { api } from "../services/api";
+import { useToast } from "../context/ToastContext";
 import Header from "../components/Header";
 import ChatMessage from "../components/chat/ChatMessage";
 import HelpModal from "../components/HelpModal";
@@ -596,26 +597,32 @@ const ChatScreen = () => {
 		setEditContent("");
 	}, []);
 
+	const { showToast } = useToast();
+
 	// Optimized to be stable (no dependencies) to prevent re-renders of all ChatMessage components
 	// Benchmark: Reduces re-renders from N to 1 when typing in a message.
-	const saveEdit = useCallback(async (id, content) => {
-		if (!id || !content.trim()) return;
+	const saveEdit = useCallback(
+		async (id, content) => {
+			if (!id || !content.trim()) return;
 
-		// Optimistic update
-		setChatHistory((prev) =>
-			prev.map((msg) => (msg.id === id ? { ...msg, text: content } : msg)),
-		);
+			// Optimistic update
+			setChatHistory((prev) =>
+				prev.map((msg) => (msg.id === id ? { ...msg, text: content } : msg)),
+			);
 
-		setEditingId(null);
-		setEditContent("");
+			setEditingId(null);
+			setEditContent("");
 
-		try {
-			// Placeholder for API update
-			console.log("Saved edit:", content);
-		} catch (err) {
-			console.error("Failed to save edit:", err);
-		}
-	}, []);
+			try {
+				await api.updateMessage(id, content);
+				showToast("Message updated", "success");
+			} catch (err) {
+				console.error("Failed to save edit:", err);
+				showToast("Failed to update message", "error");
+			}
+		},
+		[showToast],
+	);
 
 	const handleFileChange = (e) => {
 		const file = e.target.files?.[0];
