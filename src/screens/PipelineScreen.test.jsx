@@ -7,6 +7,10 @@ import { api } from "../services/api";
 import { SettingsProvider } from "../context/SettingsContext";
 
 // Mock dependencies
+vi.mock("../context/ToastContext", () => ({
+	useToast: () => ({ showToast: vi.fn() }),
+}));
+
 vi.mock("../services/api", () => ({
 	api: {
 		listCustomers: vi.fn(),
@@ -70,7 +74,7 @@ describe("PipelineScreen", () => {
 
 	it("renders loading state initially", () => {
 		renderWithProviders(<PipelineScreen />);
-		expect(document.querySelector(".animate-spin")).toBeInTheDocument();
+		expect(document.querySelector(".animate-pulse")).toBeInTheDocument();
 	});
 
 	it("renders customer list and stats after loading", async () => {
