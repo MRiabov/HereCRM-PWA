@@ -1,13 +1,14 @@
-import React, { useState, useEffect, useMemo } from "react";
-import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useUser } from "@clerk/clerk-react";
-import { api } from "../services/api";
-import { useSettings } from "../context/SettingsContext";
-import { calculateDistance } from "../utils/distance";
-import Header from "../components/Header";
-import LoadingState from "../components/LoadingState";
+import React, { useEffect, useMemo, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import EmptyState from "../components/EmptyState";
 import ErrorState from "../components/ErrorState";
+import Header from "../components/Header";
+import JobCardSkeleton from "../components/JobCardSkeleton";
 import UnscheduledJobs from "../components/UnscheduledJobs";
+import { useSettings } from "../context/SettingsContext";
+import { api } from "../services/api";
+import { calculateDistance } from "../utils/distance";
 
 const JobTimer = ({ begunAt, totalDurationSeconds, status }) => {
 	const [elapsed, setElapsed] = useState(0);
@@ -280,6 +281,7 @@ const ScheduleScreen = () => {
 					isManager && (
 						<div className="flex items-center gap-2">
 							<button
+								type="button"
 								onClick={() => navigate("/route-preview")}
 								className="p-2 rounded-xl bg-blue-50 dark:bg-primary/20 text-primary hover:bg-blue-100 transition-colors flex items-center justify-center font-bold"
 								title="Optimize Routes"
@@ -317,6 +319,7 @@ const ScheduleScreen = () => {
 					</h2>
 					<div className="flex gap-2">
 						<button
+							type="button"
 							onClick={handlePrev}
 							className="p-1.5 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 active:scale-75 active:bg-gray-300 dark:active:bg-gray-600 transition-all duration-300 ease-out"
 						>
@@ -325,6 +328,7 @@ const ScheduleScreen = () => {
 							</span>
 						</button>
 						<button
+							type="button"
 							onClick={handleNext}
 							className="p-1.5 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 active:scale-75 active:bg-gray-300 dark:active:bg-gray-600 transition-all duration-300 ease-out"
 						>
@@ -341,6 +345,13 @@ const ScheduleScreen = () => {
 							<div
 								key={d.fullDate}
 								onClick={() => setSelectedDate(d.dateObj)}
+								onKeyDown={(e) => {
+									if (e.key === "Enter" || e.key === " ") {
+										setSelectedDate(d.dateObj);
+									}
+								}}
+								role="button"
+								tabIndex={0}
 								style={{ animationDelay: `${i * 50}ms` }}
 								className={`flex flex-col items-center justify-center min-w-[60px] h-[80px] rounded-2xl border shrink-0 transition-all duration-300 ease-spring cursor-pointer ${
 									active
@@ -368,30 +379,34 @@ const ScheduleScreen = () => {
 			</section>
 
 			<main className="flex-1 px-6 pb-24 overflow-y-auto relative">
-				{loading && <LoadingState message="Fetching your schedule..." />}
+				{loading && (
+					<div className="space-y-4 relative">
+						<div className="absolute left-[3.25rem] top-0 bottom-0 w-0.5 bg-gray-200 dark:bg-gray-700 z-0"></div>
+						<JobCardSkeleton />
+						<JobCardSkeleton />
+						<JobCardSkeleton />
+					</div>
+				)}
 
 				{error && !loading && (
 					<ErrorState message={error} onRetry={() => fetchJobs()} />
 				)}
 
 				{!loading && jobs.length === 0 && (
-					<div className="text-center py-16 px-4 relative z-10">
-						<div className="w-20 h-20 bg-gray-50 dark:bg-gray-800/50 rounded-full flex items-center justify-center mx-auto mb-4">
-							<span className="material-icons-round text-4xl text-gray-300 dark:text-gray-600">
-								calendar_today
-							</span>
-						</div>
-						<h3 className="text-lg font-bold text-gray-900 dark:text-white mb-1">
-							{isSingleUserBusiness ? "Schedule is clear" : "No jobs found"}
-						</h3>
-						<p className="text-sm text-gray-500 dark:text-gray-400 max-w-[200px] mx-auto">
-							{isSingleUserBusiness
+					<EmptyState
+						icon="calendar_today"
+						title={
+							isSingleUserBusiness ? "Schedule is clear" : "No jobs found"
+						}
+						description={
+							isSingleUserBusiness
 								? "No jobs scheduled for this day"
 								: selectedEmployeeId
 									? "No jobs scheduled for this technician"
-									: "No jobs scheduled for the team"}
-						</p>
-					</div>
+									: "No jobs scheduled for the team"
+						}
+						className="relative z-10"
+					/>
 				)}
 
 				{!loading && jobs.length > 0 && (
@@ -400,7 +415,7 @@ const ScheduleScreen = () => {
 						<div className="absolute left-[3.25rem] top-0 bottom-0 w-0.5 bg-gray-200 dark:bg-gray-700 z-0"></div>
 
 						{jobsWithDetails.map((job, index) => {
-							const isUpcoming = job.status === "PENDING"; // Simplification
+							const _isUpcoming = job.status === "PENDING"; // Simplification
 							const isActive = job.status === "IN_PROGRESS";
 							const isPaused = job.status === "PAUSED";
 							const isCompleted = job.status === "COMPLETED";
@@ -436,6 +451,24 @@ const ScheduleScreen = () => {
 													"_blank",
 												);
 											}}
+											onKeyDown={(e) => {
+												if (e.key === "Enter" || e.key === " ") {
+													e.stopPropagation();
+													const prevJob = jobs[index - 1];
+													const origin = prevJob.location
+														? encodeURIComponent(prevJob.location)
+														: `${prevJob.latitude},${prevJob.longitude}`;
+													const destination = job.location
+														? encodeURIComponent(job.location)
+														: `${job.latitude},${job.longitude}`;
+													window.open(
+														`https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${destination}`,
+														"_blank",
+													);
+												}
+											}}
+											role="button"
+											tabIndex={0}
 										>
 											<div className="min-w-[3.5rem]"></div>
 											<div className="flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50/50 dark:bg-blue-900/10 border border-blue-100/50 dark:border-blue-800/20 text-[10px] font-bold text-primary group-hover:bg-primary group-hover:text-white transition-all shadow-sm">
@@ -463,8 +496,16 @@ const ScheduleScreen = () => {
 											</span>
 										</div>
 
+										{/* biome-ignore lint/a11y/useSemanticElements: Cannot use button due to nested interactive elements */}
 										<div
 											onClick={() => navigate(`/jobs/${job.id}/edit`)}
+											onKeyDown={(e) => {
+												if (e.key === "Enter" || e.key === " ") {
+													navigate(`/jobs/${job.id}/edit`);
+												}
+											}}
+											role="button"
+											tabIndex={0}
 											className={`flex-1 bg-white dark:bg-surface-dark rounded-2xl p-5 shadow-sm border ${isActive || isPaused ? "shadow-soft dark:shadow-none border-l-4 border-l-primary dark:border-l-primary border-t border-r border-b border-gray-100 dark:border-gray-800" : "border-gray-100 dark:border-gray-800"} cursor-pointer hover:border-primary/30 transition-all`}
 										>
 											{isActive && (
