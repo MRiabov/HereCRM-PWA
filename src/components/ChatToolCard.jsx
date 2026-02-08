@@ -29,6 +29,7 @@ import GetPipelineCard from "./chat/cards/GetPipelineCard";
 import LeaveBusinessCard from "./chat/cards/LeaveBusinessCard";
 import SendInvoiceCard from "./chat/cards/SendInvoiceCard";
 import UpdateCustomerStageCard from "./chat/cards/UpdateCustomerStageCard";
+import UpdateSettingsCard from "./chat/cards/UpdateSettingsCard";
 
 const ChatToolCard = ({ tool, data, onExecute, isExecuted = false }) => {
 	// Map tool names from rbac_tools.yaml to card components
@@ -71,7 +72,7 @@ const ChatToolCard = ({ tool, data, onExecute, isExecuted = false }) => {
 		SendInvoiceTool: SendInvoiceCard,
 
 		// Owner Level
-		UpdateSettingsTool: DefaultToolCard,
+		UpdateSettingsTool: UpdateSettingsCard,
 		AddServiceTool: DefaultToolCard,
 		EditServiceTool: DefaultToolCard,
 		DeleteServiceTool: DefaultToolCard,
@@ -79,7 +80,7 @@ const ChatToolCard = ({ tool, data, onExecute, isExecuted = false }) => {
 		ManageEmployeesTool: DefaultToolCard,
 		ExitDataManagementTool: DefaultToolCard,
 		GetWorkflowSettingsTool: DefaultToolCard,
-		UpdateWorkflowSettingsTool: DefaultToolCard,
+		UpdateWorkflowSettingsTool: UpdateSettingsCard,
 		ConnectQuickBooksTool: DefaultToolCard,
 		DisconnectQuickBooksTool: DefaultToolCard,
 		GetSyncStatusTool: DefaultToolCard,
