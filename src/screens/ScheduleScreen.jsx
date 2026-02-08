@@ -1,53 +1,14 @@
-import React, { useState, useEffect, useMemo } from "react";
-import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useUser } from "@clerk/clerk-react";
-import { api } from "../services/api";
-import { useSettings } from "../context/SettingsContext";
-import { calculateDistance } from "../utils/distance";
-import Header from "../components/Header";
-import LoadingState from "../components/LoadingState";
+import React, { useEffect, useMemo, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import ErrorState from "../components/ErrorState";
+import Header from "../components/Header";
+import JobCard from "../components/JobCard";
+import LoadingState from "../components/LoadingState";
 import UnscheduledJobs from "../components/UnscheduledJobs";
-
-const JobTimer = ({ begunAt, totalDurationSeconds, status }) => {
-	const [elapsed, setElapsed] = useState(0);
-
-	useEffect(() => {
-		if (status !== "IN_PROGRESS") {
-			setElapsed(totalDurationSeconds);
-			return;
-		}
-
-		const calculate = () => {
-			const start = new Date(begunAt).getTime();
-			const now = new Date().getTime();
-			const currentSession = Math.floor((now - start) / 1000);
-			setElapsed(totalDurationSeconds + currentSession);
-		};
-
-		calculate();
-		const interval = setInterval(calculate, 1000);
-		return () => clearInterval(interval);
-	}, [begunAt, totalDurationSeconds, status]);
-
-	const formatTime = (seconds) => {
-		const h = Math.floor(seconds / 3600);
-		const m = Math.floor((seconds % 3600) / 60);
-		const s = seconds % 60;
-
-		if (h > 0) return `${h}h ${m}m ${s}s`;
-		if (m > 0) return `${m}m ${s}s`;
-		return `${s}s`;
-	};
-
-	return (
-		<div className="flex items-center gap-1.5 px-2 py-1 rounded bg-blue-50 dark:bg-blue-900/30 text-primary text-[10px] font-bold uppercase tracking-wide">
-			<span className="material-icons-round text-[12px]">timer</span>
-			{status === "IN_PROGRESS" ? "Running: " : "Total: "}
-			{formatTime(elapsed)}
-		</div>
-	);
-};
+import { useSettings } from "../context/SettingsContext";
+import { api } from "../services/api";
+import { calculateDistance } from "../utils/distance";
 
 const ScheduleScreen = () => {
 	const navigate = useNavigate();
@@ -112,6 +73,7 @@ const ScheduleScreen = () => {
 
 	const calendarDays = generateCalendarDays();
 	const currentFullDate = formatDate(selectedDate);
+	const isToday = formatDate(viewDate) === formatDate(new Date());
 
 	const fetchJobs = async () => {
 		setLoading(true);
@@ -309,12 +271,26 @@ const ScheduleScreen = () => {
 
 			<section className="py-4 px-4 bg-background-light dark:bg-background-dark shrink-0">
 				<div className="flex items-center justify-between mb-0 px-2">
-					<h2 className="text-xl font-bold text-gray-800 dark:text-white transition-all duration-300">
-						{viewDate.toLocaleDateString("en-US", {
-							month: "long",
-							year: "numeric",
-						})}
-					</h2>
+					<div className="flex items-center gap-2">
+						<h2 className="text-xl font-bold text-gray-800 dark:text-white transition-all duration-300">
+							{viewDate.toLocaleDateString("en-US", {
+								month: "long",
+								year: "numeric",
+							})}
+						</h2>
+						{!isToday && (
+							<button
+								onClick={() => {
+									const today = new Date();
+									setViewDate(today);
+									setSelectedDate(today);
+								}}
+								className="px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-900/20 text-primary text-[10px] font-bold uppercase tracking-wide hover:bg-blue-100 dark:hover:bg-blue-900/40 transition-colors"
+							>
+								Back to Today
+							</button>
+						)}
+					</div>
 					<div className="flex gap-2">
 						<button
 							onClick={handlePrev}
@@ -384,13 +360,24 @@ const ScheduleScreen = () => {
 						<h3 className="text-lg font-bold text-gray-900 dark:text-white mb-1">
 							{isSingleUserBusiness ? "Schedule is clear" : "No jobs found"}
 						</h3>
-						<p className="text-sm text-gray-500 dark:text-gray-400 max-w-[200px] mx-auto">
+						<p className="text-sm text-gray-500 dark:text-gray-400 max-w-[200px] mx-auto mb-6">
 							{isSingleUserBusiness
 								? "No jobs scheduled for this day"
 								: selectedEmployeeId
 									? "No jobs scheduled for this technician"
 									: "No jobs scheduled for the team"}
 						</p>
+						<button
+							onClick={() =>
+								navigate(
+									`/jobs/new?date=${currentFullDate}&employee_id=${selectedEmployeeId}`,
+								)
+							}
+							className="px-6 py-3 bg-primary hover:bg-primary-dark text-white font-bold rounded-xl shadow-lg shadow-green-500/20 transition-all active:scale-95 flex items-center gap-2 mx-auto"
+						>
+							<span className="material-icons-round">add_circle</span>
+							Create Job
+						</button>
 					</div>
 				)}
 
@@ -400,7 +387,6 @@ const ScheduleScreen = () => {
 						<div className="absolute left-[3.25rem] top-0 bottom-0 w-0.5 bg-gray-200 dark:bg-gray-700 z-0"></div>
 
 						{jobsWithDetails.map((job, index) => {
-							const isUpcoming = job.status === "PENDING"; // Simplification
 							const isActive = job.status === "IN_PROGRESS";
 							const isPaused = job.status === "PAUSED";
 							const isCompleted = job.status === "COMPLETED";
@@ -463,173 +449,14 @@ const ScheduleScreen = () => {
 											</span>
 										</div>
 
-										<div
-											onClick={() => navigate(`/jobs/${job.id}/edit`)}
-											className={`flex-1 bg-white dark:bg-surface-dark rounded-2xl p-5 shadow-sm border ${isActive || isPaused ? "shadow-soft dark:shadow-none border-l-4 border-l-primary dark:border-l-primary border-t border-r border-b border-gray-100 dark:border-gray-800" : "border-gray-100 dark:border-gray-800"} cursor-pointer hover:border-primary/30 transition-all`}
-										>
-											{isActive && (
-												<div className="flex justify-between items-start mb-2 gap-2">
-													<span className="inline-block px-2 py-1 rounded bg-blue-50 dark:bg-blue-900/30 text-primary text-xs font-bold uppercase tracking-wide">
-														In Progress
-													</span>
-													<JobTimer
-														begunAt={job.begun_at}
-														totalDurationSeconds={
-															job.total_actual_duration_seconds
-														}
-														status={job.status}
-													/>
-												</div>
-											)}
-											{isPaused && (
-												<div className="flex justify-between items-start mb-2 gap-2">
-													<span className="inline-block px-2 py-1 rounded bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 text-xs font-bold uppercase tracking-wide">
-														Paused (On Break)
-													</span>
-													<JobTimer
-														begunAt={job.begun_at}
-														totalDurationSeconds={
-															job.total_actual_duration_seconds
-														}
-														status={job.status}
-													/>
-												</div>
-											)}
-											{isCompleted && (
-												<div className="absolute top-0 right-0 p-3">
-													<div className="bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400 rounded-full p-1">
-														<span className="material-icons-round text-base font-bold">
-															check
-														</span>
-													</div>
-												</div>
-											)}
-
-											<h3
-												className={`font-bold text-gray-900 dark:text-white ${isActive ? "text-xl" : "text-lg"} mb-1`}
-											>
-												{job.description}
-											</h3>
-
-											{job.customer?.name && (
-												<div className="flex items-center gap-2 mb-2">
-													<span className="material-icons-round text-gray-400 text-sm">
-														person
-													</span>
-													<span className="text-sm font-bold text-primary">
-														{job.customer.name}
-													</span>
-												</div>
-											)}
-
-											{!isSingleUserBusiness && (
-												<div className="flex items-center gap-2 mb-2">
-													<div className="w-6 h-6 rounded-full bg-gray-200 dark:bg-gray-600 flex items-center justify-center text-xs font-bold text-gray-600 dark:text-gray-300">
-														{job.employee?.name
-															? job.employee.name.substring(0, 2).toUpperCase()
-															: "NA"}
-													</div>
-													<span className="text-sm text-gray-700 dark:text-gray-300 font-semibold">
-														{job.employee?.name ||
-															(job.employee?.email
-																? job.employee.email.split("@")[0]
-																: "Unassigned")}
-													</span>
-												</div>
-											)}
-
-											<div
-												className={`flex items-start gap-2 ${isActive || isPaused ? "mb-5" : "mb-3"}`}
-											>
-												<span className="material-icons-round text-gray-400 text-sm mt-0.5">
-													location_on
-												</span>
-												<span className="text-sm text-gray-500 dark:text-gray-400 leading-snug">
-													{job.location || "No location set"}
-												</span>
-											</div>
-
-											{isActive && (
-												<div className="flex gap-2">
-													<button
-														onClick={(e) => {
-															e.stopPropagation();
-															handleCompleteJob(job.id);
-														}}
-														className="flex-1 bg-primary hover:bg-primary-dark text-white font-semibold py-3 px-4 rounded-xl shadow-lg shadow-green-500/30 flex items-center justify-center gap-2 transition-all transform active:scale-95"
-													>
-														<span className="material-icons-round">
-															check_circle
-														</span>
-														Finish Job
-													</button>
-													<button
-														onClick={(e) => {
-															e.stopPropagation();
-															handlePauseJob(job.id);
-														}}
-														className="flex-1 bg-amber-100 dark:bg-amber-900/30 hover:bg-amber-200 dark:hover:bg-amber-800/40 text-amber-700 dark:text-amber-300 rounded-xl flex items-center justify-center transition-colors font-semibold gap-2 py-3 px-4"
-													>
-														<span className="material-icons-round text-lg">
-															pause
-														</span>
-														Pause
-													</button>
-												</div>
-											)}
-
-											{isPaused && (
-												<div className="flex gap-2">
-													<button
-														onClick={(e) => {
-															e.stopPropagation();
-															handleStartJob(job.id);
-														}}
-														className="flex-1 bg-primary hover:bg-primary-dark text-white font-semibold py-3 px-4 rounded-xl shadow-lg shadow-green-500/30 flex items-center justify-center gap-2 transition-all transform active:scale-95"
-													>
-														<span className="material-icons-round">
-															play_arrow
-														</span>
-														Continue
-													</button>
-													<button
-														onClick={(e) => {
-															e.stopPropagation();
-															handleCompleteJob(job.id);
-														}}
-														className="flex-1 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 rounded-xl flex items-center justify-center transition-colors font-semibold gap-2 py-3 px-4"
-													>
-														<span className="material-icons-round text-lg">
-															check_circle
-														</span>
-														Finish
-													</button>
-												</div>
-											)}
-
-											{!isActive && !isPaused && !isCompleted && (
-												<div className="flex gap-2 mt-2">
-													<button
-														onClick={(e) => {
-															e.stopPropagation();
-															handleStartJob(job.id);
-														}}
-														className="flex-1 bg-primary hover:bg-primary-dark text-white font-semibold py-2 px-4 rounded-xl shadow-md flex items-center justify-center gap-2 transition-all transform active:scale-95"
-													>
-														Start Job
-													</button>
-													<button
-														onClick={(e) => {
-															e.stopPropagation();
-															navigate(`/jobs/${job.id}/edit`);
-														}}
-														className="px-4 bg-white dark:bg-surface-dark border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-xl flex items-center justify-center transition-colors shadow-sm"
-													>
-														<span className="material-icons-round">edit</span>
-													</button>
-												</div>
-											)}
-										</div>
+										<JobCard
+											job={job}
+											isSingleUserBusiness={isSingleUserBusiness}
+											onStart={handleStartJob}
+											onPause={handlePauseJob}
+											onComplete={handleCompleteJob}
+											onEdit={(id) => navigate(`/jobs/${id}/edit`)}
+										/>
 									</div>
 								</React.Fragment>
 							);
