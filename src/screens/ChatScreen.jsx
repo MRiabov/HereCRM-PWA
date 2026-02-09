@@ -4,6 +4,7 @@ import { api } from "../services/api";
 import Header from "../components/Header";
 import ChatMessage from "../components/chat/ChatMessage";
 import HelpModal from "../components/HelpModal";
+import ChatSkeleton from "../components/ChatSkeleton";
 
 const parseResponse = (content) => {
 	let parsed = content;
@@ -679,11 +680,7 @@ const ChatScreen = () => {
 					</span>
 				</div>
 
-				{loading && (
-					<div className="flex justify-center py-4">
-						<div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-					</div>
-				)}
+				{loading && <ChatSkeleton />}
 
 				{!loading && chatHistory.length === 0 && (
 					<div className="flex flex-col items-center justify-center py-20 text-center space-y-4 px-8 mt-10">

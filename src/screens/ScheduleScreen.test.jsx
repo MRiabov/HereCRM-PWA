@@ -7,6 +7,13 @@ import { api } from "../services/api";
 import { useSettings } from "../context/SettingsContext";
 
 // Mock dependencies
+vi.mock("../context/ToastContext", () => ({
+	useToast: () => ({
+		showToast: vi.fn(),
+		hideToast: vi.fn(),
+	}),
+}));
+
 vi.mock("../services/api", () => ({
 	api: {
 		listEmployees: vi.fn(),

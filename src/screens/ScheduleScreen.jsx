@@ -8,6 +8,7 @@ import Header from "../components/Header";
 import LoadingState from "../components/LoadingState";
 import ErrorState from "../components/ErrorState";
 import UnscheduledJobs from "../components/UnscheduledJobs";
+import JobCardSkeleton from "../components/JobCardSkeleton";
 
 const JobTimer = ({ begunAt, totalDurationSeconds, status }) => {
 	const [elapsed, setElapsed] = useState(0);
@@ -368,7 +369,13 @@ const ScheduleScreen = () => {
 			</section>
 
 			<main className="flex-1 px-6 pb-24 overflow-y-auto relative">
-				{loading && <LoadingState message="Fetching your schedule..." />}
+				{loading && (
+					<div className="mt-4">
+						<JobCardSkeleton />
+						<JobCardSkeleton />
+						<JobCardSkeleton />
+					</div>
+				)}
 
 				{error && !loading && (
 					<ErrorState message={error} onRetry={() => fetchJobs()} />
