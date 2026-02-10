@@ -76,11 +76,18 @@ describe("Tool Card Consistency", () => {
 
 		componentNames.forEach((name) => {
 			// Check if there is an import statement for this component
-			const importRegex = new RegExp(`import\\s+${name}\\s+from`);
-			expect(componentContent).toMatch(
-				importRegex,
-				`Component ${name} is used in cardMap but not imported`,
-			);
+			// Supports static imports: import Component from ...
+			// And dynamic imports: const Component = React.lazy(...)
+			const staticImportRegex = new RegExp(`import\\s+${name}\\s+from`);
+			const lazyImportRegex = new RegExp(`const\\s+${name}\\s+=\\s+React\\.lazy`);
+			const directLazyImportRegex = new RegExp(`const\\s+${name}\\s+=\\s+lazy`);
+
+			const hasStatic = staticImportRegex.test(componentContent);
+			const hasLazy =
+				lazyImportRegex.test(componentContent) ||
+				directLazyImportRegex.test(componentContent);
+
+			expect(hasStatic || hasLazy, `Component ${name} is used in cardMap but not imported`).toBe(true);
 		});
 	});
 
