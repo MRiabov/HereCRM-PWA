@@ -124,6 +124,19 @@ export const api = {
 		});
 	},
 
+	updateService: async (serviceId, data) => {
+		return request(`${BASE_URL}/services/${serviceId}`, {
+			method: "PATCH",
+			body: JSON.stringify(data),
+		});
+	},
+
+	deleteService: async (serviceId) => {
+		return request(`${BASE_URL}/services/${serviceId}`, {
+			method: "DELETE",
+		});
+	},
+
 	createJob: async (data) => {
 		return request(`${BASE_URL}/jobs/`, {
 			method: "POST",
