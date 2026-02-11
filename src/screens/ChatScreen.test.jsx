@@ -86,10 +86,9 @@ describe("ChatScreen", () => {
 		// Since loading state is controlled by state variable which defaults to !!id
 		// and we have id='123', loading should be true.
 		// However, the component sets loading=true inside useEffect again.
-		// We look for the spinner
-		const spinner = document.querySelector(".animate-spin");
-		// Note: Using querySelector because spinner might not have accessible role/text
-		expect(spinner).toBeInTheDocument();
+		// We look for the skeleton loader
+		const skeletons = screen.getAllByRole("status");
+		expect(skeletons.length).toBeGreaterThan(0);
 
 		// Clean up promise to avoid hanging test
 		await act(async () => {

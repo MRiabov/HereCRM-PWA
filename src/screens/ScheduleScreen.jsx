@@ -6,6 +6,8 @@ import { useSettings } from "../context/SettingsContext";
 import { calculateDistance } from "../utils/distance";
 import Header from "../components/Header";
 import LoadingState from "../components/LoadingState";
+import JobCardSkeleton from "../components/JobCardSkeleton";
+import EmptyState from "../components/EmptyState";
 import ErrorState from "../components/ErrorState";
 import UnscheduledJobs from "../components/UnscheduledJobs";
 
@@ -368,34 +370,34 @@ const ScheduleScreen = () => {
 			</section>
 
 			<main className="flex-1 px-6 pb-24 overflow-y-auto relative">
-				{loading && <LoadingState message="Fetching your schedule..." />}
+				{loading && (
+					<div className="animate-in fade-in duration-500">
+						{[1, 2, 3].map((i) => (
+							<JobCardSkeleton key={i} />
+						))}
+					</div>
+				)}
 
 				{error && !loading && (
 					<ErrorState message={error} onRetry={() => fetchJobs()} />
 				)}
 
 				{!loading && jobs.length === 0 && (
-					<div className="text-center py-16 px-4 relative z-10">
-						<div className="w-20 h-20 bg-gray-50 dark:bg-gray-800/50 rounded-full flex items-center justify-center mx-auto mb-4">
-							<span className="material-icons-round text-4xl text-gray-300 dark:text-gray-600">
-								calendar_today
-							</span>
-						</div>
-						<h3 className="text-lg font-bold text-gray-900 dark:text-white mb-1">
-							{isSingleUserBusiness ? "Schedule is clear" : "No jobs found"}
-						</h3>
-						<p className="text-sm text-gray-500 dark:text-gray-400 max-w-[200px] mx-auto">
-							{isSingleUserBusiness
+					<EmptyState
+						icon="calendar_today"
+						title={isSingleUserBusiness ? "Schedule is clear" : "No jobs found"}
+						description={
+							isSingleUserBusiness
 								? "No jobs scheduled for this day"
 								: selectedEmployeeId
 									? "No jobs scheduled for this technician"
-									: "No jobs scheduled for the team"}
-						</p>
-					</div>
+									: "No jobs scheduled for the team"
+						}
+					/>
 				)}
 
 				{!loading && jobs.length > 0 && (
-					<div className="relative">
+					<div className="relative animate-in fade-in zoom-in-95 duration-300">
 						{/* Timeline vertical line - scoped to container */}
 						<div className="absolute left-[3.25rem] top-0 bottom-0 w-0.5 bg-gray-200 dark:bg-gray-700 z-0"></div>
 
@@ -465,10 +467,10 @@ const ScheduleScreen = () => {
 
 										<div
 											onClick={() => navigate(`/jobs/${job.id}/edit`)}
-											className={`flex-1 bg-white dark:bg-surface-dark rounded-2xl p-5 shadow-sm border ${isActive || isPaused ? "shadow-soft dark:shadow-none border-l-4 border-l-primary dark:border-l-primary border-t border-r border-b border-gray-100 dark:border-gray-800" : "border-gray-100 dark:border-gray-800"} cursor-pointer hover:border-primary/30 transition-all`}
+											className={`flex-1 bg-white dark:bg-surface-dark rounded-2xl p-6 shadow-sm border ${isActive || isPaused ? "shadow-soft dark:shadow-none border-l-4 border-l-primary dark:border-l-primary border-t border-r border-b border-gray-100 dark:border-gray-800" : "border-gray-100 dark:border-gray-800"} cursor-pointer hover:border-primary/30 transition-all`}
 										>
 											{isActive && (
-												<div className="flex justify-between items-start mb-2 gap-2">
+												<div className="flex justify-between items-start mb-3 gap-2">
 													<span className="inline-block px-2 py-1 rounded bg-blue-50 dark:bg-blue-900/30 text-primary text-xs font-bold uppercase tracking-wide">
 														In Progress
 													</span>
