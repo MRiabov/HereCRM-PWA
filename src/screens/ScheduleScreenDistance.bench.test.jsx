@@ -12,6 +12,7 @@ import ScheduleScreen from "./ScheduleScreen";
 import { api } from "../services/api";
 import { useSettings } from "../context/SettingsContext";
 import * as distanceUtils from "../utils/distance";
+import { ToastProvider } from "../context/ToastContext";
 
 // Mock dependencies
 vi.mock("../services/api", () => ({
@@ -39,7 +40,9 @@ vi.mock("../utils/distance", () => ({
 const renderWithRouter = (initialEntries = ["/schedule"]) => {
 	return render(
 		<MemoryRouter initialEntries={initialEntries}>
-			<ScheduleScreen />
+			<ToastProvider>
+				<ScheduleScreen />
+			</ToastProvider>
 		</MemoryRouter>,
 	);
 };

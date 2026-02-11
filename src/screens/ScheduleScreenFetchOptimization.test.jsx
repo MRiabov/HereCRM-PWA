@@ -5,6 +5,7 @@ import { MemoryRouter } from "react-router-dom";
 import ScheduleScreen from "./ScheduleScreen";
 import { api } from "../services/api";
 import { useSettings } from "../context/SettingsContext";
+import { ToastProvider } from "../context/ToastContext";
 
 // Mock dependencies
 vi.mock("../services/api", () => ({
@@ -76,7 +77,9 @@ describe("ScheduleScreen Fetch Optimization", () => {
 
 		render(
 			<MemoryRouter>
-				<ScheduleScreen />
+				<ToastProvider>
+					<ScheduleScreen />
+				</ToastProvider>
 			</MemoryRouter>,
 		);
 
