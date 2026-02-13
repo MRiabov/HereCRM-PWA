@@ -6,7 +6,7 @@ import React, {
 	useEffect,
 } from "react";
 
-const ToastContext = createContext(null);
+export const ToastContext = createContext(null);
 
 export const useToast = () => {
 	const context = useContext(ToastContext);
