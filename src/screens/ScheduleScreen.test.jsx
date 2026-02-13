@@ -24,6 +24,13 @@ vi.mock("../context/SettingsContext", () => ({
 	useSettings: vi.fn(),
 }));
 
+vi.mock("../context/ToastContext", () => ({
+	useToast: () => ({
+		showToast: vi.fn(),
+		hideToast: vi.fn(),
+	}),
+}));
+
 // Mock Material Icons since they might not be available in test environment
 vi.mock("@mui/icons-material", () => ({
 	CalendarToday: () => <div data-testid="calendar-icon" />,
