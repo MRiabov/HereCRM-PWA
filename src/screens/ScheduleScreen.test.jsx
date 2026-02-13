@@ -1,10 +1,11 @@
 import React from "react";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor, act } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { MemoryRouter } from "react-router-dom";
 import ScheduleScreen from "./ScheduleScreen";
 import { api } from "../services/api";
 import { useSettings } from "../context/SettingsContext";
+import { ToastProvider } from "../context/ToastContext";
 
 // Mock dependencies
 vi.mock("../services/api", () => ({
@@ -37,9 +38,11 @@ vi.mock("@mui/icons-material", () => ({
 
 const renderWithRouter = (initialEntries = ["/schedule"]) => {
 	return render(
-		<MemoryRouter initialEntries={initialEntries}>
-			<ScheduleScreen />
-		</MemoryRouter>,
+		<ToastProvider>
+			<MemoryRouter initialEntries={initialEntries}>
+				<ScheduleScreen />
+			</MemoryRouter>
+		</ToastProvider>,
 	);
 };
 
@@ -69,6 +72,29 @@ describe("ScheduleScreen", () => {
 
 		await waitFor(() => {
 			expect(api.listJobs).toHaveBeenCalled();
+		});
+	});
+
+	it("displays loading skeletons while fetching data", async () => {
+		let resolveJobs;
+		const jobsPromise = new Promise((resolve) => {
+			resolveJobs = resolve;
+		});
+		api.listJobs.mockReturnValue(jobsPromise);
+
+		renderWithRouter();
+
+		// Check for skeletons (Skeleton component has role="status" and aria-label="Loading...")
+		const skeletons = screen.getAllByRole("status", { name: /loading/i });
+		expect(skeletons.length).toBeGreaterThan(0);
+
+		// Resolve
+		await act(async () => {
+			resolveJobs([{ jobs: [] }]);
+		});
+
+		await waitFor(() => {
+			expect(screen.queryByRole("status")).not.toBeInTheDocument();
 		});
 	});
 
@@ -130,6 +156,10 @@ describe("ScheduleScreen", () => {
 		await waitFor(() => {
 			expect(screen.getByText("Schedule is clear")).toBeInTheDocument();
 		});
+
+		// Verify EmptyState component structure (it has an icon)
+		// Since we can't easily check for the component itself in integration test,
+		// we check for the text which we already did.
 	});
 
 	it("renders a list of jobs", async () => {
@@ -202,18 +232,12 @@ describe("ScheduleScreen", () => {
 	it("navigates through days using the calendar strip", async () => {
 		renderWithRouter();
 
-		// Find a day that is NOT the current day (if possible)
-		// For simplicity, we just click the second day in the strip
-		const days = await screen.findAllByText(/[A-Z]{3}/); // Short day names
-		// Note: The strip has 5 days. We click the one that isn't active.
-		// But active day also has the day name.
+		const dayNumbers = await screen.findAllByText(/^\d+$/);
 
-		// Let's try to find by day number instead
+		// Find a day that isn't today (today is selected by default)
 		const today = new Date().getDate().toString();
-		const dayNumbers = screen.getAllByText(/^\d+$/);
-
-		// Find a day that isn't today
 		const otherDay = dayNumbers.find((dn) => dn.textContent !== today);
+
 		if (otherDay) {
 			fireEvent.click(otherDay);
 			await waitFor(() => {
@@ -225,31 +249,16 @@ describe("ScheduleScreen", () => {
 	it("navigates through weeks using next/prev buttons", async () => {
 		renderWithRouter();
 
-		const nextBtn = screen
-			.getAllByRole("button")
-			.find(
-				(btn) =>
-					btn.querySelector(".material-icons-round")?.textContent ===
-					"chevron_right",
-			);
+		const buttons = screen.getAllByRole("button");
+		const nextBtn = buttons.find(
+			(btn) =>
+				btn.querySelector(".material-icons-round")?.textContent ===
+				"chevron_right",
+		);
 
 		fireEvent.click(nextBtn);
-
-		// This should trigger a re-render of the calendar strip and potentially a job fetch
-		// (though currentFullDate might not change if we didn't click a day,
-		// but ScheduleScreen's viewDate updates which regenerates calendarDays)
-
-		// Actually, changing viewDate doesn't automatically change selectedDate/currentFullDate in the implementation
-		// so listJobs might NOT be called unless we click a day.
-		// Let's verify viewDate changes (month/year header)
 
 		const header = screen.getByRole("heading", { level: 2 });
-		const initialText = header.textContent;
-
-		fireEvent.click(nextBtn);
-		// Header should still be same month if we didn't cross a month boundary,
-		// but let's just make sure it stays functional.
-
 		expect(header).toBeInTheDocument();
 	});
 
@@ -309,7 +318,6 @@ describe("ScheduleScreen", () => {
 			expect(api.listJobs).toHaveBeenCalled();
 		});
 
-		// Should NOT call with unscheduled: true
 		expect(api.listJobs).not.toHaveBeenCalledWith(
 			expect.objectContaining({ unscheduled: true }),
 		);
