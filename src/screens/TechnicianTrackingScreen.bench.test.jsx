@@ -28,6 +28,10 @@ vi.mock("react-router-dom", () => ({
 }));
 
 // Mock react-leaflet
+const fitBoundsMock = vi.fn();
+const flyToMock = vi.fn();
+const mapInstance = { fitBounds: fitBoundsMock, flyTo: flyToMock };
+
 vi.mock("react-leaflet", () => {
 	return {
 		MapContainer: ({ children }) => <div>MapContainer {children}</div>,
@@ -35,7 +39,7 @@ vi.mock("react-leaflet", () => {
 		Marker: vi.fn(({ children }) => <div>MarkerMock {children}</div>),
 		Popup: ({ children }) => <div>Popup {children}</div>,
 		Polyline: () => <div>Polyline</div>,
-		useMap: () => ({ fitBounds: vi.fn(), flyTo: vi.fn() }),
+		useMap: () => mapInstance,
 	};
 });
 
@@ -86,8 +90,9 @@ describe("TechnicianTrackingScreen Performance", () => {
 				jobs: [
 					{
 						id: 1,
-						lat: 53.35,
-						lng: -6.25,
+						// Component expects latitude/longitude from API and maps them to lat/lng
+						latitude: 53.35,
+						longitude: -6.25,
 						description: "Job 1",
 						scheduled_at: new Date().toISOString(),
 					},
@@ -187,5 +192,29 @@ describe("TechnicianTrackingScreen Performance", () => {
 		fireEvent.click(viewDetailsBtn);
 
 		expect(navigateMock).toHaveBeenCalledWith("/jobs/1");
+	});
+
+	it("should not call fitBounds on unrelated state changes (like compass mode)", async () => {
+		const { getByTitle } = render(<TechnicianTrackingScreen />);
+
+		// Wait for jobs to load and initial effect
+		await waitFor(() => expect(api.listJobs).toHaveBeenCalled());
+		await waitFor(() => expect(fitBoundsMock).toHaveBeenCalled());
+
+		const initialCalls = fitBoundsMock.mock.calls.length;
+		console.log("Initial fitBounds calls:", initialCalls);
+
+		// Trigger re-render by toggling compass mode
+		const compassBtn = getByTitle("Compass Mode (Twist Map)");
+		fireEvent.click(compassBtn);
+
+		// Allow for effects to run
+		await waitFor(() => {});
+
+		// Check if fitBounds was called again
+		const currentCalls = fitBoundsMock.mock.calls.length;
+		console.log("Current fitBounds calls:", currentCalls);
+
+		expect(currentCalls).toBe(initialCalls);
 	});
 });
