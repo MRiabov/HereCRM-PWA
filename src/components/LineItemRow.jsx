@@ -1,0 +1,98 @@
+import React from "react";
+
+const LineItemRow = ({
+	item,
+	onChange,
+	onRemove,
+	canRemove,
+	error,
+	datalistId = "service-catalog",
+}) => {
+	const handleChange = (field, value) => {
+		onChange(item.id, field, value);
+	};
+
+	return (
+		<div className="p-4 bg-gray-50 dark:bg-gray-800/50 rounded-xl space-y-3">
+			<input
+				placeholder="Description"
+				list={datalistId}
+				value={item.description}
+				onChange={(e) => handleChange("description", e.target.value)}
+				autoComplete="off"
+				className={`w-full px-3 py-2 rounded-lg border bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-gray-900 dark:text-white ${
+					error
+						? "border-error-red ring-1 ring-error-red"
+						: "border-gray-200 dark:border-gray-700"
+				}`}
+			/>
+			{error && (
+				<p className="text-[10px] text-error-red font-bold mt-1 ml-1">
+					{error}
+				</p>
+			)}
+
+			<div className="flex gap-3">
+				<div className="w-20">
+					<label
+						htmlFor={`qty-${item.id}`}
+						className="text-[10px] text-gray-500 uppercase font-bold mb-1 block"
+					>
+						Qty
+					</label>
+					<input
+						id={`qty-${item.id}`}
+						type="number"
+						value={item.quantity}
+						onChange={(e) => handleChange("quantity", e.target.value)}
+						autoComplete="off"
+						className="w-full px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-gray-900 dark:text-white text-center"
+					/>
+				</div>
+				<div className="flex-1">
+					<label
+						htmlFor={`price-${item.id}`}
+						className="text-[10px] text-gray-500 uppercase font-bold mb-1 block"
+					>
+						Unit Price
+					</label>
+					<div className="relative">
+						<span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">
+							$
+						</span>
+						<input
+							id={`price-${item.id}`}
+							type="number"
+							value={item.unitPrice}
+							onChange={(e) => handleChange("unitPrice", e.target.value)}
+							autoComplete="off"
+							className="w-full pl-6 pr-3 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-gray-900 dark:text-white"
+						/>
+					</div>
+				</div>
+				<div className="w-24 text-right">
+					<label className="text-[10px] text-gray-500 uppercase font-bold mb-1 block">
+						Total
+					</label>
+					<p className="py-2 font-bold text-gray-900 dark:text-white">
+						$
+						{(
+							(parseFloat(item.quantity) || 0) * (parseFloat(item.unitPrice) || 0)
+						).toFixed(2)}
+					</p>
+				</div>
+			</div>
+			{canRemove && (
+				<button
+					onClick={() => onRemove(item.id)}
+					className="text-red-500 text-xs font-medium flex items-center gap-1 hover:opacity-80"
+				>
+					<span className="material-symbols-outlined text-sm">delete</span>{" "}
+					Remove Item
+				</button>
+			)}
+		</div>
+	);
+};
+
+export default LineItemRow;
