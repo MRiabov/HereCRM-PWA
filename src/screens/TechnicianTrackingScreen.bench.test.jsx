@@ -79,6 +79,7 @@ describe("TechnicianTrackingScreen Performance", () => {
 				},
 			],
 			isSingleUserBusiness: false,
+			isAtLeastManager: true,
 		});
 
 		api.listJobs.mockResolvedValue([
@@ -86,8 +87,8 @@ describe("TechnicianTrackingScreen Performance", () => {
 				jobs: [
 					{
 						id: 1,
-						lat: 53.35,
-						lng: -6.25,
+						latitude: 53.35,
+						longitude: -6.25,
 						description: "Job 1",
 						scheduled_at: new Date().toISOString(),
 					},
@@ -187,5 +188,63 @@ describe("TechnicianTrackingScreen Performance", () => {
 		fireEvent.click(viewDetailsBtn);
 
 		expect(navigateMock).toHaveBeenCalledWith("/jobs/1");
+	});
+
+	it("prevents re-rendering of technician markers when unrelated state changes", async () => {
+		// Override mock for this test to include a second technician
+		useSettings.mockReturnValue({
+			employees: [
+				{
+					id: "user_1",
+					name: "Me",
+					current_latitude: 53.3,
+					current_longitude: -6.2,
+				},
+				{
+					id: "tech_2",
+					name: "Tech 2",
+					role: "TECHNICIAN",
+					current_latitude: 53.4,
+					current_longitude: -6.3,
+					location_updated_at: new Date().toISOString(),
+				},
+			],
+			isSingleUserBusiness: false,
+			isAtLeastManager: true,
+			user: { id: "user_1" },
+		});
+
+		const { getByTitle } = render(<TechnicianTrackingScreen />);
+		await waitFor(() => expect(api.listJobs).toHaveBeenCalled());
+
+		// Wait for markers
+		await waitFor(() => {
+			const calls = Marker.mock.calls;
+			// Find Tech 2 marker
+			const tech2Marker = calls.some((args) => {
+				const pos = args[0].position;
+				return Array.isArray(pos) && pos[0] === 53.4 && pos[1] === -6.3;
+			});
+			if (!tech2Marker) throw new Error("Tech 2 marker not found");
+		});
+
+		// Clear mock
+		Marker.mockClear();
+
+		// Trigger re-render by toggling compass mode
+		const compassBtn = getByTitle("Compass Mode (Twist Map)");
+		fireEvent.click(compassBtn);
+
+		// Check if Marker was called again for Tech 2
+		await waitFor(() => {
+			// immediate
+		});
+
+		const nextTechMarkerCalls = Marker.mock.calls.filter((args) => {
+			const pos = args[0].position;
+			return Array.isArray(pos) && pos[0] === 53.4 && pos[1] === -6.3;
+		});
+
+		expect(nextTechMarkerCalls.length).toBe(0);
 	});
 });
