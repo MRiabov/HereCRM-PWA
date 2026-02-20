@@ -19,7 +19,6 @@ import CheckInCard from "./chat/cards/CheckInCard";
 import StartJobCard from "./chat/cards/StartJobCard";
 import AssignJobCard from "./chat/cards/AssignJobCard";
 import LocateEmployeeCard from "./chat/cards/LocateEmployeeCard";
-import DefaultToolCard from "./chat/cards/DefaultToolCard";
 import SearchCard from "./chat/cards/SearchCard";
 import SendStatusCard from "./chat/cards/SendStatusCard";
 import BroadcastToolCard from "./chat/cards/BroadcastToolCard";
@@ -29,6 +28,14 @@ import GetPipelineCard from "./chat/cards/GetPipelineCard";
 import LeaveBusinessCard from "./chat/cards/LeaveBusinessCard";
 import SendInvoiceCard from "./chat/cards/SendInvoiceCard";
 import UpdateCustomerStageCard from "./chat/cards/UpdateCustomerStageCard";
+
+// Newly implemented cards
+import UpdateSettingsCard from "./chat/cards/UpdateSettingsCard";
+import ManageServiceCard from "./chat/cards/ManageServiceCard";
+import ManageEmployeesCard from "./chat/cards/ManageEmployeesCard";
+import BillingStatusCard from "./chat/cards/BillingStatusCard";
+import QuickBooksCard from "./chat/cards/QuickBooksCard";
+import ExitDataManagementCard from "./chat/cards/ExitDataManagementCard";
 
 const ChatToolCard = ({ tool, data, onExecute, isExecuted = false }) => {
 	// Map tool names from rbac_tools.yaml to card components
@@ -71,20 +78,20 @@ const ChatToolCard = ({ tool, data, onExecute, isExecuted = false }) => {
 		SendInvoiceTool: SendInvoiceCard,
 
 		// Owner Level
-		UpdateSettingsTool: DefaultToolCard,
-		AddServiceTool: DefaultToolCard,
-		EditServiceTool: DefaultToolCard,
-		DeleteServiceTool: DefaultToolCard,
-		GetBillingStatusTool: DefaultToolCard,
-		ManageEmployeesTool: DefaultToolCard,
-		ExitDataManagementTool: DefaultToolCard,
-		GetWorkflowSettingsTool: DefaultToolCard,
-		UpdateWorkflowSettingsTool: DefaultToolCard,
-		ConnectQuickBooksTool: DefaultToolCard,
-		DisconnectQuickBooksTool: DefaultToolCard,
-		GetSyncStatusTool: DefaultToolCard,
-		PromoteUserTool: DefaultToolCard,
-		DismissUserTool: DefaultToolCard,
+		UpdateSettingsTool: UpdateSettingsCard,
+		AddServiceTool: ManageServiceCard,
+		EditServiceTool: ManageServiceCard,
+		DeleteServiceTool: ManageServiceCard,
+		GetBillingStatusTool: BillingStatusCard,
+		ManageEmployeesTool: ManageEmployeesCard,
+		ExitDataManagementTool: ExitDataManagementCard,
+		GetWorkflowSettingsTool: UpdateSettingsCard,
+		UpdateWorkflowSettingsTool: UpdateSettingsCard,
+		ConnectQuickBooksTool: QuickBooksCard,
+		DisconnectQuickBooksTool: QuickBooksCard,
+		GetSyncStatusTool: QuickBooksCard,
+		PromoteUserTool: ManageEmployeesCard,
+		DismissUserTool: ManageEmployeesCard,
 	};
 
 	const CardComponent = cardMap[tool];
