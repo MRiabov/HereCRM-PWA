@@ -3,6 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { api } from "../services/api";
 import { useSettings } from "../context/SettingsContext";
 import Header from "../components/Header";
+import EmptyState from "../components/EmptyState";
 import { formatPipelineStage } from "../utils/formatters";
 
 const ActionButton = ({ icon, label, onClick, disabled }) => (
@@ -430,9 +431,11 @@ const ClientProfileScreen = () => {
 						))}
 					</div>
 				) : (
-					<div className="text-center py-8 text-gray-400 text-sm bg-surface-light dark:bg-surface-dark rounded-xl border border-dashed border-gray-200 dark:border-gray-700">
-						No job history available.
-					</div>
+					<EmptyState
+						title="No jobs yet"
+						message="No job history available."
+						icon="work_outline"
+					/>
 				)}
 			</main>
 		</div>
