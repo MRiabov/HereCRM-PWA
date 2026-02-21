@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { useUser } from "@clerk/clerk-react";
 import {
@@ -120,10 +120,11 @@ const TechnicianTrackingScreen = () => {
 	const [selectedEmployeeId, setSelectedEmployeeId] = useState("all");
 
 	// Default fallback location (Dublin)
-	const defaultLocation = [53.3498, -6.2603];
-	const currentLocation = userLocation
-		? [userLocation.lat, userLocation.lng]
-		: defaultLocation;
+	const currentLocation = useMemo(() => {
+		return userLocation
+			? [userLocation.lat, userLocation.lng]
+			: [53.3498, -6.2603];
+	}, [userLocation]);
 
 	// Track User Location & Heading
 	useEffect(() => {
@@ -253,6 +254,40 @@ const TechnicianTrackingScreen = () => {
 	useEffect(() => {
 		fetchJobs();
 	}, [user, isAtLeastManager]);
+
+	const filteredJobs = useMemo(() => {
+		return jobs
+			.filter(
+				(job) =>
+					selectedEmployeeId === "all" ||
+					job.employee_id?.toString() === selectedEmployeeId ||
+					job.employee?.id?.toString() === selectedEmployeeId,
+			)
+			.filter(
+				(job) =>
+					job.lat !== undefined &&
+					job.lat !== null &&
+					!isNaN(job.lat) &&
+					job.lng !== undefined &&
+					job.lng !== null &&
+					!isNaN(job.lng),
+			);
+	}, [jobs, selectedEmployeeId]);
+
+	const allLocations = useMemo(
+		() => [...locations, currentLocation],
+		[locations, currentLocation],
+	);
+
+	const pathOptions = useMemo(
+		() => ({
+			color: "blue",
+			dashArray: "10, 10",
+			opacity: 0.6,
+			weight: 4,
+		}),
+		[],
+	);
 
 	return (
 		<div className="flex-1 flex flex-col relative overflow-hidden h-full">
@@ -389,48 +424,22 @@ const TechnicianTrackingScreen = () => {
 						)}
 
 						{/* Job Markers */}
-						{jobs
-							.filter(
-								(job) =>
-									selectedEmployeeId === "all" ||
-									job.employee_id?.toString() === selectedEmployeeId ||
-									job.employee?.id?.toString() === selectedEmployeeId,
-							)
-							.filter(
-								(job) =>
-									job.lat !== undefined &&
-									job.lat !== null &&
-									!isNaN(job.lat) &&
-									job.lng !== undefined &&
-									job.lng !== null &&
-									!isNaN(job.lng),
-							)
-							.map((job) => (
-								<JobMarker
-									key={job.id}
-									job={job}
-									icon={jobIcon}
-									onClick={handleJobClick}
-									onNavigate={handleNavigate}
-								/>
-							))}
+						{filteredJobs.map((job) => (
+							<JobMarker
+								key={job.id}
+								job={job}
+								icon={jobIcon}
+								onClick={handleJobClick}
+								onNavigate={handleNavigate}
+							/>
+						))}
 
 						{/* Route Line */}
 						{locations.length > 0 && (
-							<Polyline
-								positions={[currentLocation, ...locations]}
-								pathOptions={{
-									color: "blue",
-									dashArray: "10, 10",
-									opacity: 0.6,
-									weight: 4,
-								}}
-							/>
+							<Polyline positions={allLocations} pathOptions={pathOptions} />
 						)}
 
-						{locations.length > 0 && (
-							<MapRecenter locations={[...locations, currentLocation]} />
-						)}
+						{locations.length > 0 && <MapRecenter locations={allLocations} />}
 					</MapContainer>
 				</div>
 
