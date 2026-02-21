@@ -309,12 +309,36 @@ const ScheduleScreen = () => {
 
 			<section className="py-4 px-4 bg-background-light dark:bg-background-dark shrink-0">
 				<div className="flex items-center justify-between mb-0 px-2">
-					<h2 className="text-xl font-bold text-gray-800 dark:text-white transition-all duration-300">
-						{viewDate.toLocaleDateString("en-US", {
-							month: "long",
-							year: "numeric",
-						})}
-					</h2>
+					<div className="relative">
+						<h2 className="m-0 p-0">
+							<label
+								htmlFor="date-picker-trigger"
+								className="text-xl font-bold text-gray-800 dark:text-white transition-all duration-300 flex items-center gap-2 cursor-pointer hover:opacity-70 active:scale-95 select-none"
+							>
+								{viewDate.toLocaleDateString("en-US", {
+									month: "long",
+									year: "numeric",
+								})}
+								<span className="material-icons-round text-gray-400 text-xl">
+									expand_more
+								</span>
+							</label>
+						</h2>
+						<input
+							type="date"
+							id="date-picker-trigger"
+							className="absolute inset-0 opacity-0 cursor-pointer w-full h-full z-10"
+							value={formatDate(selectedDate)}
+							onChange={(e) => {
+								if (e.target.value) {
+									const [y, m, d] = e.target.value.split("-").map(Number);
+									const newDate = new Date(y, m - 1, d);
+									setSelectedDate(newDate);
+									setViewDate(newDate);
+								}
+							}}
+						/>
+					</div>
 					<div className="flex gap-2">
 						<button
 							onClick={handlePrev}
@@ -384,13 +408,20 @@ const ScheduleScreen = () => {
 						<h3 className="text-lg font-bold text-gray-900 dark:text-white mb-1">
 							{isSingleUserBusiness ? "Schedule is clear" : "No jobs found"}
 						</h3>
-						<p className="text-sm text-gray-500 dark:text-gray-400 max-w-[200px] mx-auto">
+						<p className="text-sm text-gray-500 dark:text-gray-400 max-w-[200px] mx-auto mb-6">
 							{isSingleUserBusiness
 								? "No jobs scheduled for this day"
 								: selectedEmployeeId
 									? "No jobs scheduled for this technician"
 									: "No jobs scheduled for the team"}
 						</p>
+						<button
+							onClick={() => navigate("/jobs/new")}
+							className="bg-primary hover:bg-primary-dark text-white font-bold py-3 px-6 rounded-xl shadow-lg shadow-blue-500/20 transition-all active:scale-95 flex items-center gap-2 mx-auto"
+						>
+							<span className="material-icons-round">add</span>
+							Create Job
+						</button>
 					</div>
 				)}
 
@@ -421,7 +452,7 @@ const ScheduleScreen = () => {
 								<React.Fragment key={job.id}>
 									{distanceInfo && (
 										<div
-											className="relative z-10 flex gap-4 -mt-4 mb-2 cursor-pointer group"
+											className="relative z-10 flex gap-4 -mt-3 mb-3 cursor-pointer group items-center"
 											onClick={(e) => {
 												e.stopPropagation();
 												const prevJob = jobs[index - 1];
@@ -437,12 +468,18 @@ const ScheduleScreen = () => {
 												);
 											}}
 										>
-											<div className="min-w-[3.5rem]"></div>
-											<div className="flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50/50 dark:bg-blue-900/10 border border-blue-100/50 dark:border-blue-800/20 text-[10px] font-bold text-primary group-hover:bg-primary group-hover:text-white transition-all shadow-sm">
-												<span className="material-icons-round text-xs">
-													commute
+											<div className="min-w-[3.5rem] relative">
+												<div className="absolute left-[2.5rem] top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-blue-50 dark:bg-blue-900 border border-blue-200 dark:border-blue-800 flex items-center justify-center z-20 shadow-sm group-hover:scale-110 transition-transform">
+													<span className="material-icons-round text-[14px] text-primary">
+														commute
+													</span>
+												</div>
+											</div>
+											<div className="text-xs font-medium text-gray-500 dark:text-gray-400 group-hover:text-primary transition-colors bg-white/80 dark:bg-surface-dark/80 backdrop-blur-sm px-2 py-0.5 rounded-md border border-transparent group-hover:border-blue-100">
+												{distanceInfo} {unit} travel ·{" "}
+												<span className="underline decoration-dotted">
+													Get Directions
 												</span>
-												{distanceInfo} {unit} travel · Get Directions
 											</div>
 										</div>
 									)}
