@@ -30,6 +30,14 @@ import LeaveBusinessCard from "./chat/cards/LeaveBusinessCard";
 import SendInvoiceCard from "./chat/cards/SendInvoiceCard";
 import UpdateCustomerStageCard from "./chat/cards/UpdateCustomerStageCard";
 
+// New cards
+import UpdateSettingsCard from "./chat/cards/UpdateSettingsCard";
+import ManageServiceCard from "./chat/cards/ManageServiceCard";
+import BillingStatusCard from "./chat/cards/BillingStatusCard";
+import ManageEmployeesCard from "./chat/cards/ManageEmployeesCard";
+import ExitDataManagementCard from "./chat/cards/ExitDataManagementCard";
+import QuickBooksCard from "./chat/cards/QuickBooksCard";
+
 const ChatToolCard = ({ tool, data, onExecute, isExecuted = false }) => {
 	// Map tool names from rbac_tools.yaml to card components
 	const cardMap = {
@@ -71,20 +79,25 @@ const ChatToolCard = ({ tool, data, onExecute, isExecuted = false }) => {
 		SendInvoiceTool: SendInvoiceCard,
 
 		// Owner Level
-		UpdateSettingsTool: DefaultToolCard,
-		AddServiceTool: DefaultToolCard,
-		EditServiceTool: DefaultToolCard,
-		DeleteServiceTool: DefaultToolCard,
-		GetBillingStatusTool: DefaultToolCard,
-		ManageEmployeesTool: DefaultToolCard,
-		ExitDataManagementTool: DefaultToolCard,
-		GetWorkflowSettingsTool: DefaultToolCard,
-		UpdateWorkflowSettingsTool: DefaultToolCard,
-		ConnectQuickBooksTool: DefaultToolCard,
-		DisconnectQuickBooksTool: DefaultToolCard,
-		GetSyncStatusTool: DefaultToolCard,
-		PromoteUserTool: DefaultToolCard,
-		DismissUserTool: DefaultToolCard,
+		UpdateSettingsTool: UpdateSettingsCard,
+		GetWorkflowSettingsTool: UpdateSettingsCard,
+		UpdateWorkflowSettingsTool: UpdateSettingsCard,
+
+		AddServiceTool: ManageServiceCard,
+		EditServiceTool: ManageServiceCard,
+		DeleteServiceTool: ManageServiceCard,
+
+		GetBillingStatusTool: BillingStatusCard,
+
+		ManageEmployeesTool: ManageEmployeesCard,
+		PromoteUserTool: ManageEmployeesCard,
+		DismissUserTool: ManageEmployeesCard,
+
+		ExitDataManagementTool: ExitDataManagementCard,
+
+		ConnectQuickBooksTool: QuickBooksCard,
+		DisconnectQuickBooksTool: QuickBooksCard,
+		GetSyncStatusTool: QuickBooksCard,
 	};
 
 	const CardComponent = cardMap[tool];
