@@ -1,94 +1,25 @@
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import React, {
+	useState,
+	useEffect,
+	useRef,
+	useCallback,
+	useMemo,
+} from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { api } from "../services/api";
 import Header from "../components/Header";
 import ChatMessage from "../components/chat/ChatMessage";
 import HelpModal from "../components/HelpModal";
+import ThinkingIndicator from "../components/chat/ThinkingIndicator";
+import { parseResponse, groupMessagesByDate } from "../utils/chatUtils";
 
-const parseResponse = (content) => {
-	let parsed = content;
-	try {
-		// If it's a string that looks like JSON, parse it
-		if (
-			typeof content === "string" &&
-			(content.trim().startsWith("{") || content.trim().startsWith("["))
-		) {
-			parsed = JSON.parse(content);
-		}
-
-		// Handle nested JSON in 'content' field if it exists
-		if (
-			parsed &&
-			typeof parsed === "object" &&
-			parsed.content &&
-			typeof parsed.content === "string"
-		) {
-			try {
-				if (
-					parsed.content.trim().startsWith("{") ||
-					parsed.content.trim().startsWith("[")
-				) {
-					const nestedParsed = JSON.parse(parsed.content);
-					// Merge nested content if it looks like a tool response
-					if (nestedParsed.tool || nestedParsed.status === "proposed") {
-						parsed = {
-							...parsed,
-							...nestedParsed,
-							// Use nested content as the main text if it's not just the tool data
-							text:
-								nestedParsed.content ||
-								nestedParsed.message ||
-								parsed.text ||
-								"",
-						};
-					}
-				}
-			} catch (e) {
-				// Nested parsing failed, ignore
-			}
-		}
-
-		// Now handle the parsed object (or the original if it was already an object)
-		if (parsed && typeof parsed === "object") {
-			// Detect tool calls or generic 'card' type
-			if (
-				parsed.tool ||
-				parsed.type === "job_draft" ||
-				parsed.type === "card" ||
-				parsed.isCard ||
-				parsed.status === "proposed"
-			) {
-				// Filter out generic AI text
-				let displayText = parsed.text || parsed.content || parsed.message || "";
-				if (
-					displayText ===
-						"I've prepared a draft for you. Please confirm below." ||
-					displayText.includes("prepared a draft")
-				) {
-					displayText = "";
-				}
-
-				return {
-					text: displayText,
-					isCard: true,
-					isExecuted: parsed.is_executed || parsed.isExecuted || false,
-					tool: parsed.tool || "AddJobTool", // Default for legacy/v1 drafts
-					cardData: parsed.data || parsed,
-				};
-			}
-		}
-	} catch (e) {
-		// Not JSON or failed to parse, treat as plain text
-	}
-	return {
-		text:
-			parsed?.content ||
-			parsed?.message ||
-			parsed?.text ||
-			(typeof content === "string" ? content : JSON.stringify(content)),
-		isCard: false,
-	};
-};
+const DateSeparator = ({ label }) => (
+	<div className="flex justify-center my-4">
+		<span className="text-xs font-medium text-slate-400 dark:text-slate-500 bg-slate-100 dark:bg-slate-800/50 px-3 py-1 rounded-full shadow-sm">
+			{label}
+		</span>
+	</div>
+);
 
 const ChatScreen = () => {
 	const navigate = useNavigate();
@@ -104,9 +35,11 @@ const ChatScreen = () => {
 	const textInputRef = useRef(null);
 	const [editingId, setEditingId] = useState(null);
 	const [editContent, setEditContent] = useState("");
+
 	const handleAttach = () => {
 		fileInputRef.current?.click();
 	};
+
 	const handleSuggestionClick = (action) => {
 		let template = "";
 		switch (action) {
@@ -153,6 +86,7 @@ const ChatScreen = () => {
 							hour: "2-digit",
 							minute: "2-digit",
 						}),
+						timestamp: msg.timestamp,
 						isCard: parsed.isCard,
 						tool: parsed.tool,
 						cardData: parsed.cardData,
@@ -174,6 +108,7 @@ const ChatScreen = () => {
 								hour: "2-digit",
 								minute: "2-digit",
 							}),
+							timestamp: new Date().toISOString(),
 							status: "SENT",
 						},
 					]);
@@ -187,6 +122,7 @@ const ChatScreen = () => {
 						type: "received",
 						text: "Error loading chat history. Please try again or refresh.",
 						time: "Now",
+						timestamp: new Date().toISOString(),
 						status: "FAILED",
 					},
 				]);
@@ -197,6 +133,7 @@ const ChatScreen = () => {
 		loadChat();
 	}, [id]);
 
+	// biome-ignore lint/correctness/useExhaustiveDependencies: Need to scroll when chat history changes
 	useEffect(() => {
 		if (scrollRef.current)
 			scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
@@ -216,6 +153,7 @@ const ChatScreen = () => {
 				hour: "2-digit",
 				minute: "2-digit",
 			}),
+			timestamp: new Date().toISOString(),
 			status: "PENDING",
 		};
 
@@ -244,6 +182,7 @@ const ChatScreen = () => {
 								hour: "2-digit",
 								minute: "2-digit",
 							}),
+							timestamp: response.timestamp,
 							status: "SENT",
 							isCard: parsed.isCard,
 							isExecuted: parsed.isExecuted,
@@ -302,6 +241,7 @@ const ChatScreen = () => {
 								hour: "2-digit",
 								minute: "2-digit",
 							}),
+							timestamp: new Date().toISOString(), // Assuming response implies 'now'
 							status: "SENT",
 							isCard: parsed.isCard,
 							isExecuted: parsed.isExecuted,
@@ -337,6 +277,7 @@ const ChatScreen = () => {
 							hour: "2-digit",
 							minute: "2-digit",
 						}),
+						timestamp: new Date().toISOString(),
 						status: "FAILED",
 					},
 				]);
@@ -376,6 +317,7 @@ const ChatScreen = () => {
 							hour: "2-digit",
 							minute: "2-digit",
 						}),
+						timestamp: new Date().toISOString(),
 						status: "SENT",
 						isCard: parsed.isCard,
 						isExecuted: parsed.isExecuted,
@@ -431,6 +373,7 @@ const ChatScreen = () => {
 										hour: "2-digit",
 										minute: "2-digit",
 									}),
+									timestamp: new Date().toISOString(),
 									status: "SENT",
 									isCard: parsedRetry.isCard,
 									isExecuted: parsedRetry.isExecuted,
@@ -456,6 +399,7 @@ const ChatScreen = () => {
 							hour: "2-digit",
 							minute: "2-digit",
 						}),
+						timestamp: new Date().toISOString(),
 						status: "FAILED",
 					},
 				]);
@@ -505,6 +449,7 @@ const ChatScreen = () => {
 									hour: "2-digit",
 									minute: "2-digit",
 								}),
+								timestamp: response.timestamp,
 								status: "SENT",
 								isCard: parsed.isCard,
 								isExecuted: parsed.isExecuted,
@@ -558,6 +503,7 @@ const ChatScreen = () => {
 									hour: "2-digit",
 									minute: "2-digit",
 								}),
+								timestamp: new Date().toISOString(),
 								status: "SENT",
 								isCard: parsed.isCard,
 								isExecuted: parsed.isExecuted,
@@ -630,6 +576,7 @@ const ChatScreen = () => {
 					hour: "2-digit",
 					minute: "2-digit",
 				}),
+				timestamp: new Date().toISOString(),
 				status: "SENT",
 			};
 			setChatHistory((prev) => [...prev, optimisticMsg]);
@@ -638,6 +585,12 @@ const ChatScreen = () => {
 
 	const headerTitle = customer ? customer.name : "HereCRM AI";
 	const statusText = customer ? "Customer" : "Online";
+
+	// Group messages by date
+	const groupedMessages = useMemo(
+		() => groupMessagesByDate(chatHistory),
+		[chatHistory],
+	);
 
 	return (
 		<div className="flex flex-col h-full bg-slate-50 dark:bg-background-dark">
@@ -673,12 +626,6 @@ const ChatScreen = () => {
 				className="flex-1 overflow-y-auto p-4 space-y-6 no-scrollbar"
 				ref={scrollRef}
 			>
-				<div className="flex justify-center">
-					<span className="text-xs font-medium text-slate-400 dark:text-slate-500 bg-slate-100 dark:bg-slate-800/50 px-3 py-1 rounded-full">
-						Today
-					</span>
-				</div>
-
 				{loading && (
 					<div className="flex justify-center py-4">
 						<div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
@@ -704,41 +651,28 @@ const ChatScreen = () => {
 				)}
 
 				{!loading &&
-					chatHistory.map((msg, idx) => (
-						<ChatMessage
-							key={idx}
-							msg={msg}
-							index={idx}
-							customer={customer}
-							isEditing={editingId === msg.id}
-							editContent={editingId === msg.id ? editContent : undefined}
-							setEditContent={setEditContent}
-							onStartEdit={startEdit}
-							onCancelEdit={cancelEdit}
-							onSaveEdit={saveEdit}
-							onExecuteTool={handleExecuteTool}
-							onRetry={handleRetry}
-						/>
-					))}
+					groupedMessages.map((msg, idx) =>
+						msg.type === "separator" ? (
+							<DateSeparator key={msg.id || idx} label={msg.label} />
+						) : (
+							<ChatMessage
+								key={idx}
+								msg={msg}
+								index={idx}
+								customer={customer}
+								isEditing={editingId === msg.id}
+								editContent={editingId === msg.id ? editContent : undefined}
+								setEditContent={setEditContent}
+								onStartEdit={startEdit}
+								onCancelEdit={cancelEdit}
+								onSaveEdit={saveEdit}
+								onExecuteTool={handleExecuteTool}
+								onRetry={handleRetry}
+							/>
+						),
+					)}
 
-				{isThinking && (
-					<div className="flex gap-3 w-full">
-						<div className="w-8 h-8 rounded-full bg-primary shrink-0 flex items-center justify-center text-white shadow-sm self-end mb-1">
-							<span className="material-icons-round text-md">smart_toy</span>
-						</div>
-						<div className="bg-white dark:bg-surface-dark p-3.5 rounded-2xl rounded-bl-sm shadow-sm border border-slate-100 dark:border-slate-700/50 w-fit mb-1 flex items-center gap-1">
-							<span className="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce"></span>
-							<span
-								className="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce"
-								style={{ animationDelay: "0.2s" }}
-							></span>
-							<span
-								className="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce"
-								style={{ animationDelay: "0.4s" }}
-							></span>
-						</div>
-					</div>
-				)}
+				{isThinking && <ThinkingIndicator />}
 
 				<div className="h-4"></div>
 			</main>
