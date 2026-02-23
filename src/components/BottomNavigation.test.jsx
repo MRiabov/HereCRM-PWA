@@ -8,6 +8,7 @@ import { useSettings } from "../context/SettingsContext";
 
 vi.mock("@clerk/clerk-react", () => ({
 	useUser: vi.fn(),
+	useAuth: vi.fn(),
 }));
 
 vi.mock("../context/SettingsContext", () => ({
@@ -25,13 +26,13 @@ const renderWithRouter = (initialEntries = ["/"]) => {
 describe("BottomNavigation", () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
-		useSettings.mockReturnValue({ isSingleUserBusiness: false });
-	});
-
-	it("renders basic nav items for an employee", () => {
 		useUser.mockReturnValue({
 			user: { publicMetadata: { role: "EMPLOYEE" } },
 		});
+		useSettings.mockReturnValue({ isSingleUserBusiness: false, isAtLeastManager: false });
+	});
+
+	it("renders basic nav items for an employee", () => {
 		useSettings.mockReturnValue({
 			isSingleUserBusiness: false,
 			isAtLeastManager: false,
@@ -41,11 +42,9 @@ describe("BottomNavigation", () => {
 
 		expect(screen.getByText("Schedule")).toBeInTheDocument();
 		expect(screen.getByText("Map")).toBeInTheDocument();
+		expect(screen.getByText("Clients")).toBeInTheDocument();
+		expect(screen.getByText("Chat")).toBeInTheDocument();
 		expect(screen.queryByText("Pipeline")).not.toBeInTheDocument();
-		expect(screen.queryByText("Search")).not.toBeInTheDocument();
-		expect(
-			screen.getByRole("link", { name: /chat_bubble/ }),
-		).toBeInTheDocument();
 	});
 
 	it("renders all nav items for an owner", () => {
@@ -61,19 +60,13 @@ describe("BottomNavigation", () => {
 
 		expect(screen.getByText("Schedule")).toBeInTheDocument();
 		expect(screen.getByText("Pipeline")).toBeInTheDocument();
+		expect(screen.getByText("Chat")).toBeInTheDocument();
 		expect(screen.getByText("Dispatch")).toBeInTheDocument();
-		expect(screen.getByText("Search")).toBeInTheDocument();
+		expect(screen.queryByText("Search")).not.toBeInTheDocument();
 	});
 
-	it("hides center chat button when on chat screen", () => {
-		useUser.mockReturnValue({
-			user: { publicMetadata: { role: "owner" } },
-		});
-
-		renderWithRouter(["/chat"]);
-
-		expect(
-			screen.queryByRole("link", { name: /chat_bubble/ }),
-		).not.toBeInTheDocument();
+	it("renders QuickActions button", () => {
+		renderWithRouter(["/schedule"]);
+		expect(screen.getByText("add")).toBeInTheDocument();
 	});
 });
