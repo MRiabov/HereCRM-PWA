@@ -50,9 +50,10 @@ const DataManagementScreen = () => {
 
 	const handleFileChange = (e, entityType) => {
 		if (e.target.files && e.target.files[0]) {
-			// In a real app, we'd upload the file and then navigate
-			// For now, we simulate navigation to the mapping screen with the entity type
-			navigate(`/import-mapping?type=${entityType}`);
+			// Navigate to the mapping screen with the entity type and file object
+			navigate(`/import-mapping?type=${entityType}`, {
+				state: { file: e.target.files[0] },
+			});
 		}
 	};
 

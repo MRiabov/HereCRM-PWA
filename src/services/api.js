@@ -72,6 +72,12 @@ const handleResponse = async (response) => {
 
 const request = async (url, options = {}, retry = true) => {
 	const headers = await getHeaders(false);
+
+	// If sending FormData, let the browser set the Content-Type (with boundary)
+	if (options.body instanceof FormData) {
+		delete headers["Content-Type"];
+	}
+
 	const response = await fetch(url, {
 		...options,
 		headers: {
@@ -443,6 +449,27 @@ export const api = {
 			method: "POST",
 			body: JSON.stringify(data),
 		});
+	},
+
+	uploadFile: async (file) => {
+		const formData = new FormData();
+		formData.append("file", file);
+		return request(`${BASE_URL}/data-management/upload`, {
+			method: "POST",
+			body: formData,
+		});
+	},
+
+	// Finance
+	recordPayout: async (employeeId, amount) => {
+		return request(`${BASE_URL}/finance/payouts`, {
+			method: "POST",
+			body: JSON.stringify({ employee_id: employeeId, amount }),
+		});
+	},
+
+	getPayrollStats: async () => {
+		return request(`${BASE_URL}/finance/payroll`);
 	},
 
 	// Marketing

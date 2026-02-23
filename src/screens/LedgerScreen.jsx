@@ -15,6 +15,7 @@ const LedgerScreen = () => {
 		isSingleUserBusiness ? "expenses" : "payroll",
 	);
 	const [expenses, setExpenses] = useState([]);
+	const [payrollData, setPayrollData] = useState([]);
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState(null);
 	const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -24,8 +25,15 @@ const LedgerScreen = () => {
 		setLoading(true);
 		setError(null);
 		try {
-			const expensesData = await api.listExpenses();
+			const [expensesData, payrollStats] = await Promise.all([
+				api.listExpenses(),
+				api.getPayrollStats().catch((err) => {
+					console.warn("Failed to fetch payroll stats", err);
+					return [];
+				}),
+			]);
 			setExpenses(expensesData);
+			setPayrollData(payrollStats);
 		} catch (err) {
 			console.error("Error fetching ledger data:", err);
 			setError(err.message || "Failed to fetch ledger data");
@@ -57,11 +65,27 @@ const LedgerScreen = () => {
 		return () => document.removeEventListener("mousedown", handleClickOutside);
 	}, [isMenuOpen]);
 
-	const totalPayroll = 4820.5; // Mock total
+	const totalPayroll = payrollData.reduce(
+		(sum, p) => sum + (p.outstanding_balance || 0),
+		0,
+	);
 	const totalExpenses = expenses.reduce((sum, exp) => sum + exp.amount, 0);
 
-	const handleMarkAsPaid = (employeeName) => {
-		alert(`Marked payroll as paid for ${employeeName}`);
+	const handleMarkAsPaid = async (employeeId, employeeName, amount) => {
+		if (
+			!window.confirm(
+				`Mark ${employeeName} as paid ($${amount.toFixed(2)})? This will record a payout.`,
+			)
+		)
+			return;
+
+		try {
+			await api.recordPayout(employeeId, amount);
+			await fetchData(); // Refresh data
+		} catch (err) {
+			console.error("Error recording payout:", err);
+			alert(`Failed to record payout: ${err.message}`);
+		}
 	};
 
 	return (
@@ -170,76 +194,96 @@ const LedgerScreen = () => {
 							</span>
 						</div>
 						<div className="space-y-3">
-							{employees.map((employee) => (
-								<div
-									key={employee.id}
-									className="bg-white dark:bg-surface-dark p-4 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm"
-								>
-									<div className="flex justify-between items-start mb-4">
-										<div className="flex items-center gap-3">
-											<div className="w-10 h-10 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center font-bold text-gray-600 dark:text-gray-300">
-												{employee.name
-													? employee.name
-															.split(" ")
-															.map((n) => n[0])
-															.join("")
-													: "??"}
+							{employees.map((employee) => {
+								const stats = payrollData.find(
+									(p) => p.employee_id === employee.id,
+								) || {
+									outstanding_balance: 0,
+									hours_worked: 0,
+									commission_earned: 0,
+								};
+								return (
+									<div
+										key={employee.id}
+										className="bg-white dark:bg-surface-dark p-4 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm"
+									>
+										<div className="flex justify-between items-start mb-4">
+											<div className="flex items-center gap-3">
+												<div className="w-10 h-10 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center font-bold text-gray-600 dark:text-gray-300">
+													{employee.name
+														? employee.name
+																.split(" ")
+																.map((n) => n[0])
+																.join("")
+														: "??"}
+												</div>
+												<div>
+													<h4 className="font-bold text-gray-900 dark:text-white">
+														{employee.name || "Unknown Employee"}
+													</h4>
+													<p className="text-xs text-gray-500 dark:text-gray-400">
+														{employee.role}
+													</p>
+												</div>
 											</div>
-											<div>
-												<h4 className="font-bold text-gray-900 dark:text-white">
-													{employee.name || "Unknown Employee"}
-												</h4>
-												<p className="text-xs text-gray-500 dark:text-gray-400">
-													{employee.role}
+											<div className="text-right">
+												<p className="text-lg font-bold text-gray-900 dark:text-white">
+													$
+													{stats.outstanding_balance.toLocaleString(undefined, {
+														minimumFractionDigits: 2,
+														maximumFractionDigits: 2,
+													})}
+												</p>
+												<p className="text-[10px] text-green-600 dark:text-green-400 font-bold uppercase">
+													Pending
 												</p>
 											</div>
 										</div>
-										<div className="text-right">
-											<p className="text-lg font-bold text-gray-900 dark:text-white">
-												$1,250.00
-											</p>
-											<p className="text-[10px] text-green-600 dark:text-green-400 font-bold uppercase">
-												Pending
-											</p>
+										<div className="grid grid-cols-2 gap-4 mb-4 border-y border-gray-50 dark:border-gray-800 py-3">
+											<div>
+												<p className="text-[10px] text-gray-400 uppercase font-bold">
+													Hours
+												</p>
+												<p className="text-sm font-semibold text-gray-700 dark:text-gray-300">
+													{stats.hours_worked.toFixed(1)} hrs{" "}
+												</p>
+											</div>
+											<div>
+												<p className="text-[10px] text-gray-400 uppercase font-bold">
+													Commissions
+												</p>
+												<p className="text-sm font-semibold text-gray-700 dark:text-gray-300">
+													$
+													{stats.commission_earned.toLocaleString(undefined, {
+														minimumFractionDigits: 2,
+														maximumFractionDigits: 2,
+													})}{" "}
+												</p>
+											</div>
 										</div>
+										<button
+											onClick={() =>
+												handleMarkAsPaid(
+													employee.id,
+													employee.name || "Employee",
+													stats.outstanding_balance,
+												)
+											}
+											disabled={stats.outstanding_balance <= 0}
+											className={`w-full font-semibold py-2.5 rounded-xl shadow-lg flex items-center justify-center gap-2 transition-all active:scale-[0.98] ${
+												stats.outstanding_balance <= 0
+													? "bg-gray-100 text-gray-400 shadow-none cursor-not-allowed"
+													: "bg-primary hover:bg-primary-dark text-white shadow-blue-500/20"
+											}`}
+										>
+											<span className="material-symbols-outlined text-lg">
+												check_circle
+											</span>
+											Mark as Paid
+										</button>
 									</div>
-									<div className="grid grid-cols-2 gap-4 mb-4 border-y border-gray-50 dark:border-gray-800 py-3">
-										<div>
-											<p className="text-[10px] text-gray-400 uppercase font-bold">
-												Hours
-											</p>
-											<p className="text-sm font-semibold text-gray-700 dark:text-gray-300">
-												38.5 hrs{" "}
-												<span className="text-xs font-normal text-gray-400">
-													($25/hr)
-												</span>
-											</p>
-										</div>
-										<div>
-											<p className="text-[10px] text-gray-400 uppercase font-bold">
-												Commissions
-											</p>
-											<p className="text-sm font-semibold text-gray-700 dark:text-gray-300">
-												$287.50{" "}
-												<span className="text-xs font-normal text-gray-400">
-													(5%)
-												</span>
-											</p>
-										</div>
-									</div>
-									<button
-										onClick={() =>
-											handleMarkAsPaid(employee.name || "Employee")
-										}
-										className="w-full bg-primary hover:bg-primary-dark text-white font-semibold py-2.5 rounded-xl shadow-lg shadow-blue-500/20 flex items-center justify-center gap-2 transition-all active:scale-[0.98]"
-									>
-										<span className="material-symbols-outlined text-lg">
-											check_circle
-										</span>
-										Mark as Paid
-									</button>
-								</div>
-							))}
+								);
+							})}
 							{employees.length === 0 && !loading && (
 								<p className="text-center text-gray-500 py-8">
 									No employees found.
