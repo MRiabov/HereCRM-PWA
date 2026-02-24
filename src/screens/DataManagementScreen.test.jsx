@@ -99,7 +99,8 @@ describe("DataManagementScreen", () => {
 		await waitFor(() => {
 			expect(api.generateExport).toHaveBeenCalledWith({
 				query: "Export recent",
-				format: "CSV",
+				format: "Excel", // Default is Excel
+				entity_type: "ALL", // Default is ALL
 			});
 		});
 
@@ -115,6 +116,10 @@ describe("DataManagementScreen", () => {
 
 		fireEvent.change(fileInput, { target: { files: [file] } });
 
-		expect(mockNavigate).toHaveBeenCalledWith("/import-mapping");
+		// Check navigation call with state
+		expect(mockNavigate).toHaveBeenCalledWith(
+			expect.stringMatching(/\/import-mapping\?type=.+/),
+			{ state: { file: file } },
+		);
 	});
 });

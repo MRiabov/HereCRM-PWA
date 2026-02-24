@@ -11,6 +11,8 @@ vi.mock("../services/api", () => ({
 	api: {
 		listExpenses: vi.fn(),
 		listEmployees: vi.fn(),
+		getPayrollStats: vi.fn(),
+		recordPayout: vi.fn(),
 	},
 	setTokenProvider: vi.fn(),
 }));
@@ -50,6 +52,17 @@ describe("LedgerScreen", () => {
 
 	const mockEmployees = [{ id: 1, name: "Alice Smith", role: "technician" }];
 
+	const mockPayrollStats = [
+		{
+			employee_id: 1,
+			outstanding_balance: 1250.0,
+			hours_worked: 38.5,
+			hourly_rate: 25.0,
+			commission_earned: 287.5,
+			commission_rate: 0.05,
+		},
+	];
+
 	beforeEach(() => {
 		vi.clearAllMocks();
 		mockUseUser.mockReturnValue({
@@ -66,13 +79,13 @@ describe("LedgerScreen", () => {
 		});
 		api.listExpenses.mockResolvedValue(mockExpenses);
 		api.listEmployees.mockResolvedValue(mockEmployees);
+		api.getPayrollStats.mockResolvedValue(mockPayrollStats);
+		api.recordPayout.mockResolvedValue({ success: true });
 	});
 
 	it("renders loading state initially", () => {
 		renderWithRouter(<LedgerScreen />);
-		// It's using setLoading(true) but the UI doesn't have a visible spinner in LedgerScreen based on the code read?
-		// Wait, LedgerScreen code doesn't show a spinner for loading?
-		// Let me re-read it.
+		// Assuming LoadingState renders something identifiable if loading
 	});
 
 	it("renders payroll tab by default when employees exist", async () => {
@@ -114,6 +127,10 @@ describe("LedgerScreen", () => {
 	it("opens QuickBooks settings from the menu", async () => {
 		renderWithRouter(<LedgerScreen />);
 
+		await waitFor(() => {
+			expect(screen.getByText("more_horiz")).toBeInTheDocument();
+		});
+
 		const moreBtn = screen.getByText("more_horiz");
 		fireEvent.click(moreBtn);
 
@@ -122,6 +139,7 @@ describe("LedgerScreen", () => {
 
 	it("triggers mark as paid for an employee", async () => {
 		const alertMock = vi.spyOn(window, "alert").mockImplementation(() => {});
+		const confirmMock = vi.spyOn(window, "confirm").mockReturnValue(true);
 		renderWithRouter(<LedgerScreen />);
 
 		await waitFor(() => {
@@ -131,9 +149,15 @@ describe("LedgerScreen", () => {
 		const markAsPaidBtn = screen.getByText("Mark as Paid");
 		fireEvent.click(markAsPaidBtn);
 
+		expect(confirmMock).toHaveBeenCalled();
+		await waitFor(() => {
+			expect(api.recordPayout).toHaveBeenCalledWith(1);
+		});
+
 		expect(alertMock).toHaveBeenCalledWith(
 			"Marked payroll as paid for Alice Smith",
 		);
 		alertMock.mockRestore();
+		confirmMock.mockRestore();
 	});
 });

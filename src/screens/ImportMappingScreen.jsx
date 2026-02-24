@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams, useLocation } from "react-router-dom";
 import Header from "../components/Header";
 import { api } from "../services/api";
 
@@ -118,7 +118,9 @@ const DEFAULT_MAPPINGS = {
 const ImportMappingScreen = () => {
 	const navigate = useNavigate();
 	const [searchParams] = useSearchParams();
+	const location = useLocation();
 	const entityType = searchParams.get("type") || "customer";
+	const file = location.state?.file;
 
 	const [mappings, setMappings] = useState([]);
 	const [loading, setLoading] = useState(false);
@@ -139,13 +141,20 @@ const ImportMappingScreen = () => {
 	const handleStartImport = async () => {
 		setLoading(true);
 		try {
-			// In a real scenario, the file would be pre-uploaded or sent here
-			// For this demo/refactor, we call the new Generalized API
+			if (!file) {
+				throw new Error("No file selected for import");
+			}
+
+			const { file_url } = await api.uploadFile(file);
+
 			await api.importData({
-				file_url: "dummy_url_from_frontend_state",
-				entity_type: entity_type.toUpperCase(),
+				file_url: file_url,
+				entity_type: entityType.toUpperCase(),
+				mappings: mappings,
 			});
-			alert(`${entityType.charAt(0).toUpperCase() + entityType.slice(1)} import started successfully!`);
+			alert(
+				`${entityType.charAt(0).toUpperCase() + entityType.slice(1)} import started successfully!`,
+			);
 			navigate("/data-management");
 		} catch (error) {
 			console.error("Import failed:", error);

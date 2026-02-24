@@ -50,9 +50,8 @@ const DataManagementScreen = () => {
 
 	const handleFileChange = (e, entityType) => {
 		if (e.target.files && e.target.files[0]) {
-			// In a real app, we'd upload the file and then navigate
-			// For now, we simulate navigation to the mapping screen with the entity type
-			navigate(`/import-mapping?type=${entityType}`);
+			const file = e.target.files[0];
+			navigate(`/import-mapping?type=${entityType}`, { state: { file } });
 		}
 	};
 
@@ -160,6 +159,19 @@ const DataManagementScreen = () => {
 					</div>
 					<div className="bg-white dark:bg-surface-dark rounded-2xl p-5 shadow-soft border border-gray-200 dark:border-gray-800 space-y-5">
 						
+						{/* Export Query Input */}
+						<div className="space-y-2">
+							<label className="text-[11px] font-bold text-gray-400 uppercase ml-1">
+								Natural Language Query (Optional)
+							</label>
+							<textarea
+								value={exportQuery}
+								onChange={(e) => setExportQuery(e.target.value)}
+								placeholder="e.g., 'Export all customers added last month' or leave empty for full export"
+								className="w-full bg-gray-50 dark:bg-gray-800/50 border-gray-200 dark:border-gray-700 rounded-xl text-sm p-3 focus:ring-primary focus:border-primary min-h-[80px]"
+							/>
+						</div>
+
 						{/* Entity Selection */}
 						<div className="space-y-2">
 							<label className="text-[11px] font-bold text-gray-400 uppercase ml-1">
