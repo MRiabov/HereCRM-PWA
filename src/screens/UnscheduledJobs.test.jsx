@@ -13,6 +13,19 @@ vi.mock("react-router-dom", async () => {
 	};
 });
 
+vi.mock("../context/ToastContext", () => ({
+	useToast: () => ({ showToast: vi.fn() }),
+}));
+
+vi.mock("../components/QuickScheduleBottomSheet", () => ({
+	default: ({ job, onClose }) => (
+		<div data-testid="bottom-sheet">
+			Bottom Sheet for {job.description}
+			<button onClick={onClose}>Close</button>
+		</div>
+	),
+}));
+
 const mockJobs = [
 	{
 		id: 1,
@@ -55,34 +68,20 @@ describe("UnscheduledJobs Component", () => {
 		expect(screen.getByText("Test Customer")).toBeInTheDocument();
 		expect(screen.getByText("Cork, Ireland")).toBeInTheDocument();
 		expect(screen.getByText("60m")).toBeInTheDocument();
-		expect(screen.getByText("1")).toBeInTheDocument(); // Count badge
+		expect(screen.getByText("1")).toBeInTheDocument();
 	});
 
-	it("navigates to job edit with scrollTo=booking when clicked", () => {
+	it("opens bottom sheet when clicked", () => {
 		render(
 			<MemoryRouter>
 				<UnscheduledJobs jobs={mockJobs} />
 			</MemoryRouter>,
 		);
 
-		const card = screen.getByText("Backlog Job 1").closest("div").parentElement;
-		fireEvent.click(card);
+		const cardTitle = screen.getByText("Backlog Job 1");
+		fireEvent.click(cardTitle);
 
-		expect(mockNavigate).toHaveBeenCalledWith("/jobs/1/edit?scrollTo=booking");
-	});
-
-	it("navigates when Schedule Job button is clicked", () => {
-		render(
-			<MemoryRouter>
-				<UnscheduledJobs jobs={mockJobs} />
-			</MemoryRouter>,
-		);
-
-		const btn = screen.getByText("Schedule Job");
-		fireEvent.click(btn);
-
-		// Button click bubbled to card or handled by button
-		// In current implementation, card has onClick, button doesn't have its own but it's inside card
-		expect(mockNavigate).toHaveBeenCalled();
+		expect(screen.getByTestId("bottom-sheet")).toBeInTheDocument();
+		expect(screen.getByText("Bottom Sheet for Backlog Job 1")).toBeInTheDocument();
 	});
 });

@@ -17,7 +17,6 @@ import { SettingsProvider, useSettings } from "./context/SettingsContext";
 import { ToastProvider } from "./context/ToastContext";
 
 import BottomNavigation from "./components/BottomNavigation";
-import QuickActions from "./components/QuickActions";
 import LoadingState from "./components/LoadingState";
 import OrientationLock from "./components/OrientationLock";
 
@@ -489,7 +488,6 @@ const AppContent = () => {
 														element={<SettingsScreen />}
 													/>
 												</Routes>
-												<QuickActions />
 											</div>
 											<BottomNavigation />
 										</div>
