@@ -6,6 +6,12 @@ import ScheduleScreen from "./ScheduleScreen";
 import { api } from "../services/api";
 import { useSettings } from "../context/SettingsContext";
 
+// Mock ToastContext
+vi.mock("../context/ToastContext", () => ({
+	useToast: () => ({ showToast: vi.fn() }),
+    ToastProvider: ({ children }) => <div>{children}</div>
+}));
+
 // Mock dependencies
 vi.mock("../services/api", () => ({
 	api: {
