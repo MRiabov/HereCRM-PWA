@@ -29,6 +29,7 @@ import GetPipelineCard from "./chat/cards/GetPipelineCard";
 import LeaveBusinessCard from "./chat/cards/LeaveBusinessCard";
 import SendInvoiceCard from "./chat/cards/SendInvoiceCard";
 import UpdateCustomerStageCard from "./chat/cards/UpdateCustomerStageCard";
+import QuickBooksCard from "./chat/cards/QuickBooksCard";
 
 const ChatToolCard = ({ tool, data, onExecute, isExecuted = false }) => {
 	// Map tool names from rbac_tools.yaml to card components
@@ -80,8 +81,8 @@ const ChatToolCard = ({ tool, data, onExecute, isExecuted = false }) => {
 		ExitDataManagementTool: DefaultToolCard,
 		GetWorkflowSettingsTool: DefaultToolCard,
 		UpdateWorkflowSettingsTool: DefaultToolCard,
-		ConnectQuickBooksTool: DefaultToolCard,
-		DisconnectQuickBooksTool: DefaultToolCard,
+		ConnectQuickBooksTool: QuickBooksCard,
+		DisconnectQuickBooksTool: QuickBooksCard,
 		GetSyncStatusTool: DefaultToolCard,
 		PromoteUserTool: DefaultToolCard,
 		DismissUserTool: DefaultToolCard,
