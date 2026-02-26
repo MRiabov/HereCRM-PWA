@@ -126,9 +126,7 @@ describe("PipelineScreen", () => {
 		renderWithProviders(<PipelineScreen />);
 
 		await waitFor(() => {
-			expect(
-				screen.getByText("No customers found in this stage."),
-			).toBeInTheDocument();
+			expect(screen.getByText("No customers found")).toBeInTheDocument();
 		});
 	});
 });

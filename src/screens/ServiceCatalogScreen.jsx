@@ -1,6 +1,9 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { api } from "../services/api";
+import Header from "../components/Header";
+import LoadingState from "../components/LoadingState";
+import EmptyState from "../components/EmptyState";
 
 const ServiceCatalogScreen = () => {
 	const navigate = useNavigate();
@@ -31,27 +34,16 @@ const ServiceCatalogScreen = () => {
 
 	return (
 		<div className="flex flex-col h-full bg-background-light dark:bg-background-dark">
-			<header className="pt-12 pb-4 px-6 flex items-center justify-between bg-surface-light/80 dark:bg-surface-dark/80 backdrop-blur-md sticky top-0 z-20 border-b border-gray-200 dark:border-gray-800">
-				<div className="flex items-center gap-3">
-					<button
-						onClick={() => navigate(-1)}
-						className="p-1 -ml-1 text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
-					>
-						<span className="material-icons-round">chevron_left</span>
+			<Header
+				title="Service Catalog"
+				subtitle="Pricing & Units"
+				backButton={true}
+				rightAction={
+					<button className="w-8 h-8 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center text-gray-600 dark:text-gray-300">
+						<span className="material-icons-round text-xl">more_vert</span>
 					</button>
-					<div>
-						<h1 className="text-lg font-bold text-gray-900 dark:text-white leading-tight">
-							Service Catalog
-						</h1>
-						<p className="text-xs text-gray-500 dark:text-gray-400 font-medium">
-							Pricing & Units
-						</p>
-					</div>
-				</div>
-				<button className="w-8 h-8 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center text-gray-600 dark:text-gray-300">
-					<span className="material-icons-round text-xl">more_vert</span>
-				</button>
-			</header>
+				}
+			/>
 
 			<div className="px-6 py-4 bg-surface-light/40 dark:bg-surface-dark/40 border-b border-gray-200 dark:border-gray-800">
 				<div className="relative group">
@@ -86,9 +78,7 @@ const ServiceCatalogScreen = () => {
 						Services
 					</h2>
 					{loading ? (
-						<div className="flex justify-center py-10">
-							<div className="animate-spin rounded-full h-8 w-8 border-2 border-primary/30 border-t-primary"></div>
-						</div>
+						<LoadingState />
 					) : (
 						<div className="space-y-3">
 							{filteredServices.map((service) => (
@@ -107,9 +97,11 @@ const ServiceCatalogScreen = () => {
 								/>
 							))}
 							{!loading && filteredServices.length === 0 && (
-								<div className="text-center py-10 text-gray-500">
-									No services found. Click "Add New Service" to get started.
-								</div>
+								<EmptyState
+									title="No services found"
+									description="Click 'Add New Service' to get started."
+									icon="build"
+								/>
 							)}
 						</div>
 					)}

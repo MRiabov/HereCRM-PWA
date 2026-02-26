@@ -2,6 +2,8 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { api } from "../services/api";
 import Header from "../components/Header";
+import LoadingState from "../components/LoadingState";
+import EmptyState from "../components/EmptyState";
 
 const RequestsScreen = () => {
 	const navigate = useNavigate();
@@ -50,11 +52,7 @@ const RequestsScreen = () => {
 	};
 
 	if (loading) {
-		return (
-			<div className="bg-background-light dark:bg-background-dark h-full flex items-center justify-center">
-				<div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
-			</div>
-		);
+		return <LoadingState />;
 	}
 
 	return (
@@ -122,12 +120,11 @@ const RequestsScreen = () => {
 							</div>
 						))
 					) : (
-						<div className="text-center py-12 text-gray-500">
-							<span className="material-symbols-outlined text-4xl mb-2">
-								inbox
-							</span>
-							<p>No requests found</p>
-						</div>
+						<EmptyState
+							title="No requests found"
+							description="New requests from customers will appear here."
+							icon="inbox"
+						/>
 					)}
 				</div>
 			</main>

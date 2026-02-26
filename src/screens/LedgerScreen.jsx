@@ -6,6 +6,7 @@ import { useSettings } from "../context/SettingsContext";
 import Header from "../components/Header";
 import LoadingState from "../components/LoadingState";
 import ErrorState from "../components/ErrorState";
+import EmptyState from "../components/EmptyState";
 
 const LedgerScreen = () => {
 	const navigate = useNavigate();
@@ -241,9 +242,11 @@ const LedgerScreen = () => {
 								</div>
 							))}
 							{employees.length === 0 && !loading && (
-								<p className="text-center text-gray-500 py-8">
-									No employees found.
-								</p>
+								<EmptyState
+									title="No employees found"
+									description="Add employees in Settings > Employees to manage payroll."
+									icon="group_off"
+								/>
 							)}
 						</div>
 					</>
@@ -294,9 +297,11 @@ const LedgerScreen = () => {
 								</div>
 							))}
 							{expenses.length === 0 && !loading && (
-								<p className="text-center text-gray-500 py-8">
-									No expenses logged yet.
-								</p>
+								<EmptyState
+									title="No expenses logged"
+									description="Log expenses to track your spending."
+									icon="receipt_long"
+								/>
 							)}
 						</div>
 					</>

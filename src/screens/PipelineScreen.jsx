@@ -5,6 +5,7 @@ import { useSettings } from "../context/SettingsContext";
 import Header from "../components/Header";
 import LoadingState from "../components/LoadingState";
 import ErrorState from "../components/ErrorState";
+import EmptyState from "../components/EmptyState";
 import { formatPipelineStage } from "../utils/formatters";
 
 const PipelineScreen = () => {
@@ -303,9 +304,11 @@ const PipelineScreen = () => {
 						{loading && customers.length === 0 ? (
 							<LoadingState message="Filtering customers..." />
 						) : customers.length === 0 ? (
-							<div className="text-center py-8 text-gray-500">
-								No customers found in this stage.
-							</div>
+							<EmptyState
+								title="No customers found"
+								description="There are no customers in this pipeline stage."
+								icon="filter_alt_off"
+							/>
 						) : (
 							customers.map((customer) => {
 								return (

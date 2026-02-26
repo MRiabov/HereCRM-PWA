@@ -1,8 +1,10 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { useSettings } from "../context/SettingsContext";
+import Header from "../components/Header";
 import LoadingState from "../components/LoadingState";
 import ErrorState from "../components/ErrorState";
+import EmptyState from "../components/EmptyState";
 import { api } from "../services/api";
 
 const MarketingCampaignsScreen = () => {
@@ -37,26 +39,11 @@ const MarketingCampaignsScreen = () => {
 
 	return (
 		<div className="flex flex-col h-full bg-background-light dark:bg-background-dark">
-			<header className="pt-12 pb-4 px-6 flex items-center justify-between bg-surface-light/80 dark:bg-surface-dark/80 backdrop-blur-md sticky top-0 z-20 border-b border-gray-200 dark:border-gray-800">
-				<div className="flex items-center gap-3">
-					<button
-						onClick={() => navigate(-1)}
-						className="p-1 -ml-1 text-primary"
-					>
-						<span className="material-symbols-outlined text-2xl">
-							arrow_back_ios
-						</span>
-					</button>
-					<div>
-						<h1 className="text-lg font-bold text-gray-900 dark:text-white leading-tight">
-							Marketing
-						</h1>
-						<p className="text-xs text-gray-500 dark:text-gray-400 font-medium">
-							Campaigns & Broadcasts
-						</p>
-					</div>
-				</div>
-			</header>
+			<Header
+				title="Marketing"
+				subtitle="Campaigns & Broadcasts"
+				backButton={true}
+			/>
 
 			<main className="flex-1 overflow-y-auto no-scrollbar p-6 pb-32">
 				<div className="space-y-4">
@@ -94,11 +81,11 @@ const MarketingCampaignsScreen = () => {
 					))}
 
 					{campaigns.length === 0 && (
-						<div className="text-center py-10">
-							<p className="text-gray-500 dark:text-gray-400">
-								No campaigns yet.
-							</p>
-						</div>
+						<EmptyState
+							title="No campaigns yet"
+							description="Create a new campaign to reach your customers."
+							icon="campaign"
+						/>
 					)}
 				</div>
 			</main>
