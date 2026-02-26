@@ -9,6 +9,11 @@ import { api } from "../services/api";
 import { useSettings } from "../context/SettingsContext";
 import { useToast } from "../context/ToastContext";
 import AddressAutocomplete from "../components/AddressAutocomplete";
+import FormLayout from "../components/ui/FormLayout";
+import Input from "../components/ui/Input";
+import TextArea from "../components/ui/TextArea";
+import Select from "../components/ui/Select";
+import Button from "../components/ui/Button";
 
 const NewJobScreen = () => {
 	const navigate = useNavigate();
@@ -375,6 +380,7 @@ const NewJobScreen = () => {
 
 	const handleSubmit = async () => {
 		if (!validateForm()) {
+			showToast("Please fix the errors below to continue.");
 			// Scroll to top to see errors if needed, though they are inline
 			window.scrollTo({ top: 0, behavior: "smooth" });
 			return;
@@ -436,93 +442,61 @@ const NewJobScreen = () => {
 		}
 	};
 
-	const handleClose = () => {
-		navigate(-1);
-	};
-
 	return (
-		<div className="form-screen">
-			<header className="form-header">
-				<div className="flex items-center gap-4">
-					<button
-						onClick={handleClose}
-						className="p-1 -ml-1 text-gray-900 dark:text-white"
-					>
-						<span className="material-symbols-outlined text-2xl font-light">
-							close
-						</span>
-					</button>
-					<h1 className="text-xl font-bold text-gray-900 dark:text-white">
-						{isEditing ? "Edit job" : "New job"}
-					</h1>
-				</div>
-			</header>
-
-			{Object.keys(errors).length > 0 && (
-				<div className="bg-red-50 dark:bg-red-900/10 px-6 py-3 flex items-center gap-3 border-b border-red-100 dark:border-red-900/20">
-					<span className="material-symbols-outlined text-error-red text-xl">
-						error
-					</span>
-					<p className="text-sm font-medium text-error-red">
-						Please fix the errors below to continue.
-					</p>
-				</div>
-			)}
-
-			<main className="form-main no-scrollbar">
-				<div className="mb-8">
+		<FormLayout
+			title={isEditing ? "Edit job" : "New job"}
+			loading={loading}
+			actions={
+				<Button
+					onClick={handleSubmit}
+					loading={loading}
+					icon={isEditing ? "save" : "add_circle"}
+				>
+					{isEditing ? "Save Changes" : "Create Job"}
+				</Button>
+			}
+			error={
+				Object.keys(errors).length > 0
+					? "Please fix the errors below to continue."
+					: null
+			}
+		>
+			<div className="space-y-8">
+				{/* Client Info */}
+				<section>
 					<h2 className="form-section-title">Client info</h2>
 					<div className="space-y-4">
-						<button
+						<Button
+							variant="secondary"
 							onClick={() =>
 								navigate(
 									`/search?selectMode=customer&returnTo=${encodeURIComponent(location.pathname + location.search)}`,
 								)
 							}
-							className="form-button-secondary"
+							icon="search"
 						>
-							<span className="material-symbols-outlined text-primary">
-								search
-							</span>
-							<span>Select Existing Client</span>
-						</button>
+							Select Existing Client
+						</Button>
 
 						<div className="flex gap-4 items-start pt-2">
-							<div className="pt-3.5">
-								<span className="material-symbols-outlined text-gray-400">
-									contact_page
-								</span>
+							<div className="pt-3.5 text-gray-400 shrink-0">
+								<span className="material-symbols-outlined">contact_page</span>
 							</div>
 							<div className="flex-1 space-y-4">
-								<div>
-									<input
-										name="firstName"
-										value={formData.firstName}
-										onChange={handleInputChange}
-										onBlur={handleBlur}
-										autoComplete="off"
-										className={`w-full px-4 py-3.5 rounded-xl bg-white dark:bg-surface-dark focus:ring-2 outline-none transition-all ${
-											errors.firstName
-												? "border-error-red ring-1 ring-error-red focus:ring-error-red"
-												: "border-input-border dark:border-gray-700 focus:ring-primary focus:border-transparent border"
-										}`}
-										placeholder="First name"
-										type="text"
-									/>
-									{errors.firstName && (
-										<p className="text-xs text-error-red mt-1.5 ml-1">
-											{errors.firstName}
-										</p>
-									)}
-								</div>
-								<input
+								<Input
+									name="firstName"
+									value={formData.firstName}
+									onChange={handleInputChange}
+									onBlur={handleBlur}
+									error={errors.firstName}
+									placeholder="First name"
+								/>
+								<Input
 									name="lastName"
 									value={formData.lastName}
 									onChange={handleInputChange}
-									autoComplete="off"
-									className={`form-input ${errors.lastName ? "border-red-500 ring-1 ring-red-500" : ""}`}
 									placeholder={errors.lastName || "Last name"}
-									type="text"
+									error={errors.lastName}
 								/>
 								<div className="space-y-2">
 									<AddressAutocomplete
@@ -552,7 +526,10 @@ const NewJobScreen = () => {
 										}
 									/>
 									{errors.propertyAddress && (
-										<p className="text-xs text-error-red mt-1.5 ml-1">
+										<p className="text-xs text-error-red mt-1.5 ml-1 flex items-center gap-1">
+											<span className="material-symbols-outlined text-sm">
+												error
+											</span>
 											{errors.propertyAddress}
 										</p>
 									)}
@@ -600,18 +577,14 @@ const NewJobScreen = () => {
 
 						{showPhoneInput ? (
 							<div className="flex gap-4 items-start">
-								<div className="pt-3.5">
-									<span className="material-symbols-outlined text-gray-400">
-										call
-									</span>
+								<div className="pt-3.5 text-gray-400 shrink-0">
+									<span className="material-symbols-outlined">call</span>
 								</div>
 								<div className="flex-1">
-									<input
+									<Input
 										name="phone"
 										value={formData.phone}
 										onChange={handleInputChange}
-										autoComplete="off"
-										className="form-input"
 										placeholder="Phone number"
 										type="tel"
 										autoFocus
@@ -634,18 +607,14 @@ const NewJobScreen = () => {
 
 						{showEmailInput ? (
 							<div className="flex gap-4 items-start">
-								<div className="pt-3.5">
-									<span className="material-symbols-outlined text-gray-400">
-										mail
-									</span>
+								<div className="pt-3.5 text-gray-400 shrink-0">
+									<span className="material-symbols-outlined">mail</span>
 								</div>
 								<div className="flex-1">
-									<input
+									<Input
 										name="email"
 										value={formData.email}
 										onChange={handleInputChange}
-										autoComplete="off"
-										className="form-input"
 										placeholder="Email address"
 										type="email"
 										autoFocus
@@ -666,11 +635,12 @@ const NewJobScreen = () => {
 							</button>
 						)}
 					</div>
-				</div>
+				</section>
 
-				<div className="form-divider"></div>
+				<div className="h-px bg-gray-100 dark:bg-gray-800 -mx-6" />
 
-				<div className="mb-8">
+				{/* Line Items */}
+				<section>
 					<h2 className="form-section-title">Line Items</h2>
 					<div className="space-y-4">
 						{lineItems.map((item) => (
@@ -806,51 +776,45 @@ const NewJobScreen = () => {
 							</span>
 						</div>
 					</div>
-				</div>
+				</section>
 
-				<div className="form-divider"></div>
+				<div className="h-px bg-gray-100 dark:bg-gray-800 -mx-6" />
 
-				<div className="mb-8">
+				{/* Comments */}
+				<section>
 					<h2 className="form-section-title">Comments</h2>
 					<div className="space-y-4">
-						<input
+						<Input
 							name="jobTitle"
 							value={formData.jobTitle}
 							onChange={handleInputChange}
-							autoComplete="off"
-							className="form-input"
 							placeholder="Job title"
-							type="text"
 						/>
-						<textarea
+						<TextArea
 							name="instructions"
 							value={formData.instructions}
 							onChange={handleInputChange}
-							autoComplete="off"
-							className="form-textarea"
 							placeholder="Instructions"
-							rows="3"
-						></textarea>
+							rows={3}
+						/>
 					</div>
-				</div>
+				</section>
 
 				{!isSingleUserBusiness && (
 					<>
-						<div className="form-divider"></div>
-						<div className="mb-8">
+						<div className="h-px bg-gray-100 dark:bg-gray-800 -mx-6" />
+						<section>
 							<h2 className="form-section-title">Assignment</h2>
 							<div className="space-y-4">
 								<div className="flex gap-4 items-start">
-									<div className="pt-3.5">
-										<span className="material-symbols-outlined text-gray-400">
-											person
-										</span>
+									<div className="pt-3.5 text-gray-400 shrink-0">
+										<span className="material-symbols-outlined">person</span>
 									</div>
 									<div className="flex-1">
-										<select
+										<Select
 											value={selectedEmployeeId}
 											onChange={(e) => setSelectedEmployeeId(e.target.value)}
-											className="form-input"
+											label="Assigned Technician"
 										>
 											<option value="">Unassigned</option>
 											{(employees || []).map((emp) => (
@@ -858,72 +822,51 @@ const NewJobScreen = () => {
 													{emp.name || emp.email}
 												</option>
 											))}
-										</select>
-										<p className="text-[10px] text-gray-500 mt-1 ml-1 uppercase font-bold tracking-wider">
-											Assigned Technician
-										</p>
+										</Select>
 									</div>
 								</div>
 							</div>
-						</div>
+						</section>
 					</>
 				)}
 
-				<div className="form-divider"></div>
+				<div className="h-px bg-gray-100 dark:bg-gray-800 -mx-6" />
 
-				<div id="booking" className="mb-8">
+				{/* Scheduling */}
+				<section id="booking">
 					<h2 className="form-section-title">Scheduling</h2>
 					<div className="space-y-6">
 						<div className="grid grid-cols-2 gap-4">
-							<div className="space-y-2">
-								<label className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase ml-1">
-									Date
-								</label>
-								<div className="relative">
-									<input
-										name="scheduledDate"
-										type="date"
-										value={formData.scheduledDate}
-										onChange={handleInputChange}
-										autoComplete="off"
-										className="form-input"
-									/>
-								</div>
-							</div>
-							<div className="space-y-2">
-								<label className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase ml-1">
-									Time
-								</label>
-								<div className="relative">
-									<input
-										name="scheduledTime"
-										type="time"
-										value={formData.scheduledTime}
-										onChange={handleInputChange}
-										autoComplete="off"
-										className="form-input"
-									/>
-								</div>
-							</div>
+							<Input
+								label="Date"
+								name="scheduledDate"
+								type="date"
+								value={formData.scheduledDate}
+								onChange={handleInputChange}
+							/>
+							<Input
+								label="Time"
+								name="scheduledTime"
+								type="time"
+								value={formData.scheduledTime}
+								onChange={handleInputChange}
+							/>
 						</div>
 
 						<div className="space-y-2">
-							<label className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase ml-1">
-								Estimated Duration (minutes)
-							</label>
 							<div className="relative">
-								<input
+								<Input
+									label="Estimated Duration (minutes)"
 									name="estimatedDuration"
 									type="number"
 									min="1"
 									step="15"
 									value={formData.estimatedDuration}
 									onChange={handleInputChange}
-									autoComplete="off"
-									className="form-input"
 									placeholder="60"
+									className="pr-12" // Add padding for "mins" suffix
 								/>
-								<div className="absolute right-4 top-1/2 -translate-y-1/2 flex items-center gap-1.5 pointer-events-none">
+								<div className="absolute right-4 top-[2.4rem] flex items-center gap-1.5 pointer-events-none">
 									<span className="text-sm font-medium text-gray-400">
 										mins
 									</span>
@@ -952,15 +895,9 @@ const NewJobScreen = () => {
 							</div>
 						</div>
 					</div>
-				</div>
-			</main>
-
-			<div className="form-footer">
-				<button onClick={handleSubmit} className="form-button-primary">
-					{loading ? "Saving..." : isEditing ? "Save Changes" : "Create Job"}
-				</button>
+				</section>
 			</div>
-		</div>
+		</FormLayout>
 	);
 };
 
