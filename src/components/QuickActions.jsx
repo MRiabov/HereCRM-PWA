@@ -28,8 +28,8 @@ const QuickActions = () => {
 		{
 			label: "Invoice",
 			icon: "receipt_long",
-			color: "text-blue-500",
-			bgColor: "bg-blue-50 dark:bg-blue-900/20",
+			color: "text-blue-600 dark:text-blue-400",
+			bgColor: "bg-blue-100 dark:bg-blue-900/40",
 			path: "/invoices/new",
 			settingKey: "workflow_invoicing",
 			restricted: true,
@@ -37,8 +37,8 @@ const QuickActions = () => {
 		{
 			label: "Quote",
 			icon: "description",
-			color: "text-orange-500",
-			bgColor: "bg-orange-50 dark:bg-orange-900/20",
+			color: "text-orange-600 dark:text-orange-400",
+			bgColor: "bg-orange-100 dark:bg-orange-900/40",
 			path: "/quotes/new",
 			settingKey: "workflow_quoting",
 			restricted: true,
@@ -46,36 +46,36 @@ const QuickActions = () => {
 		{
 			label: "Job",
 			icon: "construction",
-			color: "text-emerald-500",
-			bgColor: "bg-emerald-50 dark:bg-emerald-900/20",
+			color: "text-emerald-600 dark:text-emerald-400",
+			bgColor: "bg-emerald-100 dark:bg-emerald-900/40",
 			path: "/jobs/new",
 		},
 		{
 			label: "Request",
 			icon: "assignment",
-			color: "text-amber-500",
-			bgColor: "bg-amber-50 dark:bg-amber-900/20",
+			color: "text-amber-600 dark:text-amber-400",
+			bgColor: "bg-amber-100 dark:bg-amber-900/40",
 			path: "/requests/new",
 		},
 		{
 			label: "Client",
 			icon: "person_add",
-			color: "text-slate-500",
-			bgColor: "bg-slate-50 dark:bg-slate-900/20",
+			color: "text-slate-600 dark:text-slate-400",
+			bgColor: "bg-slate-100 dark:bg-slate-800",
 			path: "/customers/new",
 		},
 		{
 			label: "Expense",
 			icon: "receipt",
-			color: "text-purple-500",
-			bgColor: "bg-purple-50 dark:bg-purple-900/20",
+			color: "text-purple-600 dark:text-purple-400",
+			bgColor: "bg-purple-100 dark:bg-purple-900/40",
 			path: "/expenses/new",
 		},
 		{
 			label: "Broadcast",
 			icon: "campaign",
-			color: "text-pink-500",
-			bgColor: "bg-pink-50 dark:bg-pink-900/20",
+			color: "text-pink-600 dark:text-pink-400",
+			bgColor: "bg-pink-100 dark:bg-pink-900/40",
 			path: "/marketing/new",
 			restricted: true,
 		},
@@ -108,7 +108,7 @@ const QuickActions = () => {
 			{/* Backdrop with blur */}
 			{isOpen && (
 				<div
-					className="fixed inset-0 bg-slate-900/20 backdrop-blur-[2px] z-[-1] transition-opacity duration-300 pointer-events-auto"
+					className="fixed inset-0 bg-slate-900/20 backdrop-blur-sm z-[-1] transition-opacity duration-300 pointer-events-auto"
 					onClick={() => setIsOpen(false)}
 				/>
 			)}
@@ -127,7 +127,7 @@ const QuickActions = () => {
 						}}
 					>
 						<div
-							className={`w-12 h-12 rounded-full ${action.bgColor} ${action.color} flex items-center justify-center shadow-lg transform group-hover:scale-110 group-active:scale-90 transition-all duration-200 border border-white/20`}
+							className={`w-12 h-12 rounded-2xl ${action.bgColor} ${action.color} flex items-center justify-center shadow-lg transform group-hover:scale-110 group-active:scale-95 transition-all duration-200 border border-white/10`}
 						>
 							<span className="material-icons-round text-2xl">
 								{action.icon}

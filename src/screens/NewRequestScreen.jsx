@@ -41,6 +41,7 @@ const NewRequestScreen = () => {
 	]);
 	const [catalog, setCatalog] = useState([]);
 	const { settings } = useSettings();
+	const [errors, setErrors] = useState({});
 
 	useEffect(() => {
 		if (requestIdParam) {
@@ -154,6 +155,7 @@ const NewRequestScreen = () => {
 	const handleInputChange = (e) => {
 		const { name, value } = e.target;
 		setFormData((prev) => ({ ...prev, [name]: value }));
+		if (errors[name]) setErrors((prev) => ({ ...prev, [name]: null }));
 	};
 
 	const handlePreviewAddress = async () => {
@@ -331,7 +333,7 @@ const NewRequestScreen = () => {
 				</div>
 			</header>
 
-			<main className="form-main no-scrollbar">
+			<main className="form-main">
 				{/* Client Info Section */}
 				<div className="mb-8">
 					<h2 className="form-section-title">Client info</h2>
@@ -363,10 +365,10 @@ const NewRequestScreen = () => {
 										value={formData.firstName}
 										onChange={handleInputChange}
 										autoComplete="off"
-										className={`w-full px-4 py-3.5 rounded-xl bg-white dark:bg-surface-dark focus:ring-2 outline-none transition-all ${
+										className={`form-input ${
 											errors.firstName
 												? "border-error-red ring-1 ring-error-red focus:ring-error-red"
-												: "border-input-border dark:border-gray-700 focus:ring-primary focus:border-transparent border"
+												: ""
 										}`}
 										placeholder="First Name"
 										type="text"
@@ -382,7 +384,7 @@ const NewRequestScreen = () => {
 									value={formData.lastName}
 									onChange={handleInputChange}
 									autoComplete="off"
-									className="w-full px-4 py-3.5 rounded-xl border border-input-border dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none"
+									className="form-input"
 									placeholder="Last Name"
 									type="text"
 								/>
@@ -424,10 +426,10 @@ const NewRequestScreen = () => {
 									}}
 									placeholder="Property address"
 									hasIcon={false}
-									className={`w-full px-4 py-3.5 rounded-xl bg-white dark:bg-surface-dark focus:ring-2 outline-none transition-all ${
+									className={`form-input ${
 										errors.address
 											? "border-error-red ring-1 ring-error-red focus:ring-error-red"
-											: "border-input-border dark:border-gray-700 focus:ring-primary focus:border-transparent border"
+											: ""
 									}`}
 								/>
 								{errors.address && (

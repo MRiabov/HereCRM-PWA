@@ -60,10 +60,10 @@ const UnscheduledJobs = ({ jobs, error, onRefresh }) => {
 					<div
 						key={job.id}
 						onClick={() => setSelectedJob(job)}
-						className="min-w-[240px] max-w-[280px] bg-white dark:bg-surface-dark p-4 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 flex flex-col gap-3 group hover:border-primary/30 transition-all active:scale-[0.98] cursor-pointer"
+						className="min-w-[240px] max-w-[280px] bg-white dark:bg-surface-dark p-4 rounded-2xl shadow-soft border border-border-light dark:border-border-dark flex flex-col gap-3 group hover:border-primary/30 transition-all active:scale-[0.98] cursor-pointer"
 					>
 						<div className="flex justify-between items-start">
-							<span className="text-[10px] font-bold text-primary uppercase tracking-wider">
+							<span className="text-[10px] font-bold text-primary uppercase bg-primary/5 px-2 py-0.5 rounded-lg tracking-wider">
 								{job.status}
 							</span>
 							<div className="bg-gray-50 dark:bg-gray-800 px-2 py-0.5 rounded text-[10px] text-gray-400 font-medium">
@@ -72,7 +72,7 @@ const UnscheduledJobs = ({ jobs, error, onRefresh }) => {
 						</div>
 
 						<div>
-							<h3 className="font-bold text-gray-900 dark:text-white line-clamp-1 mb-1">
+							<h3 className="font-bold text-gray-900 dark:text-white line-clamp-1 mb-1 group-hover:text-primary transition-colors">
 								{job.description}
 							</h3>
 							<div className="flex items-center gap-1.5 opacity-60 text-gray-600 dark:text-gray-400">

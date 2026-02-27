@@ -469,7 +469,7 @@ const NewJobScreen = () => {
 				</div>
 			)}
 
-			<main className="form-main no-scrollbar">
+			<main className="form-main">
 				<div className="mb-8">
 					<h2 className="form-section-title">Client info</h2>
 					<div className="space-y-4">
@@ -501,10 +501,10 @@ const NewJobScreen = () => {
 										onChange={handleInputChange}
 										onBlur={handleBlur}
 										autoComplete="off"
-										className={`w-full px-4 py-3.5 rounded-xl bg-white dark:bg-surface-dark focus:ring-2 outline-none transition-all ${
+										className={`form-input ${
 											errors.firstName
 												? "border-error-red ring-1 ring-error-red focus:ring-error-red"
-												: "border-input-border dark:border-gray-700 focus:ring-primary focus:border-transparent border"
+												: ""
 										}`}
 										placeholder="First name"
 										type="text"
@@ -538,7 +538,7 @@ const NewJobScreen = () => {
 													propertyAddress: null,
 												}));
 										}}
-										className={`w-full ${errors.propertyAddress ? "has-error" : ""}`}
+										className={`form-input ${errors.propertyAddress ? "border-error-red ring-1 ring-error-red" : ""}`}
 										placeholder="Property address"
 										hasIcon={false}
 										inputName="propertyAddress"
