@@ -376,7 +376,7 @@ const EmployeeSettingsScreen = () => {
 											<p className="text-sm font-bold text-gray-900 dark:text-white">
 												Current Role:{" "}
 												<span className="text-primary capitalize">
-													{selectedEmployee.role.toLowerCase()}
+													{selectedEmployee.role?.toLowerCase() || ""}
 												</span>
 											</p>
 											<p className="text-[11px] text-gray-500">
