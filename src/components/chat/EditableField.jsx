@@ -3,6 +3,7 @@ import React from "react";
 const EditableField = ({
 	value,
 	onChange,
+	name,
 	type = "text",
 	className = "",
 	formatDisplay,
@@ -18,7 +19,7 @@ const EditableField = ({
 
 	const handleBlur = () => {
 		setIsEditing(false);
-		onChange(tempValue);
+		onChange(tempValue, name);
 	};
 
 	if (isEditing) {
@@ -52,4 +53,4 @@ const EditableField = ({
 	);
 };
 
-export default EditableField;
+export default React.memo(EditableField);
