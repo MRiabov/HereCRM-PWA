@@ -1,0 +1,23 @@
+1. Implement `OwnerToolsCard.jsx` and `QuickBooksCard.jsx` as mentioned in memory constraints.
+2. The memory says:
+   "The `OwnerToolsCard` (`src/components/chat/cards/OwnerToolsCard.jsx`) provides dedicated UI and descriptions for owner-level chat tools such as `UpdateSettingsTool`, `ManageEmployeesTool`, and `AddServiceTool`."
+   "The `QuickBooksCard` (`src/components/chat/cards/QuickBooksCard.jsx`) handles `ConnectQuickBooksTool`, `DisconnectQuickBooksTool`, and `GetSyncStatusTool`. Connection triggers a window redirection to the URL from `api.getQBConnectUrl()`."
+3. I will create these two components in `src/components/chat/cards/`.
+4. I will map the respective tools in `src/components/ChatToolCard.jsx` to these new components, removing `DefaultToolCard`.
+   `OwnerToolsCard`:
+   - UpdateSettingsTool
+   - AddServiceTool
+   - EditServiceTool
+   - DeleteServiceTool
+   - GetBillingStatusTool
+   - ManageEmployeesTool
+   - ExitDataManagementTool
+   - GetWorkflowSettingsTool
+   - UpdateWorkflowSettingsTool
+   - PromoteUserTool
+   - DismissUserTool
+   `QuickBooksCard`:
+   - ConnectQuickBooksTool
+   - DisconnectQuickBooksTool
+   - GetSyncStatusTool
+5. Pre-commit check.
