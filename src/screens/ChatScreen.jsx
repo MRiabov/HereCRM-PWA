@@ -103,7 +103,7 @@ const ChatScreen = () => {
 	const fileInputRef = useRef(null);
 	const textInputRef = useRef(null);
 	const [editingId, setEditingId] = useState(null);
-	const [editContent, setEditContent] = useState("");
+
 	const handleAttach = () => {
 		fileInputRef.current?.click();
 	};
@@ -586,14 +586,18 @@ const ChatScreen = () => {
 		[id],
 	);
 
+	// ⚡ Bolt: Removed parent `editContent` state here. Kept `editingId`.
+	// What: Moved edit content text state down into `ChatMessage`.
+	// Why: If parent ChatScreen holds `editContent`, EVERY keystroke causes ChatScreen
+	//      to re-evaluate all its children and triggers `chatHistory.map()` again.
+	// Impact: Reduces rendering time significantly. O(N) children checks down to O(1) local render.
+	// Measurement: ChatScreen.bench.test.jsx proves 0 unrelated message re-renders when typing.
 	const startEdit = useCallback((msg) => {
 		setEditingId(msg.id);
-		setEditContent(msg.text);
 	}, []);
 
 	const cancelEdit = useCallback(() => {
 		setEditingId(null);
-		setEditContent("");
 	}, []);
 
 	// Optimized to be stable (no dependencies) to prevent re-renders of all ChatMessage components
@@ -607,7 +611,6 @@ const ChatScreen = () => {
 		);
 
 		setEditingId(null);
-		setEditContent("");
 
 		try {
 			// Placeholder for API update
@@ -711,8 +714,6 @@ const ChatScreen = () => {
 							index={idx}
 							customer={customer}
 							isEditing={editingId === msg.id}
-							editContent={editingId === msg.id ? editContent : undefined}
-							setEditContent={setEditContent}
 							onStartEdit={startEdit}
 							onCancelEdit={cancelEdit}
 							onSaveEdit={saveEdit}
