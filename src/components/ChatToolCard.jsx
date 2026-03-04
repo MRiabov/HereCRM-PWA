@@ -19,7 +19,8 @@ import CheckInCard from "./chat/cards/CheckInCard";
 import StartJobCard from "./chat/cards/StartJobCard";
 import AssignJobCard from "./chat/cards/AssignJobCard";
 import LocateEmployeeCard from "./chat/cards/LocateEmployeeCard";
-import DefaultToolCard from "./chat/cards/DefaultToolCard";
+import OwnerToolsCard from "./chat/cards/OwnerToolsCard";
+import QuickBooksCard from "./chat/cards/QuickBooksCard";
 import SearchCard from "./chat/cards/SearchCard";
 import SendStatusCard from "./chat/cards/SendStatusCard";
 import BroadcastToolCard from "./chat/cards/BroadcastToolCard";
@@ -71,20 +72,20 @@ const ChatToolCard = ({ tool, data, onExecute, isExecuted = false }) => {
 		SendInvoiceTool: SendInvoiceCard,
 
 		// Owner Level
-		UpdateSettingsTool: DefaultToolCard,
-		AddServiceTool: DefaultToolCard,
-		EditServiceTool: DefaultToolCard,
-		DeleteServiceTool: DefaultToolCard,
-		GetBillingStatusTool: DefaultToolCard,
-		ManageEmployeesTool: DefaultToolCard,
-		ExitDataManagementTool: DefaultToolCard,
-		GetWorkflowSettingsTool: DefaultToolCard,
-		UpdateWorkflowSettingsTool: DefaultToolCard,
-		ConnectQuickBooksTool: DefaultToolCard,
-		DisconnectQuickBooksTool: DefaultToolCard,
-		GetSyncStatusTool: DefaultToolCard,
-		PromoteUserTool: DefaultToolCard,
-		DismissUserTool: DefaultToolCard,
+		UpdateSettingsTool: OwnerToolsCard,
+		AddServiceTool: OwnerToolsCard,
+		EditServiceTool: OwnerToolsCard,
+		DeleteServiceTool: OwnerToolsCard,
+		GetBillingStatusTool: OwnerToolsCard,
+		ManageEmployeesTool: OwnerToolsCard,
+		ExitDataManagementTool: OwnerToolsCard,
+		GetWorkflowSettingsTool: OwnerToolsCard,
+		UpdateWorkflowSettingsTool: OwnerToolsCard,
+		ConnectQuickBooksTool: QuickBooksCard,
+		DisconnectQuickBooksTool: QuickBooksCard,
+		GetSyncStatusTool: QuickBooksCard,
+		PromoteUserTool: OwnerToolsCard,
+		DismissUserTool: OwnerToolsCard,
 	};
 
 	const CardComponent = cardMap[tool];
