@@ -29,6 +29,8 @@ import GetPipelineCard from "./chat/cards/GetPipelineCard";
 import LeaveBusinessCard from "./chat/cards/LeaveBusinessCard";
 import SendInvoiceCard from "./chat/cards/SendInvoiceCard";
 import UpdateCustomerStageCard from "./chat/cards/UpdateCustomerStageCard";
+import OwnerToolsCard from "./chat/cards/OwnerToolsCard";
+import QuickBooksCard from "./chat/cards/QuickBooksCard";
 
 const ChatToolCard = ({ tool, data, onExecute, isExecuted = false }) => {
 	// Map tool names from rbac_tools.yaml to card components
@@ -71,27 +73,27 @@ const ChatToolCard = ({ tool, data, onExecute, isExecuted = false }) => {
 		SendInvoiceTool: SendInvoiceCard,
 
 		// Owner Level
-		UpdateSettingsTool: DefaultToolCard,
-		AddServiceTool: DefaultToolCard,
-		EditServiceTool: DefaultToolCard,
-		DeleteServiceTool: DefaultToolCard,
-		GetBillingStatusTool: DefaultToolCard,
-		ManageEmployeesTool: DefaultToolCard,
-		ExitDataManagementTool: DefaultToolCard,
-		GetWorkflowSettingsTool: DefaultToolCard,
-		UpdateWorkflowSettingsTool: DefaultToolCard,
-		ConnectQuickBooksTool: DefaultToolCard,
-		DisconnectQuickBooksTool: DefaultToolCard,
-		GetSyncStatusTool: DefaultToolCard,
-		PromoteUserTool: DefaultToolCard,
-		DismissUserTool: DefaultToolCard,
+		UpdateSettingsTool: OwnerToolsCard,
+		AddServiceTool: OwnerToolsCard,
+		EditServiceTool: OwnerToolsCard,
+		DeleteServiceTool: OwnerToolsCard,
+		GetBillingStatusTool: OwnerToolsCard,
+		ManageEmployeesTool: OwnerToolsCard,
+		ExitDataManagementTool: OwnerToolsCard,
+		GetWorkflowSettingsTool: OwnerToolsCard,
+		UpdateWorkflowSettingsTool: OwnerToolsCard,
+		ConnectQuickBooksTool: QuickBooksCard,
+		DisconnectQuickBooksTool: QuickBooksCard,
+		GetSyncStatusTool: QuickBooksCard,
+		PromoteUserTool: OwnerToolsCard,
+		DismissUserTool: OwnerToolsCard,
 	};
 
 	const CardComponent = cardMap[tool];
 
 	if (!CardComponent) {
 		console.warn(`No UI card implemented for tool: ${tool}`);
-		return null; // Fallback to standard text response
+		return <DefaultToolCard tool={tool} data={data} onExecute={onExecute} isExecuted={isExecuted} />;
 	}
 
 	return (
