@@ -1,7 +1,7 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
-import ProfileButton from "./ProfileButton";
 import BackendHealthAlert from "./BackendHealthAlert";
+import ProfileButton from "./ProfileButton";
 
 const Header = ({
 	title,
@@ -18,11 +18,12 @@ const Header = ({
 
 	return (
 		<header
-			className={`px-6 pb-4 pt-12 flex items-center justify-between bg-surface-light/80 dark:bg-surface-dark/80 backdrop-blur-md sticky top-0 z-30 border-b border-gray-200 dark:border-gray-800 transition-all duration-300 ${className} ${transparent ? "bg-transparent border-transparent" : ""}`}
+			className={`px-6 pb-4 pt-12 flex items-center justify-between bg-surface-light/85 dark:bg-surface-dark/85 backdrop-blur-xl sticky top-0 z-30 border-b border-border-light/50 dark:border-border-dark/50 shadow-sm transition-all duration-300 ${className} ${transparent ? "bg-transparent border-transparent shadow-none backdrop-blur-none" : ""}`}
 		>
 			<div className="flex items-center gap-3">
 				{backButton && (
 					<button
+						type="button"
 						onClick={() => navigate(-1)}
 						className="p-2 -ml-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-300 transition-colors"
 					>

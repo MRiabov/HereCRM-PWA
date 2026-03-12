@@ -1,6 +1,6 @@
+import { useUser } from "@clerk/clerk-react";
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
-import { useUser } from "@clerk/clerk-react";
 import { useSettings } from "../context/SettingsContext";
 import NavLink from "./NavLink";
 
@@ -19,7 +19,7 @@ const BottomNavigation = () => {
 	const isChatScreen = currentPath.startsWith("/chat");
 
 	return (
-		<nav className="shrink-0 bg-surface-light/95 dark:bg-surface-dark/95 backdrop-blur-lg border-t border-border-light dark:border-border-dark h-16 sm:h-20 pb-safe z-50">
+		<nav className="shrink-0 bg-surface-light/95 dark:bg-surface-dark/95 backdrop-blur-xl border-t border-border-light/50 dark:border-border-dark/50 shadow-[0_-4px_24px_-8px_rgba(0,0,0,0.1)] dark:shadow-[0_-4px_24px_-8px_rgba(0,0,0,0.3)] h-16 sm:h-20 pb-safe z-50 transition-all duration-300">
 			<div className="flex justify-between items-center h-full max-w-md mx-auto px-2">
 				{/* 1. Schedule - Visible to all */}
 				<NavLink
@@ -44,7 +44,7 @@ const BottomNavigation = () => {
 					<div className="relative -top-6">
 						<Link
 							to="/chat"
-							className="w-14 h-14 bg-primary hover:bg-primary-dark rounded-full shadow-lg shadow-blue-500/40 flex items-center justify-center text-white transition-transform active:scale-95 ring-4 ring-background-light dark:ring-background-dark"
+							className="w-14 h-14 bg-primary hover:bg-primary-dark rounded-full shadow-[0_8px_30px_-4px_rgba(25,230,94,0.4)] flex items-center justify-center text-white transition-all duration-300 active:scale-95 ring-[6px] ring-surface-light dark:ring-surface-dark hover:-translate-y-1"
 						>
 							<span className="material-icons-round text-2xl">chat_bubble</span>
 						</Link>
