@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { api, setTokenProvider } from "./api";
+import { api, setTokenProvider, resolveApiBaseUrl } from "./api";
 
 describe("api service", () => {
 	beforeEach(() => {
@@ -79,5 +79,21 @@ describe("api service", () => {
 		const url = global.fetch.mock.calls[0][0];
 		expect(url).toContain("customer_id=123");
 		expect(url).toContain("employee_id=456");
+	});
+
+	it("prefers VITE_API_BASE_URL and strips trailing slashes", () => {
+		expect(
+			resolveApiBaseUrl({
+				VITE_API_BASE_URL: "https://backend.example/api/v1/pwa/",
+			}),
+		).toBe("https://backend.example/api/v1/pwa");
+	});
+
+	it("falls back to VITE_API_URL when the new env var is not set", () => {
+		expect(
+			resolveApiBaseUrl({
+				VITE_API_URL: "https://legacy.example/api/v1/pwa",
+			}),
+		).toBe("https://legacy.example/api/v1/pwa");
 	});
 });

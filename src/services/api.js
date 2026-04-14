@@ -1,4 +1,12 @@
-const BASE_URL = import.meta.env.VITE_API_URL || "/api/v1/pwa";
+export const resolveApiBaseUrl = (env = import.meta.env) =>
+	(env.VITE_API_BASE_URL || env.VITE_API_URL || "/api/v1/pwa").replace(
+		/\/$/,
+		"",
+	);
+
+export const API_BASE_URL = resolveApiBaseUrl();
+
+const BASE_URL = API_BASE_URL;
 
 let getTokenFn = async () => null;
 

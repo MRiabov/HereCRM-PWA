@@ -6,6 +6,7 @@ import { vi } from "vitest";
 globalThis.__vite_plugin_react_preamble_installed__ = true;
 
 // Mock environment variables
+vi.stubEnv("VITE_API_BASE_URL", "http://localhost/api/v1/pwa");
 vi.stubEnv("VITE_API_URL", "http://localhost/api/v1/pwa");
 
 // Mock window.alert
