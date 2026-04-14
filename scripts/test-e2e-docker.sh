@@ -23,12 +23,13 @@ BACKEND_PORT=$(echo "$RAW_PORT" | awk -F: '{print $NF}')
 echo "E2E Backend is running at http://localhost:$BACKEND_PORT"
 
 # Run Playwright with correct environment variables
-# We configure the VITE_API_URL to point to our docker backend
+# We configure the VITE_API_BASE_URL to point to our docker backend
 # We also ensure VITE_E2E_TEST_MODE is true
+export VITE_API_BASE_URL="http://localhost:$BACKEND_PORT/api/v1/pwa"
 export VITE_API_URL="http://localhost:$BACKEND_PORT/api/v1/pwa"
 export VITE_E2E_TEST_MODE=true
 
-echo "Running tests against API: $VITE_API_URL"
+echo "Running tests against API: $VITE_API_BASE_URL"
 
 # We need to restart the frontend dev server to pick up the new env var if strictly needed,
 # BUT Playwright webServer *can* pick up these exported env vars if we run it now.
