@@ -30,8 +30,12 @@
   ],
   "rewrites": [
     {
-      "source": "/api/(.*)",
-      "destination": "/api/$1"
+      "source": "/api/v1/pwa/(.*)",
+      "destination": "https://backend-production-4f57.up.railway.app/api/v1/pwa/$1"
+    },
+    {
+      "source": "/api/v1/pwa",
+      "destination": "https://backend-production-4f57.up.railway.app/api/v1/pwa"
     },
     {
       "source": "/((?!api/).*)",
