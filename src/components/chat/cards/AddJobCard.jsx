@@ -1,6 +1,52 @@
-import React from "react";
+import React, { useCallback } from "react";
 import EditableField from "../EditableField";
 import AddressAutocomplete from "../../AddressAutocomplete";
+
+// ⚡ Bolt: Memoized LineItem component to prevent O(N) re-renders when a single item changes
+const LineItem = React.memo(({ item, index, onChange, onRemove }) => {
+	return (
+		<div className="flex flex-col gap-1 p-2 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700">
+			<div className="flex items-start justify-between gap-2">
+				<EditableField
+					value={item.description}
+					onChange={(val) => onChange(index, "description", val)}
+					className="text-sm font-medium text-slate-800 dark:text-white flex-1"
+				/>
+				<button
+					type="button"
+					onClick={() => onRemove(index)}
+					className="text-slate-400 hover:text-red-500"
+				>
+					<span className="material-icons-round text-[16px]">close</span>
+				</button>
+			</div>
+			<div className="flex items-center gap-4 text-xs text-slate-500">
+				<div className="flex items-center gap-1">
+					<span>Qty:</span>
+					<EditableField
+						value={item.quantity}
+						onChange={(val) => onChange(index, "quantity", val)}
+						type="number"
+						className="w-12 font-medium bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-600 rounded px-1"
+					/>
+				</div>
+				<div className="flex items-center gap-1">
+					<span>Price:</span>
+					<span className="font-medium">$</span>
+					<EditableField
+						value={item.unit_price}
+						onChange={(val) => onChange(index, "unit_price", val)}
+						type="number"
+						className="w-16 font-medium bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-600 rounded px-1"
+					/>
+				</div>
+				<div className="ml-auto font-semibold text-slate-700 dark:text-slate-300">
+					${(item.quantity * item.unit_price).toFixed(2)}
+				</div>
+			</div>
+		</div>
+	);
+});
 
 const AddJobCard = ({
 	tool = "AddJobTool",
@@ -62,7 +108,8 @@ const AddJobCard = ({
 		}));
 	};
 
-	const handleLineItemChange = (index, field, value) => {
+	// ⚡ Bolt: Use useCallback to ensure stable props for the memoized LineItem
+	const handleLineItemChange = useCallback((index, field, value) => {
 		setEditableData((prev) => {
 			const newItems = [...prev.lineItems];
 			newItems[index] = { ...newItems[index], [field]: value };
@@ -88,7 +135,7 @@ const AddJobCard = ({
 
 			return { ...prev, lineItems: newItems, total: newTotal };
 		});
-	};
+	}, []);
 
 	const addLineItem = () => {
 		setEditableData((prev) => {
@@ -110,7 +157,8 @@ const AddJobCard = ({
 		});
 	};
 
-	const removeLineItem = (index) => {
+	// ⚡ Bolt: Use useCallback to ensure stable props for the memoized LineItem
+	const removeLineItem = useCallback((index) => {
 		setEditableData((prev) => {
 			const newItems = prev.lineItems.filter((_, i) => i !== index);
 
@@ -130,7 +178,7 @@ const AddJobCard = ({
 				total: newTotal,
 			};
 		});
-	};
+	}, []);
 
 	return (
 		<div className="bg-white dark:bg-surface-dark rounded-xl shadow-card border border-border-light dark:border-border-dark overflow-hidden transition-all duration-300 w-full mt-2">
@@ -185,56 +233,13 @@ const AddJobCard = ({
 						</div>
 						<div className="space-y-2">
 							{editableData.lineItems.map((item, index) => (
-								<div
+								<LineItem
 									key={index}
-									className="flex flex-col gap-1 p-2 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700"
-								>
-									<div className="flex items-start justify-between gap-2">
-										<EditableField
-											value={item.description}
-											onChange={(val) =>
-												handleLineItemChange(index, "description", val)
-											}
-											className="text-sm font-medium text-slate-800 dark:text-white flex-1"
-										/>
-										<button
-											onClick={() => removeLineItem(index)}
-											className="text-slate-400 hover:text-red-500"
-										>
-											<span className="material-icons-round text-[16px]">
-												close
-											</span>
-										</button>
-									</div>
-									<div className="flex items-center gap-4 text-xs text-slate-500">
-										<div className="flex items-center gap-1">
-											<span>Qty:</span>
-											<EditableField
-												value={item.quantity}
-												onChange={(val) =>
-													handleLineItemChange(index, "quantity", val)
-												}
-												type="number"
-												className="w-12 font-medium bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-600 rounded px-1"
-											/>
-										</div>
-										<div className="flex items-center gap-1">
-											<span>Price:</span>
-											<span className="font-medium">$</span>
-											<EditableField
-												value={item.unit_price}
-												onChange={(val) =>
-													handleLineItemChange(index, "unit_price", val)
-												}
-												type="number"
-												className="w-16 font-medium bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-600 rounded px-1"
-											/>
-										</div>
-										<div className="ml-auto font-semibold text-slate-700 dark:text-slate-300">
-											${(item.quantity * item.unit_price).toFixed(2)}
-										</div>
-									</div>
-								</div>
+									item={item}
+									index={index}
+									onChange={handleLineItemChange}
+									onRemove={removeLineItem}
+								/>
 							))}
 						</div>
 					</div>
