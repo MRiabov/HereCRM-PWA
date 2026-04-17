@@ -1,9 +1,12 @@
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { api } from "../services/api";
 import Header from "../components/Header";
 import ChatMessage from "../components/chat/ChatMessage";
 import HelpModal from "../components/HelpModal";
+import { groupMessagesByDate } from "../utils/chatUtils";
+import DateSeparator from "../components/chat/DateSeparator";
+import ThinkingIndicator from "../components/chat/ThinkingIndicator";
 
 const parseResponse = (content) => {
 	let parsed = content;
@@ -149,6 +152,7 @@ const ChatScreen = () => {
 								? "sent"
 								: "received",
 						text: parsed.text,
+						timestamp: msg.timestamp,
 						time: new Date(msg.timestamp).toLocaleTimeString([], {
 							hour: "2-digit",
 							minute: "2-digit",
@@ -175,8 +179,11 @@ const ChatScreen = () => {
 								minute: "2-digit",
 							}),
 							status: "SENT",
+							timestamp: new Date().toISOString(),
 						},
 					]);
+				} else {
+					setChatHistory([]);
 				}
 				setCustomer(customerData);
 			} catch (err) {
@@ -202,6 +209,10 @@ const ChatScreen = () => {
 			scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
 	}, [chatHistory, loading, isThinking]);
 
+	const groupedMessages = useMemo(() => {
+		return groupMessagesByDate(chatHistory);
+	}, [chatHistory]);
+
 	const handleSend = async () => {
 		if (!message.trim()) return;
 
@@ -210,8 +221,10 @@ const ChatScreen = () => {
 
 		// optimistically add message
 		const optimisticMsg = {
+			id: `temp-${Date.now()}`,
 			type: "sent",
 			text: text,
+			timestamp: new Date().toISOString(),
 			time: new Date().toLocaleTimeString([], {
 				hour: "2-digit",
 				minute: "2-digit",
@@ -673,12 +686,6 @@ const ChatScreen = () => {
 				className="flex-1 overflow-y-auto p-4 space-y-6 no-scrollbar"
 				ref={scrollRef}
 			>
-				<div className="flex justify-center">
-					<span className="text-xs font-medium text-slate-400 dark:text-slate-500 bg-slate-100 dark:bg-slate-800/50 px-3 py-1 rounded-full">
-						Today
-					</span>
-				</div>
-
 				{loading && (
 					<div className="flex justify-center py-4">
 						<div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
@@ -686,59 +693,50 @@ const ChatScreen = () => {
 				)}
 
 				{!loading && chatHistory.length === 0 && (
-					<div className="flex flex-col items-center justify-center py-20 text-center space-y-4 px-8 mt-10">
-						<div className="w-20 h-20 bg-blue-50 dark:bg-blue-900/20 rounded-full flex items-center justify-center text-primary/40">
+					<div className="flex flex-col items-center justify-center py-20 text-center space-y-4 px-8 mt-10 animate-in fade-in zoom-in duration-500">
+						<div className="w-24 h-24 bg-blue-50 dark:bg-blue-900/20 rounded-full flex items-center justify-center text-primary/40 mb-2 ring-8 ring-blue-50/50 dark:ring-blue-900/10">
 							<span className="material-icons-round text-5xl">
 								chat_bubble_outline
 							</span>
 						</div>
 						<div>
-							<p className="text-lg font-bold text-slate-700 dark:text-slate-200">
+							<h3 className="text-xl font-bold text-slate-800 dark:text-slate-100">
 								No messages yet
-							</p>
-							<p className="text-sm text-slate-400 dark:text-slate-500 mt-1">
-								Start the conversation by sending a message below.
+							</h3>
+							<p className="text-sm text-slate-500 dark:text-slate-400 mt-2 max-w-xs mx-auto leading-relaxed">
+								Start the conversation by typing a message or using one of the
+								quick actions below.
 							</p>
 						</div>
 					</div>
 				)}
 
 				{!loading &&
-					chatHistory.map((msg, idx) => (
-						<ChatMessage
-							key={idx}
-							msg={msg}
-							index={idx}
-							customer={customer}
-							isEditing={editingId === msg.id}
-							editContent={editingId === msg.id ? editContent : undefined}
-							setEditContent={setEditContent}
-							onStartEdit={startEdit}
-							onCancelEdit={cancelEdit}
-							onSaveEdit={saveEdit}
-							onExecuteTool={handleExecuteTool}
-							onRetry={handleRetry}
-						/>
-					))}
+					groupedMessages.map((item, idx) => {
+						if (item.type === "date-separator") {
+							return <DateSeparator key={item.id} date={item.date} />;
+						}
+						// Find original index for actions
+						const originalIndex = chatHistory.indexOf(item);
+						return (
+							<ChatMessage
+								key={item.id || idx}
+								msg={item}
+								index={originalIndex}
+								customer={customer}
+								isEditing={editingId === item.id}
+								editContent={editingId === item.id ? editContent : undefined}
+								setEditContent={setEditContent}
+								onStartEdit={startEdit}
+								onCancelEdit={cancelEdit}
+								onSaveEdit={saveEdit}
+								onExecuteTool={handleExecuteTool}
+								onRetry={handleRetry}
+							/>
+						);
+					})}
 
-				{isThinking && (
-					<div className="flex gap-3 w-full">
-						<div className="w-8 h-8 rounded-full bg-primary shrink-0 flex items-center justify-center text-white shadow-sm self-end mb-1">
-							<span className="material-icons-round text-md">smart_toy</span>
-						</div>
-						<div className="bg-white dark:bg-surface-dark p-3.5 rounded-2xl rounded-bl-sm shadow-sm border border-slate-100 dark:border-slate-700/50 w-fit mb-1 flex items-center gap-1">
-							<span className="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce"></span>
-							<span
-								className="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce"
-								style={{ animationDelay: "0.2s" }}
-							></span>
-							<span
-								className="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce"
-								style={{ animationDelay: "0.4s" }}
-							></span>
-						</div>
-					</div>
-				)}
+				{isThinking && <ThinkingIndicator />}
 
 				<div className="h-4"></div>
 			</main>
@@ -768,7 +766,7 @@ const ChatScreen = () => {
 					>
 						<span className="material-icons-round text-2xl">attach_file</span>
 					</button>
-					<div className="flex-1 bg-slate-100 dark:bg-slate-800 rounded-[20px] px-4 py-2.5 flex items-center gap-2 focus-within:ring-2 focus-within:ring-primary/20 transition-all">
+					<div className="flex-1 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm px-4 py-3 flex items-center gap-2 focus-within:ring-2 focus-within:ring-primary/20 focus-within:border-primary transition-all">
 						<textarea
 							ref={textInputRef}
 							value={message}
@@ -779,11 +777,11 @@ const ChatScreen = () => {
 									handleSend();
 								}
 							}}
-							className="bg-transparent border-none focus:ring-0 p-0 w-full text-[15px] text-slate-800 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 resize-none no-scrollbar"
+							className="bg-transparent border-none focus:ring-0 p-0 w-full text-[15px] text-slate-800 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 resize-none no-scrollbar leading-relaxed"
 							placeholder="Type a message..."
 							rows={
 								message.split("\n").length > 1
-									? Math.min(message.split("\n").length, 4)
+									? Math.min(message.split("\n").length, 5)
 									: 1
 							}
 						/>
@@ -792,11 +790,9 @@ const ChatScreen = () => {
 						<button
 							onClick={handleSend}
 							disabled={loading}
-							className="p-2.5 rounded-full bg-primary hover:bg-green-600 text-white shadow-md hover:shadow-lg transition-all active:scale-95 disabled:opacity-50 disabled:scale-100 animate-in fade-in zoom-in duration-200 shrink-0"
+							className="w-12 h-12 rounded-xl bg-primary hover:bg-green-600 text-white shadow-md hover:shadow-lg transition-all active:scale-95 disabled:opacity-50 disabled:scale-100 animate-in fade-in zoom-in duration-200 shrink-0 flex items-center justify-center"
 						>
-							<span className="material-icons-round text-xl flex items-center justify-center">
-								send
-							</span>
+							<span className="material-icons-round text-xl">send</span>
 						</button>
 					) : (
 						<div className="relative flex-none">
