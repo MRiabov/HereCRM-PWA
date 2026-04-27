@@ -1,7 +1,65 @@
-import React, { useState, useEffect } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
 import { useUser } from "@clerk/clerk-react";
+import { useEffect, useMemo, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useSettings } from "../context/SettingsContext";
+
+// Moved allActions outside the component to prevent recreating the array on every render
+const allActions = [
+	{
+		label: "Invoice",
+		icon: "receipt_long",
+		color: "text-blue-500",
+		bgColor: "bg-blue-50 dark:bg-blue-900/20",
+		path: "/invoices/new",
+		settingKey: "workflow_invoicing",
+		restricted: true,
+	},
+	{
+		label: "Quote",
+		icon: "description",
+		color: "text-orange-500",
+		bgColor: "bg-orange-50 dark:bg-orange-900/20",
+		path: "/quotes/new",
+		settingKey: "workflow_quoting",
+		restricted: true,
+	},
+	{
+		label: "Job",
+		icon: "construction",
+		color: "text-emerald-500",
+		bgColor: "bg-emerald-50 dark:bg-emerald-900/20",
+		path: "/jobs/new",
+	},
+	{
+		label: "Request",
+		icon: "assignment",
+		color: "text-amber-500",
+		bgColor: "bg-amber-50 dark:bg-amber-900/20",
+		path: "/requests/new",
+	},
+	{
+		label: "Client",
+		icon: "person_add",
+		color: "text-slate-500",
+		bgColor: "bg-slate-50 dark:bg-slate-900/20",
+		path: "/customers/new",
+	},
+	{
+		label: "Expense",
+		icon: "receipt",
+		color: "text-purple-500",
+		bgColor: "bg-purple-50 dark:bg-purple-900/20",
+		path: "/expenses/new",
+	},
+	{
+		label: "Broadcast",
+		icon: "campaign",
+		color: "text-pink-500",
+		bgColor: "bg-pink-50 dark:bg-pink-900/20",
+		path: "/marketing/new",
+		restricted: true,
+	},
+];
 
 const QuickActions = () => {
 	const [isOpen, setIsOpen] = useState(false);
@@ -24,75 +82,24 @@ const QuickActions = () => {
 	const userRole = user?.publicMetadata?.role?.toUpperCase() || "EMPLOYEE";
 	const isAtLeastManager = userRole === "OWNER" || userRole === "MANAGER";
 
-	const allActions = [
-		{
-			label: "Invoice",
-			icon: "receipt_long",
-			color: "text-blue-500",
-			bgColor: "bg-blue-50 dark:bg-blue-900/20",
-			path: "/invoices/new",
-			settingKey: "workflow_invoicing",
-			restricted: true,
-		},
-		{
-			label: "Quote",
-			icon: "description",
-			color: "text-orange-500",
-			bgColor: "bg-orange-50 dark:bg-orange-900/20",
-			path: "/quotes/new",
-			settingKey: "workflow_quoting",
-			restricted: true,
-		},
-		{
-			label: "Job",
-			icon: "construction",
-			color: "text-emerald-500",
-			bgColor: "bg-emerald-50 dark:bg-emerald-900/20",
-			path: "/jobs/new",
-		},
-		{
-			label: "Request",
-			icon: "assignment",
-			color: "text-amber-500",
-			bgColor: "bg-amber-50 dark:bg-amber-900/20",
-			path: "/requests/new",
-		},
-		{
-			label: "Client",
-			icon: "person_add",
-			color: "text-slate-500",
-			bgColor: "bg-slate-50 dark:bg-slate-900/20",
-			path: "/customers/new",
-		},
-		{
-			label: "Expense",
-			icon: "receipt",
-			color: "text-purple-500",
-			bgColor: "bg-purple-50 dark:bg-purple-900/20",
-			path: "/expenses/new",
-		},
-		{
-			label: "Broadcast",
-			icon: "campaign",
-			color: "text-pink-500",
-			bgColor: "bg-pink-50 dark:bg-pink-900/20",
-			path: "/marketing/new",
-			restricted: true,
-		},
-	];
-
-	const actions = allActions.filter((action) => {
-		if (action.restricted && !isAtLeastManager) {
-			return false;
-		}
-		if (action.settingKey && settings) {
-			return settings[action.settingKey] !== "never";
-		}
-		if (action.path.startsWith("/marketing") && import.meta.env.VITE_ENABLE_MARKETING === "false") {
-			return false;
-		}
-		return true;
-	});
+	// Memoize the filtered actions to avoid O(N) filtering on every re-render (e.g. state changes)
+	const actions = useMemo(() => {
+		return allActions.filter((action) => {
+			if (action.restricted && !isAtLeastManager) {
+				return false;
+			}
+			if (action.settingKey && settings) {
+				return settings[action.settingKey] !== "never";
+			}
+			if (
+				action.path.startsWith("/marketing") &&
+				import.meta.env.VITE_ENABLE_MARKETING === "false"
+			) {
+				return false;
+			}
+			return true;
+		});
+	}, [isAtLeastManager, settings]);
 
 	const toggleMenu = () => setIsOpen(!isOpen);
 
