@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api } from "../services/api";
 import { useSettings } from "../context/SettingsContext";
+import { useToast } from "../context/ToastContext";
 import Header from "../components/Header";
 import LoadingState from "../components/LoadingState";
 import ErrorState from "../components/ErrorState";
@@ -10,6 +11,7 @@ import { formatPipelineStage } from "../utils/formatters";
 const PipelineScreen = () => {
 	const navigate = useNavigate();
 	const { settings } = useSettings();
+	const { showToast } = useToast();
 	const [stats, setStats] = useState(null);
 	const [customers, setCustomers] = useState([]);
 	const [loading, setLoading] = useState(true);
@@ -131,7 +133,7 @@ const PipelineScreen = () => {
 			);
 		} catch (err) {
 			console.error("Failed to update status:", err);
-			alert("Failed to update status: " + err.message);
+			showToast("Failed to update status: " + err.message, "error");
 		}
 	};
 
@@ -303,8 +305,22 @@ const PipelineScreen = () => {
 						{loading && customers.length === 0 ? (
 							<LoadingState message="Filtering customers..." />
 						) : customers.length === 0 ? (
-							<div className="text-center py-8 text-gray-500">
-								No customers found in this stage.
+							<div className="text-center py-12 px-4">
+								<div className="w-16 h-16 bg-gray-50 dark:bg-gray-800/50 rounded-full flex items-center justify-center mx-auto mb-4">
+									<span className="material-symbols-outlined text-3xl text-gray-300 dark:text-gray-600">
+										person_off
+									</span>
+								</div>
+								<p className="text-gray-500 font-medium mb-6">
+									No customers found in this stage.
+								</p>
+								<button
+									onClick={() => navigate("/customers/new")}
+									className="px-5 py-2.5 bg-primary text-white font-bold rounded-xl shadow-lg shadow-blue-500/20 active:scale-95 transition-all flex items-center gap-2 mx-auto hover:bg-primary-dark text-sm"
+								>
+									<span className="material-symbols-outlined text-lg">add</span>
+									Add Customer
+								</button>
 							</div>
 						) : (
 							customers.map((customer) => {

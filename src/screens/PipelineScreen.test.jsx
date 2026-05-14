@@ -5,6 +5,7 @@ import { MemoryRouter } from "react-router-dom";
 import PipelineScreen from "./PipelineScreen";
 import { api } from "../services/api";
 import { SettingsProvider } from "../context/SettingsContext";
+import { ToastProvider } from "../context/ToastContext";
 
 // Mock dependencies
 vi.mock("../services/api", () => ({
@@ -26,7 +27,9 @@ vi.mock("@clerk/clerk-react", () => ({
 const renderWithProviders = (ui) => {
 	return render(
 		<MemoryRouter>
-			<SettingsProvider>{ui}</SettingsProvider>
+			<ToastProvider>
+				<SettingsProvider>{ui}</SettingsProvider>
+			</ToastProvider>
 		</MemoryRouter>,
 	);
 };
@@ -129,6 +132,7 @@ describe("PipelineScreen", () => {
 			expect(
 				screen.getByText("No customers found in this stage."),
 			).toBeInTheDocument();
+			expect(screen.getByText("Add Customer")).toBeInTheDocument();
 		});
 	});
 });
