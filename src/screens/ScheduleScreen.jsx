@@ -113,7 +113,7 @@ const ScheduleScreen = () => {
 	const calendarDays = generateCalendarDays();
 	const currentFullDate = formatDate(selectedDate);
 
-	const fetchJobs = async () => {
+	const fetchScheduledJobs = async () => {
 		setLoading(true);
 
 		// Prepare params
@@ -127,58 +127,45 @@ const ScheduleScreen = () => {
 
 		// Reset errors
 		setError(null);
-		if (isManager) setUnscheduledError(null);
-
-		// Initiate promises
-		const scheduledPromise = api
-			.listJobs(params)
-			.then((data) => ({ status: "fulfilled", value: data }))
-			.catch((err) => ({ status: "rejected", reason: err }));
-
-		const unscheduledPromise = isManager
-			? api
-					.listJobs({ unscheduled: true })
-					.then((data) => ({ status: "fulfilled", value: data }))
-					.catch((err) => ({ status: "rejected", reason: err }))
-			: Promise.resolve({ status: "skipped" });
 
 		try {
-			const [scheduledResult, unscheduledResult] = await Promise.all([
-				scheduledPromise,
-				unscheduledPromise,
-			]);
-
-			// Handle Scheduled Jobs
-			if (scheduledResult.status === "fulfilled") {
-				const data = scheduledResult.value;
-				setJobs(data && data.length > 0 ? data[0].jobs : []);
-			} else {
-				console.error("Failed to fetch jobs:", scheduledResult.reason);
-				setError(scheduledResult.reason.message);
-			}
-
-			// Handle Unscheduled Jobs
-			if (unscheduledResult.status === "fulfilled") {
-				const data = unscheduledResult.value;
-				setUnscheduledJobs(data && data.length > 0 ? data[0].jobs : []);
-			} else if (unscheduledResult.status === "rejected") {
-				console.error(
-					"Failed to fetch unscheduled jobs:",
-					unscheduledResult.reason,
-				);
-				setUnscheduledError("Failed to fetch backlog jobs");
-			}
-			// else status is 'skipped', do nothing
+			const data = await api.listJobs(params);
+			setJobs(data && data.length > 0 ? data[0].jobs : []);
 		} catch (err) {
-			console.error("Unexpected error in fetchJobs:", err);
+			console.error("Failed to fetch jobs:", err);
+			setError(err.message);
 		} finally {
 			setLoading(false);
 		}
 	};
 
 	useEffect(() => {
-		fetchJobs();
+		fetchScheduledJobs();
 	}, [currentFullDate, selectedEmployeeId]);
+
+	const fetchUnscheduledJobs = async () => {
+		if (!isManager) return;
+
+		setUnscheduledError(null);
+		try {
+			const data = await api.listJobs({ unscheduled: true });
+			setUnscheduledJobs(data && data.length > 0 ? data[0].jobs : []);
+		} catch (err) {
+			console.error("Failed to fetch unscheduled jobs:", err);
+			setUnscheduledError("Failed to fetch backlog jobs");
+		}
+	};
+
+	useEffect(() => {
+		if (isManager) {
+			fetchUnscheduledJobs();
+		}
+	}, [isManager]);
+
+	const refreshAll = () => {
+		fetchScheduledJobs();
+		if (isManager) fetchUnscheduledJobs();
+	};
 
 	const handleStartJob = async (jobId) => {
 		try {
@@ -371,7 +358,7 @@ const ScheduleScreen = () => {
 				{loading && <LoadingState message="Fetching your schedule..." />}
 
 				{error && !loading && (
-					<ErrorState message={error} onRetry={() => fetchJobs()} />
+					<ErrorState message={error} onRetry={() => refreshAll()} />
 				)}
 
 				{!loading && jobs.length === 0 && (
@@ -641,7 +628,7 @@ const ScheduleScreen = () => {
 					<UnscheduledJobs
 						jobs={unscheduledJobs}
 						error={unscheduledError}
-						onRefresh={fetchJobs}
+						onRefresh={refreshAll}
 					/>
 				)}
 			</main>
