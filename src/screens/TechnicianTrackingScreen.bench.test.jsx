@@ -86,8 +86,8 @@ describe("TechnicianTrackingScreen Performance", () => {
 				jobs: [
 					{
 						id: 1,
-						lat: 53.35,
-						lng: -6.25,
+						latitude: 53.35,
+						longitude: -6.25,
 						description: "Job 1",
 						scheduled_at: new Date().toISOString(),
 					},
