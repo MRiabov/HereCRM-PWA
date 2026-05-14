@@ -24,6 +24,12 @@ vi.mock("../context/SettingsContext", () => ({
 	useSettings: vi.fn(),
 }));
 
+vi.mock("../context/ToastContext", () => ({
+	useToast: () => ({
+		showToast: vi.fn(),
+	}),
+}));
+
 // Mock Material Icons since they might not be available in test environment
 vi.mock("@mui/icons-material", () => ({
 	CalendarToday: () => <div data-testid="calendar-icon" />,
@@ -60,6 +66,13 @@ describe("ScheduleScreen", () => {
 			settings: { workflow_distance_unit: "mi" },
 		});
 		api.listJobs.mockResolvedValue([{ jobs: [] }]);
+	});
+
+	it("renders loading state initially", () => {
+		renderWithRouter();
+		// Check for skeletons
+		const skeletons = screen.getAllByTestId("skeleton");
+		expect(skeletons.length).toBeGreaterThan(0);
 	});
 
 	it("renders correctly for a technician (no employee filter)", async () => {

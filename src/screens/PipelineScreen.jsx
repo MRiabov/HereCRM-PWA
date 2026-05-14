@@ -6,6 +6,9 @@ import Header from "../components/Header";
 import LoadingState from "../components/LoadingState";
 import ErrorState from "../components/ErrorState";
 import { formatPipelineStage } from "../utils/formatters";
+import PipelineFunnelSkeleton from "../components/PipelineFunnelSkeleton";
+import CustomerCardSkeleton from "../components/CustomerCardSkeleton";
+import EmptyState from "../components/EmptyState";
 
 const PipelineScreen = () => {
 	const navigate = useNavigate();
@@ -164,9 +167,18 @@ const PipelineScreen = () => {
 					subtitle="Conversion Metrics"
 					icon="filter_alt"
 				/>
-				<div className="flex-1 flex items-center justify-center">
-					<LoadingState message="Analyzing your sales funnel..." />
-				</div>
+				<main className="flex-1 overflow-y-auto pb-24">
+					<section className="p-6 border-b border-border-light dark:border-border-dark">
+						<PipelineFunnelSkeleton />
+					</section>
+					<section className="p-6">
+						<div className="space-y-4">
+							<CustomerCardSkeleton />
+							<CustomerCardSkeleton />
+							<CustomerCardSkeleton />
+						</div>
+					</section>
+				</main>
 			</div>
 		);
 	}
@@ -301,11 +313,17 @@ const PipelineScreen = () => {
 
 					<div className="space-y-4">
 						{loading && customers.length === 0 ? (
-							<LoadingState message="Filtering customers..." />
-						) : customers.length === 0 ? (
-							<div className="text-center py-8 text-gray-500">
-								No customers found in this stage.
+							<div className="space-y-4">
+								<CustomerCardSkeleton />
+								<CustomerCardSkeleton />
+								<CustomerCardSkeleton />
 							</div>
+						) : customers.length === 0 ? (
+							<EmptyState
+								icon="filter_alt_off"
+								title="No customers found"
+								description="No customers found in this stage."
+							/>
 						) : (
 							customers.map((customer) => {
 								return (
