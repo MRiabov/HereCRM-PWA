@@ -10,6 +10,7 @@ import { vi, describe, it, expect, beforeEach } from "vitest";
 import ChatScreen from "./ChatScreen";
 import { api } from "../services/api";
 import { BrowserRouter } from "react-router-dom";
+import { ToastProvider } from "../context/ToastContext";
 
 // Mock API
 vi.mock("../services/api", () => ({
@@ -17,6 +18,7 @@ vi.mock("../services/api", () => ({
 		getChatHistory: vi.fn(),
 		getCustomer: vi.fn(),
 		sendMessage: vi.fn(),
+		updateMessage: vi.fn(),
 		sendAssistantMessage: vi.fn(),
 		executeToolCall: vi.fn(),
 	},
@@ -77,9 +79,11 @@ describe("ChatScreen", () => {
 		);
 
 		render(
-			<BrowserRouter>
-				<ChatScreen />
-			</BrowserRouter>,
+			<ToastProvider>
+				<BrowserRouter>
+					<ChatScreen />
+				</BrowserRouter>
+			</ToastProvider>,
 		);
 
 		expect(screen.getByTestId("header")).toBeInTheDocument();
@@ -102,9 +106,11 @@ describe("ChatScreen", () => {
 		api.getChatHistory.mockResolvedValue([]);
 
 		render(
-			<BrowserRouter>
-				<ChatScreen />
-			</BrowserRouter>,
+			<ToastProvider>
+				<BrowserRouter>
+					<ChatScreen />
+				</BrowserRouter>
+			</ToastProvider>,
 		);
 
 		await waitFor(() => {
@@ -122,9 +128,11 @@ describe("ChatScreen", () => {
 		api.getCustomer.mockResolvedValue({ name: "John Doe" });
 
 		render(
-			<BrowserRouter>
-				<ChatScreen />
-			</BrowserRouter>,
+			<ToastProvider>
+				<BrowserRouter>
+					<ChatScreen />
+				</BrowserRouter>
+			</ToastProvider>,
 		);
 
 		await waitFor(() => {
@@ -147,9 +155,11 @@ describe("ChatScreen", () => {
 		api.getCustomer.mockResolvedValue({ name: "John Doe" });
 
 		render(
-			<BrowserRouter>
-				<ChatScreen />
-			</BrowserRouter>,
+			<ToastProvider>
+				<BrowserRouter>
+					<ChatScreen />
+				</BrowserRouter>
+			</ToastProvider>,
 		);
 
 		await waitFor(() => {
@@ -163,9 +173,11 @@ describe("ChatScreen", () => {
 		api.getChatHistory.mockResolvedValue([]);
 
 		render(
-			<BrowserRouter>
-				<ChatScreen />
-			</BrowserRouter>,
+			<ToastProvider>
+				<BrowserRouter>
+					<ChatScreen />
+				</BrowserRouter>
+			</ToastProvider>,
 		);
 
 		// Wait for initial load
@@ -208,9 +220,11 @@ describe("ChatScreen", () => {
 		});
 
 		render(
-			<BrowserRouter>
-				<ChatScreen />
-			</BrowserRouter>,
+			<ToastProvider>
+				<BrowserRouter>
+					<ChatScreen />
+				</BrowserRouter>
+			</ToastProvider>,
 		);
 
 		await waitFor(() =>
@@ -235,9 +249,11 @@ describe("ChatScreen", () => {
 
 	it("handles quick suggestion clicks", async () => {
 		render(
-			<BrowserRouter>
-				<ChatScreen />
-			</BrowserRouter>,
+			<ToastProvider>
+				<BrowserRouter>
+					<ChatScreen />
+				</BrowserRouter>
+			</ToastProvider>,
 		);
 
 		await waitFor(() =>
@@ -254,9 +270,11 @@ describe("ChatScreen", () => {
 		const consoleSpy = vi.spyOn(console, "log");
 
 		const { container } = render(
-			<BrowserRouter>
-				<ChatScreen />
-			</BrowserRouter>,
+			<ToastProvider>
+				<BrowserRouter>
+					<ChatScreen />
+				</BrowserRouter>
+			</ToastProvider>,
 		);
 
 		// Wait for initial load to complete to avoid race condition where loadChat overwrites state
@@ -297,9 +315,11 @@ describe("ChatScreen", () => {
 		});
 
 		render(
-			<BrowserRouter>
-				<ChatScreen />
-			</BrowserRouter>,
+			<ToastProvider>
+				<BrowserRouter>
+					<ChatScreen />
+				</BrowserRouter>
+			</ToastProvider>,
 		);
 
 		await waitFor(() => {
@@ -352,9 +372,11 @@ describe("ChatScreen", () => {
 		});
 
 		render(
-			<BrowserRouter>
-				<ChatScreen />
-			</BrowserRouter>,
+			<ToastProvider>
+				<BrowserRouter>
+					<ChatScreen />
+				</BrowserRouter>
+			</ToastProvider>,
 		);
 
 		await waitFor(() => {
@@ -401,9 +423,11 @@ describe("ChatScreen", () => {
 		api.executeToolCall.mockRejectedValue(new Error("Generic Error"));
 
 		render(
-			<BrowserRouter>
-				<ChatScreen />
-			</BrowserRouter>,
+			<ToastProvider>
+				<BrowserRouter>
+					<ChatScreen />
+				</BrowserRouter>
+			</ToastProvider>,
 		);
 
 		await waitFor(() => {
