@@ -1,7 +1,7 @@
-import { describe, it, expect } from "vitest";
 import fs from "fs";
-import path from "path";
 import yaml from "js-yaml";
+import path from "path";
+import { describe, expect, it } from "vitest";
 
 describe("Tool Card Consistency", () => {
 	it("should have a frontend card for every backend tool defined in rbac_tools.yaml", () => {
@@ -14,7 +14,7 @@ describe("Tool Card Consistency", () => {
 
 		if (!fs.existsSync(rbacPath)) {
 			console.warn(
-				"Could not find rbac_tools.yaml at " + rbacPath + ". Skipping test.",
+				`Could not find rbac_tools.yaml at ${rbacPath}. Skipping test.`,
 			);
 			return;
 		}
@@ -76,11 +76,21 @@ describe("Tool Card Consistency", () => {
 
 		componentNames.forEach((name) => {
 			// Check if there is an import statement for this component
-			const importRegex = new RegExp(`import\\s+${name}\\s+from`);
-			expect(componentContent).toMatch(
-				importRegex,
-				`Component ${name} is used in cardMap but not imported`,
+			// Support both static imports and dynamic React.lazy imports
+			const staticImportRegex = new RegExp(`import\\s+${name}\\s+from`);
+			const dynamicImportRegex = new RegExp(
+				`const\\s+${name}\\s+=\\s+React\\.lazy`,
 			);
+
+			const isImported =
+				staticImportRegex.test(componentContent) ||
+				dynamicImportRegex.test(componentContent);
+
+			if (!isImported) {
+				throw new Error(
+					`Component ${name} is used in cardMap but not imported (checked static and dynamic imports)`,
+				);
+			}
 		});
 	});
 
@@ -122,7 +132,9 @@ describe("Tool Card Consistency", () => {
 				`Designed: ${backendTools.length - placeholders.length}/${backendTools.length}`,
 			);
 			console.log("Tools using DefaultToolCard (Work Left):");
-			placeholders.forEach((p) => console.log(`  [ ] ${p}`));
+			placeholders.forEach((p) => {
+				console.log(`  [ ] ${p}`);
+			});
 			console.log("--------------------------\n");
 
 			// If the user wants this as a strict test that MUST pass eventually:
