@@ -1,34 +1,34 @@
-import React from "react";
+import AccessRestrictedCard from "./chat/cards/AccessRestrictedCard";
+import AddExpenseCard from "./chat/cards/AddExpenseCard";
 import AddJobCard from "./chat/cards/AddJobCard";
 import AddLeadCard from "./chat/cards/AddLeadCard";
-import EditCustomerCard from "./chat/cards/EditCustomerCard";
-import AccessRestrictedCard from "./chat/cards/AccessRestrictedCard";
+import AddRequestCard from "./chat/cards/AddRequestCard";
+import AssignJobCard from "./chat/cards/AssignJobCard";
 import AutorouteCard from "./chat/cards/AutorouteCard";
+import BroadcastToolCard from "./chat/cards/BroadcastToolCard";
+import CheckInCard from "./chat/cards/CheckInCard";
+import CheckOutCard from "./chat/cards/CheckOutCard";
+import ConvertRequestCard from "./chat/cards/ConvertRequestCard";
+import DefaultToolCard from "./chat/cards/DefaultToolCard";
+import EditCustomerCard from "./chat/cards/EditCustomerCard";
+import ETASharingCard from "./chat/cards/ETASharingCard";
+import ExportQueryCard from "./chat/cards/ExportQueryCard";
 import FinishJobCard from "./chat/cards/FinishJobCard";
+import GetPipelineCard from "./chat/cards/GetPipelineCard";
+import HelpCard from "./chat/cards/HelpCard";
+import LeaveBusinessCard from "./chat/cards/LeaveBusinessCard";
+import LocateEmployeeCard from "./chat/cards/LocateEmployeeCard";
 import ProfitabilityCard from "./chat/cards/ProfitabilityCard";
 import QuoteReadyCard from "./chat/cards/QuoteReadyCard";
-import ETASharingCard from "./chat/cards/ETASharingCard";
-import UndoCard from "./chat/cards/UndoCard";
-import HelpCard from "./chat/cards/HelpCard";
 import RequestUpgradeCard from "./chat/cards/RequestUpgradeCard";
-import AddRequestCard from "./chat/cards/AddRequestCard";
-import ExportQueryCard from "./chat/cards/ExportQueryCard";
 import ScheduleCard from "./chat/cards/ScheduleCard";
-import AddExpenseCard from "./chat/cards/AddExpenseCard";
-import CheckInCard from "./chat/cards/CheckInCard";
-import StartJobCard from "./chat/cards/StartJobCard";
-import AssignJobCard from "./chat/cards/AssignJobCard";
-import LocateEmployeeCard from "./chat/cards/LocateEmployeeCard";
-import DefaultToolCard from "./chat/cards/DefaultToolCard";
 import SearchCard from "./chat/cards/SearchCard";
-import SendStatusCard from "./chat/cards/SendStatusCard";
-import BroadcastToolCard from "./chat/cards/BroadcastToolCard";
-import ConvertRequestCard from "./chat/cards/ConvertRequestCard";
-import CheckOutCard from "./chat/cards/CheckOutCard";
-import GetPipelineCard from "./chat/cards/GetPipelineCard";
-import LeaveBusinessCard from "./chat/cards/LeaveBusinessCard";
 import SendInvoiceCard from "./chat/cards/SendInvoiceCard";
+import SendStatusCard from "./chat/cards/SendStatusCard";
+import StartJobCard from "./chat/cards/StartJobCard";
+import UndoCard from "./chat/cards/UndoCard";
 import UpdateCustomerStageCard from "./chat/cards/UpdateCustomerStageCard";
+import UpdateSettingsCard from "./chat/cards/UpdateSettingsCard";
 
 const ChatToolCard = ({ tool, data, onExecute, isExecuted = false }) => {
 	// Map tool names from rbac_tools.yaml to card components
@@ -71,7 +71,7 @@ const ChatToolCard = ({ tool, data, onExecute, isExecuted = false }) => {
 		SendInvoiceTool: SendInvoiceCard,
 
 		// Owner Level
-		UpdateSettingsTool: DefaultToolCard,
+		UpdateSettingsTool: UpdateSettingsCard,
 		AddServiceTool: DefaultToolCard,
 		EditServiceTool: DefaultToolCard,
 		DeleteServiceTool: DefaultToolCard,
@@ -79,7 +79,7 @@ const ChatToolCard = ({ tool, data, onExecute, isExecuted = false }) => {
 		ManageEmployeesTool: DefaultToolCard,
 		ExitDataManagementTool: DefaultToolCard,
 		GetWorkflowSettingsTool: DefaultToolCard,
-		UpdateWorkflowSettingsTool: DefaultToolCard,
+		UpdateWorkflowSettingsTool: UpdateSettingsCard,
 		ConnectQuickBooksTool: DefaultToolCard,
 		DisconnectQuickBooksTool: DefaultToolCard,
 		GetSyncStatusTool: DefaultToolCard,
