@@ -31,20 +31,30 @@ const renderCounter = vi.fn();
 
 vi.mock("../components/chat/ChatMessage", async (importOriginal) => {
 	const React = await import("react");
+	const { useState, useEffect } = React;
 
 	const MockChatMessage = (props) => {
 		renderCounter(props.msg.id);
+		const [localEditContent, setLocalEditContent] = useState(props.msg.text || "");
+
+		const [prevIsEditing, setPrevIsEditing] = useState(props.isEditing);
+		if (props.isEditing && !prevIsEditing) {
+			setLocalEditContent(props.msg.text || "");
+			setPrevIsEditing(true);
+		} else if (!props.isEditing && prevIsEditing) {
+			setPrevIsEditing(false);
+		}
 
 		if (props.isEditing) {
 			return (
 				<div data-testid={`message-edit-${props.msg.id}`}>
 					<input
-						value={props.editContent}
-						onChange={(e) => props.setEditContent(e.target.value)}
+						value={localEditContent}
+						onChange={(e) => setLocalEditContent(e.target.value)}
 						data-testid="edit-input"
 					/>
 					<button
-						onClick={() => props.onSaveEdit(props.msg.id, props.editContent)}
+						onClick={() => props.onSaveEdit(props.msg.id, localEditContent)}
 					>
 						Save
 					</button>
@@ -141,11 +151,11 @@ describe("ChatScreen Performance", () => {
 		await user.type(input, "A");
 
 		// Expected behavior:
-		// Message 2 should re-render (editContent changed).
-		// Messages 1, 3, 4 should NOT re-render (if optimization works).
+		// Message 2 should re-render (localEditContent changed).
+		// Messages 1, 3, 4 should NOT re-render (since optimization works).
 
-		// Current behavior (predicted):
-		// All messages re-render because onSaveEdit prop changes.
+		// Current behavior (measured):
+		// Message 2 re-renders because localEditContent changed.
 
 		const renders = renderCounter.mock.calls.map((c) => c[0]);
 		const msg2Renders = renders.filter((id) => id === "msg-2").length;

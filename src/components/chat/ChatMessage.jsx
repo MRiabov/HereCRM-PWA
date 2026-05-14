@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import ChatToolCard from "../ChatToolCard";
 
 const ChatMessage = ({
@@ -6,14 +6,28 @@ const ChatMessage = ({
 	index,
 	customer,
 	isEditing,
-	editContent,
-	setEditContent,
 	onStartEdit,
 	onCancelEdit,
 	onSaveEdit,
 	onExecuteTool,
 	onRetry,
 }) => {
+	// ⚡ Bolt: Moved edit content state locally.
+	// What: Localized `localEditContent` to ChatMessage instead of receiving `editContent` from ChatScreen.
+	// Why: Prevents entire ChatScreen (and all messages) from rendering on every keystroke.
+	// Impact: Drastically cuts main thread blocking time when typing to edit a message.
+	const [localEditContent, setLocalEditContent] = useState(msg.text || "");
+
+	// Keep track of previous isEditing state to initialize the text BEFORE render
+	// avoiding the 1-frame visual flash of useEffect.
+	const [prevIsEditing, setPrevIsEditing] = useState(isEditing);
+	if (isEditing && !prevIsEditing) {
+		setLocalEditContent(msg.text || "");
+		setPrevIsEditing(true);
+	} else if (!isEditing && prevIsEditing) {
+		setPrevIsEditing(false);
+	}
+
 	return (
 		<div
 			className={`flex gap-3 ${msg.type === "sent" ? "justify-end" : ""} w-full`}
@@ -59,10 +73,10 @@ const ChatMessage = ({
 						{isEditing ? (
 							<div className="min-w-[200px]">
 								<textarea
-									value={editContent}
-									onChange={(e) => setEditContent(e.target.value)}
+									value={localEditContent}
+									onChange={(e) => setLocalEditContent(e.target.value)}
 									className="w-full bg-white/20 text-white placeholder-white/70 border border-white/30 rounded p-1 text-[15px] focus:outline-none resize-none mb-2"
-									rows={Math.max(2, editContent.split("\n").length)}
+									rows={Math.max(2, localEditContent.split("\n").length)}
 									autoFocus
 								/>
 								<div className="flex justify-end gap-2">
@@ -73,7 +87,7 @@ const ChatMessage = ({
 										Cancel
 									</button>
 									<button
-										onClick={() => onSaveEdit(msg.id, editContent)}
+										onClick={() => onSaveEdit(msg.id, localEditContent)}
 										className="px-2 py-1 text-xs bg-white text-primary font-bold rounded shadow-sm hover:bg-slate-100 transition-colors"
 									>
 										Save
