@@ -6,6 +6,7 @@ const EditableField = ({
 	type = "text",
 	className = "",
 	formatDisplay,
+    multiline = false,
 	...props
 }) => {
 	const [isEditing, setIsEditing] = React.useState(false);
@@ -21,7 +22,26 @@ const EditableField = ({
 		onChange(tempValue);
 	};
 
+    const handleKeyDown = (e) => {
+        if (e.key === "Enter" && !multiline) {
+            handleBlur();
+        }
+    };
+
 	if (isEditing) {
+        if (multiline) {
+            return (
+                <textarea
+                    autoFocus
+                    className={`w-full bg-slate-50 dark:bg-slate-700 border border-primary rounded px-1 outline-none min-h-[60px] ${className}`}
+                    value={tempValue}
+                    onChange={(e) => setTempValue(e.target.value)}
+                    onBlur={handleBlur}
+                    onKeyDown={handleKeyDown}
+                    {...props}
+                />
+            );
+        }
 		return (
 			<input
 				autoFocus
@@ -30,7 +50,7 @@ const EditableField = ({
 				value={tempValue}
 				onChange={(e) => setTempValue(e.target.value)}
 				onBlur={handleBlur}
-				onKeyDown={(e) => e.key === "Enter" && handleBlur()}
+				onKeyDown={handleKeyDown}
 				{...props}
 			/>
 		);
