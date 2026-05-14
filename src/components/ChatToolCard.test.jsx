@@ -75,11 +75,14 @@ describe("Tool Card Consistency", () => {
 		];
 
 		componentNames.forEach((name) => {
-			// Check if there is an import statement for this component
-			const importRegex = new RegExp(`import\\s+${name}\\s+from`);
+			// Check if there is an import statement OR a lazy load definition for this component
+			// Matches: import Component from ... OR const Component = lazy(...) OR const Component = React.lazy(...)
+			const importRegex = new RegExp(
+				`(import\\s+${name}\\s+from|const\\s+${name}\\s+=\\s+(React\\.)?lazy)`,
+			);
 			expect(componentContent).toMatch(
 				importRegex,
-				`Component ${name} is used in cardMap but not imported`,
+				`Component ${name} is used in cardMap but not imported or lazy loaded`,
 			);
 		});
 	});
