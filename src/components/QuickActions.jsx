@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
 import { useUser } from "@clerk/clerk-react";
+import React, { useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useSettings } from "../context/SettingsContext";
 
 const QuickActions = () => {
@@ -88,7 +88,10 @@ const QuickActions = () => {
 		if (action.settingKey && settings) {
 			return settings[action.settingKey] !== "never";
 		}
-		if (action.path.startsWith("/marketing") && import.meta.env.VITE_ENABLE_MARKETING === "false") {
+		if (
+			action.path.startsWith("/marketing") &&
+			import.meta.env.VITE_ENABLE_MARKETING === "false"
+		) {
 			return false;
 		}
 		return true;
@@ -108,8 +111,15 @@ const QuickActions = () => {
 			{/* Backdrop with blur */}
 			{isOpen && (
 				<div
+					role="button"
+					tabIndex={0}
 					className="fixed inset-0 bg-slate-900/20 backdrop-blur-[2px] z-[-1] transition-opacity duration-300 pointer-events-auto"
 					onClick={() => setIsOpen(false)}
+					onKeyDown={(e) => {
+						if (e.key === "Enter" || e.key === " ") {
+							setIsOpen(false);
+						}
+					}}
 				/>
 			)}
 
@@ -119,6 +129,7 @@ const QuickActions = () => {
 			>
 				{actions.map((action, index) => (
 					<button
+						type="button"
 						key={action.path}
 						onClick={() => handleAction(action.path)}
 						className="flex flex-row-reverse items-center gap-4 group"
@@ -143,11 +154,12 @@ const QuickActions = () => {
 			{/* Main Toggle Button - Hidden on Chat Screen as it's in the footer */}
 			{!isChatScreen && (
 				<button
+					type="button"
 					onClick={toggleMenu}
-					className={`w-14 h-14 rounded-full flex items-center justify-center shadow-2xl transition-all duration-500 cubic-bezier(0.34,1.56,0.64,1) active:scale-90 pointer-events-auto ${
+					className={`w-14 h-14 rounded-full flex items-center justify-center shadow-[0_8px_30px_-4px_rgba(0,0,0,0.2)] transition-all duration-500 cubic-bezier(0.34,1.56,0.64,1) active:scale-90 pointer-events-auto ${
 						isOpen
-							? "bg-slate-800 dark:bg-slate-700 text-white rotate-[135deg] shadow-slate-900/30"
-							: "bg-primary text-white shadow-primary/40 hover:shadow-primary/60 hover:scale-105"
+							? "bg-slate-800 dark:bg-slate-700 text-white rotate-[135deg] shadow-[0_8px_30px_-4px_rgba(0,0,0,0.3)] hover:-translate-y-1"
+							: "bg-primary text-white shadow-[0_8px_30px_-4px_rgba(25,230,94,0.4)] hover:-translate-y-1"
 					}`}
 				>
 					<span className="material-icons-round text-3xl font-bold">add</span>
