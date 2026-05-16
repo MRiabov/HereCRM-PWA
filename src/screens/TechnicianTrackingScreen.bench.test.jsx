@@ -35,7 +35,7 @@ vi.mock("react-leaflet", () => {
 		Marker: vi.fn(({ children }) => <div>MarkerMock {children}</div>),
 		Popup: ({ children }) => <div>Popup {children}</div>,
 		Polyline: () => <div>Polyline</div>,
-		useMap: () => ({ fitBounds: vi.fn(), flyTo: vi.fn() }),
+		useMap: () => global.mapMock,
 	};
 });
 
@@ -62,6 +62,7 @@ vi.mock("leaflet", () => {
 describe("TechnicianTrackingScreen Performance", () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
+		global.mapMock = { fitBounds: vi.fn(), flyTo: vi.fn() };
 
 		useUser.mockReturnValue({
 			user: { id: "user_1", publicMetadata: { role: "MANAGER" } },
@@ -79,6 +80,7 @@ describe("TechnicianTrackingScreen Performance", () => {
 				},
 			],
 			isSingleUserBusiness: false,
+			isAtLeastManager: true,
 		});
 
 		api.listJobs.mockResolvedValue([
@@ -86,8 +88,8 @@ describe("TechnicianTrackingScreen Performance", () => {
 				jobs: [
 					{
 						id: 1,
-						lat: 53.35,
-						lng: -6.25,
+						latitude: 53.35,
+						longitude: -6.25,
 						description: "Job 1",
 						scheduled_at: new Date().toISOString(),
 					},
@@ -155,6 +157,39 @@ describe("TechnicianTrackingScreen Performance", () => {
 		}
 
 		expect(nextJobMarkerCall).toBeUndefined();
+	});
+
+	it("avoids unnecessary map refitting on re-renders", async () => {
+		const { getByTitle } = render(<TechnicianTrackingScreen />);
+		await waitFor(() => expect(api.listJobs).toHaveBeenCalled());
+
+		// Wait for initial fitBounds (caused by locations update)
+		await waitFor(() => {
+			if (global.mapMock.fitBounds.mock.calls.length === 0) {
+				throw new Error("fitBounds not called yet");
+			}
+		});
+
+		const initialCalls = global.mapMock.fitBounds.mock.calls.length;
+		console.log("Initial fitBounds calls:", initialCalls);
+
+		// Trigger re-render by toggling compass mode
+		const compassBtn = getByTitle("Compass Mode (Twist Map)");
+		fireEvent.click(compassBtn);
+
+		// With current unoptimized code, fitBounds IS called again because [...locations, currentLocation] is a new array.
+		// We want to verify this baseline behavior (or failure of optimization).
+		// Wait a tick
+		await waitFor(() => {});
+
+		const finalCalls = global.mapMock.fitBounds.mock.calls.length;
+		console.log("Final fitBounds calls:", finalCalls);
+
+		// OPTIMIZATION GOAL: finalCalls === initialCalls
+		// CURRENT STATE: finalCalls > initialCalls
+
+		// This assertion will FAIL if unoptimized.
+		expect(finalCalls).toBe(initialCalls);
 	});
 
 	it("handles interactions correctly", async () => {
