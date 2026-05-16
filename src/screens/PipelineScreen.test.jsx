@@ -70,7 +70,7 @@ describe("PipelineScreen", () => {
 
 	it("renders loading state initially", () => {
 		renderWithProviders(<PipelineScreen />);
-		expect(document.querySelector(".animate-spin")).toBeInTheDocument();
+		expect(document.querySelector(".animate-pulse")).toBeInTheDocument();
 	});
 
 	it("renders customer list and stats after loading", async () => {
