@@ -63,6 +63,51 @@ const MapRecenter = ({ locations }) => {
 	return null;
 };
 
+// Optimized Technician Marker Component
+const TechnicianMarker = React.memo(
+	({ lat, lng, name, role, updatedAt, icon }) => {
+		const position = React.useMemo(() => [lat, lng], [lat, lng]);
+
+		return (
+			<Marker position={position} icon={icon}>
+				<Popup>
+					<div className="text-center p-1">
+						<h3 className="font-bold text-sm">{name}</h3>
+						<p className="text-[10px] text-gray-500 uppercase font-bold">
+							{role}
+						</p>
+						{updatedAt && (
+							<p className="text-[9px] text-gray-400 mt-1">
+								Updated: {new Date(updatedAt).toLocaleTimeString()}
+							</p>
+						)}
+					</div>
+				</Popup>
+			</Marker>
+		);
+	},
+);
+
+// Optimized User Marker Component
+const UserMarker = React.memo(({ lat, lng, accuracy, icon }) => {
+	const position = React.useMemo(() => [lat, lng], [lat, lng]);
+
+	return (
+		<Marker position={position} icon={icon}>
+			<Popup>
+				<div className="text-center">
+					<h3 className="font-bold">You are here</h3>
+					{accuracy && (
+						<p className="text-xs text-gray-500">
+							Accuracy: ±{Math.round(accuracy)}m
+						</p>
+					)}
+				</div>
+			</Popup>
+		</Marker>
+	);
+});
+
 // Optimized Job Marker Component
 const JobMarker = React.memo(({ job, icon, onClick, onNavigate }) => {
 	const eventHandlers = React.useMemo(
@@ -104,6 +149,9 @@ const JobMarker = React.memo(({ job, icon, onClick, onNavigate }) => {
 	);
 });
 
+// Default fallback location (Dublin)
+const defaultLocation = [53.3498, -6.2603];
+
 const TechnicianTrackingScreen = () => {
 	const navigate = useNavigate();
 	const { employees, isSingleUserBusiness, isAtLeastManager, user } =
@@ -119,11 +167,31 @@ const TechnicianTrackingScreen = () => {
 	const [isCompassMode, setIsCompassMode] = useState(false);
 	const [selectedEmployeeId, setSelectedEmployeeId] = useState("all");
 
-	// Default fallback location (Dublin)
-	const defaultLocation = [53.3498, -6.2603];
-	const currentLocation = userLocation
-		? [userLocation.lat, userLocation.lng]
-		: defaultLocation;
+	// Memoize current location to prevent referential instability
+	const currentLocation = React.useMemo(
+		() =>
+			userLocation
+				? [userLocation.lat, userLocation.lng]
+				: defaultLocation,
+		[userLocation?.lat, userLocation?.lng],
+	);
+
+	// Memoize all locations for MapRecenter and Polyline
+	const allLocations = React.useMemo(() => {
+		if (locations.length === 0) return [];
+		return [...locations, currentLocation];
+	}, [locations, currentLocation]);
+
+	// Memoize polyline options
+	const polylineOptions = React.useMemo(
+		() => ({
+			color: "blue",
+			dashArray: "10, 10",
+			opacity: 0.6,
+			weight: 4,
+		}),
+		[],
+	);
 
 	// Track User Location & Heading
 	useEffect(() => {
@@ -346,46 +414,27 @@ const TechnicianTrackingScreen = () => {
 									selectedEmployeeId === emp.id.toString(),
 							)
 							.map((emp) => (
-								<Marker
+								<TechnicianMarker
 									key={emp.id}
-									position={[emp.current_latitude, emp.current_longitude]}
+									lat={emp.current_latitude}
+									lng={emp.current_longitude}
+									name={emp.name}
+									role={emp.role}
+									updatedAt={emp.location_updated_at}
 									icon={technicianIcon}
-								>
-									<Popup>
-										<div className="text-center p-1">
-											<h3 className="font-bold text-sm">{emp.name}</h3>
-											<p className="text-[10px] text-gray-500 uppercase font-bold">
-												{emp.role}
-											</p>
-											{emp.location_updated_at && (
-												<p className="text-[9px] text-gray-400 mt-1">
-													Updated:{" "}
-													{new Date(
-														emp.location_updated_at,
-													).toLocaleTimeString()}
-												</p>
-											)}
-										</div>
-									</Popup>
-								</Marker>
+								/>
 							))}
 
 						{/* Technician Marker (You) */}
 						{(!userLocation ||
 							selectedEmployeeId === "all" ||
 							selectedEmployeeId === user?.id?.toString()) && (
-							<Marker position={currentLocation} icon={technicianIcon}>
-								<Popup>
-									<div className="text-center">
-										<h3 className="font-bold">You are here</h3>
-										{userLocation && (
-											<p className="text-xs text-gray-500">
-												Accuracy: ±{Math.round(userLocation.accuracy)}m
-											</p>
-										)}
-									</div>
-								</Popup>
-							</Marker>
+							<UserMarker
+								lat={currentLocation[0]}
+								lng={currentLocation[1]}
+								accuracy={userLocation?.accuracy}
+								icon={technicianIcon}
+							/>
 						)}
 
 						{/* Job Markers */}
@@ -418,19 +467,12 @@ const TechnicianTrackingScreen = () => {
 						{/* Route Line */}
 						{locations.length > 0 && (
 							<Polyline
-								positions={[currentLocation, ...locations]}
-								pathOptions={{
-									color: "blue",
-									dashArray: "10, 10",
-									opacity: 0.6,
-									weight: 4,
-								}}
+								positions={allLocations}
+								pathOptions={polylineOptions}
 							/>
 						)}
 
-						{locations.length > 0 && (
-							<MapRecenter locations={[...locations, currentLocation]} />
-						)}
+						{locations.length > 0 && <MapRecenter locations={allLocations} />}
 					</MapContainer>
 				</div>
 
