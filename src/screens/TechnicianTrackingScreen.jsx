@@ -63,6 +63,30 @@ const MapRecenter = ({ locations }) => {
 	return null;
 };
 
+// Optimized Technician Marker Component
+const TechnicianMarker = React.memo(({ employee, icon }) => {
+	return (
+		<Marker
+			position={[employee.current_latitude, employee.current_longitude]}
+			icon={icon}
+		>
+			<Popup>
+				<div className="text-center p-1">
+					<h3 className="font-bold text-sm">{employee.name}</h3>
+					<p className="text-[10px] text-gray-500 uppercase font-bold">
+						{employee.role}
+					</p>
+					{employee.location_updated_at && (
+						<p className="text-[9px] text-gray-400 mt-1">
+							Updated: {new Date(employee.location_updated_at).toLocaleTimeString()}
+						</p>
+					)}
+				</div>
+			</Popup>
+		</Marker>
+	);
+});
+
 // Optimized Job Marker Component
 const JobMarker = React.memo(({ job, icon, onClick, onNavigate }) => {
 	const eventHandlers = React.useMemo(
@@ -104,6 +128,9 @@ const JobMarker = React.memo(({ job, icon, onClick, onNavigate }) => {
 	);
 });
 
+// Default fallback location (Dublin)
+const DEFAULT_LOCATION = [53.3498, -6.2603];
+
 const TechnicianTrackingScreen = () => {
 	const navigate = useNavigate();
 	const { employees, isSingleUserBusiness, isAtLeastManager, user } =
@@ -119,11 +146,66 @@ const TechnicianTrackingScreen = () => {
 	const [isCompassMode, setIsCompassMode] = useState(false);
 	const [selectedEmployeeId, setSelectedEmployeeId] = useState("all");
 
-	// Default fallback location (Dublin)
-	const defaultLocation = [53.3498, -6.2603];
-	const currentLocation = userLocation
-		? [userLocation.lat, userLocation.lng]
-		: defaultLocation;
+	const currentLocation = React.useMemo(
+		() =>
+			userLocation
+				? [userLocation.lat, userLocation.lng]
+				: DEFAULT_LOCATION,
+		[userLocation],
+	);
+
+	const visibleEmployees = React.useMemo(
+		() =>
+			employees
+				.filter(
+					(emp) =>
+						emp.id !== user?.id &&
+						emp.current_latitude &&
+						emp.current_longitude,
+				)
+				.filter(
+					(emp) =>
+						selectedEmployeeId === "all" ||
+						selectedEmployeeId === emp.id.toString(),
+				),
+		[employees, user?.id, selectedEmployeeId],
+	);
+
+	const visibleJobs = React.useMemo(
+		() =>
+			jobs
+				.filter(
+					(job) =>
+						selectedEmployeeId === "all" ||
+						job.employee_id?.toString() === selectedEmployeeId ||
+						job.employee?.id?.toString() === selectedEmployeeId,
+				)
+				.filter(
+					(job) =>
+						job.lat !== undefined &&
+						job.lat !== null &&
+						!isNaN(job.lat) &&
+						job.lng !== undefined &&
+						job.lng !== null &&
+						!isNaN(job.lng),
+				),
+		[jobs, selectedEmployeeId],
+	);
+
+	const pathOptions = React.useMemo(
+		() => ({
+			color: "blue",
+			dashArray: "10, 10",
+			opacity: 0.6,
+			weight: 4,
+		}),
+		[],
+	);
+
+	const allLocations = React.useMemo(
+		() => (locations.length > 0 ? [...locations, currentLocation] : []),
+		[locations, currentLocation],
+	);
 
 	// Track User Location & Heading
 	useEffect(() => {
@@ -333,42 +415,13 @@ const TechnicianTrackingScreen = () => {
 						/>
 
 						{/* Technician Markers (Team) */}
-						{employees
-							.filter(
-								(emp) =>
-									emp.id !== user?.id &&
-									emp.current_latitude &&
-									emp.current_longitude,
-							)
-							.filter(
-								(emp) =>
-									selectedEmployeeId === "all" ||
-									selectedEmployeeId === emp.id.toString(),
-							)
-							.map((emp) => (
-								<Marker
-									key={emp.id}
-									position={[emp.current_latitude, emp.current_longitude]}
-									icon={technicianIcon}
-								>
-									<Popup>
-										<div className="text-center p-1">
-											<h3 className="font-bold text-sm">{emp.name}</h3>
-											<p className="text-[10px] text-gray-500 uppercase font-bold">
-												{emp.role}
-											</p>
-											{emp.location_updated_at && (
-												<p className="text-[9px] text-gray-400 mt-1">
-													Updated:{" "}
-													{new Date(
-														emp.location_updated_at,
-													).toLocaleTimeString()}
-												</p>
-											)}
-										</div>
-									</Popup>
-								</Marker>
-							))}
+						{visibleEmployees.map((emp) => (
+							<TechnicianMarker
+								key={emp.id}
+								employee={emp}
+								icon={technicianIcon}
+							/>
+						))}
 
 						{/* Technician Marker (You) */}
 						{(!userLocation ||
@@ -389,48 +442,22 @@ const TechnicianTrackingScreen = () => {
 						)}
 
 						{/* Job Markers */}
-						{jobs
-							.filter(
-								(job) =>
-									selectedEmployeeId === "all" ||
-									job.employee_id?.toString() === selectedEmployeeId ||
-									job.employee?.id?.toString() === selectedEmployeeId,
-							)
-							.filter(
-								(job) =>
-									job.lat !== undefined &&
-									job.lat !== null &&
-									!isNaN(job.lat) &&
-									job.lng !== undefined &&
-									job.lng !== null &&
-									!isNaN(job.lng),
-							)
-							.map((job) => (
-								<JobMarker
-									key={job.id}
-									job={job}
-									icon={jobIcon}
-									onClick={handleJobClick}
-									onNavigate={handleNavigate}
-								/>
-							))}
+						{visibleJobs.map((job) => (
+							<JobMarker
+								key={job.id}
+								job={job}
+								icon={jobIcon}
+								onClick={handleJobClick}
+								onNavigate={handleNavigate}
+							/>
+						))}
 
 						{/* Route Line */}
 						{locations.length > 0 && (
-							<Polyline
-								positions={[currentLocation, ...locations]}
-								pathOptions={{
-									color: "blue",
-									dashArray: "10, 10",
-									opacity: 0.6,
-									weight: 4,
-								}}
-							/>
+							<Polyline positions={allLocations} pathOptions={pathOptions} />
 						)}
 
-						{locations.length > 0 && (
-							<MapRecenter locations={[...locations, currentLocation]} />
-						)}
+						{allLocations.length > 0 && <MapRecenter locations={allLocations} />}
 					</MapContainer>
 				</div>
 
