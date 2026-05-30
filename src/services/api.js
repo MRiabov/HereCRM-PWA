@@ -506,6 +506,35 @@ export const api = {
 		});
 	},
 
+	// Payroll
+	getPayrollStats: async () => {
+		return request(`${BASE_URL}/finance/payroll`);
+	},
+
+	recordPayout: async (employeeId) => {
+		return request(`${BASE_URL}/finance/payout`, {
+			method: "POST",
+			body: JSON.stringify({ employee_id: employeeId }),
+		});
+	},
+
+	// File Upload
+	uploadFile: async (file) => {
+		const formData = new FormData();
+		formData.append("file", file);
+
+		// Custom request logic for FormData to avoid Content-Type: application/json
+		const headers = await getHeaders(false);
+		delete headers["Content-Type"]; // Let browser set multipart/form-data boundary
+
+		const response = await fetch(`${BASE_URL}/data-management/upload`, {
+			method: "POST",
+			headers: headers,
+			body: formData,
+		});
+		return handleResponse(response);
+	},
+
 	// Dev Tools
 	resetDB: async () => {
 		return request(`${BASE_URL}/dev/reset-db`, {
