@@ -103,7 +103,6 @@ const ChatScreen = () => {
 	const fileInputRef = useRef(null);
 	const textInputRef = useRef(null);
 	const [editingId, setEditingId] = useState(null);
-	const [editContent, setEditContent] = useState("");
 	const handleAttach = () => {
 		fileInputRef.current?.click();
 	};
@@ -588,12 +587,10 @@ const ChatScreen = () => {
 
 	const startEdit = useCallback((msg) => {
 		setEditingId(msg.id);
-		setEditContent(msg.text);
 	}, []);
 
 	const cancelEdit = useCallback(() => {
 		setEditingId(null);
-		setEditContent("");
 	}, []);
 
 	// Optimized to be stable (no dependencies) to prevent re-renders of all ChatMessage components
@@ -607,7 +604,6 @@ const ChatScreen = () => {
 		);
 
 		setEditingId(null);
-		setEditContent("");
 
 		try {
 			// Placeholder for API update
@@ -711,8 +707,6 @@ const ChatScreen = () => {
 							index={idx}
 							customer={customer}
 							isEditing={editingId === msg.id}
-							editContent={editingId === msg.id ? editContent : undefined}
-							setEditContent={setEditContent}
 							onStartEdit={startEdit}
 							onCancelEdit={cancelEdit}
 							onSaveEdit={saveEdit}

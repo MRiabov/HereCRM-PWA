@@ -35,16 +35,19 @@ vi.mock("../components/chat/ChatMessage", async (importOriginal) => {
 	const MockChatMessage = (props) => {
 		renderCounter(props.msg.id);
 
+		// Use local state to mimic the new behavior of ChatMessage
+		const [content, setContent] = React.useState(props.msg.text);
+
 		if (props.isEditing) {
 			return (
 				<div data-testid={`message-edit-${props.msg.id}`}>
 					<input
-						value={props.editContent}
-						onChange={(e) => props.setEditContent(e.target.value)}
+						value={content}
+						onChange={(e) => setContent(e.target.value)}
 						data-testid="edit-input"
 					/>
 					<button
-						onClick={() => props.onSaveEdit(props.msg.id, props.editContent)}
+						onClick={() => props.onSaveEdit(props.msg.id, content)}
 					>
 						Save
 					</button>
