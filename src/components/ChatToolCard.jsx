@@ -1,34 +1,37 @@
-import React from "react";
-import AddJobCard from "./chat/cards/AddJobCard";
-import AddLeadCard from "./chat/cards/AddLeadCard";
-import EditCustomerCard from "./chat/cards/EditCustomerCard";
-import AccessRestrictedCard from "./chat/cards/AccessRestrictedCard";
-import AutorouteCard from "./chat/cards/AutorouteCard";
-import FinishJobCard from "./chat/cards/FinishJobCard";
-import ProfitabilityCard from "./chat/cards/ProfitabilityCard";
-import QuoteReadyCard from "./chat/cards/QuoteReadyCard";
-import ETASharingCard from "./chat/cards/ETASharingCard";
-import UndoCard from "./chat/cards/UndoCard";
-import HelpCard from "./chat/cards/HelpCard";
-import RequestUpgradeCard from "./chat/cards/RequestUpgradeCard";
-import AddRequestCard from "./chat/cards/AddRequestCard";
-import ExportQueryCard from "./chat/cards/ExportQueryCard";
-import ScheduleCard from "./chat/cards/ScheduleCard";
-import AddExpenseCard from "./chat/cards/AddExpenseCard";
-import CheckInCard from "./chat/cards/CheckInCard";
-import StartJobCard from "./chat/cards/StartJobCard";
-import AssignJobCard from "./chat/cards/AssignJobCard";
-import LocateEmployeeCard from "./chat/cards/LocateEmployeeCard";
-import DefaultToolCard from "./chat/cards/DefaultToolCard";
-import SearchCard from "./chat/cards/SearchCard";
-import SendStatusCard from "./chat/cards/SendStatusCard";
-import BroadcastToolCard from "./chat/cards/BroadcastToolCard";
-import ConvertRequestCard from "./chat/cards/ConvertRequestCard";
-import CheckOutCard from "./chat/cards/CheckOutCard";
-import GetPipelineCard from "./chat/cards/GetPipelineCard";
-import LeaveBusinessCard from "./chat/cards/LeaveBusinessCard";
-import SendInvoiceCard from "./chat/cards/SendInvoiceCard";
-import UpdateCustomerStageCard from "./chat/cards/UpdateCustomerStageCard";
+import React, { Suspense } from "react";
+import CardSkeleton from "./chat/CardSkeleton";
+
+// Lazy load all card components to improve initial bundle size
+const AddJobCard = React.lazy(() => import("./chat/cards/AddJobCard"));
+const AddLeadCard = React.lazy(() => import("./chat/cards/AddLeadCard"));
+const EditCustomerCard = React.lazy(() => import("./chat/cards/EditCustomerCard"));
+const AccessRestrictedCard = React.lazy(() => import("./chat/cards/AccessRestrictedCard"));
+const AutorouteCard = React.lazy(() => import("./chat/cards/AutorouteCard"));
+const FinishJobCard = React.lazy(() => import("./chat/cards/FinishJobCard"));
+const ProfitabilityCard = React.lazy(() => import("./chat/cards/ProfitabilityCard"));
+const QuoteReadyCard = React.lazy(() => import("./chat/cards/QuoteReadyCard"));
+const ETASharingCard = React.lazy(() => import("./chat/cards/ETASharingCard"));
+const UndoCard = React.lazy(() => import("./chat/cards/UndoCard"));
+const HelpCard = React.lazy(() => import("./chat/cards/HelpCard"));
+const RequestUpgradeCard = React.lazy(() => import("./chat/cards/RequestUpgradeCard"));
+const AddRequestCard = React.lazy(() => import("./chat/cards/AddRequestCard"));
+const ExportQueryCard = React.lazy(() => import("./chat/cards/ExportQueryCard"));
+const ScheduleCard = React.lazy(() => import("./chat/cards/ScheduleCard"));
+const AddExpenseCard = React.lazy(() => import("./chat/cards/AddExpenseCard"));
+const CheckInCard = React.lazy(() => import("./chat/cards/CheckInCard"));
+const StartJobCard = React.lazy(() => import("./chat/cards/StartJobCard"));
+const AssignJobCard = React.lazy(() => import("./chat/cards/AssignJobCard"));
+const LocateEmployeeCard = React.lazy(() => import("./chat/cards/LocateEmployeeCard"));
+const DefaultToolCard = React.lazy(() => import("./chat/cards/DefaultToolCard"));
+const SearchCard = React.lazy(() => import("./chat/cards/SearchCard"));
+const SendStatusCard = React.lazy(() => import("./chat/cards/SendStatusCard"));
+const BroadcastToolCard = React.lazy(() => import("./chat/cards/BroadcastToolCard"));
+const ConvertRequestCard = React.lazy(() => import("./chat/cards/ConvertRequestCard"));
+const CheckOutCard = React.lazy(() => import("./chat/cards/CheckOutCard"));
+const GetPipelineCard = React.lazy(() => import("./chat/cards/GetPipelineCard"));
+const LeaveBusinessCard = React.lazy(() => import("./chat/cards/LeaveBusinessCard"));
+const SendInvoiceCard = React.lazy(() => import("./chat/cards/SendInvoiceCard"));
+const UpdateCustomerStageCard = React.lazy(() => import("./chat/cards/UpdateCustomerStageCard"));
 
 const ChatToolCard = ({ tool, data, onExecute, isExecuted = false }) => {
 	// Map tool names from rbac_tools.yaml to card components
@@ -96,12 +99,14 @@ const ChatToolCard = ({ tool, data, onExecute, isExecuted = false }) => {
 
 	return (
 		<div className="w-full animate-in fade-in slide-in-from-bottom-2 duration-300">
-			<CardComponent
-				tool={tool}
-				data={data}
-				onExecute={onExecute}
-				isExecuted={isExecuted}
-			/>
+			<Suspense fallback={<CardSkeleton />}>
+				<CardComponent
+					tool={tool}
+					data={data}
+					onExecute={onExecute}
+					isExecuted={isExecuted}
+				/>
+			</Suspense>
 		</div>
 	);
 };
