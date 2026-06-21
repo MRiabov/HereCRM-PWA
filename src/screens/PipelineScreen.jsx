@@ -5,6 +5,8 @@ import { useSettings } from "../context/SettingsContext";
 import Header from "../components/Header";
 import LoadingState from "../components/LoadingState";
 import ErrorState from "../components/ErrorState";
+import PipelineFunnelSkeleton from "../components/PipelineFunnelSkeleton";
+import CustomerCardSkeleton from "../components/CustomerCardSkeleton";
 import { formatPipelineStage } from "../utils/formatters";
 
 const PipelineScreen = () => {
@@ -158,15 +160,24 @@ const PipelineScreen = () => {
 
 	if (loading && !stats) {
 		return (
-			<div className="bg-background-light dark:bg-background-dark h-full flex flex-col">
+			<div className="flex flex-col h-full overflow-hidden">
 				<Header
 					title="Sales Pipeline"
 					subtitle="Conversion Metrics"
 					icon="filter_alt"
 				/>
-				<div className="flex-1 flex items-center justify-center">
-					<LoadingState message="Analyzing your sales funnel..." />
-				</div>
+				<main className="flex-1 overflow-y-auto pb-24">
+					<section className="p-6 bg-white dark:bg-surface-dark/50 border-b border-border-light dark:border-border-dark">
+						<PipelineFunnelSkeleton />
+					</section>
+					<section className="p-6">
+						<div className="space-y-4">
+							<CustomerCardSkeleton />
+							<CustomerCardSkeleton />
+							<CustomerCardSkeleton />
+						</div>
+					</section>
+				</main>
 			</div>
 		);
 	}
@@ -301,7 +312,11 @@ const PipelineScreen = () => {
 
 					<div className="space-y-4">
 						{loading && customers.length === 0 ? (
-							<LoadingState message="Filtering customers..." />
+							<>
+								<CustomerCardSkeleton />
+								<CustomerCardSkeleton />
+								<CustomerCardSkeleton />
+							</>
 						) : customers.length === 0 ? (
 							<div className="text-center py-8 text-gray-500">
 								No customers found in this stage.
