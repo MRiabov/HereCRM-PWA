@@ -127,7 +127,7 @@ describe("PipelineScreen", () => {
 
 		await waitFor(() => {
 			expect(
-				screen.getByText("No customers found in this stage."),
+				screen.getByText("There are no customers in this stage yet."),
 			).toBeInTheDocument();
 		});
 	});
