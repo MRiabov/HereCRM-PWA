@@ -2,14 +2,18 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api } from "../services/api";
 import { useSettings } from "../context/SettingsContext";
+import { useToast } from "../context/ToastContext";
 import Header from "../components/Header";
 import LoadingState from "../components/LoadingState";
 import ErrorState from "../components/ErrorState";
+import PipelineFunnelSkeleton from "../components/PipelineFunnelSkeleton";
+import CustomerCardSkeleton from "../components/CustomerCardSkeleton";
 import { formatPipelineStage } from "../utils/formatters";
 
 const PipelineScreen = () => {
 	const navigate = useNavigate();
 	const { settings } = useSettings();
+	const { showToast } = useToast();
 	const [stats, setStats] = useState(null);
 	const [customers, setCustomers] = useState([]);
 	const [loading, setLoading] = useState(true);
@@ -131,7 +135,7 @@ const PipelineScreen = () => {
 			);
 		} catch (err) {
 			console.error("Failed to update status:", err);
-			alert("Failed to update status: " + err.message);
+			showToast("Failed to update status: " + err.message, "error");
 		}
 	};
 
@@ -164,9 +168,11 @@ const PipelineScreen = () => {
 					subtitle="Conversion Metrics"
 					icon="filter_alt"
 				/>
-				<div className="flex-1 flex items-center justify-center">
-					<LoadingState message="Analyzing your sales funnel..." />
-				</div>
+				<main className="flex-1 overflow-y-auto pb-24">
+					<section className="p-6 bg-white dark:bg-surface-dark/50 border-b border-border-light dark:border-border-dark">
+						<PipelineFunnelSkeleton />
+					</section>
+				</main>
 			</div>
 		);
 	}
@@ -301,7 +307,11 @@ const PipelineScreen = () => {
 
 					<div className="space-y-4">
 						{loading && customers.length === 0 ? (
-							<LoadingState message="Filtering customers..." />
+							<div className="space-y-4">
+								{[1, 2, 3].map((i) => (
+									<CustomerCardSkeleton key={i} />
+								))}
+							</div>
 						) : customers.length === 0 ? (
 							<div className="text-center py-8 text-gray-500">
 								No customers found in this stage.

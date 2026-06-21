@@ -3,9 +3,11 @@ import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useUser } from "@clerk/clerk-react";
 import { api } from "../services/api";
 import { useSettings } from "../context/SettingsContext";
+import { useToast } from "../context/ToastContext";
 import { calculateDistance } from "../utils/distance";
 import Header from "../components/Header";
 import LoadingState from "../components/LoadingState";
+import JobCardSkeleton from "../components/JobCardSkeleton";
 import ErrorState from "../components/ErrorState";
 import UnscheduledJobs from "../components/UnscheduledJobs";
 
@@ -53,6 +55,7 @@ const ScheduleScreen = () => {
 	const navigate = useNavigate();
 	const location = useLocation();
 	const { user } = useUser();
+	const { showToast } = useToast();
 	const { employees, isSingleUserBusiness, settings } = useSettings();
 
 	// Parse employee_id from query params
@@ -193,7 +196,7 @@ const ScheduleScreen = () => {
 			console.error("Failed to start job:", err);
 			// Better error message for the user if it's the "already in progress" constraint
 			const errorMsg = err.response?.data?.detail || err.message;
-			alert(errorMsg);
+			showToast(errorMsg, "error");
 		}
 	};
 
@@ -208,7 +211,7 @@ const ScheduleScreen = () => {
 			);
 		} catch (err) {
 			console.error("Failed to complete job:", err);
-			alert("Failed to complete job: " + err.message);
+			showToast("Failed to complete job: " + err.message, "error");
 		}
 	};
 
@@ -223,7 +226,7 @@ const ScheduleScreen = () => {
 			);
 		} catch (err) {
 			console.error("Failed to pause job:", err);
-			alert("Failed to pause job: " + err.message);
+			showToast("Failed to pause job: " + err.message, "error");
 		}
 	};
 
@@ -368,7 +371,13 @@ const ScheduleScreen = () => {
 			</section>
 
 			<main className="flex-1 px-6 pb-24 overflow-y-auto relative">
-				{loading && <LoadingState message="Fetching your schedule..." />}
+				{loading && (
+					<div className="pt-4 animate-fade-in">
+						{[1, 2, 3].map((i) => (
+							<JobCardSkeleton key={i} />
+						))}
+					</div>
+				)}
 
 				{error && !loading && (
 					<ErrorState message={error} onRetry={() => fetchJobs()} />
