@@ -24,6 +24,11 @@ vi.mock("../context/SettingsContext", () => ({
 	useSettings: vi.fn(),
 }));
 
+const mockShowToast = vi.fn();
+vi.mock("../context/ToastContext", () => ({
+	useToast: () => ({ showToast: mockShowToast }),
+}));
+
 // Mock Material Icons since they might not be available in test environment
 vi.mock("@mui/icons-material", () => ({
 	CalendarToday: () => <div data-testid="calendar-icon" />,
@@ -128,7 +133,7 @@ describe("ScheduleScreen", () => {
 		renderWithRouter();
 
 		await waitFor(() => {
-			expect(screen.getByText("Schedule is clear")).toBeInTheDocument();
+			expect(screen.getByText("All Caught Up!")).toBeInTheDocument();
 		});
 	});
 
