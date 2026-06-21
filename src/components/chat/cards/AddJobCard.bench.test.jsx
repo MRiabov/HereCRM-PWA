@@ -7,13 +7,18 @@ import AddJobCard from "./AddJobCard";
 let renderCount = 0;
 
 // Mock EditableField to count renders
-vi.mock("../EditableField", () => ({
-	default: ({
+// We must export it wrapped in React.memo if we want to simulate the memoization correctly,
+// because vitest vi.mock completely replaces the module and if we just return a functional component,
+// React won't memoize it in the tests.
+vi.mock("../EditableField", async (importOriginal) => {
+	const React = await import("react");
+	const MockEditableField = ({
 		value,
 		onChange,
 		type = "text",
 		className = "",
 		formatDisplay,
+		name,
 		...props
 	}) => {
 		renderCount++;
@@ -21,12 +26,15 @@ vi.mock("../EditableField", () => ({
 			<input
 				data-testid="editable-field"
 				value={value}
-				onChange={(e) => onChange(e.target.value)}
+				onChange={(e) => onChange(e.target.value, name)}
 				{...props}
 			/>
 		);
-	},
-}));
+	};
+	return {
+		default: React.memo(MockEditableField),
+	};
+});
 
 // Mock AddressAutocomplete to avoid issues
 vi.mock("../../AddressAutocomplete", () => ({

@@ -55,14 +55,22 @@ const AddJobCard = ({
 		editableData.location === "Address not specified" ||
 		editableData.location.trim() === "";
 
-	const handleFieldChange = (field, value) => {
-		setEditableData((prev) => ({
-			...prev,
-			[field]: field === "total" ? parseFloat(value) || 0 : value,
-		}));
-	};
+	const handleFieldChange = React.useCallback((value, name) => {
+		setEditableData((prev) => {
+			let parsedValue = value;
+			if (name === "total") parsedValue = parseFloat(value) || 0;
+			if (name === "estimatedDuration") parsedValue = parseInt(value) || 60;
 
-	const handleLineItemChange = (index, field, value) => {
+			return {
+				...prev,
+				[name]: parsedValue,
+			};
+		});
+	}, []);
+
+	const handleLineItemChange = React.useCallback((value, name) => {
+		const [_, indexStr, field] = name.split("-");
+		const index = parseInt(indexStr, 10);
 		setEditableData((prev) => {
 			const newItems = [...prev.lineItems];
 			newItems[index] = { ...newItems[index], [field]: value };
@@ -88,7 +96,7 @@ const AddJobCard = ({
 
 			return { ...prev, lineItems: newItems, total: newTotal };
 		});
-	};
+	}, []);
 
 	const addLineItem = () => {
 		setEditableData((prev) => {
@@ -162,7 +170,8 @@ const AddJobCard = ({
 						</p>
 						<EditableField
 							value={editableData.customerName}
-							onChange={(val) => handleFieldChange("customerName", val)}
+							name="customerName"
+							onChange={handleFieldChange}
 							className="text-sm font-semibold text-slate-800 dark:text-white"
 						/>
 					</div>
@@ -192,9 +201,8 @@ const AddJobCard = ({
 									<div className="flex items-start justify-between gap-2">
 										<EditableField
 											value={item.description}
-											onChange={(val) =>
-												handleLineItemChange(index, "description", val)
-											}
+											name={`lineItem-${index}-description`}
+											onChange={handleLineItemChange}
 											className="text-sm font-medium text-slate-800 dark:text-white flex-1"
 										/>
 										<button
@@ -211,9 +219,8 @@ const AddJobCard = ({
 											<span>Qty:</span>
 											<EditableField
 												value={item.quantity}
-												onChange={(val) =>
-													handleLineItemChange(index, "quantity", val)
-												}
+												name={`lineItem-${index}-quantity`}
+												onChange={handleLineItemChange}
 												type="number"
 												className="w-12 font-medium bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-600 rounded px-1"
 											/>
@@ -223,9 +230,8 @@ const AddJobCard = ({
 											<span className="font-medium">$</span>
 											<EditableField
 												value={item.unit_price}
-												onChange={(val) =>
-													handleLineItemChange(index, "unit_price", val)
-												}
+												name={`lineItem-${index}-unit_price`}
+												onChange={handleLineItemChange}
 												type="number"
 												className="w-16 font-medium bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-600 rounded px-1"
 											/>
@@ -251,7 +257,8 @@ const AddJobCard = ({
 									</p>
 									<EditableField
 										value={editableData.service}
-										onChange={(val) => handleFieldChange("service", val)}
+										name="service"
+										onChange={handleFieldChange}
 										className="text-sm font-medium text-slate-800 dark:text-white"
 									/>
 								</div>
@@ -281,11 +288,11 @@ const AddJobCard = ({
 										? ""
 										: editableData.location
 								}
-								onChange={(val) => handleFieldChange("location", val)}
+								onChange={(val) => handleFieldChange(val, "location")}
 								onSelect={(val) => {
 									// val is location.properties from GeoApify
 									if (val && val.formatted) {
-										handleFieldChange("location", val.formatted);
+										handleFieldChange(val.formatted, "location");
 									}
 									setIsEditingLocation(false);
 								}}
@@ -344,7 +351,8 @@ const AddJobCard = ({
 							</p>
 							<EditableField
 								value={editableData.scheduledStart}
-								onChange={(val) => handleFieldChange("scheduledStart", val)}
+								name="scheduledStart"
+								onChange={handleFieldChange}
 								type="datetime-local"
 								formatDisplay={(val) => {
 									if (!val) return "Schedule Time...";
@@ -372,9 +380,8 @@ const AddJobCard = ({
 							</p>
 							<EditableField
 								value={editableData.estimatedDuration}
-								onChange={(val) =>
-									handleFieldChange("estimatedDuration", parseInt(val) || 60)
-								}
+								name="estimatedDuration"
+								onChange={handleFieldChange}
 								type="number"
 								className="text-sm font-medium text-slate-800 dark:text-white"
 							/>
@@ -393,7 +400,8 @@ const AddJobCard = ({
 						</span>
 						<EditableField
 							value={editableData.total}
-							onChange={(val) => handleFieldChange("total", val)}
+							name="total"
+							onChange={handleFieldChange}
 							type="number"
 							// If we have line items, calculate total from them and disable manual edit if strict
 							// But usually best to allow override or make it read-only if line items exist
