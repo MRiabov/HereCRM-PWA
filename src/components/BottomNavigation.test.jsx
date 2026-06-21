@@ -1,5 +1,5 @@
 import React from "react";
-import { render, screen } from "@testing-library/react";
+import { render, screen, fireEvent } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { MemoryRouter } from "react-router-dom";
 import BottomNavigation from "./BottomNavigation";
@@ -14,6 +14,13 @@ vi.mock("../context/SettingsContext", () => ({
 	useSettings: vi.fn(),
 }));
 
+// Mock QuickActions to avoid testing its internal logic here
+vi.mock("./QuickActions", () => ({
+	default: ({ isOpen }) => (
+		<div data-testid="quick-actions-menu">{isOpen ? "Menu Open" : "Menu Closed"}</div>
+	),
+}));
+
 const renderWithRouter = (initialEntries = ["/"]) => {
 	return render(
 		<MemoryRouter initialEntries={initialEntries}>
@@ -26,12 +33,10 @@ describe("BottomNavigation", () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 		useSettings.mockReturnValue({ isSingleUserBusiness: false });
+		useUser.mockReturnValue({ user: {} });
 	});
 
 	it("renders basic nav items for an employee", () => {
-		useUser.mockReturnValue({
-			user: { publicMetadata: { role: "EMPLOYEE" } },
-		});
 		useSettings.mockReturnValue({
 			isSingleUserBusiness: false,
 			isAtLeastManager: false,
@@ -41,17 +46,12 @@ describe("BottomNavigation", () => {
 
 		expect(screen.getByText("Schedule")).toBeInTheDocument();
 		expect(screen.getByText("Map")).toBeInTheDocument();
+		expect(screen.getByText("Chat")).toBeInTheDocument();
 		expect(screen.queryByText("Pipeline")).not.toBeInTheDocument();
-		expect(screen.queryByText("Search")).not.toBeInTheDocument();
-		expect(
-			screen.getByRole("link", { name: /chat_bubble/ }),
-		).toBeInTheDocument();
+		expect(screen.getByText("add")).toBeInTheDocument(); // Quick Actions button
 	});
 
 	it("renders all nav items for an owner", () => {
-		useUser.mockReturnValue({
-			user: { publicMetadata: { role: "OWNER" } },
-		});
 		useSettings.mockReturnValue({
 			isSingleUserBusiness: false,
 			isAtLeastManager: true,
@@ -62,18 +62,25 @@ describe("BottomNavigation", () => {
 		expect(screen.getByText("Schedule")).toBeInTheDocument();
 		expect(screen.getByText("Pipeline")).toBeInTheDocument();
 		expect(screen.getByText("Dispatch")).toBeInTheDocument();
-		expect(screen.getByText("Search")).toBeInTheDocument();
+		expect(screen.getByText("Chat")).toBeInTheDocument();
+		expect(screen.getByText("add")).toBeInTheDocument();
 	});
 
-	it("hides center chat button when on chat screen", () => {
-		useUser.mockReturnValue({
-			user: { publicMetadata: { role: "owner" } },
+	it("toggles Quick Actions menu when button is clicked", () => {
+		useSettings.mockReturnValue({
+			isSingleUserBusiness: false,
+			isAtLeastManager: true,
 		});
 
-		renderWithRouter(["/chat"]);
+		renderWithRouter(["/schedule"]);
 
-		expect(
-			screen.queryByRole("link", { name: /chat_bubble/ }),
-		).not.toBeInTheDocument();
+		const toggleBtn = screen.getByText("add");
+		expect(screen.getByTestId("quick-actions-menu")).toHaveTextContent("Menu Closed");
+
+		fireEvent.click(toggleBtn);
+		expect(screen.getByTestId("quick-actions-menu")).toHaveTextContent("Menu Open");
+
+		fireEvent.click(toggleBtn);
+		expect(screen.getByTestId("quick-actions-menu")).toHaveTextContent("Menu Closed");
 	});
 });

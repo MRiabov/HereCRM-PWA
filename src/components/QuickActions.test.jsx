@@ -4,10 +4,10 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { MemoryRouter } from "react-router-dom";
 import QuickActions from "./QuickActions";
 import { useSettings } from "../context/SettingsContext";
+import { useUser } from "@clerk/clerk-react";
 
-const mockUseUser = vi.fn();
 vi.mock("@clerk/clerk-react", () => ({
-	useUser: () => mockUseUser(),
+	useUser: vi.fn(),
 	useAuth: vi.fn(),
 }));
 
@@ -27,7 +27,7 @@ describe("QuickActions", () => {
 
 	beforeEach(() => {
 		vi.clearAllMocks();
-		mockUseUser.mockReturnValue({
+		useUser.mockReturnValue({
 			user: {
 				publicMetadata: { role: "OWNER" },
 			},
@@ -37,15 +37,18 @@ describe("QuickActions", () => {
 		});
 	});
 
-	it("renders the toggle button initially", () => {
-		renderWithRouter(<QuickActions />);
-		expect(screen.getByText("add")).toBeInTheDocument();
+	it("renders nothing visible when closed", () => {
+		renderWithRouter(<QuickActions isOpen={false} onClose={() => {}} />);
+		const menu = screen.getByTestId("quick-actions-menu");
+		expect(menu).toHaveClass("opacity-0");
+		expect(menu).toHaveClass("pointer-events-none");
 	});
 
-	it("opens the menu when clicked", () => {
-		renderWithRouter(<QuickActions />);
-		const toggleBtn = screen.getByText("add");
-		fireEvent.click(toggleBtn);
+	it("renders menu items when open", () => {
+		renderWithRouter(<QuickActions isOpen={true} onClose={() => {}} />);
+		const menu = screen.getByTestId("quick-actions-menu");
+		expect(menu).toHaveClass("opacity-100");
+		expect(menu).toHaveClass("pointer-events-auto");
 
 		expect(screen.getByText("Invoice")).toBeInTheDocument();
 		expect(screen.getByText("Quote")).toBeInTheDocument();
@@ -55,15 +58,13 @@ describe("QuickActions", () => {
 	});
 
 	it("restricts Invoice and Quote for employees", () => {
-		mockUseUser.mockReturnValue({
+		useUser.mockReturnValue({
 			user: {
 				publicMetadata: { role: "EMPLOYEE" },
 			},
 		});
 
-		renderWithRouter(<QuickActions />);
-		const toggleBtn = screen.getByText("add");
-		fireEvent.click(toggleBtn);
+		renderWithRouter(<QuickActions isOpen={true} onClose={() => {}} />);
 
 		expect(screen.queryByText("Invoice")).not.toBeInTheDocument();
 		expect(screen.queryByText("Quote")).not.toBeInTheDocument();
@@ -77,19 +78,18 @@ describe("QuickActions", () => {
 			settings: { ...mockSettings, workflow_invoicing: "never" },
 		});
 
-		renderWithRouter(<QuickActions />);
-		const toggleBtn = screen.getByText("add");
-		fireEvent.click(toggleBtn);
+		renderWithRouter(<QuickActions isOpen={true} onClose={() => {}} />);
 
 		expect(screen.queryByText("Invoice")).not.toBeInTheDocument();
 		expect(screen.getByText("Quote")).toBeInTheDocument();
 	});
 
-	it("toggles menu state when receiving custom event", () => {
-		renderWithRouter(<QuickActions />);
+	it("calls onClose when backdrop is clicked", () => {
+		const onClose = vi.fn();
+		renderWithRouter(<QuickActions isOpen={true} onClose={onClose} />);
 
-		fireEvent(window, new CustomEvent("toggle-quick-actions"));
-
-		expect(screen.getByText("Invoice")).toBeInTheDocument();
+		const backdrop = screen.getByTestId("backdrop");
+		fireEvent.click(backdrop);
+		expect(onClose).toHaveBeenCalled();
 	});
 });
