@@ -1,84 +1,103 @@
-import React from "react";
-import { Link, useLocation } from "react-router-dom";
-import { useUser } from "@clerk/clerk-react";
+import React, { useState } from "react";
+import { useLocation } from "react-router-dom";
 import { useSettings } from "../context/SettingsContext";
 import NavLink from "./NavLink";
+import QuickActions from "./QuickActions";
 
 const BottomNavigation = () => {
 	const location = useLocation();
-	const { user } = useUser();
-	const {
-		isSingleUserBusiness,
-		userRole,
-		isOwner,
-		isManager,
-		isAtLeastManager,
-	} = useSettings();
+	const { isSingleUserBusiness, isAtLeastManager } = useSettings();
 	const currentPath = location.pathname;
-
-	const isChatScreen = currentPath.startsWith("/chat");
+	const [isQuickActionsOpen, setIsQuickActionsOpen] = useState(false);
 
 	return (
 		<nav className="shrink-0 bg-surface-light/95 dark:bg-surface-dark/95 backdrop-blur-lg border-t border-border-light dark:border-border-dark h-16 sm:h-20 pb-safe z-50">
-			<div className="flex justify-between items-center h-full max-w-md mx-auto px-2">
-				{/* 1. Schedule - Visible to all */}
-				<NavLink
-					to="/schedule"
-					icon="calendar_today"
-					label="Schedule"
-					active={currentPath === "/schedule"}
-				/>
-
-				{/* 2. Pipeline - Visible only to Manager/Owner */}
-				{isAtLeastManager && (
+			<div className="flex items-center h-full max-w-md mx-auto px-2 relative">
+				{/* Left Section */}
+				<div className="flex-1 flex justify-around items-center">
 					<NavLink
-						to="/pipeline"
-						icon="filter_alt"
-						label="Pipeline"
-						active={currentPath === "/pipeline"}
+						to="/schedule"
+						icon="calendar_today"
+						label="Schedule"
+						active={currentPath === "/schedule"}
 					/>
-				)}
-
-				{/* 3. Chat - Center Action - Visible to all except on Chat screen */}
-				{!isChatScreen ? (
-					<div className="relative -top-6">
-						<Link
+					{isAtLeastManager ? (
+						<NavLink
+							to="/pipeline"
+							icon="filter_alt"
+							label="Pipeline"
+							active={currentPath === "/pipeline"}
+						/>
+					) : (
+						<NavLink
 							to="/chat"
-							className="w-14 h-14 bg-primary hover:bg-primary-dark rounded-full shadow-lg shadow-blue-500/40 flex items-center justify-center text-white transition-transform active:scale-95 ring-4 ring-background-light dark:ring-background-dark"
-						>
-							<span className="material-icons-round text-2xl">chat_bubble</span>
-						</Link>
-					</div>
-				) : (
-					<div className="w-14"></div> // Spacer to keep layout
-				)}
+							icon="chat_bubble"
+							label="Chat"
+							active={currentPath.startsWith("/chat")}
+						/>
+					)}
+				</div>
 
-				{/* 4. Dispatch / Map - Visible to all, but label/path changes for Managers/Owners of multi-user businesses */}
-				{isAtLeastManager && !isSingleUserBusiness ? (
-					<NavLink
-						to="/dispatch"
-						icon="group"
-						label="Dispatch"
-						active={currentPath === "/dispatch"}
+				{/* Center Button - Quick Actions */}
+				<div className="relative -top-6 mx-2 shrink-0">
+					<button
+						onClick={() => setIsQuickActionsOpen(!isQuickActionsOpen)}
+						aria-label="Quick Actions"
+						className={`w-14 h-14 rounded-full flex items-center justify-center shadow-lg transition-transform active:scale-95 ring-4 ring-background-light dark:ring-background-dark ${isQuickActionsOpen ? "bg-slate-800 dark:bg-slate-700 rotate-[135deg]" : "bg-primary text-white hover:bg-primary-dark"}`}
+					>
+						<span className="material-icons-round text-3xl text-white">
+							add
+						</span>
+					</button>
+					<QuickActions
+						isOpen={isQuickActionsOpen}
+						onClose={() => setIsQuickActionsOpen(false)}
 					/>
-				) : (
-					<NavLink
-						to="/dispatch/map"
-						icon="map"
-						label="Map"
-						active={currentPath === "/dispatch/map"}
-					/>
-				)}
+				</div>
 
-				{/* 5. Search - Visible only to Manager/Owner */}
-				{isAtLeastManager && (
-					<NavLink
-						to="/search"
-						icon="search"
-						label="Search"
-						active={currentPath === "/search"}
-					/>
-				)}
+				{/* Right Section */}
+				<div className="flex-1 flex justify-around items-center">
+					{isAtLeastManager ? (
+						<>
+							<NavLink
+								to="/chat"
+								icon="chat_bubble"
+								label="Chat"
+								active={currentPath.startsWith("/chat")}
+							/>
+							{!isSingleUserBusiness ? (
+								<NavLink
+									to="/dispatch"
+									icon="group"
+									label="Dispatch"
+									active={currentPath === "/dispatch"}
+								/>
+							) : (
+								<NavLink
+									to="/dispatch/map"
+									icon="map"
+									label="Map"
+									active={currentPath === "/dispatch/map"}
+								/>
+							)}
+						</>
+					) : (
+						<>
+							<NavLink
+								to="/clients"
+								icon="people"
+								label="Clients"
+								active={currentPath.startsWith("/clients")}
+							/>
+							<NavLink
+								to="/dispatch/map"
+								icon="map"
+								label="Map"
+								active={currentPath === "/dispatch/map"}
+							/>
+						</>
+					)}
+				</div>
 			</div>
 		</nav>
 	);

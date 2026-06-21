@@ -1,25 +1,12 @@
-import React, { useState, useEffect } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import React from "react";
+import { useNavigate } from "react-router-dom";
 import { useUser } from "@clerk/clerk-react";
 import { useSettings } from "../context/SettingsContext";
 
-const QuickActions = () => {
-	const [isOpen, setIsOpen] = useState(false);
+const QuickActions = ({ isOpen, onClose }) => {
 	const navigate = useNavigate();
-	const location = useLocation();
 	const { settings } = useSettings();
 	const { user } = useUser();
-
-	const isChatScreen = location.pathname.startsWith("/chat");
-
-	useEffect(() => {
-		const handleToggle = () => {
-			setIsOpen((prev) => !prev);
-		};
-		window.addEventListener("toggle-quick-actions", handleToggle);
-		return () =>
-			window.removeEventListener("toggle-quick-actions", handleToggle);
-	}, []);
 
 	const userRole = user?.publicMetadata?.role?.toUpperCase() || "EMPLOYEE";
 	const isAtLeastManager = userRole === "OWNER" || userRole === "MANAGER";
@@ -88,44 +75,46 @@ const QuickActions = () => {
 		if (action.settingKey && settings) {
 			return settings[action.settingKey] !== "never";
 		}
-		if (action.path.startsWith("/marketing") && import.meta.env.VITE_ENABLE_MARKETING === "false") {
+		if (
+			action.path.startsWith("/marketing") &&
+			import.meta.env.VITE_ENABLE_MARKETING === "false"
+		) {
 			return false;
 		}
 		return true;
 	});
 
-	const toggleMenu = () => setIsOpen(!isOpen);
-
 	const handleAction = (path) => {
-		setIsOpen(false);
+		onClose();
 		navigate(path);
 	};
 
 	return (
-		<div
-			className={`absolute z-[60] flex flex-col items-end pointer-events-none ${isChatScreen ? "bottom-20 right-4" : "bottom-4 right-2"}`}
-		>
-			{/* Backdrop with blur */}
+		<div className="fixed inset-0 z-[60] pointer-events-none">
+			{/* Backdrop */}
 			{isOpen && (
 				<div
-					className="fixed inset-0 bg-slate-900/20 backdrop-blur-[2px] z-[-1] transition-opacity duration-300 pointer-events-auto"
-					onClick={() => setIsOpen(false)}
+					className="absolute inset-0 bg-slate-900/20 backdrop-blur-[2px] transition-opacity duration-300 pointer-events-auto"
+					onClick={onClose}
 				/>
 			)}
 
 			{/* Actions Menu */}
 			<div
-				className={`flex flex-col-reverse items-end gap-4 mb-5 transition-all duration-400 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${isOpen ? "opacity-100 translate-y-0 scale-100 pointer-events-auto" : "opacity-0 translate-y-8 scale-75 pointer-events-none"}`}
+				className={`absolute bottom-24 left-0 right-0 flex flex-col-reverse items-center gap-4 transition-all duration-400 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${isOpen ? "opacity-100 translate-y-0 scale-100 pointer-events-auto" : "opacity-0 translate-y-8 scale-75 pointer-events-none"}`}
 			>
 				{actions.map((action, index) => (
 					<button
 						key={action.path}
 						onClick={() => handleAction(action.path)}
-						className="flex flex-row-reverse items-center gap-4 group"
+						className="flex flex-row items-center gap-4 group"
 						style={{
 							transitionDelay: isOpen ? `${index * 40}ms` : "0ms",
 						}}
 					>
+						<span className="bg-white/90 dark:bg-surface-dark/90 backdrop-blur-md px-3 py-1.5 rounded-xl shadow-card border border-border-light dark:border-border-dark text-sm font-bold text-text-light dark:text-text-dark transform group-hover:translate-x-1 transition-transform">
+							{action.label}
+						</span>
 						<div
 							className={`w-12 h-12 rounded-full ${action.bgColor} ${action.color} flex items-center justify-center shadow-lg transform group-hover:scale-110 group-active:scale-90 transition-all duration-200 border border-white/20`}
 						>
@@ -133,26 +122,9 @@ const QuickActions = () => {
 								{action.icon}
 							</span>
 						</div>
-						<span className="bg-white/90 dark:bg-surface-dark/90 backdrop-blur-md px-3 py-1.5 rounded-xl shadow-card border border-border-light dark:border-border-dark text-sm font-bold text-text-light dark:text-text-dark transform group-hover:-translate-x-1 transition-transform">
-							{action.label}
-						</span>
 					</button>
 				))}
 			</div>
-
-			{/* Main Toggle Button - Hidden on Chat Screen as it's in the footer */}
-			{!isChatScreen && (
-				<button
-					onClick={toggleMenu}
-					className={`w-14 h-14 rounded-full flex items-center justify-center shadow-2xl transition-all duration-500 cubic-bezier(0.34,1.56,0.64,1) active:scale-90 pointer-events-auto ${
-						isOpen
-							? "bg-slate-800 dark:bg-slate-700 text-white rotate-[135deg] shadow-slate-900/30"
-							: "bg-primary text-white shadow-primary/40 hover:shadow-primary/60 hover:scale-105"
-					}`}
-				>
-					<span className="material-icons-round text-3xl font-bold">add</span>
-				</button>
-			)}
 		</div>
 	);
 };
