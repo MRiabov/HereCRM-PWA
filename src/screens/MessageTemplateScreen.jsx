@@ -215,7 +215,7 @@ const MessageTemplateScreen = () => {
 
 						example: {
 
-							body_text: [variables.map((v) => "example")], // Dummy example for now
+							body_text: [variables.map((v) => ALLOWED_VARIABLES[v] || "example")],
 
 						},
 
