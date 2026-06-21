@@ -51,6 +51,8 @@ const jobIcon = new L.Icon({
 	shadowSize: [41, 41],
 });
 
+const DEFAULT_LOCATION = [53.3498, -6.2603];
+
 // Component to update map center based on jobs
 const MapRecenter = ({ locations }) => {
 	const map = useMap();
@@ -111,7 +113,6 @@ const TechnicianTrackingScreen = () => {
 	const [jobs, setJobs] = useState([]);
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState(null);
-	const [locations, setLocations] = useState([]);
 
 	// User Location & Heading State
 	const [userLocation, setUserLocation] = useState(null);
@@ -119,11 +120,11 @@ const TechnicianTrackingScreen = () => {
 	const [isCompassMode, setIsCompassMode] = useState(false);
 	const [selectedEmployeeId, setSelectedEmployeeId] = useState("all");
 
-	// Default fallback location (Dublin)
-	const defaultLocation = [53.3498, -6.2603];
-	const currentLocation = userLocation
-		? [userLocation.lat, userLocation.lng]
-		: defaultLocation;
+	const currentLocation = React.useMemo(() => {
+		return userLocation
+			? [userLocation.lat, userLocation.lng]
+			: DEFAULT_LOCATION;
+	}, [userLocation]);
 
 	// Track User Location & Heading
 	useEffect(() => {
@@ -235,13 +236,6 @@ const TechnicianTrackingScreen = () => {
 			});
 
 			setJobs(processedJobs);
-
-			// For map centering/bounds, only use jobs with valid coordinates
-			const validLocations = processedJobs
-				.filter((j) => j.lat !== undefined && j.lat !== null && !isNaN(j.lat))
-				.map((j) => [j.lat, j.lng]);
-
-			setLocations(validLocations);
 		} catch (err) {
 			console.error("Failed to fetch jobs:", err);
 			setError(err.message);
@@ -253,6 +247,48 @@ const TechnicianTrackingScreen = () => {
 	useEffect(() => {
 		fetchJobs();
 	}, [user, isAtLeastManager]);
+
+	// Optimized filtering of jobs
+	const filteredJobs = React.useMemo(() => {
+		return jobs
+			.filter(
+				(job) =>
+					selectedEmployeeId === "all" ||
+					job.employee_id?.toString() === selectedEmployeeId ||
+					job.employee?.id?.toString() === selectedEmployeeId,
+			)
+			.filter(
+				(job) =>
+					job.lat !== undefined &&
+					job.lat !== null &&
+					!isNaN(job.lat) &&
+					job.lng !== undefined &&
+					job.lng !== null &&
+					!isNaN(job.lng),
+			);
+	}, [jobs, selectedEmployeeId]);
+
+	// Derive locations for map bounds and polyline
+	const validLocations = React.useMemo(() => {
+		return filteredJobs.map((job) => [job.lat, job.lng]);
+	}, [filteredJobs]);
+
+	// Combine user location with job locations for centering
+	const allLocations = React.useMemo(() => {
+		if (validLocations.length === 0) return currentLocation ? [currentLocation] : [];
+		return [currentLocation, ...validLocations];
+	}, [validLocations, currentLocation]);
+
+	// Memoize path options to prevent re-renders
+	const pathOptions = React.useMemo(
+		() => ({
+			color: "blue",
+			dashArray: "10, 10",
+			opacity: 0.6,
+			weight: 4,
+		}),
+		[],
+	);
 
 	return (
 		<div className="flex-1 flex flex-col relative overflow-hidden h-full">
@@ -389,47 +425,26 @@ const TechnicianTrackingScreen = () => {
 						)}
 
 						{/* Job Markers */}
-						{jobs
-							.filter(
-								(job) =>
-									selectedEmployeeId === "all" ||
-									job.employee_id?.toString() === selectedEmployeeId ||
-									job.employee?.id?.toString() === selectedEmployeeId,
-							)
-							.filter(
-								(job) =>
-									job.lat !== undefined &&
-									job.lat !== null &&
-									!isNaN(job.lat) &&
-									job.lng !== undefined &&
-									job.lng !== null &&
-									!isNaN(job.lng),
-							)
-							.map((job) => (
-								<JobMarker
-									key={job.id}
-									job={job}
-									icon={jobIcon}
-									onClick={handleJobClick}
-									onNavigate={handleNavigate}
-								/>
-							))}
+						{filteredJobs.map((job) => (
+							<JobMarker
+								key={job.id}
+								job={job}
+								icon={jobIcon}
+								onClick={handleJobClick}
+								onNavigate={handleNavigate}
+							/>
+						))}
 
 						{/* Route Line */}
-						{locations.length > 0 && (
+						{validLocations.length > 0 && (
 							<Polyline
-								positions={[currentLocation, ...locations]}
-								pathOptions={{
-									color: "blue",
-									dashArray: "10, 10",
-									opacity: 0.6,
-									weight: 4,
-								}}
+								positions={allLocations}
+								pathOptions={pathOptions}
 							/>
 						)}
 
-						{locations.length > 0 && (
-							<MapRecenter locations={[...locations, currentLocation]} />
+						{validLocations.length > 0 && (
+							<MapRecenter locations={allLocations} />
 						)}
 					</MapContainer>
 				</div>
