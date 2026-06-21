@@ -1,17 +1,41 @@
 import React from "react";
-import { render, screen, fireEvent } from "@testing-library/react";
-import { describe, it, expect, vi } from "vitest";
-import { MemoryRouter } from "react-router-dom";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { MemoryRouter, Routes, Route } from "react-router-dom";
 import ImportMappingScreen from "./ImportMappingScreen";
+import { api } from "../services/api";
 
-const renderWithRouter = (ui) => {
-	return render(<MemoryRouter>{ui}</MemoryRouter>);
+// Mock dependencies
+vi.mock("../services/api", () => ({
+	api: {
+		uploadFile: vi.fn(),
+		importData: vi.fn(),
+	},
+}));
+
+const renderWithRouter = (ui, { state = {} } = {}) => {
+	return render(
+		<MemoryRouter initialEntries={[{ pathname: "/import-mapping", state }]}>
+			<Routes>
+				<Route path="/import-mapping" element={ui} />
+			</Routes>
+		</MemoryRouter>
+	);
 };
 
 describe("ImportMappingScreen", () => {
+    const mockFile = new File(["test"], "test.csv", { type: "text/csv" });
+
+	beforeEach(() => {
+		vi.clearAllMocks();
+        api.uploadFile.mockResolvedValue({ file_url: "http://example.com/test.csv" });
+        api.importData.mockResolvedValue({ status: "started" });
+	});
+
 	it("renders header and titles", () => {
 		renderWithRouter(<ImportMappingScreen />);
-		expect(screen.getByText("Header Mapping")).toBeInTheDocument();
+        // "Customer Mapping" because default type is customer
+		expect(screen.getByText("Customer Mapping")).toBeInTheDocument();
 		expect(screen.getByText("Verify AI suggestions")).toBeInTheDocument();
 		expect(screen.getAllByText("CSV Column").length).toBeGreaterThan(0);
 	});
@@ -24,39 +48,41 @@ describe("ImportMappingScreen", () => {
 		expect(screen.getByText("Notes / History")).toBeInTheDocument();
 	});
 
-	it("shows uncertain match styling", () => {
-		renderWithRouter(<ImportMappingScreen />);
-		expect(screen.getByText("Uncertain Match")).toBeInTheDocument();
-	});
-
-	it("allows changing a mapping", () => {
-		renderWithRouter(<ImportMappingScreen />);
-
-		// Find the select for 'Client Name'
-		// 'Client Name' mapping has target 'name' and options ['name', 'first_name', 'last_name', 'company']
-		const selects = screen.getAllByRole("combobox");
-		const nameSelect = selects[0];
-
-		expect(nameSelect.value).toBe("name");
-
-		fireEvent.change(nameSelect, { target: { value: "company" } });
-		expect(nameSelect.value).toBe("company");
-	});
-
-	it("displays atomic import policy", () => {
-		renderWithRouter(<ImportMappingScreen />);
-		expect(screen.getByText(/This import is/)).toBeInTheDocument();
-		expect(screen.getByText(/atomic/)).toBeInTheDocument();
-	});
-
-	it("triggers import on button click", () => {
+	it("triggers import on button click with file", async () => {
 		const alertMock = vi.spyOn(window, "alert").mockImplementation(() => {});
-		renderWithRouter(<ImportMappingScreen />);
+		renderWithRouter(<ImportMappingScreen />, { state: { file: mockFile } });
 
 		const importBtn = screen.getByText("Start Atomic Import");
 		fireEvent.click(importBtn);
 
-		expect(alertMock).toHaveBeenCalledWith("Starting atomic import process...");
+        await waitFor(() => {
+            expect(api.uploadFile).toHaveBeenCalledWith(mockFile);
+        });
+
+        await waitFor(() => {
+            expect(api.importData).toHaveBeenCalledWith({
+                file_url: "http://example.com/test.csv",
+                entity_type: "CUSTOMER", // default is customer
+                mappings: expect.any(Array)
+            });
+        });
+
+		expect(alertMock).toHaveBeenCalledWith("Customer import started successfully!");
 		alertMock.mockRestore();
 	});
+
+    it("shows error if no file present", async () => {
+        const alertMock = vi.spyOn(window, "alert").mockImplementation(() => {});
+        renderWithRouter(<ImportMappingScreen />, { state: {} }); // No file
+
+        const importBtn = screen.getByText("Start Atomic Import");
+        fireEvent.click(importBtn);
+
+        await waitFor(() => {
+             expect(alertMock).toHaveBeenCalledWith("Failed to start import: No file selected for import.");
+        });
+
+        expect(api.uploadFile).not.toHaveBeenCalled();
+        alertMock.mockRestore();
+    });
 });

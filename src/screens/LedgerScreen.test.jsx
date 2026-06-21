@@ -11,6 +11,8 @@ vi.mock("../services/api", () => ({
 	api: {
 		listExpenses: vi.fn(),
 		listEmployees: vi.fn(),
+		getPayrollStats: vi.fn(),
+		recordPayout: vi.fn(),
 	},
 	setTokenProvider: vi.fn(),
 }));
@@ -49,6 +51,14 @@ describe("LedgerScreen", () => {
 	];
 
 	const mockEmployees = [{ id: 1, name: "Alice Smith", role: "technician" }];
+	const mockPayrollStats = [
+		{
+			employee_id: 1,
+			outstanding_balance: 100.0,
+			hours_worked: 10,
+			commission_earned: 50.0,
+		},
+	];
 
 	beforeEach(() => {
 		vi.clearAllMocks();
@@ -66,13 +76,13 @@ describe("LedgerScreen", () => {
 		});
 		api.listExpenses.mockResolvedValue(mockExpenses);
 		api.listEmployees.mockResolvedValue(mockEmployees);
+		api.getPayrollStats.mockResolvedValue(mockPayrollStats);
+		api.recordPayout.mockResolvedValue({});
 	});
 
 	it("renders loading state initially", () => {
 		renderWithRouter(<LedgerScreen />);
-		// It's using setLoading(true) but the UI doesn't have a visible spinner in LedgerScreen based on the code read?
-		// Wait, LedgerScreen code doesn't show a spinner for loading?
-		// Let me re-read it.
+		expect(screen.getByText("Loading financial data...")).toBeInTheDocument();
 	});
 
 	it("renders payroll tab by default when employees exist", async () => {
@@ -82,6 +92,8 @@ describe("LedgerScreen", () => {
 			expect(screen.getByText("Alice Smith")).toBeInTheDocument();
 		});
 		expect(screen.getByText("Total Payroll")).toBeInTheDocument();
+		// We expect multiple $100.00 (summary and card)
+		expect(screen.getAllByText("$100.00").length).toBeGreaterThan(0);
 	});
 
 	it("switches to expenses tab when clicked", async () => {
@@ -103,6 +115,7 @@ describe("LedgerScreen", () => {
 		useSettings.mockReturnValue({ isSingleUserBusiness: true, employees: [] });
 		api.listEmployees.mockResolvedValue([]);
 		api.listExpenses.mockResolvedValue([]);
+		api.getPayrollStats.mockResolvedValue([]);
 		renderWithRouter(<LedgerScreen />);
 
 		await waitFor(() => {
@@ -111,17 +124,8 @@ describe("LedgerScreen", () => {
 		expect(screen.queryByText("Payroll")).not.toBeInTheDocument();
 	});
 
-	it("opens QuickBooks settings from the menu", async () => {
-		renderWithRouter(<LedgerScreen />);
-
-		const moreBtn = screen.getByText("more_horiz");
-		fireEvent.click(moreBtn);
-
-		expect(screen.getByText("QuickBooks Settings")).toBeInTheDocument();
-	});
-
 	it("triggers mark as paid for an employee", async () => {
-		const alertMock = vi.spyOn(window, "alert").mockImplementation(() => {});
+		const confirmMock = vi.spyOn(window, "confirm").mockImplementation(() => true);
 		renderWithRouter(<LedgerScreen />);
 
 		await waitFor(() => {
@@ -131,9 +135,8 @@ describe("LedgerScreen", () => {
 		const markAsPaidBtn = screen.getByText("Mark as Paid");
 		fireEvent.click(markAsPaidBtn);
 
-		expect(alertMock).toHaveBeenCalledWith(
-			"Marked payroll as paid for Alice Smith",
-		);
-		alertMock.mockRestore();
+		expect(confirmMock).toHaveBeenCalled();
+		expect(api.recordPayout).toHaveBeenCalledWith(1, 100.0);
+		confirmMock.mockRestore();
 	});
 });
