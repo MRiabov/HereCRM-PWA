@@ -8,15 +8,7 @@ body {
 	padding: 0;
 	overflow: hidden;
 	-webkit-tap-highlight-color: transparent;
-}
-
-.no-scrollbar::-webkit-scrollbar {
-	display: none;
-}
-
-.no-scrollbar {
-	-ms-overflow-style: none;
-	scrollbar-width: none;
+	overscroll-behavior: none;
 }
 
 /* Material Symbols and Icons support */
@@ -66,15 +58,15 @@ body {
 
 /* Shared Form Styles */
 .form-screen {
-	@apply w-full h-full bg-white dark:bg-background-dark flex flex-col;
+	@apply w-full h-full bg-background-light dark:bg-background-dark flex flex-col;
 }
 
 .form-header {
-	@apply pt-12 pb-4 px-6 flex items-center justify-between sticky top-0 z-20 bg-white/95 dark:bg-surface-dark/95 backdrop-blur-sm border-b border-gray-100 dark:border-gray-800;
+	@apply pt-12 pb-4 px-6 flex items-center justify-between sticky top-0 z-20 bg-surface-light/95 dark:bg-surface-dark/95 backdrop-blur-sm border-b border-gray-100 dark:border-gray-800;
 }
 
 .form-main {
-	@apply flex-1 px-6 pt-6 pb-32 overflow-y-auto;
+	@apply flex-1 px-6 pt-6 pb-32 overflow-y-auto no-scrollbar;
 }
 
 .form-section-title {
@@ -98,7 +90,7 @@ body {
 }
 
 .form-footer {
-	@apply absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-white via-white dark:from-background-dark dark:via-background-dark to-transparent pt-10 z-30;
+	@apply absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-background-light via-background-light dark:from-background-dark dark:via-background-dark to-transparent pt-10 z-30;
 }
 
 .form-button-primary {
@@ -143,7 +135,7 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .shadow-glow {
-	box-shadow: 0 0 15px rgba(0, 102, 255, 0.3);
+	box-shadow: 0 0 15px rgba(25, 230, 94, 0.3);
 }
 
 @keyframes slide-up {

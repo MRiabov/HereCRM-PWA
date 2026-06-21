@@ -280,11 +280,11 @@ const TeamDispatch = () => {
 			/>
 
 			<main className="flex-1 overflow-y-auto no-scrollbar pb-40">
-				<div className="px-6 py-4 flex items-center justify-between bg-white dark:bg-gray-800/40 border-b border-gray-100 dark:border-gray-800">
+				<div className="px-6 py-4 flex items-center justify-between bg-white dark:bg-gray-800/40 border-b border-gray-100 dark:border-gray-800 sticky top-0 z-10 backdrop-blur-md">
 					<div className="flex items-center gap-1">
 						<button
 							onClick={() => changeDate(-1)}
-							className="p-1 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-400"
+							className="p-1 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-400 transition-colors"
 						>
 							<span className="material-symbols-outlined text-lg">
 								chevron_left
@@ -292,7 +292,7 @@ const TeamDispatch = () => {
 						</button>
 						<button
 							onClick={() => setSelectedDate(new Date())}
-							className={`px-2 py-0.5 text-xs font-bold rounded-full transition-colors ${
+							className={`px-3 py-1 text-xs font-bold rounded-full transition-colors ${
 								isToday(selectedDate)
 									? "bg-primary/10 text-primary"
 									: "bg-gray-100 dark:bg-gray-700 text-gray-500"
@@ -307,7 +307,7 @@ const TeamDispatch = () => {
 						</button>
 						<button
 							onClick={() => changeDate(1)}
-							className="p-1 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-400"
+							className="p-1 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-400 transition-colors"
 						>
 							<span className="material-symbols-outlined text-lg">
 								chevron_right
@@ -349,16 +349,16 @@ const TeamDispatch = () => {
 				)}
 
 				{!loading && !error && (
-					<div className="space-y-4 px-4">
+					<div className="space-y-4 px-4 pt-4">
 						{timelineRows.map(({ employee, jobs: empJobs }) => (
 							<div
 								key={employee.id}
-								className="bg-surface-light dark:bg-surface-dark p-4 rounded-2xl shadow-soft border border-gray-100 dark:border-gray-800"
+								className="bg-white dark:bg-surface-dark p-4 rounded-2xl shadow-soft border border-border-light dark:border-border-dark animate-fade-in"
 							>
 								<div className="flex items-center justify-between mb-3">
 									<div className="flex items-center gap-3">
 										<div className="relative">
-											<div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold border border-primary/20">
+											<div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold border border-primary/20 shadow-sm">
 												{employee.name ? employee.name.charAt(0) : "?"}
 											</div>
 											<div
@@ -398,7 +398,7 @@ const TeamDispatch = () => {
 									</div>
 								</div>
 
-								<div className="relative h-1.5 w-full bg-gray-100 dark:bg-gray-800 rounded-full flex overflow-hidden">
+								<div className="relative h-2 w-full bg-gray-100 dark:bg-gray-800 rounded-full flex overflow-hidden">
 									{calculateSegments(empJobs).map((seg, idx) => (
 										<div
 											key={idx}
@@ -421,11 +421,11 @@ const TeamDispatch = () => {
 												)
 											}
 											style={{ width: `${seg.width}%` }}
-											className={`h-full transition-opacity border-l border-white/20 first:border-l-0 ${
+											className={`h-full transition-all border-l border-white/20 first:border-l-0 ${
 												seg.type === "job"
-													? "bg-status-job cursor-pointer hover:opacity-80"
+													? "bg-status-job cursor-pointer hover:brightness-110"
 													: seg.type === "travel"
-														? "bg-status-travel cursor-pointer hover:opacity-80"
+														? "bg-status-travel cursor-pointer hover:brightness-110"
 														: "bg-status-idle"
 											}`}
 											data-testid={
@@ -451,13 +451,13 @@ const TeamDispatch = () => {
 
 						{/* Unassigned Jobs Section */}
 						{unassignedJobs.length > 0 && (
-							<div className="bg-surface-light dark:bg-surface-dark rounded-2xl shadow-soft border border-gray-100 dark:border-gray-800 flex flex-col mt-6">
-								<div className="px-5 py-3 border-b border-gray-100 dark:border-gray-800 flex items-center justify-between bg-surface-light dark:bg-surface-dark rounded-t-2xl">
+							<div className="bg-white dark:bg-surface-dark rounded-2xl shadow-soft border border-border-light dark:border-border-dark flex flex-col mt-6 animate-slide-up">
+								<div className="px-5 py-3 border-b border-gray-100 dark:border-gray-800 flex items-center justify-between bg-gray-50/50 dark:bg-surface-dark rounded-t-2xl">
 									<div className="flex items-center gap-2">
 										<h2 className="font-bold text-sm text-gray-900 dark:text-white uppercase tracking-tight">
 											Unassigned Jobs
 										</h2>
-										<span className="bg-red-500 text-white text-[10px] px-1.5 py-0.5 rounded-full font-black">
+										<span className="bg-red-500 text-white text-[10px] px-1.5 py-0.5 rounded-full font-black shadow-sm">
 											{unassignedJobs.length}
 										</span>
 									</div>
@@ -485,20 +485,20 @@ const TeamDispatch = () => {
 									{unassignedJobs.map((job) => (
 										<div
 											key={job.id}
-											className="min-w-[160px] bg-gray-50 dark:bg-gray-800/50 p-3 rounded-xl border border-dashed border-gray-300 dark:border-gray-700 flex flex-col gap-2 relative group cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700/50 transition-colors"
+											className="min-w-[160px] bg-gray-50 dark:bg-gray-800/50 p-3 rounded-xl border border-dashed border-gray-300 dark:border-gray-700 flex flex-col gap-2 relative group cursor-pointer hover:bg-white dark:hover:bg-gray-700/80 hover:shadow-sm transition-all"
 										>
 											<div className="flex justify-between items-start">
-												<span className="text-[10px] font-bold text-primary uppercase">
+												<span className="text-[10px] font-bold text-primary uppercase bg-primary/5 px-1.5 py-0.5 rounded">
 													{job.status}
 												</span>
-												<span className="text-[9px] text-gray-400">
+												<span className="text-[9px] text-gray-400 font-medium">
 													{job.estimated_duration || 60}m
 												</span>
 											</div>
 											<p className="text-xs font-bold text-gray-800 dark:text-white line-clamp-1">
 												{job.description}
 											</p>
-											<div className="flex items-center gap-1">
+											<div className="flex items-center gap-1 opacity-70">
 												<span className="material-symbols-outlined text-[12px] text-gray-400">
 													location_on
 												</span>
@@ -564,11 +564,11 @@ const TeamDispatch = () => {
 			{/* Modal for segment details */}
 			{selectedSegment && (
 				<div
-					className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-in fade-in duration-200"
+					className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-fade-in"
 					onClick={() => setSelectedSegment(null)}
 				>
 					<div
-						className="bg-white dark:bg-surface-dark rounded-2xl shadow-xl max-w-xs w-full p-6 text-gray-900 dark:text-white transform transition-all scale-100 animate-in zoom-in-95 duration-200"
+						className="bg-white dark:bg-surface-dark rounded-2xl shadow-card border border-border-light dark:border-border-dark max-w-xs w-full p-6 text-gray-900 dark:text-white transform transition-all scale-100 animate-dropdown"
 						onClick={(e) => e.stopPropagation()}
 					>
 						{selectedSegment.type === "job" ? (
@@ -579,7 +579,7 @@ const TeamDispatch = () => {
 								<p className="text-gray-500 dark:text-gray-400 text-sm mb-2 font-medium">
 									{selectedSegment.jobType}
 								</p>
-								<p className="text-gray-600 dark:text-gray-300 text-xs mb-6 leading-relaxed">
+								<p className="text-gray-600 dark:text-gray-300 text-xs mb-6 leading-relaxed bg-gray-50 dark:bg-gray-800 p-2 rounded-lg">
 									{selectedSegment.address}
 								</p>
 								<p className="text-primary text-xs font-bold mb-6">

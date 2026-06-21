@@ -8,46 +8,7 @@ import Header from "../components/Header";
 import LoadingState from "../components/LoadingState";
 import ErrorState from "../components/ErrorState";
 import UnscheduledJobs from "../components/UnscheduledJobs";
-
-const JobTimer = ({ begunAt, totalDurationSeconds, status }) => {
-	const [elapsed, setElapsed] = useState(0);
-
-	useEffect(() => {
-		if (status !== "IN_PROGRESS") {
-			setElapsed(totalDurationSeconds);
-			return;
-		}
-
-		const calculate = () => {
-			const start = new Date(begunAt).getTime();
-			const now = new Date().getTime();
-			const currentSession = Math.floor((now - start) / 1000);
-			setElapsed(totalDurationSeconds + currentSession);
-		};
-
-		calculate();
-		const interval = setInterval(calculate, 1000);
-		return () => clearInterval(interval);
-	}, [begunAt, totalDurationSeconds, status]);
-
-	const formatTime = (seconds) => {
-		const h = Math.floor(seconds / 3600);
-		const m = Math.floor((seconds % 3600) / 60);
-		const s = seconds % 60;
-
-		if (h > 0) return `${h}h ${m}m ${s}s`;
-		if (m > 0) return `${m}m ${s}s`;
-		return `${s}s`;
-	};
-
-	return (
-		<div className="flex items-center gap-1.5 px-2 py-1 rounded bg-blue-50 dark:bg-blue-900/30 text-primary text-[10px] font-bold uppercase tracking-wide">
-			<span className="material-icons-round text-[12px]">timer</span>
-			{status === "IN_PROGRESS" ? "Running: " : "Total: "}
-			{formatTime(elapsed)}
-		</div>
-	);
-};
+import JobTimer from "../components/JobTimer";
 
 const ScheduleScreen = () => {
 	const navigate = useNavigate();
@@ -367,7 +328,7 @@ const ScheduleScreen = () => {
 				</div>
 			</section>
 
-			<main className="flex-1 px-6 pb-24 overflow-y-auto relative">
+			<main className="flex-1 px-6 pb-24 overflow-y-auto no-scrollbar relative">
 				{loading && <LoadingState message="Fetching your schedule..." />}
 
 				{error && !loading && (
@@ -375,7 +336,7 @@ const ScheduleScreen = () => {
 				)}
 
 				{!loading && jobs.length === 0 && (
-					<div className="text-center py-16 px-4 relative z-10">
+					<div className="text-center py-16 px-4 relative z-10 animate-in fade-in zoom-in duration-500">
 						<div className="w-20 h-20 bg-gray-50 dark:bg-gray-800/50 rounded-full flex items-center justify-center mx-auto mb-4">
 							<span className="material-icons-round text-4xl text-gray-300 dark:text-gray-600">
 								calendar_today
@@ -448,7 +409,7 @@ const ScheduleScreen = () => {
 									)}
 
 									<div
-										className={`relative z-10 mb-6 flex gap-4 ${isCompleted ? "opacity-75 grayscale-[0.5]" : ""}`}
+										className={`relative z-10 mb-6 flex gap-4 transition-opacity duration-300 ${isCompleted ? "opacity-75 grayscale-[0.5]" : ""}`}
 									>
 										<div className="flex flex-col items-end min-w-[3.5rem] pt-3">
 											<span
@@ -465,11 +426,15 @@ const ScheduleScreen = () => {
 
 										<div
 											onClick={() => navigate(`/jobs/${job.id}/edit`)}
-											className={`flex-1 bg-white dark:bg-surface-dark rounded-2xl p-5 shadow-sm border ${isActive || isPaused ? "shadow-soft dark:shadow-none border-l-4 border-l-primary dark:border-l-primary border-t border-r border-b border-gray-100 dark:border-gray-800" : "border-gray-100 dark:border-gray-800"} cursor-pointer hover:border-primary/30 transition-all`}
+											className={`flex-1 bg-white dark:bg-surface-dark rounded-2xl p-5 shadow-sm border transition-all duration-300 cursor-pointer ${
+												isActive || isPaused
+													? "shadow-card border-l-4 border-l-primary dark:border-l-primary border-t border-r border-b border-gray-100 dark:border-gray-800 scale-[1.02]"
+													: "border-gray-100 dark:border-gray-800 hover:border-primary/30"
+											}`}
 										>
 											{isActive && (
 												<div className="flex justify-between items-start mb-2 gap-2">
-													<span className="inline-block px-2 py-1 rounded bg-blue-50 dark:bg-blue-900/30 text-primary text-xs font-bold uppercase tracking-wide">
+													<span className="inline-block px-2 py-1 rounded bg-blue-50 dark:bg-blue-900/30 text-primary text-xs font-bold uppercase tracking-wide animate-pulse">
 														In Progress
 													</span>
 													<JobTimer

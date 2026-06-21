@@ -187,15 +187,15 @@ const PipelineScreen = () => {
 	}
 
 	return (
-		<div className="flex flex-col h-full overflow-hidden">
+		<div className="flex flex-col h-full overflow-hidden bg-background-light dark:bg-background-dark">
 			<Header
 				title="Sales Pipeline"
 				subtitle="Conversion Metrics"
 				icon="filter_alt"
 			/>
 
-			<main className="flex-1 overflow-y-auto pb-24">
-				<section className="p-6 bg-white dark:bg-surface-dark/50 border-b border-border-light dark:border-border-dark">
+			<main className="flex-1 overflow-y-auto pb-24 no-scrollbar">
+				<section className="p-6 bg-white dark:bg-surface-dark/50 border-b border-border-light dark:border-border-dark sticky top-0 z-10 backdrop-blur-sm">
 					<div className="flex flex-col items-center gap-1">
 						{pipelineData.map((stage, index) => {
 							const isSelected = selectedStage === stage.key;
@@ -232,7 +232,7 @@ const PipelineScreen = () => {
 								<div
 									key={stage.key}
 									onClick={() => handleStageClick(stage.key)}
-									className={`h-14 ${stage.color} ${opacityClass} ${cursorClass} text-white flex items-center justify-between px-8 funnel-stage shadow-sm border-2 ${isSelected ? "border-yellow-400 ring-2 ring-yellow-400/30" : "border-transparent"} ${stage.isLost ? "h-20 pt-3 text-gray-500 dark:text-gray-400 funnel-stage-last shadow-inner" : ""}`}
+									className={`h-14 ${stage.color} ${opacityClass} ${cursorClass} text-white flex items-center justify-between px-8 funnel-stage shadow-sm border-2 transition-all duration-300 ${isSelected ? "border-yellow-400 ring-2 ring-yellow-400/30 scale-105" : "border-transparent"} ${stage.isLost ? "h-20 pt-3 text-gray-500 dark:text-gray-400 funnel-stage-last shadow-inner" : ""}`}
 									style={{
 										width: `${stageWidth}%`,
 										maxWidth: `${(320 * stageWidth) / 100}px`,
@@ -279,7 +279,7 @@ const PipelineScreen = () => {
 				<section className="p-6">
 					<div className="flex items-center justify-between mb-4">
 						<div className="flex items-center gap-2">
-							<h2 className="text-lg font-bold text-gray-900 dark:text-white">
+							<h2 className="text-lg font-bold text-gray-900 dark:text-white transition-all">
 								{selectedStage
 									? `${formatPipelineStage(selectedStage)} Customers`
 									: "All Customers"}
@@ -294,7 +294,7 @@ const PipelineScreen = () => {
 								</span>
 							</button>
 						</div>
-						<span className="text-xs font-bold bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400 px-2 py-1 rounded-full">
+						<span className="text-xs font-bold bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400 px-2 py-1 rounded-full animate-fade-in">
 							{customers.length} {selectedStage ? "Filtered" : "Total"}
 						</span>
 					</div>
@@ -303,23 +303,27 @@ const PipelineScreen = () => {
 						{loading && customers.length === 0 ? (
 							<LoadingState message="Filtering customers..." />
 						) : customers.length === 0 ? (
-							<div className="text-center py-8 text-gray-500">
-								No customers found in this stage.
+							<div className="text-center py-16 text-gray-500 dark:text-gray-400 flex flex-col items-center animate-fade-in">
+								<span className="material-symbols-outlined text-4xl mb-2 opacity-50">
+									filter_list_off
+								</span>
+								<p>No customers found in this stage.</p>
 							</div>
 						) : (
-							customers.map((customer) => {
+							customers.map((customer, idx) => {
 								return (
 									<div
 										key={customer.id}
-										className="bg-white dark:bg-surface-dark p-4 rounded-2xl shadow-soft border border-border-light dark:border-border-dark"
+										className="bg-white dark:bg-surface-dark p-4 rounded-2xl shadow-soft border border-border-light dark:border-border-dark animate-slide-up"
+										style={{ animationDelay: `${idx * 50}ms` }}
 									>
 										<div className="flex justify-between items-start mb-3">
 											<div className="flex items-center gap-3">
-												<div className="w-10 h-10 rounded-full bg-blue-50 dark:bg-blue-900/20 flex items-center justify-center text-primary font-bold">
+												<div className="w-10 h-10 rounded-full bg-blue-50 dark:bg-blue-900/20 flex items-center justify-center text-primary font-bold shadow-sm">
 													{customer.name.substring(0, 2).toUpperCase()}
 												</div>
 												<div>
-													<h3 className="font-bold text-gray-900 dark:text-white">
+													<h3 className="font-bold text-gray-900 dark:text-white line-clamp-1">
 														{customer.name}
 													</h3>
 													{customer.job_count > 0 && (
@@ -337,7 +341,7 @@ const PipelineScreen = () => {
 													onChange={(e) =>
 														handleStatusChange(customer.id, e.target.value)
 													}
-													className={`appearance-none bg-none bg-transparent text-base md:text-[10px] font-bold pl-0 pr-4 py-0 rounded-[2px] uppercase cursor-pointer focus:outline-none transition-all border border-transparent hover:border-gray-200 dark:hover:border-gray-700 ${getStatusColor(customer.pipeline_stage)}`}
+													className={`appearance-none bg-none bg-transparent text-[10px] font-bold pl-2 pr-5 py-1 rounded-lg uppercase cursor-pointer focus:outline-none transition-all border border-transparent hover:border-gray-200 dark:hover:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 ${getStatusColor(customer.pipeline_stage)}`}
 													style={{ backgroundImage: "none" }}
 												>
 													<option value="NOT_CONTACTED">Not Contacted</option>
@@ -348,20 +352,20 @@ const PipelineScreen = () => {
 													<option value="NOT_INTERESTED">Not Interested</option>
 													<option value="LOST">Lost</option>
 												</select>
-												<span className="material-symbols-outlined absolute right-0 top-1/2 -translate-y-1/2 text-[10px] pointer-events-none opacity-30 group-hover/status:opacity-60 transition-opacity">
+												<span className="material-symbols-outlined absolute right-1 top-1/2 -translate-y-1/2 text-[12px] pointer-events-none opacity-50 group-hover/status:opacity-100 transition-opacity">
 													expand_more
 												</span>
 											</div>
 										</div>
-										<div className="flex gap-2">
+										<div className="flex gap-2 pt-2 border-t border-gray-50 dark:border-gray-800">
 											<button
 												onClick={() => navigate(`/clients/${customer.id}`)}
-												className="flex-1 bg-white dark:bg-surface-dark border-2 border-primary text-primary py-2 rounded-xl text-sm font-bold flex items-center justify-center gap-2 active:scale-95 transition-transform"
+												className="flex-1 bg-gray-50 dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 active:scale-95 transition-all"
 											>
 												<span className="material-symbols-outlined text-sm">
 													visibility
 												</span>{" "}
-												View Profile
+												Profile
 											</button>
 											<div className="flex-[1.5] flex gap-2">
 												<button
@@ -369,7 +373,7 @@ const PipelineScreen = () => {
 														customer.phone &&
 														window.open(`tel:${customer.phone}`, "_self")
 													}
-													className={`flex-1 ${customer.phone ? "bg-primary text-white" : "bg-gray-100 dark:bg-gray-800 text-gray-400 dark:text-gray-500 cursor-not-allowed"} py-2 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 active:scale-95 transition-transform`}
+													className={`flex-1 ${customer.phone ? "bg-primary text-white hover:bg-primary-dark shadow-lg shadow-primary/20" : "bg-gray-100 dark:bg-gray-800 text-gray-400 dark:text-gray-500 cursor-not-allowed"} py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 active:scale-95 transition-all`}
 													disabled={!customer.phone}
 												>
 													<span className="material-symbols-outlined text-sm">
@@ -386,11 +390,11 @@ const PipelineScreen = () => {
 																"_blank",
 															)
 														}
-														className={`flex-1 ${customer.phone ? "bg-green-500 text-white" : "bg-gray-100 dark:bg-gray-800 text-gray-400 dark:text-gray-500 cursor-not-allowed"} py-2 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 active:scale-95 transition-transform`}
+														className={`w-10 ${customer.phone ? "bg-green-500 text-white hover:bg-green-600 shadow-lg shadow-green-500/20" : "bg-gray-100 dark:bg-gray-800 text-gray-400 dark:text-gray-500 cursor-not-allowed"} rounded-xl flex items-center justify-center active:scale-95 transition-all`}
 														disabled={!customer.phone}
 														title="WhatsApp"
 													>
-														<span className="material-symbols-outlined text-sm">
+														<span className="material-symbols-outlined text-lg">
 															chat
 														</span>
 													</button>

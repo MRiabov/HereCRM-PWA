@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useUser } from "@clerk/clerk-react";
 import {
 	MapContainer,
 	TileLayer,
@@ -79,24 +78,36 @@ const JobMarker = React.memo(({ job, icon, onClick, onNavigate }) => {
 			eventHandlers={eventHandlers}
 		>
 			<Popup>
-				<div className="min-w-[150px]">
-					<h3 className="font-bold text-sm mb-1">
+				<div className="min-w-[180px] p-1">
+					<h3 className="font-bold text-sm mb-1 text-gray-900">
 						{job.description || "Job #" + job.id}
 					</h3>
-					<div className="text-xs text-gray-500 mb-2">
-						<p>{job.customer?.name || "Unknown Customer"}</p>
-						<p>{new Date(job.scheduled_at).toLocaleString()}</p>
+					<div className="text-xs text-gray-500 mb-3 space-y-1">
+						<p className="flex items-center gap-1">
+							<span className="material-icons-round text-[14px]">person</span>
+							{job.customer?.name || "Unknown Customer"}
+						</p>
+						<p className="flex items-center gap-1">
+							<span className="material-icons-round text-[14px]">schedule</span>
+							{new Date(job.scheduled_at).toLocaleString([], {
+								month: "short",
+								day: "numeric",
+								hour: "2-digit",
+								minute: "2-digit",
+							})}
+						</p>
 						{job.employee && (
-							<p className="text-primary font-bold mt-1">
+							<p className="text-primary font-bold mt-1 bg-primary/10 px-2 py-0.5 rounded-md inline-block">
 								Tech: {job.employee.name}
 							</p>
 						)}
 					</div>
 					<button
-						onClick={() => onNavigate(`/jobs/${job.id}`)}
-						className="w-full bg-primary text-white text-xs py-1 px-2 rounded hover:bg-primary-dark transition-colors"
+						onClick={() => onNavigate(`/jobs/${job.id}/edit`)}
+						className="w-full bg-primary hover:bg-primary-dark text-white text-xs font-bold py-2 px-3 rounded-lg transition-all active:scale-95 flex items-center justify-center gap-2"
 					>
 						View Details
+						<span className="material-icons-round text-sm">arrow_forward</span>
 					</button>
 				</div>
 			</Popup>
@@ -166,7 +177,10 @@ const TechnicianTrackingScreen = () => {
 	const handleLocateMe = () => {
 		const map = mapRef.current;
 		if (map && userLocation) {
-			map.flyTo([userLocation.lat, userLocation.lng], 16);
+			map.flyTo([userLocation.lat, userLocation.lng], 16, {
+				animate: true,
+				duration: 1.5,
+			});
 		}
 	};
 
@@ -255,18 +269,23 @@ const TechnicianTrackingScreen = () => {
 	}, [user, isAtLeastManager]);
 
 	return (
-		<div className="flex-1 flex flex-col relative overflow-hidden h-full">
-			{/* Header / Search Overlay */}
-			{isAtLeastManager && !isSingleUserBusiness && (
-				<header className="absolute top-0 left-0 right-0 z-[1000] pt-12 pb-4 px-4 pointer-events-none">
-					<div className="relative group pointer-events-auto max-w-md mx-auto">
-						<div className="absolute inset-y-0 left-4 flex items-center pointer-events-none">
-							<span className="material-symbols-outlined text-primary">
-								group
-							</span>
+		<div className="flex-1 flex flex-col relative overflow-hidden h-full bg-background-light dark:bg-background-dark">
+			{/* Floating Header for Filters */}
+			<div className="absolute top-4 left-4 right-4 z-[1000] flex gap-3 pointer-events-none">
+				<button
+					onClick={() => navigate(-1)}
+					className="w-12 h-12 bg-white/90 dark:bg-surface-dark/90 backdrop-blur-xl rounded-2xl shadow-lg flex items-center justify-center text-gray-700 dark:text-gray-200 pointer-events-auto hover:scale-105 transition-transform"
+				>
+					<span className="material-icons-round">arrow_back</span>
+				</button>
+
+				{isAtLeastManager && !isSingleUserBusiness && (
+					<div className="flex-1 relative group pointer-events-auto">
+						<div className="absolute inset-y-0 left-3 flex items-center pointer-events-none">
+							<span className="material-icons-round text-primary">group</span>
 						</div>
 						<select
-							className="w-full pl-11 pr-10 py-3 bg-white/90 dark:bg-surface-dark/90 backdrop-blur-xl border-none rounded-2xl shadow-lg focus:ring-2 focus:ring-primary text-base md:text-sm font-bold transition-all appearance-none"
+							className="w-full h-12 pl-10 pr-10 bg-white/90 dark:bg-surface-dark/90 backdrop-blur-xl border-none rounded-2xl shadow-lg focus:ring-2 focus:ring-primary text-sm font-bold text-gray-800 dark:text-white transition-all appearance-none cursor-pointer hover:bg-white dark:hover:bg-surface-dark"
 							value={selectedEmployeeId}
 							onChange={(e) => {
 								const val = e.target.value;
@@ -277,6 +296,7 @@ const TechnicianTrackingScreen = () => {
 										mapRef.current?.flyTo(
 											[emp.current_latitude, emp.current_longitude],
 											15,
+											{ animate: true, duration: 1.5 },
 										);
 									}
 								}
@@ -289,14 +309,14 @@ const TechnicianTrackingScreen = () => {
 								</option>
 							))}
 						</select>
-						<div className="absolute inset-y-0 right-4 flex items-center pointer-events-none">
-							<span className="material-symbols-outlined text-gray-400">
+						<div className="absolute inset-y-0 right-3 flex items-center pointer-events-none">
+							<span className="material-icons-round text-gray-400">
 								expand_more
 							</span>
 						</div>
 					</div>
-				</header>
-			)}
+				)}
+			</div>
 
 			{/* Map Area */}
 			<main className="flex-1 relative z-0 overflow-hidden bg-gray-100 dark:bg-gray-900">
@@ -315,7 +335,7 @@ const TechnicianTrackingScreen = () => {
 					className="w-full h-full transition-transform duration-500 ease-out will-change-transform"
 					style={{
 						transform: isCompassMode
-							? `scale(1.5) rotate(-${heading}deg)`
+							? `scale(1.3) rotate(-${heading}deg)`
 							: "rotate(0deg)",
 						transformOrigin: "center center",
 					}}
@@ -352,13 +372,18 @@ const TechnicianTrackingScreen = () => {
 									icon={technicianIcon}
 								>
 									<Popup>
-										<div className="text-center p-1">
-											<h3 className="font-bold text-sm">{emp.name}</h3>
-											<p className="text-[10px] text-gray-500 uppercase font-bold">
+										<div className="text-center p-2 min-w-[120px]">
+											<div className="w-10 h-10 bg-gray-100 rounded-full mx-auto mb-2 flex items-center justify-center font-bold text-gray-600 border-2 border-white shadow-sm">
+												{emp.name?.charAt(0) || "?"}
+											</div>
+											<h3 className="font-bold text-sm text-gray-900">
+												{emp.name}
+											</h3>
+											<p className="text-[10px] text-gray-500 uppercase font-bold tracking-wider mb-1">
 												{emp.role}
 											</p>
 											{emp.location_updated_at && (
-												<p className="text-[9px] text-gray-400 mt-1">
+												<p className="text-[9px] text-gray-400">
 													Updated:{" "}
 													{new Date(
 														emp.location_updated_at,
@@ -376,10 +401,10 @@ const TechnicianTrackingScreen = () => {
 							selectedEmployeeId === user?.id?.toString()) && (
 							<Marker position={currentLocation} icon={technicianIcon}>
 								<Popup>
-									<div className="text-center">
-										<h3 className="font-bold">You are here</h3>
+									<div className="text-center p-2">
+										<h3 className="font-bold text-gray-900">You are here</h3>
 										{userLocation && (
-											<p className="text-xs text-gray-500">
+											<p className="text-xs text-gray-500 mt-1">
 												Accuracy: ±{Math.round(userLocation.accuracy)}m
 											</p>
 										)}
@@ -420,10 +445,11 @@ const TechnicianTrackingScreen = () => {
 							<Polyline
 								positions={[currentLocation, ...locations]}
 								pathOptions={{
-									color: "blue",
+									color: "#3b82f6", // Blue-500
 									dashArray: "10, 10",
 									opacity: 0.6,
 									weight: 4,
+									lineCap: "round",
 								}}
 							/>
 						)}
@@ -435,22 +461,22 @@ const TechnicianTrackingScreen = () => {
 				</div>
 
 				{/* Map Controls */}
-				<div className="absolute bottom-6 right-4 flex flex-col gap-2 z-[400]">
+				<div className="absolute bottom-32 right-4 flex flex-col gap-3 z-[400]">
 					<button
 						onClick={handleLocateMe}
-						className={`w-12 h-12 ${userLocation ? "text-blue-500" : "text-gray-600"} bg-white/90 dark:bg-surface-dark/90 backdrop-blur-md rounded-full shadow-lg flex items-center justify-center dark:text-gray-300 hover:bg-white transition-colors`}
+						className={`w-12 h-12 ${userLocation ? "text-primary" : "text-gray-600"} bg-white/90 dark:bg-surface-dark/90 backdrop-blur-md rounded-2xl shadow-lg flex items-center justify-center dark:text-gray-300 hover:bg-white hover:scale-105 transition-all`}
 						title="Locate Me"
 					>
-						<span className="material-symbols-outlined">my_location</span>
+						<span className="material-icons-round">my_location</span>
 					</button>
 
 					<button
 						onClick={toggleCompassMode}
-						className={`w-12 h-12 ${isCompassMode ? "text-blue-500 rotate-180" : "text-gray-600"} bg-white/90 dark:bg-surface-dark/90 backdrop-blur-md rounded-full shadow-lg flex items-center justify-center dark:text-gray-300 hover:bg-white transition-all duration-300`}
+						className={`w-12 h-12 ${isCompassMode ? "text-primary rotate-180" : "text-gray-600"} bg-white/90 dark:bg-surface-dark/90 backdrop-blur-md rounded-2xl shadow-lg flex items-center justify-center dark:text-gray-300 hover:bg-white hover:scale-105 transition-all duration-300`}
 						title="Compass Mode (Twist Map)"
 					>
 						<span
-							className="material-symbols-outlined"
+							className="material-icons-round"
 							style={{
 								transform: `rotate(${isCompassMode ? 0 : -heading}deg)`,
 								transition: "transform 0.3s",
@@ -460,8 +486,8 @@ const TechnicianTrackingScreen = () => {
 						</span>
 					</button>
 
-					<button className="w-12 h-12 bg-white/90 dark:bg-surface-dark/90 backdrop-blur-md rounded-full shadow-lg flex items-center justify-center text-gray-600 dark:text-gray-300 hover:bg-white transition-colors">
-						<span className="material-symbols-outlined">layers</span>
+					<button className="w-12 h-12 bg-white/90 dark:bg-surface-dark/90 backdrop-blur-md rounded-2xl shadow-lg flex items-center justify-center text-gray-600 dark:text-gray-300 hover:bg-white hover:scale-105 transition-all">
+						<span className="material-icons-round">layers</span>
 					</button>
 				</div>
 			</main>
