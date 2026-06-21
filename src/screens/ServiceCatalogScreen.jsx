@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { api } from "../services/api";
+import EmptyState from "../components/EmptyState";
 
 const ServiceCatalogScreen = () => {
 	const navigate = useNavigate();
@@ -107,9 +108,11 @@ const ServiceCatalogScreen = () => {
 								/>
 							))}
 							{!loading && filteredServices.length === 0 && (
-								<div className="text-center py-10 text-gray-500">
-									No services found. Click "Add New Service" to get started.
-								</div>
+								<EmptyState
+									title="No services found"
+									description="Click 'Add New Service' to get started."
+									icon="build"
+								/>
 							)}
 						</div>
 					)}

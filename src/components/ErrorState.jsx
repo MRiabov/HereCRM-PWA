@@ -7,7 +7,7 @@ const ErrorState = ({
 	icon = "error_outline",
 }) => {
 	return (
-		<div className="flex flex-col items-center justify-center py-12 px-6 text-center animate-in zoom-in-95 duration-300">
+		<div className="flex flex-col items-center justify-center py-12 px-6 text-center animate-in fade-in duration-500">
 			<div className="w-20 h-20 bg-red-50 dark:bg-red-900/20 rounded-full flex items-center justify-center mb-6 shadow-sm">
 				<span className="material-icons-round text-4xl text-red-500">
 					{icon}
