@@ -1,10 +1,11 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { api } from "../services/api";
-import { useSettings } from "../context/SettingsContext";
-import Header from "../components/Header";
-import LoadingState from "../components/LoadingState";
+import CustomerCardSkeleton from "../components/CustomerCardSkeleton";
 import ErrorState from "../components/ErrorState";
+import Header from "../components/Header";
+import PipelineFunnelSkeleton from "../components/PipelineFunnelSkeleton";
+import { useSettings } from "../context/SettingsContext";
+import { api } from "../services/api";
 import { formatPipelineStage } from "../utils/formatters";
 
 const PipelineScreen = () => {
@@ -52,6 +53,7 @@ const PipelineScreen = () => {
 
 	useEffect(() => {
 		fetchData();
+		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [selectedStage]);
 
 	// Helper data for funnel top
@@ -88,23 +90,23 @@ const PipelineScreen = () => {
 		{
 			key: "CONVERTED_ONCE",
 			label: "Converted",
-			count: pipeline_breakdown["CONVERTED_ONCE"]?.count || 0,
-			value: pipeline_breakdown["CONVERTED_ONCE"]?.value || 0,
+			count: pipeline_breakdown.CONVERTED_ONCE?.count || 0,
+			value: pipeline_breakdown.CONVERTED_ONCE?.value || 0,
 			color: "bg-blue-400",
 			textColor: "text-blue-50",
 		},
 		{
 			key: "CONVERTED_RECURRENT",
 			label: "Returning",
-			count: pipeline_breakdown["CONVERTED_RECURRENT"]?.count || 0,
-			value: pipeline_breakdown["CONVERTED_RECURRENT"]?.value || 0,
+			count: pipeline_breakdown.CONVERTED_RECURRENT?.count || 0,
+			value: pipeline_breakdown.CONVERTED_RECURRENT?.value || 0,
 			color: "bg-blue-300",
 			textColor: "text-blue-900/60",
 		},
 		{
 			key: "LOST",
 			label: "Lost",
-			count: pipeline_breakdown["LOST"]?.count || 0,
+			count: pipeline_breakdown.LOST?.count || 0,
 			value: 0,
 			color: "bg-gray-200 dark:bg-gray-700",
 			isLost: true,
@@ -131,7 +133,7 @@ const PipelineScreen = () => {
 			);
 		} catch (err) {
 			console.error("Failed to update status:", err);
-			alert("Failed to update status: " + err.message);
+			alert(`Failed to update status: ${err.message}`);
 		}
 	};
 
@@ -164,9 +166,14 @@ const PipelineScreen = () => {
 					subtitle="Conversion Metrics"
 					icon="filter_alt"
 				/>
-				<div className="flex-1 flex items-center justify-center">
-					<LoadingState message="Analyzing your sales funnel..." />
-				</div>
+				<main className="flex-1 overflow-y-auto pb-24">
+					<PipelineFunnelSkeleton />
+					<div className="p-6 space-y-4">
+						<CustomerCardSkeleton />
+						<CustomerCardSkeleton />
+						<CustomerCardSkeleton />
+					</div>
+				</main>
 			</div>
 		);
 	}
@@ -232,6 +239,13 @@ const PipelineScreen = () => {
 								<div
 									key={stage.key}
 									onClick={() => handleStageClick(stage.key)}
+									onKeyDown={(e) => {
+										if (e.key === "Enter" || e.key === " ") {
+											handleStageClick(stage.key);
+										}
+									}}
+									role="button"
+									tabIndex={0}
 									className={`h-14 ${stage.color} ${opacityClass} ${cursorClass} text-white flex items-center justify-between px-8 funnel-stage shadow-sm border-2 ${isSelected ? "border-yellow-400 ring-2 ring-yellow-400/30" : "border-transparent"} ${stage.isLost ? "h-20 pt-3 text-gray-500 dark:text-gray-400 funnel-stage-last shadow-inner" : ""}`}
 									style={{
 										width: `${stageWidth}%`,
@@ -285,6 +299,7 @@ const PipelineScreen = () => {
 									: "All Customers"}
 							</h2>
 							<button
+								type="button"
 								onClick={() => navigate("/search")}
 								className="flex items-center justify-center p-1 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors"
 								title="Show All Clients"
@@ -301,7 +316,11 @@ const PipelineScreen = () => {
 
 					<div className="space-y-4">
 						{loading && customers.length === 0 ? (
-							<LoadingState message="Filtering customers..." />
+							<>
+								<CustomerCardSkeleton />
+								<CustomerCardSkeleton />
+								<CustomerCardSkeleton />
+							</>
 						) : customers.length === 0 ? (
 							<div className="text-center py-8 text-gray-500">
 								No customers found in this stage.
@@ -355,6 +374,7 @@ const PipelineScreen = () => {
 										</div>
 										<div className="flex gap-2">
 											<button
+												type="button"
 												onClick={() => navigate(`/clients/${customer.id}`)}
 												className="flex-1 bg-white dark:bg-surface-dark border-2 border-primary text-primary py-2 rounded-xl text-sm font-bold flex items-center justify-center gap-2 active:scale-95 transition-transform"
 											>
@@ -365,6 +385,7 @@ const PipelineScreen = () => {
 											</button>
 											<div className="flex-[1.5] flex gap-2">
 												<button
+													type="button"
 													onClick={() =>
 														customer.phone &&
 														window.open(`tel:${customer.phone}`, "_self")
@@ -379,6 +400,7 @@ const PipelineScreen = () => {
 												</button>
 												{settings?.workflow_show_whatsapp_button && (
 													<button
+														type="button"
 														onClick={() =>
 															customer.phone &&
 															window.open(
