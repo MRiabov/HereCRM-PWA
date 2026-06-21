@@ -4,6 +4,8 @@ import { api } from "../services/api";
 import Header from "../components/Header";
 import ChatMessage from "../components/chat/ChatMessage";
 import HelpModal from "../components/HelpModal";
+import ChatSkeleton from "../components/ChatSkeleton";
+import EmptyState from "../components/EmptyState";
 
 const parseResponse = (content) => {
 	let parsed = content;
@@ -667,6 +669,15 @@ const ChatScreen = () => {
 					</div>
 				}
 				backButton={true}
+				rightAction={
+					<button
+						type="button"
+						onClick={() => setShowHelp(true)}
+						className="bg-slate-100 dark:bg-slate-800 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 w-9 h-9 rounded-full flex items-center justify-center shadow-sm border border-slate-200 dark:border-slate-700 transition-all hover:scale-105"
+					>
+						<span className="material-icons-round text-lg">question_mark</span>
+					</button>
+				}
 			/>
 
 			<main
@@ -679,28 +690,14 @@ const ChatScreen = () => {
 					</span>
 				</div>
 
-				{loading && (
-					<div className="flex justify-center py-4">
-						<div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-					</div>
-				)}
+				{loading && <ChatSkeleton />}
 
 				{!loading && chatHistory.length === 0 && (
-					<div className="flex flex-col items-center justify-center py-20 text-center space-y-4 px-8 mt-10">
-						<div className="w-20 h-20 bg-blue-50 dark:bg-blue-900/20 rounded-full flex items-center justify-center text-primary/40">
-							<span className="material-icons-round text-5xl">
-								chat_bubble_outline
-							</span>
-						</div>
-						<div>
-							<p className="text-lg font-bold text-slate-700 dark:text-slate-200">
-								No messages yet
-							</p>
-							<p className="text-sm text-slate-400 dark:text-slate-500 mt-1">
-								Start the conversation by sending a message below.
-							</p>
-						</div>
-					</div>
+					<EmptyState
+						icon="chat_bubble_outline"
+						title="No messages yet"
+						description="Start the conversation by sending a message below."
+					/>
 				)}
 
 				{!loading &&
@@ -749,13 +746,23 @@ const ChatScreen = () => {
 						<button
 							key={t}
 							onClick={() => handleSuggestionClick(t)}
-							className="whitespace-nowrap px-3 py-1.5 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-medium rounded-full border border-transparent hover:border-slate-300 dark:hover:border-slate-600 transition-all"
+							className="whitespace-nowrap px-3 py-1.5 bg-slate-50 dark:bg-slate-800/50 text-slate-600 dark:text-slate-300 text-xs font-medium rounded-full border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 transition-all"
 						>
 							{t}
 						</button>
 					))}
 				</div>
-				<div className="flex items-center gap-3">
+				<div className="flex items-end gap-3">
+					<button
+						type="button"
+						onClick={() => {
+							window.dispatchEvent(new CustomEvent("toggle-quick-actions"));
+						}}
+						className="w-10 h-10 mb-0.5 shrink-0 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all active:scale-95 flex items-center justify-center"
+					>
+						<span className="material-icons-round text-2xl">add</span>
+					</button>
+
 					<input
 						type="file"
 						ref={fileInputRef}
@@ -768,7 +775,7 @@ const ChatScreen = () => {
 					>
 						<span className="material-icons-round text-2xl">attach_file</span>
 					</button>
-					<div className="flex-1 bg-slate-100 dark:bg-slate-800 rounded-[20px] px-4 py-2.5 flex items-center gap-2 focus-within:ring-2 focus-within:ring-primary/20 transition-all">
+					<div className="flex-1 bg-slate-100 dark:bg-slate-800 rounded-[20px] px-4 py-2.5 flex items-center gap-2 focus-within:ring-2 focus-within:ring-primary/20 transition-all min-h-[44px]">
 						<textarea
 							ref={textInputRef}
 							value={message}
@@ -788,40 +795,15 @@ const ChatScreen = () => {
 							}
 						/>
 					</div>
-					{message.trim().length > 0 ? (
-						<button
-							onClick={handleSend}
-							disabled={loading}
-							className="p-2.5 rounded-full bg-primary hover:bg-green-600 text-white shadow-md hover:shadow-lg transition-all active:scale-95 disabled:opacity-50 disabled:scale-100 animate-in fade-in zoom-in duration-200 shrink-0"
-						>
-							<span className="material-icons-round text-xl flex items-center justify-center">
-								send
-							</span>
-						</button>
-					) : (
-						<div className="relative flex-none">
-							<button
-								type="button"
-								onClick={() => setShowHelp(true)}
-								className="absolute bottom-full left-1/2 -translate-x-1/2 mb-3 bg-slate-100 dark:bg-slate-800 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 w-8 h-8 rounded-full flex items-center justify-center shadow-sm border border-slate-200 dark:border-slate-700 transition-all hover:scale-110 z-10"
-							>
-								<span className="material-icons-round text-base">
-									question_mark
-								</span>
-							</button>
-							<button
-								type="button"
-								onClick={() => {
-									window.dispatchEvent(new CustomEvent("toggle-quick-actions"));
-								}}
-								className="w-11 h-11 shrink-0 rounded-full bg-primary text-white shadow-md hover:shadow-lg transition-all active:scale-95 flex items-center justify-center p-0 overflow-hidden"
-							>
-								<span className="material-icons-round text-2xl leading-none flex items-center justify-center">
-									add
-								</span>
-							</button>
-						</div>
-					)}
+					<button
+						onClick={handleSend}
+						disabled={loading || !message.trim()}
+						className="mb-0.5 p-2.5 rounded-full bg-primary hover:bg-green-600 text-white shadow-md hover:shadow-lg transition-all active:scale-95 disabled:opacity-50 disabled:scale-100 disabled:shadow-none shrink-0"
+					>
+						<span className="material-icons-round text-xl flex items-center justify-center">
+							send
+						</span>
+					</button>
 				</div>
 			</footer>
 			{showHelp && <HelpModal onClose={() => setShowHelp(false)} />}
