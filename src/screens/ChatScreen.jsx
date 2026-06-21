@@ -764,7 +764,7 @@ const ChatScreen = () => {
 					/>
 					<button
 						onClick={handleAttach}
-						className="hidden p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors shrink-0"
+						className="p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors shrink-0"
 					>
 						<span className="material-icons-round text-2xl">attach_file</span>
 					</button>

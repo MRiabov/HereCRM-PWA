@@ -676,7 +676,7 @@ const NewJobScreen = () => {
 						{lineItems.map((item) => (
 							<div
 								key={item.id}
-								className="p-4 bg-gray-50 dark:bg-gray-800/50 rounded-xl space-y-3"
+								className="p-4 bg-gray-50 dark:bg-gray-800/50 rounded-xl space-y-3 border border-gray-100 dark:border-gray-700"
 							>
 								<input
 									placeholder="Description"
@@ -940,9 +940,9 @@ const NewJobScreen = () => {
 												estimatedDuration: mins,
 											}))
 										}
-										className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+										className={`px-4 py-2.5 rounded-xl text-sm font-bold transition-all ${
 											formData.estimatedDuration === mins
-												? "bg-primary text-white"
+												? "bg-primary text-white shadow-md transform scale-105"
 												: "bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700"
 										}`}
 									>
