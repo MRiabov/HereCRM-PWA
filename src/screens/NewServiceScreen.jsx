@@ -3,6 +3,10 @@ import { useNavigate } from "react-router-dom";
 import { api } from "../services/api";
 import { useToast } from "../context/ToastContext";
 import ActionModal from "../components/ActionModal";
+import FormLayout from "../components/ui/FormLayout";
+import Input from "../components/ui/Input";
+import TextArea from "../components/ui/TextArea";
+import Button from "../components/ui/Button";
 
 const NewServiceScreen = () => {
 	const navigate = useNavigate();
@@ -66,128 +70,65 @@ const NewServiceScreen = () => {
 		}
 	};
 
-	const handleCancel = () => {
-		navigate(-1);
-	};
-
 	return (
-		<div className="form-screen">
-			<header className="form-header">
-				<div className="flex items-center gap-4">
-					<button
-						onClick={handleCancel}
-						className="p-1 -ml-1 text-gray-400 hover:text-gray-600 dark:hover:text-white transition-colors"
-					>
-						<span className="material-symbols-outlined text-2xl">close</span>
-					</button>
-					<h1 className="text-xl font-bold text-gray-900 dark:text-white">
-						New Service
-					</h1>
-				</div>
-			</header>
-
-			<main className="form-main no-scrollbar">
-				<form onSubmit={handleSubmit} className="space-y-8">
-					<section>
-						<label className="form-section-title">Service Details</label>
-						<div className="space-y-4">
-							<div>
-								<label className="form-label" htmlFor="service-name">
-									Service Name *
-								</label>
-								<input
-									id="service-name"
-									name="name"
-									value={formData.name}
-									onChange={handleInputChange}
-									autoComplete="off"
-									className={`w-full px-4 py-3.5 rounded-xl bg-white dark:bg-surface-dark focus:ring-2 outline-none transition-all ${
-										errors.name
-											? "border-error-red ring-1 ring-error-red focus:ring-error-red"
-											: "border-input-border dark:border-gray-700 focus:ring-primary focus:border-transparent border"
-									}`}
-									placeholder="e.g. Window Cleaning"
-									type="text"
-									required
-								/>
-								{errors.name && (
-									<p className="text-xs text-error-red mt-1.5 ml-1">
-										{errors.name}
-									</p>
-								)}
-							</div>
-
-							<div className="grid grid-cols-2 gap-4">
-								<div>
-									<label className="form-label" htmlFor="service-price">
-										Price ($) *
-									</label>
-									<input
-										id="service-price"
-										name="default_price"
-										value={formData.default_price}
-										onChange={handleInputChange}
-										autoComplete="off"
-										className={`w-full px-4 py-3.5 rounded-xl bg-white dark:bg-surface-dark focus:ring-2 outline-none transition-all ${
-											errors.default_price
-												? "border-error-red ring-1 ring-error-red focus:ring-error-red"
-												: "border-input-border dark:border-gray-700 focus:ring-primary focus:border-transparent border"
-										}`}
-										placeholder="0.00"
-										step="0.01"
-										type="number"
-										required
-									/>
-									{errors.default_price && (
-										<p className="text-xs text-error-red mt-1.5 ml-1">
-											{errors.default_price}
-										</p>
-									)}
-								</div>
-								<div>
-									<label className="form-label">Duration (min)</label>
-									<input
-										name="estimated_duration"
-										value={formData.estimated_duration}
-										onChange={handleInputChange}
-										autoComplete="off"
-										className="form-input"
-										placeholder="60"
-										type="number"
-									/>
-								</div>
-							</div>
-						</div>
-					</section>
-
-					<section>
-						<label className="form-label">Description</label>
-						<textarea
-							name="description"
-							value={formData.description}
-							onChange={handleInputChange}
-							className="form-textarea"
-							placeholder="Add details about what this service includes..."
-							rows="4"
-						></textarea>
-					</section>
-				</form>
-			</main>
-
-			<div className="form-footer">
-				<button
-					onClick={handleSubmit}
-					disabled={loading}
-					className="form-button-primary"
-				>
-					{loading ? (
-						<div className="animate-spin rounded-full h-5 w-5 border-2 border-white/30 border-t-white"></div>
-					) : (
-						<span className="material-symbols-outlined">save</span>
-					)}
+		<FormLayout
+			title="New Service"
+			loading={loading}
+			actions={
+				<Button onClick={handleSubmit} loading={loading} icon="save">
 					Save Service
-				</button>
-			</div>
+				</Button>
+			}
+		>
+			<form onSubmit={handleSubmit} className="space-y-8">
+				<section>
+					<label className="form-section-title">Service Details</label>
+					<div className="space-y-4">
+						<Input
+							label="Service Name *"
+							name="name"
+							value={formData.name}
+							onChange={handleInputChange}
+							error={errors.name}
+							placeholder="e.g. Window Cleaning"
+							required
+						/>
+
+						<div className="grid grid-cols-2 gap-4">
+							<Input
+								label="Price ($) *"
+								name="default_price"
+								type="number"
+								value={formData.default_price}
+								onChange={handleInputChange}
+								error={errors.default_price}
+								placeholder="0.00"
+								step="0.01"
+								required
+							/>
+							<Input
+								label="Duration (min)"
+								name="estimated_duration"
+								type="number"
+								value={formData.estimated_duration}
+								onChange={handleInputChange}
+								placeholder="60"
+							/>
+						</div>
+					</div>
+				</section>
+
+				<section>
+					<TextArea
+						label="Description"
+						name="description"
+						value={formData.description}
+						onChange={handleInputChange}
+						placeholder="Add details about what this service includes..."
+						rows={4}
+					/>
+				</section>
+			</form>
 
 			<ActionModal
 				isOpen={modalConfig.isOpen}
@@ -196,7 +137,7 @@ const NewServiceScreen = () => {
 				message={modalConfig.message}
 				type={modalConfig.type}
 			/>
-		</div>
+		</FormLayout>
 	);
 };
 

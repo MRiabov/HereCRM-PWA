@@ -120,7 +120,7 @@ describe("NewJobScreen", () => {
 		const submitBtn = screen.getByText("Create Job");
 		fireEvent.click(submitBtn);
 
-		expect(screen.getByText("Client name required")).toBeInTheDocument();
+		expect(screen.getByText("First name is required")).toBeInTheDocument();
 		expect(mockShowToast).toHaveBeenCalledWith(
 			"Please fix the errors below to continue.",
 		);
@@ -141,6 +141,11 @@ describe("NewJobScreen", () => {
 		});
 		fireEvent.change(screen.getByTestId("address-autocomplete"), {
 			target: { value: "456 Oak St" },
+		});
+
+		// Fill line item description
+		fireEvent.change(screen.getByPlaceholderText("Description"), {
+			target: { value: "Test Item" },
 		});
 
 		const submitBtn = screen.getByText("Create Job");
@@ -219,6 +224,10 @@ describe("NewJobScreen", () => {
 		});
 		fireEvent.change(screen.getByTestId("address-autocomplete"), {
 			target: { value: "456 Oak St" },
+		});
+		// Fill line item description
+		fireEvent.change(screen.getByPlaceholderText("Description"), {
+			target: { value: "Test Item" },
 		});
 
 		const submitBtn = screen.getByText("Create Job");
