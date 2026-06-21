@@ -9,6 +9,7 @@ import { api } from "../services/api";
 import { useSettings } from "../context/SettingsContext";
 import { useToast } from "../context/ToastContext";
 import AddressAutocomplete from "../components/AddressAutocomplete";
+import LineItemRow from "../components/LineItemRow";
 
 const NewJobScreen = () => {
 	const navigate = useNavigate();
@@ -673,120 +674,26 @@ const NewJobScreen = () => {
 				<div className="mb-8">
 					<h2 className="form-section-title">Line Items</h2>
 					<div className="space-y-4">
-						{lineItems.map((item) => (
-							<div
+						{lineItems.map((item, index) => (
+							<LineItemRow
 								key={item.id}
-								className="p-4 bg-gray-50 dark:bg-gray-800/50 rounded-xl space-y-3"
-							>
-								<input
-									placeholder="Description"
-									list="service-catalog"
-									value={item.description}
-									onChange={(e) => {
-										updateLineItem(item.id, "description", e.target.value);
-										if (errors.lineItems) {
-											const newLIErrors = [...errors.lineItems];
-											newLIErrors[
-												lineItems.findIndex((li) => li.id === item.id)
-											] = null;
-											setErrors((prev) => ({
-												...prev,
-												lineItems: newLIErrors,
-											}));
-										}
-									}}
-									autoComplete="off"
-									className={`w-full px-3 py-2 rounded-lg border bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-gray-900 dark:text-white ${
-										errors.lineItems?.[
-											lineItems.findIndex((li) => li.id === item.id)
-										]
-											? "border-error-red ring-1 ring-error-red"
-											: "border-gray-200 dark:border-gray-700"
-									}`}
-								/>
-								{errors.lineItems?.[
-									lineItems.findIndex((li) => li.id === item.id)
-								] && (
-									<p className="text-[10px] text-error-red font-bold mt-1 ml-1">
-										{
-											errors.lineItems[
-												lineItems.findIndex((li) => li.id === item.id)
-											]
-										}
-									</p>
-								)}
-								<datalist id="service-catalog">
-									{catalog.map((catItem, idx) => (
-										<option key={idx} value={catItem.name} />
-									))}
-								</datalist>
-								<div className="flex gap-3">
-									<div className="w-20">
-										<label
-											htmlFor={`qty-${item.id}`}
-											className="text-[10px] text-gray-500 uppercase font-bold mb-1 block"
-										>
-											Qty
-										</label>
-										<input
-											id={`qty-${item.id}`}
-											type="number"
-											value={item.quantity}
-											onChange={(e) =>
-												updateLineItem(item.id, "quantity", e.target.value)
-											}
-											autoComplete="off"
-											className="w-full px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-gray-900 dark:text-white text-center"
-										/>
-									</div>
-									<div className="flex-1">
-										<label
-											htmlFor={`price-${item.id}`}
-											className="text-[10px] text-gray-500 uppercase font-bold mb-1 block"
-										>
-											Unit Price
-										</label>
-										<div className="relative">
-											<span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">
-												$
-											</span>
-											<input
-												id={`price-${item.id}`}
-												type="number"
-												value={item.unitPrice}
-												onChange={(e) =>
-													updateLineItem(item.id, "unitPrice", e.target.value)
-												}
-												autoComplete="off"
-												className="w-full pl-6 pr-3 py-2 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-surface-dark focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-gray-900 dark:text-white"
-											/>
-										</div>
-									</div>
-									<div className="w-24 text-right">
-										<label className="text-[10px] text-gray-500 uppercase font-bold mb-1 block">
-											Total
-										</label>
-										<p className="py-2 font-bold text-gray-900 dark:text-white">
-											$
-											{(
-												(parseFloat(item.quantity) || 0) *
-												(parseFloat(item.unitPrice) || 0)
-											).toFixed(2)}
-										</p>
-									</div>
-								</div>
-								{lineItems.length > 1 && (
-									<button
-										onClick={() => removeLineItem(item.id)}
-										className="text-red-500 text-xs font-medium flex items-center gap-1 hover:opacity-80"
-									>
-										<span className="material-symbols-outlined text-sm">
-											delete
-										</span>{" "}
-										Remove Item
-									</button>
-								)}
-							</div>
+								item={item}
+								catalog={catalog}
+								error={errors.lineItems?.[index]}
+								onChange={(field, value) => {
+									updateLineItem(item.id, field, value);
+									if (errors.lineItems && errors.lineItems[index]) {
+										const newLIErrors = [...errors.lineItems];
+										newLIErrors[index] = null;
+										setErrors((prev) => ({
+											...prev,
+											lineItems: newLIErrors,
+										}));
+									}
+								}}
+								onRemove={() => removeLineItem(item.id)}
+								canRemove={lineItems.length > 1}
+							/>
 						))}
 
 						<button
