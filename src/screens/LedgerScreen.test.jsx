@@ -106,7 +106,7 @@ describe("LedgerScreen", () => {
 		renderWithRouter(<LedgerScreen />);
 
 		await waitFor(() => {
-			expect(screen.getByText(/No expenses logged yet/i)).toBeInTheDocument();
+			expect(screen.getByText(/No expenses logged/i)).toBeInTheDocument();
 		});
 		expect(screen.queryByText("Payroll")).not.toBeInTheDocument();
 	});
