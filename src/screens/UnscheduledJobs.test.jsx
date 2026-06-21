@@ -3,8 +3,25 @@ import { render, screen, fireEvent } from "@testing-library/react";
 import { describe, it, expect, vi } from "vitest";
 import { MemoryRouter } from "react-router-dom";
 import UnscheduledJobs from "../components/UnscheduledJobs";
+import { ToastProvider } from "../context/ToastContext";
 
 const mockNavigate = vi.fn();
+
+vi.mock("../context/ToastContext", async (importOriginal) => {
+	const actual = await importOriginal();
+	return {
+		...actual,
+		useToast: () => ({ showToast: vi.fn() }),
+	};
+});
+
+vi.mock("../context/SettingsContext", async (importOriginal) => {
+	const actual = await importOriginal();
+	return {
+		...actual,
+		useSettings: () => ({ settings: { business_hours: { start: "09:00", end: "17:00" } } }),
+	};
+});
 vi.mock("react-router-dom", async () => {
 	const actual = await vi.importActual("react-router-dom");
 	return {
@@ -58,31 +75,32 @@ describe("UnscheduledJobs Component", () => {
 		expect(screen.getByText("1")).toBeInTheDocument(); // Count badge
 	});
 
-	it("navigates to job edit with scrollTo=booking when clicked", () => {
+	it("opens QuickScheduleBottomSheet when clicked", () => {
 		render(
 			<MemoryRouter>
 				<UnscheduledJobs jobs={mockJobs} />
 			</MemoryRouter>,
 		);
 
-		const card = screen.getByText("Backlog Job 1").closest("div").parentElement;
+		const card = screen.getAllByText("Backlog Job 1")[0].closest("div").parentElement;
 		fireEvent.click(card);
 
-		expect(mockNavigate).toHaveBeenCalledWith("/jobs/1/edit?scrollTo=booking");
+		// Assert that the QuickScheduleBottomSheet is rendered
+		expect(screen.getAllByText("Backlog Job 1")).toHaveLength(2); // One in list, one in sheet
+		expect(screen.getByText("Confirm Schedule")).toBeInTheDocument();
 	});
 
-	it("navigates when Schedule Job button is clicked", () => {
+	it("opens QuickScheduleBottomSheet when Schedule Job button is clicked", () => {
 		render(
 			<MemoryRouter>
 				<UnscheduledJobs jobs={mockJobs} />
 			</MemoryRouter>,
 		);
 
-		const btn = screen.getByText("Schedule Job");
+		const btn = screen.getAllByText("Schedule Job")[0];
 		fireEvent.click(btn);
 
-		// Button click bubbled to card or handled by button
-		// In current implementation, card has onClick, button doesn't have its own but it's inside card
-		expect(mockNavigate).toHaveBeenCalled();
+		expect(screen.getAllByText("Backlog Job 1")).toHaveLength(2); // One in list, one in sheet
+		expect(screen.getByText("Confirm Schedule")).toBeInTheDocument();
 	});
 });
