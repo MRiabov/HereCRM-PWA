@@ -8,14 +8,14 @@ const ProximitySearchScreen = () => {
 	const [jobs, setJobs] = useState([]);
 	const [customers, setCustomers] = useState([]);
 	const [loading, setLoading] = useState(true);
+	const [userLocation, setUserLocation] = useState(null);
 
 	useEffect(() => {
 		const fetchData = async () => {
-			// Mock filters for proximity search
 			try {
 				const [jobsData, customersData] = await Promise.all([
-					api.listJobs({ limit: 5 }),
-					api.listCustomers({ limit: 5 }),
+					api.listJobs({ limit: 50 }),
+					api.listCustomers({ limit: 50 }),
 				]);
 
 				const flatJobs = Array.isArray(jobsData)
@@ -32,6 +32,68 @@ const ProximitySearchScreen = () => {
 		fetchData();
 	}, []);
 
+	const haversineDistance = (coords1, coords2) => {
+		if (!coords1 || !coords2) return null;
+
+		function toRad(x) {
+			return (x * Math.PI) / 180;
+		}
+
+		const lat1 = coords1.lat;
+		const lon1 = coords1.lon;
+		const lat2 = coords2.lat;
+		const lon2 = coords2.lon;
+
+		const R = 3959; // radius in miles
+
+		const x1 = lat2 - lat1;
+		const dLat = toRad(x1);
+		const x2 = lon2 - lon1;
+		const dLon = toRad(x2);
+		const a =
+			Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+			Math.cos(toRad(lat1)) *
+				Math.cos(toRad(lat2)) *
+				Math.sin(dLon / 2) *
+				Math.sin(dLon / 2);
+		const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+		const d = R * c;
+
+		return d;
+	};
+
+	const getSortedData = (data, type) => {
+		if (!userLocation) return data.slice(0, 5); // Return first 5 if no location
+
+		const dataWithDistance = data
+			.map((item) => {
+				let lat, lon;
+				if (type === "job") {
+					lat = item.latitude;
+					lon = item.longitude;
+				} else {
+					// Assuming customers might have latitude/longitude or address coordinates
+					// If not directly available, we might skip or check nested address object
+					// Based on codebase, we'll check top level
+					lat = item.latitude;
+					lon = item.longitude;
+				}
+
+				if (lat && lon) {
+					const dist = haversineDistance(userLocation, { lat, lon });
+					return { ...item, _distance: dist };
+				}
+				return null;
+			})
+			.filter((item) => item !== null && item._distance !== null)
+			.sort((a, b) => a._distance - b._distance);
+
+		return dataWithDistance;
+	};
+
+	const sortedJobs = getSortedData(jobs, "job");
+	const sortedCustomers = getSortedData(customers, "customer");
+
 	return (
 		<div className="flex flex-col h-full bg-background-light dark:bg-background-dark overflow-hidden">
 			<header className="pt-12 pb-4 px-4 bg-surface-light/95 dark:bg-surface-dark/95 backdrop-blur-md sticky top-0 z-30 border-b border-gray-200 dark:border-gray-800 shrink-0">
@@ -41,8 +103,9 @@ const ProximitySearchScreen = () => {
 							placeholder="Jobs near me..."
 							className="text-sm font-medium"
 							onSelect={(location) => {
-								// Handle proximity search logic here if needed
-								console.log("Searching near:", location);
+								if (location && location.lat && location.lon) {
+									setUserLocation({ lat: location.lat, lon: location.lon });
+								}
 							}}
 							hasIcon={false}
 						/>
@@ -67,7 +130,7 @@ const ProximitySearchScreen = () => {
 										d="M 40 0 L 0 0 0 40"
 										fill="none"
 										stroke="currentColor"
-										stroke-width="1"
+										strokeWidth="1"
 									></path>
 								</pattern>
 							</defs>
@@ -98,7 +161,18 @@ const ProximitySearchScreen = () => {
 						</span>
 					</div>
 					<div className="absolute bottom-4 right-4 flex flex-col gap-2">
-						<button className="w-10 h-10 bg-white dark:bg-surface-dark rounded-xl shadow-lg flex items-center justify-center text-gray-600 dark:text-gray-300 hover:text-primary transition-colors">
+						<button
+                            onClick={() => {
+                                if (navigator.geolocation) {
+                                    navigator.geolocation.getCurrentPosition((position) => {
+                                        setUserLocation({
+                                            lat: position.coords.latitude,
+                                            lon: position.coords.longitude
+                                        });
+                                    });
+                                }
+                            }}
+                            className="w-10 h-10 bg-white dark:bg-surface-dark rounded-xl shadow-lg flex items-center justify-center text-gray-600 dark:text-gray-300 hover:text-primary transition-colors">
 							<span className="material-symbols-outlined">my_location</span>
 						</button>
 					</div>
@@ -113,7 +187,7 @@ const ProximitySearchScreen = () => {
 					<div>
 						<div className="flex items-center justify-between mb-3 px-1">
 							<h2 className="text-sm font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
-								Jobs Near You ({jobs.length})
+								Jobs Near You ({sortedJobs.length})
 							</h2>
 							<button className="text-xs font-semibold text-primary hover:underline">
 								View all
@@ -127,8 +201,8 @@ const ProximitySearchScreen = () => {
 										className="bg-white dark:bg-surface-dark p-4 rounded-2xl shadow-soft border border-gray-100 dark:border-gray-800 animate-pulse h-32"
 									></div>
 								))
-							) : jobs.length > 0 ? (
-								jobs.map((job) => (
+							) : sortedJobs.length > 0 ? (
+								sortedJobs.map((job) => (
 									<div
 										key={job.id}
 										onClick={() => navigate("/schedule")}
@@ -139,7 +213,7 @@ const ProximitySearchScreen = () => {
 												{job.description}
 											</h3>
 											<span className="text-xs font-medium text-gray-400 whitespace-nowrap">
-												{(Math.random() * 2).toFixed(1)} mi
+												{job._distance ? `${job._distance.toFixed(1)} mi` : ""}
 											</span>
 										</div>
 										<div className="flex items-center gap-2 mb-3">
@@ -160,7 +234,7 @@ const ProximitySearchScreen = () => {
 												<span className="text-xs text-gray-500">
 													{job.scheduled_at
 														? new Date(job.scheduled_at).toLocaleDateString()
-														: "Today, 2:00 PM"}
+														: "Unscheduled"}
 												</span>
 											</div>
 											<div className="flex items-center gap-1">
@@ -168,7 +242,7 @@ const ProximitySearchScreen = () => {
 													payments
 												</span>
 												<span className="text-xs text-gray-500">
-													${job.value?.toFixed(2) || "240.00"}
+													{job.value ? `$${job.value.toFixed(2)}` : "-"}
 												</span>
 											</div>
 										</div>
@@ -185,7 +259,7 @@ const ProximitySearchScreen = () => {
 					<div>
 						<div className="flex items-center justify-between mb-3 px-1">
 							<h2 className="text-sm font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
-								Matching Customers ({customers.length})
+								Matching Customers ({sortedCustomers.length})
 							</h2>
 						</div>
 						<div className="grid grid-cols-1 gap-3">
@@ -196,8 +270,8 @@ const ProximitySearchScreen = () => {
 										className="h-20 bg-white dark:bg-surface-dark rounded-2xl border border-gray-100 dark:border-gray-800 animate-pulse"
 									></div>
 								))
-							) : customers.length > 0 ? (
-								customers.map((customer) => (
+							) : sortedCustomers.length > 0 ? (
+								sortedCustomers.map((customer) => (
 									<div
 										key={customer.id}
 										className="flex items-center gap-4 p-4 bg-white dark:bg-surface-dark rounded-2xl border border-gray-100 dark:border-gray-800 shadow-soft hover:shadow-glow transition-all group cursor-pointer"
@@ -213,8 +287,8 @@ const ProximitySearchScreen = () => {
 												{customer.name}
 											</h4>
 											<p className="text-xs text-gray-500 dark:text-gray-400 truncate">
-												{customer.street || "42 Wallaby Way"},{" "}
-												{customer.city || "Sydney"}
+												{customer.street || ""}{customer.city ? `, ${customer.city}` : ""}
+                                                {customer._distance ? ` • ${customer._distance.toFixed(1)} mi` : ""}
 											</p>
 										</div>
 										<button

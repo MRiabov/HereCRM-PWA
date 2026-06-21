@@ -54,7 +54,10 @@ const BroadcastToolCard = ({
 
 	// Handle incoming data updates (e.g. after MassEmailTool execution)
 	useEffect(() => {
-		if (data?.status === "prepared" && data?.campaign_id) {
+		if (
+			(data?.status === "prepared" || data?.status === "executed") &&
+			data?.campaign_id
+		) {
 			setPreparedCampaign(data);
 		}
 	}, [data]);
