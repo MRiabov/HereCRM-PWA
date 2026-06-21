@@ -24,6 +24,12 @@ vi.mock("../context/SettingsContext", () => ({
 	useSettings: vi.fn(),
 }));
 
+// Mock useToast
+const mockShowToast = vi.fn();
+vi.mock("../context/ToastContext", () => ({
+	useToast: () => ({ showToast: mockShowToast }),
+}));
+
 // Mock Material Icons since they might not be available in test environment
 vi.mock("@mui/icons-material", () => ({
 	CalendarToday: () => <div data-testid="calendar-icon" />,
@@ -197,6 +203,8 @@ describe("ScheduleScreen", () => {
 			// Should NOT call listJobs again (optimized)
 			expect(api.listJobs).toHaveBeenCalledTimes(1);
 		});
+
+		expect(mockShowToast).toHaveBeenCalledWith("Job started");
 	});
 
 	it("navigates through days using the calendar strip", async () => {
