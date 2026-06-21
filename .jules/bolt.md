@@ -7,3 +7,8 @@
 
 **Learning:** React.memo on list items is ineffective if parent passes callbacks that depend on changing state (like input value).
 **Action:** Refactor callbacks to accept dynamic values as arguments rather than closing over state. This allows the callback to be memoized with empty dependencies `[]`, ensuring prop stability for all list items.
+
+## 2026-02-14 - List Optimization via Component Extraction
+
+**Learning:** Extracting list items into memoized components (JobCard) and ensuring parent callbacks are stable (useCallback) effectively prevents O(N) re-renders when only one item changes or parent state updates.
+**Action:** When refactoring large screens with lists (like ScheduleScreen), prioritize extracting list items and their dependencies (like DistanceInfo) to isolated components to leverage React.memo and useMemo efficiently.
