@@ -6,6 +6,8 @@ import { useSettings } from "../context/SettingsContext";
 import { calculateDistance } from "../utils/distance";
 import Header from "../components/Header";
 import LoadingState from "../components/LoadingState";
+import JobCardSkeleton from "../components/JobCardSkeleton";
+import EmptyState from "../components/EmptyState";
 import ErrorState from "../components/ErrorState";
 import UnscheduledJobs from "../components/UnscheduledJobs";
 
@@ -368,29 +370,32 @@ const ScheduleScreen = () => {
 			</section>
 
 			<main className="flex-1 px-6 pb-24 overflow-y-auto relative">
-				{loading && <LoadingState message="Fetching your schedule..." />}
+				{loading && (
+					<div className="animate-in fade-in duration-500">
+						<JobCardSkeleton />
+						<JobCardSkeleton />
+						<JobCardSkeleton />
+					</div>
+				)}
 
 				{error && !loading && (
 					<ErrorState message={error} onRetry={() => fetchJobs()} />
 				)}
 
 				{!loading && jobs.length === 0 && (
-					<div className="text-center py-16 px-4 relative z-10">
-						<div className="w-20 h-20 bg-gray-50 dark:bg-gray-800/50 rounded-full flex items-center justify-center mx-auto mb-4">
-							<span className="material-icons-round text-4xl text-gray-300 dark:text-gray-600">
-								calendar_today
-							</span>
-						</div>
-						<h3 className="text-lg font-bold text-gray-900 dark:text-white mb-1">
-							{isSingleUserBusiness ? "Schedule is clear" : "No jobs found"}
-						</h3>
-						<p className="text-sm text-gray-500 dark:text-gray-400 max-w-[200px] mx-auto">
-							{isSingleUserBusiness
-								? "No jobs scheduled for this day"
-								: selectedEmployeeId
-									? "No jobs scheduled for this technician"
-									: "No jobs scheduled for the team"}
-						</p>
+					<div className="relative z-10">
+						<EmptyState
+							icon="calendar_today"
+							title={isSingleUserBusiness ? "Schedule is clear" : "No jobs found"}
+							description={
+								isSingleUserBusiness
+									? "No jobs scheduled for this day"
+									: selectedEmployeeId
+										? "No jobs scheduled for this technician"
+										: "No jobs scheduled for the team"
+							}
+							className="py-16"
+						/>
 					</div>
 				)}
 

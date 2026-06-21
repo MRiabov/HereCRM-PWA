@@ -3,6 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { api } from "../services/api";
 import Header from "../components/Header";
 import ChatMessage from "../components/chat/ChatMessage";
+import Skeleton from "../components/Skeleton";
 import HelpModal from "../components/HelpModal";
 
 const parseResponse = (content) => {
@@ -680,8 +681,16 @@ const ChatScreen = () => {
 				</div>
 
 				{loading && (
-					<div className="flex justify-center py-4">
-						<div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+					<div className="flex flex-col gap-4 p-4">
+						<div className="self-end max-w-[80%]">
+							<Skeleton variant="rounded" className="h-12 w-48 rounded-tr-sm" />
+						</div>
+						<div className="self-start max-w-[80%]">
+							<Skeleton variant="rounded" className="h-20 w-64 rounded-tl-sm" />
+						</div>
+						<div className="self-end max-w-[80%]">
+							<Skeleton variant="rounded" className="h-10 w-32 rounded-tr-sm" />
+						</div>
 					</div>
 				)}
 
