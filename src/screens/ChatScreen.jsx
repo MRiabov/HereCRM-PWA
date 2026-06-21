@@ -4,6 +4,8 @@ import { api } from "../services/api";
 import Header from "../components/Header";
 import ChatMessage from "../components/chat/ChatMessage";
 import HelpModal from "../components/HelpModal";
+import ChatSkeleton from "../components/ChatSkeleton";
+import EmptyState from "../components/EmptyState";
 
 const parseResponse = (content) => {
 	let parsed = content;
@@ -679,28 +681,14 @@ const ChatScreen = () => {
 					</span>
 				</div>
 
-				{loading && (
-					<div className="flex justify-center py-4">
-						<div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-					</div>
-				)}
+				{loading && <ChatSkeleton />}
 
 				{!loading && chatHistory.length === 0 && (
-					<div className="flex flex-col items-center justify-center py-20 text-center space-y-4 px-8 mt-10">
-						<div className="w-20 h-20 bg-blue-50 dark:bg-blue-900/20 rounded-full flex items-center justify-center text-primary/40">
-							<span className="material-icons-round text-5xl">
-								chat_bubble_outline
-							</span>
-						</div>
-						<div>
-							<p className="text-lg font-bold text-slate-700 dark:text-slate-200">
-								No messages yet
-							</p>
-							<p className="text-sm text-slate-400 dark:text-slate-500 mt-1">
-								Start the conversation by sending a message below.
-							</p>
-						</div>
-					</div>
+					<EmptyState
+						icon="chat_bubble_outline"
+						title="No messages yet"
+						description="Start the conversation by sending a message below."
+					/>
 				)}
 
 				{!loading &&

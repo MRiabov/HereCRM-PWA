@@ -141,7 +141,9 @@ describe("ClientProfileScreen", () => {
 		renderWithRouter("123");
 
 		await waitFor(() => {
-			expect(screen.getByText("No job history available.")).toBeInTheDocument();
+			expect(
+				screen.getByText("No job history available for this client."),
+			).toBeInTheDocument();
 		});
 	});
 });
