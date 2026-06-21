@@ -11,6 +11,8 @@ vi.mock("../services/api", () => ({
 	api: {
 		listExpenses: vi.fn(),
 		listEmployees: vi.fn(),
+		listJobs: vi.fn(),
+		createExpense: vi.fn(),
 	},
 	setTokenProvider: vi.fn(),
 }));
@@ -48,7 +50,29 @@ describe("LedgerScreen", () => {
 		},
 	];
 
-	const mockEmployees = [{ id: 1, name: "Alice Smith", role: "technician" }];
+	const mockEmployees = [
+		{
+			id: 1,
+			name: "Alice Smith",
+			role: "technician",
+			wage_config: { model_type: "COMMISSION", rate_value: 10 },
+		},
+	];
+
+	const mockJobs = [
+		{
+			date: "2023-01-01",
+			jobs: [
+				{
+					id: 101,
+					status: "COMPLETED",
+					value: 200,
+					total_actual_duration_seconds: 3600,
+					employee: { id: 1 },
+				},
+			],
+		},
+	];
 
 	beforeEach(() => {
 		vi.clearAllMocks();
@@ -66,6 +90,7 @@ describe("LedgerScreen", () => {
 		});
 		api.listExpenses.mockResolvedValue(mockExpenses);
 		api.listEmployees.mockResolvedValue(mockEmployees);
+		api.listJobs.mockResolvedValue(mockJobs);
 	});
 
 	it("renders loading state initially", () => {
@@ -103,6 +128,7 @@ describe("LedgerScreen", () => {
 		useSettings.mockReturnValue({ isSingleUserBusiness: true, employees: [] });
 		api.listEmployees.mockResolvedValue([]);
 		api.listExpenses.mockResolvedValue([]);
+		api.listJobs.mockResolvedValue([]);
 		renderWithRouter(<LedgerScreen />);
 
 		await waitFor(() => {
@@ -121,7 +147,7 @@ describe("LedgerScreen", () => {
 	});
 
 	it("triggers mark as paid for an employee", async () => {
-		const alertMock = vi.spyOn(window, "alert").mockImplementation(() => {});
+		const confirmMock = vi.spyOn(window, "confirm").mockReturnValue(true);
 		renderWithRouter(<LedgerScreen />);
 
 		await waitFor(() => {
@@ -131,9 +157,16 @@ describe("LedgerScreen", () => {
 		const markAsPaidBtn = screen.getByText("Mark as Paid");
 		fireEvent.click(markAsPaidBtn);
 
-		expect(alertMock).toHaveBeenCalledWith(
-			"Marked payroll as paid for Alice Smith",
-		);
-		alertMock.mockRestore();
+		await waitFor(() => {
+			expect(api.createExpense).toHaveBeenCalledWith(
+				expect.objectContaining({
+					description: "Payroll Payout: Alice Smith",
+					category: "Other",
+					vendor: "Alice Smith",
+				}),
+			);
+		});
+
+		confirmMock.mockRestore();
 	});
 });
